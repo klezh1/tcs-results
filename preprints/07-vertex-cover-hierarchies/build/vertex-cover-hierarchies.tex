@@ -1,0 +1,3104 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Vertex cover recovery from exponentially accurate relaxations},pdfsubject={Unique optima in linear and semidefinite hierarchies}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\LP}{\operatorname{LP}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink}
+Vertex cover recovery from exponentially accurate relaxations\par}
+\vspace{6pt}
+{\large Unique optima in linear and semidefinite hierarchies\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+Even when a relaxation of vertex cover has a unique optimum in
+the vertex coordinates and its value falls short of the minimum
+by only \(2^{-\Theta(n)}\), finding a cover within a fixed factor
+of optimal can be NP-hard. We prove this for connected unweighted
+graphs of bounded degree, with the minimum size and exact optimal
+coordinates supplied. The result holds for each fixed positive
+number of rounds of several linear hierarchies and of semidefinite
+Lov\'asz--Schrijver, and for each fixed graph Lasserre order at
+least two. A common fully fractional optimum survives mixed
+sequences of linear lifts and cuts. As the clique number \(R\)
+grows, the error can approach \(R^{-n/2}\) in the exponent.
+The theta bound is exact on the satisfiable instances of both
+linear constructions. Our semidefinite constructions supply
+rational optimal lifts and dual certificates, with the same
+optimal lifted primal face for all formulas of a given size.
+\end{abstract}
+
+\section{Recovering a cover when the minimum size is known}
+\label{joint:gap}
+
+Write \(P\) for the minimum cardinality of a vertex cover in an
+\(n\)-vertex graph and \(L\) for a relaxation lower bound.
+If \(P=L\) and the optimal vector in the vertex coordinates is
+unique, that vector is a minimum cover. As soon as \(0<P-L<1\)
+the value still tells us \(P=\lceil L\rceil\). Does an optimizer
+also tell us how to find a cover of size close to \(P\)?
+
+For the edge LP a positive gap is at least \(1/2\) by
+half-integrality. More generally, a bound on the excess over
+the edge LP gives a fixed-parameter algorithm for finding a minimum
+cover~\cite{sag:VC}. We show that an exponentially small positive
+excess can leave a constant-factor approximation hard at every
+fixed level listed below. The graph may depend on the level.
+We measure uniqueness after projecting onto the vertex coordinates.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.39\linewidth}p{.56\linewidth}@{}}
+\toprule
+Relaxation & What the reduction supplies\\
+\midrule
+{\raggedright Clique LP, linear Lov\'asz--Schrijver,
+Sherali--Adams, Chv\'atal--Gomory and split closures\par}
+& {\raggedright A common fully fractional optimum and consistent
+local distributions, including for mixed sequences of the
+prescribed index (Theorem~\ref{sag:main}).\par}\\[4pt]
+{\raggedright Graph Lasserre of order \(t\ge2\) or
+\(s\ge1\) rounds of semidefinite Lov\'asz--Schrijver\par}
+& {\raggedright The unique optimal vertex coordinates, an exact
+rational primal lift and a rational dual certificate for the
+chosen formulation (Theorem~\ref{psd:main}).\par}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For growing indices our approximation threshold approaches one.
+When \(R=\Theta(n^\rho)\) for fixed rational \(0<\rho<1\),
+Theorem~\ref{sah:half} approaches the leading coefficient \(1/2\)
+in the determinant bound \(P-L\ge R^{-n/2}\) for the clique LP.
+It retains a hardness threshold of order \(1/R\) above one and
+applies to the indicated cutting planes. Up to \(\rho=1/2\)
+it also treats the mixed linear hierarchies.
+For logarithmically growing semidefinite levels,
+Corollary~\ref{psd:large} and Proposition~\ref{psd:match}
+give matching orders for the excess approximation factor on the
+constructed family. Large lifts in these results are represented
+by procedures for evaluating individual entries.
+
+\paragraph{The role of the promise.}
+A bound \(0\le P-L\le\delta\) alone transfers to every tighter
+relaxation. Hard instances for such a promise follow even from
+the usual conflict graph for a gap satisfiability instance.
+Make a triangle of literal positions for each clause and join
+opposite literals. A stable set picks at most one position per
+clause and the picked literals can be made true simultaneously.
+On satisfiable inputs every clique-valid relaxation is therefore
+exact. Busygin and Pasechnik~\cite[Theorem~4]{joint:BP} proved
+hardness of recognizing equality of the independence and clique
+partition numbers even given a minimum clique partition.
+A strictly positive gap, uniqueness and the ability to supply the
+optimal relaxation data require further arguments.
+
+\paragraph{Why two constructions are needed.}
+In Sections~\ref{sec:sagraph} and~\ref{sec:sahalf} a system of
+tight cliques forces small deviations from uniform coordinates.
+We exhibit joint laws on all small vertex sets and bound conditional
+probabilities to make these coordinates survive further lifts and
+cuts. Such a fractional vertex of the clique LP cannot satisfy the
+first semidefinite moment constraints. In fact the theta bound
+already closes the entire positive gap of both constructions
+on satisfiable inputs (Proposition~\ref{joint:collapse}).
+Sections~\ref{psd:models}--\ref{psd:advice} instead use local
+parity equations. We prove that the probability of a particular
+label changes by at most a constant times the total deficit in
+the clique inequalities. This linear estimate makes it possible
+to propagate an exponentially small reward while keeping the
+vertex weights bounded. Section~\ref{psd:one} explains an
+obstruction to this estimate at graph order one.
+
+\paragraph{From decision to search.}
+Our reductions give a claimed target \(M\), with \(L=M-\delta\)
+and \(0<\delta<1\) on both sides of a distinction
+\[
+                   P=M \qquad\text{or}\qquad P\ge(1+\varepsilon)M .
+\]
+Only the first side carries the search promise. Given an algorithm
+for that side, run it on either input with its polynomial time cap
+and accept only after verifying an actual cover of size strictly
+less than \((1+\varepsilon)M\). The second side cannot be accepted.
+On the first, a feasible output with expected cost at most
+\((1+\varepsilon/2)P\) gives acceptance probability at least
+\(\varepsilon/(2+2\varepsilon)\) by Markov's inequality.
+The same argument applies if a cover meeting this guarantee is
+returned with constant probability. All our values of
+\(\varepsilon\) are at least inverse polynomial, so repetition
+suffices for the randomized conclusions. Input length includes
+the graph and the specified data. It need not include an explicit
+listing of a relaxation with many constraints.
+
+\paragraph{The starting gap.}
+Both reductions use the bounded-occurrence satisfiability gap
+of Paradise~\cite[Definition~1.6 and Corollary~1.7]{sag:Paradise}.
+We may assume \(h\ge1\) clauses, three distinct variables in each,
+at most \(B\) occurrences per variable and no unused variables.
+In the satisfiable case all clauses can be met. In the other case
+every assignment violates at least \(\gamma h\) clauses for a fixed
+rational \(\gamma>0\). To get distinct variables, delete tautologies,
+merge equal literals and extend a short clause to length three with
+fresh variables in all sign patterns. Each violated nonempty old
+clause gives a violated new clause, while the number of clauses
+grows by at most a factor of four. We adjust \(B,\gamma\) accordingly.
+If an empty clause is present, output the eight sign
+patterns on one triple of variables and decrease \(\gamma\) to at most
+\(1/8\).
+The empty satisfiable instance may be replaced by a single clause.
+
+\section{A common optimum for linear lifts and cuts}
+\label{sec:sagraph}
+
+We first give a construction for each fixed index. The same
+clique inequalities certify its optimum across a family of
+different linear hierarchies. The crucial membership condition
+will bound one marginal after arbitrary conditioning on a small
+set of vertices.
+
+We use stable set coordinates \(x\) and cover coordinates \(1-x\).
+Write \(x(S)=\sum_{v\in S}x_v\) and, for \(s\ge2\), put
+\[
+ Q_s(G)=\{x\in[0,1]^{V(G)}: x(C)\le1
+              \text{ for each clique }C\text{ with }|C|\le s\}.
+\]
+Thus \(Q_2\) is the edge LP. For a relaxation \(K\) of stable sets on
+\(n\) vertices put \(L(K)=n-\max_{x\in K} x(V(G))\), and let \(P\)
+be the minimum vertex cover size. We use the linear
+Sherali--Adams and Lov\'asz--Schrijver hierarchies
+\(\mathrm{SA}_r,N^r,N_0^r\) and the Chv\'atal--Gomory closures
+\(\mathrm{CG}^r\) and split closures \(\mathrm{Split}^r\).
+Round zero in each case is the stated starting LP.
+Between successive operations we always use the projection onto
+the vertex coordinates. The conventions are given below.
+
+\begin{theorem}[Fixed rounds on ordinary graphs]\label{sag:main}
+There is a rational constant \(\eta>0\) such that, for each fixed
+integer \(R\ge3\), the following distinction is NP-hard with
+\(\varepsilon_R=\eta/(R-1)\). The input is a
+connected unweighted simple graph of bounded maximum degree and
+clique number exactly \(R\), together with a positive integer
+\(h=\Theta_R(n)\). The number \(n\) of vertices is divisible by
+\(R\). Put \(M=(R-1)n/R\). The two cases are
+\[
+              P=M \qquad\text{and}\qquad P\ge(1+\varepsilon_R)M.
+\]
+In both cases the following relaxations have the same unique optimal
+vector in vertex coordinates and the common value
+\[
+                 L=M-\frac{1}{R(R-1)^{h+2}}.
+\]
+\begin{enumerate}
+\item The full clique relaxation \(Q_R(G)\), and the relaxation by
+consistent distributions on stable sets on at most \(R\) vertices.
+\item For every \(2\le s\le R\), the relaxations
+\(\mathrm{SA}_{R-s}(Q_s)\), \(N^{R-s}(Q_s)\) and \(N_0^{R-s}(Q_s)\).
+\item For \(r\ge1\) and \(s\ge2\) with \(R=1+2^r(s-1)\), the relaxations
+\(\mathrm{CG}^{r}(Q_s)\) and \(\mathrm{Split}^{r}(Q_s)\).
+\item More generally, start at \(Q_s\) with index \(k=s\ge2\).
+An application of \(\mathrm{SA}_u\) adds \(u\) to the index, and
+an application of \(N\) or \(N_0\) adds one.
+Each Chv\'atal--Gomory or split closure replaces \(k\) by \(2k-1\).
+Any sequence ending at index \(R\) has the stated property.
+\end{enumerate}
+All these assertions hold simultaneously, including for the
+intersection. The stable set coordinates lie in
+\([(R-2)/(R-1)^2,\,1/(R-1)]\).
+The vector and consistent local distributions witnessing it can
+be supplied. Uniqueness refers to the \(n\) vertex coordinates.
+\end{theorem}
+
+In particular, starting from \(Q_2\), take \(R=r+2\) for the linear
+lifts and \(R=2^r+1\) for Chv\'atal--Gomory or split closures.
+On the first side of the
+distinction \(P=\lceil L\rceil\) and \(P-L=2^{-\Theta_R(n)}\).
+An algorithm promised this first side, even given the target \(M\),
+cannot guarantee a cover of size at most \((1+\varepsilon_R/2)P\)
+in polynomial time unless \(\mathrm P=\mathrm{NP}\). The verification argument of Section~\ref{joint:gap}
+also gives \(\mathrm{NP}=\mathrm{RP}\) for a randomized guarantee
+with constant success probability or in expectation for feasible
+outputs.
+The dependence on \(R\) is sharp in order for this target.
+Taking every vertex costs \((1+1/(R-1))M\) on the first side.
+Equivalently, the hardness threshold for additive error on this
+promise has order \(n/R\).
+
+\subsection{Conventions and inclusions}
+
+A local distribution for a set \(U\) is a probability distribution on
+stable sets of the induced graph \(G[U]\). Consistency requires that
+restricting the random stable set on \(U\) to \(U'\subseteq U\) gives
+the distribution on \(U'\). Write \(\mathcal D_R(G)\) for the possible
+vectors of one-vertex marginals when all \(|U|\le R\) are included.
+
+For \(\mathrm{SA}_r(K)\), multiply each defining inequality of \(K\),
+including the box inequalities, by every product
+\(\prod_{i\in I}x_i\prod_{j\in J}(1-x_j)\) for disjoint \(I,J\)
+with \(|I|+|J|\le r\). Expand, use \(x_i^2=x_i\), and replace each
+squarefree monomial of degree at most \(r+1\) by a common variable
+\(m_S\) indexed by its support. Set \(m_\varnothing=1\) and project
+onto \(m_{\{v\}}=x_v\).
+Define \(N_0(K)\) as the intersection over \(i\) of the convex hulls
+of the two faces \(x_i=0,1\) of \(K\). To define \(N(K)\), let
+\(\widehat K=\{\lambda(1,z):\lambda\ge0,\ z\in K\}\).
+A certificate for \(x\in N(K)\) is a symmetric matrix \(Y\) on
+\(\{0\}\cup V(G)\) satisfying
+\[
+ Ye_0=\operatorname{diag}Y=(1,x),\qquad
+ Ye_i,\ Y(e_0-e_i)\in\widehat K\qquad(i\in V(G)).
+\]
+There is no positive semidefinite constraint.
+See~\cite{sag:SA,sag:LS,sag:Laurent} for these hierarchies.
+
+For \(2\le s\le R\) and \(r=R-s\),
+\begin{equation}\label{sag:chain}
+ \mathcal D_R(G)\subseteq\mathrm{SA}_r(Q_s)
+ \subseteq N^r(Q_s)\subseteq N_0^r(Q_s)\subseteq Q_R(G).
+\end{equation}
+Indeed, a multiplied constraint involves at most \(r+s\) vertices,
+so one can take its expectation in a single local distribution.
+For the second inclusion when \(r\ge1\), use the first and second
+moments for \(Y\). Conditioning on \(x_i=1\) gives the moments
+\(m_{S\cup\{i\}}/x_i\) through degree \(r\), and conditioning on
+\(x_i=0\) gives \((m_S-m_{S\cup\{i\}})/(1-x_i)\).
+The multiplied inequalities certify level \(r-1\) in each branch
+of positive mass. A branch of zero mass has zero column by the
+multiplied box inequalities. Induction gives the inclusion.
+Symmetry gives \(Y_{0i}=Y_{i0}=x_i\). The two cone columns have
+masses \(x_i,1-x_i\) and respective \(i\)-th entries \(x_i,0\).
+Normalizing the nonzero columns gives the two-face decomposition
+for \(N_0\). Monotonicity gives the iterated inclusion.
+Finally one application of \(N_0\) increases the guaranteed
+clique size by one. Split on a vertex in the clique. Its presence
+excludes all other vertices there, and its absence leaves a smaller
+clique.
+
+For compact convex \(K\), its Chv\'atal--Gomory closure is
+\[
+ \mathrm{CG}(K)=K\cap\bigcap_{c\in\mathbb Z^n}
+  \{x:c^\top x\le\lfloor\max_{z\in K}c^\top z\rfloor\}.
+\]
+The split closure intersects the convex hulls of
+\((K\cap\{c^\top x\le j\})\cup(K\cap\{c^\top x\ge j+1\})\)
+over integral \(c,j\). All these definitions commute with
+complementing coordinates. For \(N\) one uses \(Y\mapsto TYT^\top\)
+where \(T(1,x)=(1,\mathbf 1-x)\). The other definitions allow
+direct substitution.
+
+On graphs without isolated vertices, the first rounds of these
+hierarchies from \(Q_2\) all give the edge and odd-cycle relaxation.
+For \(N\) this is Lov\'asz and Schrijver~\cite[Theorem~2.3]{sag:LS}.
+The description of \(\mathrm{SA}_1\) is exactly the matrix description
+of \(N\). Every odd-cycle inequality holds for \(N_0(Q_2)\) by splitting
+on a vertex of the cycle and using disjoint edges on the remaining
+path in each branch. For the Chv\'atal--Gomory and split closures the
+equality follows from Camp\^elo and Cornu\'ejols~\cite[Theorem~1]{sag:CC}.
+Their edge slacks are integral affine functions of the vertex
+coordinates, so eliminating them preserves both closures. A
+chorded odd cycle is covered by its shorter odd cycle and a
+matching on the remaining even number of vertices.
+
+\begin{lemma}[Chv\'atal--Gomory closures near the origin]\label{sag:cg}
+Let \(R=1+2^r(s-1)\) with \(r\ge1,\ s\ge2\). Then
+\(\mathrm{CG}^r(Q_s)\subseteq Q_R\). If \(R\ge5\), the two sets
+agree inside the box \([0,1/(R-1)]^n\).
+\end{lemma}
+\begin{proof}
+Set \(k=(R+1)/2\). By induction the preceding relaxation lies in
+\(Q_k\). Averaging over the \(k\)-subsets of a clique of size between
+\(k\) and \(2k-1\) gives a bound of at most \((2k-1)/k<2\), which
+rounds to one.
+
+The preceding relaxation also contains the box \([0,1/k]^n\).
+This holds initially and will follow by induction from the reverse
+inclusion in the lemma, since the constant \(1/R\) vector belongs
+to \(Q_R\). For the exceptional first step \(k=2\), the constant
+\(1/3\) vector satisfies every odd-cycle inequality, or one can check
+the cuts directly. In fact all these relaxations are downward closed
+within the nonnegative orthant. For such a set, the support function
+at \(c\) equals that at its positive part, by setting coordinates of
+negative coefficient to zero. It suffices to impose the nonnegative
+cuts, preserving downward closure. At \(k=2\) an integral nonnegative
+normal of coefficient sum \(S\ge2\) has rounded bound at least
+\(\lfloor S/2\rfloor\ge S/3\). Unit vectors handle \(S=1\).
+
+Suppose \(k\ge3\) and \(x\in Q_{2k-1}\) has coordinates at most
+\(1/(2k-2)\). It belongs to the preceding box. Consider an integral
+nonnegative normal of coefficient sum \(S>0\). For \(S\le2k-2\)
+a unit vector gives a bound of at least one. At \(S=2k-1\), a repeated
+coefficient or a nonedge in the support gives an integral stable set
+of value at least two. Otherwise this is a clique constraint.
+For \(S\ge2k\), let \(q=\lfloor S/k\rfloor\ge2\). The preceding box
+gives a rounded bound of at least \(q\), and
+\(S\le qk+k-1\le q(2k-2)\). Thus every cut holds.
+\end{proof}
+
+\subsection{A sufficient condition for mixed sequences}
+
+Write \(\mathcal A_k(G)\) for the points of \(\mathcal D_k(G)\)
+with a witness satisfying the following additional condition.
+After specifying the indicators of any \(\ell\le k-2\) vertices in
+any way of positive probability, the conditional marginal of each
+unspecified vertex is at most
+\begin{equation}\label{sag:cond}
+                       \frac{1}{k-1-\ell}.
+\end{equation}
+All probabilities here refer to the local distributions.
+In particular \(\mathcal A_2=Q_2\). The box
+\([0,1/k]^{V(G)}\) lies in \(\mathcal A_k\). On each local set use
+only the empty set and singletons, with the prescribed singleton
+masses. If all specified values are zero the remaining probability
+before normalization is at least \(1-\ell/k\), and if a one is
+specified all other marginals vanish.
+
+\begin{lemma}\label{sag:mixed}
+Let \(K(G)\) result from any sequence in Theorem~\ref{sag:main}
+ending at index \(k\). For every graph,
+\[
+                     \mathcal A_k(G)\subseteq K(G)\subseteq Q_k(G).
+\]
+\end{lemma}
+\begin{proof}
+We first give two ways of transporting membership in these
+relaxations. A vector on an induced subgraph can be extended by
+assigning some new vertices one and the others zero, provided the
+ones form a stable set with no neighbors in the old graph.
+Also, replacing vertices by classes of independent twins and edges by
+complete bipartite graphs permits repeating the old coordinate on
+every twin. Both operations preserve membership, starting with
+\(Q_s\). Indeed, in homogeneous coordinates the corresponding linear
+map \(T\) copies rows, uses row zero for constants one and uses a
+zero row for constants zero. For \(N\), the new certificate is
+\(TYT^\top\). For \(N_0\) use the original face decompositions and
+the fixed values. For \(\mathrm{SA}_u\) substitute the old variables
+or constants in every new monomial. Each event on at most \(u\)
+variables becomes an old event or is impossible. Its mass and the
+vector of multiplied first moments belong to the cone over the old
+relaxation, by the multiplied inequalities including the boxes.
+Applying \(T\) gives the required cone membership in the new graph.
+Finally every integral split or rounded inequality pulls back along
+the substitution with integral coefficients and an integral constant.
+In the rounded case the new support maximum is at least the maximum
+over the embedded old set. This proves the assertions by induction.
+
+In particular, if \(x\in\mathcal A_{k+u}\), conditioning on at most
+\(u\) indicators gives a point of \(\mathcal A_k\) on the remaining
+induced graph after deleting the specified vertices and the neighbors
+of specified ones. Indeed one obtains each local law by adjoining
+the specified vertices before conditioning. The omitted neighbors
+have probability zero and \eqref{sag:cond} gives the new bounds.
+Thus if the lemma holds at index \(k\), each conditional vector,
+extended by its fixed coordinates, is in \(K(G)\). Taking the
+moments of the given local laws proves \(x\in\mathrm{SA}_u(K(G))\).
+For \(u=1\) this also proves membership in \(N(K(G))\) and
+\(N_0(K(G))\). The upper inclusions follow by monotonicity and
+\eqref{sag:chain}, or directly by splitting on a clique vertex.
+
+It remains to pass from \(k\) to \(2k-1\). Every split closure lies
+in the corresponding Chv\'atal--Gomory closure, since an integer
+normal split at the floor of its support maximum has an empty upper
+branch. Clique averaging as in Lemma~\ref{sag:cg} gives the required
+upper inclusion. At \(k=2\), the first-round identities and
+\eqref{sag:chain} give the lower inclusion. Isolated vertices can be
+deleted here and restored by taking convex combinations of integral
+extensions.
+
+Let \(k\ge3\) and \(x\in\mathcal A_{2k-1}(G)\).
+We prove membership in the split closure of \(K(G)\).
+The argument uses the uniform vector from the split-rank proof for
+complete graphs by Bodur, Dash and G\"unl\"uk~\cite[Theorem~3.8]{sag:BDG}.
+The main additional case will be a disjunction supported on a small
+clique, for which we use conditional distributions.
+
+Suppose a split with open band \(j<c^\top z<j+1\) excludes \(x\)
+from the convex hull of the points of \(K(G)\) outside the band.
+Take \(j\ge0\) by reversing the normal if necessary. By separation
+there is an inequality \(a^\top z\le1\) valid for all those outside
+points with \(a^\top x>1\). The normalization is possible since
+the zero vector and all unit vectors lie outside the band and
+\(x\ge0\). In particular \(a_i\le1\).
+Put \(J=\{i:a_i>0\}\). Since \(x_i\le1/(2k-2)\),
+\[
+                         \sum_{i\in J}a_i>2k-2 .
+\]
+The vector \(z=\mathbf 1_J/k\) belongs to \(K(G)\) by the box
+inclusion. Even after zeroing any subset of \(J\) whose total
+\(a\)-weight is at most \(k-2\), it still has objective above one.
+All these vectors therefore lie in the open band.
+
+Write
+\(\sum_{i\in J}c_i=jk+q\), where \(1\le q\le k-1\).
+The positive coefficients alone sum to at least \(q\), since \(j\ge0\).
+If \(q\le k-2\), removing at most \(q\) of them suffices to reach the
+lower side. Thus \(q=k-1\). Now every \(c_i\) on \(J\) is nonnegative,
+since removing a negative one would increase \(c^\top z\) by at least
+\(1/k\) to or past the next integer. If any coefficient were at
+least two, removing it and at most \(k-3\) further positive coefficients
+would suffice as well. Hence the restriction of \(c\) to \(J\)
+is the indicator of a set \(C\) of size \((j+1)k-1\).
+It must be a clique. For a nonedge \(uv\) in \(C\), the corresponding
+stable set gives \(a_u+a_v\le1\), so we could remove those two entries
+and \(k-3\) others for total weight at most \(k-2\), reaching the
+lower side.
+
+Zeroing \(x\) outside \(J\) yields a point of \(K(G)\), by restriction
+of the local laws to \(J\), truncation to level \(k\), and extension
+by zeros. Its objective is still above one. Thus \(x(C)>j\).
+For \(j\ge2\) this contradicts
+\[
+              x(C)\le\frac{(j+1)k-1}{2k-2}\le j.
+\]
+For \(j=1\) it contradicts the local law on the clique of size
+\(2k-1\). Therefore \(j=0\) and \(|C|=k-1\).
+In the induced graph on \(J\), condition on all indicators of \(C\).
+Each conditional vector belongs to \(K(G[J])\) by the conditioning
+argument above with \(u=k-1\). Extend by zeros outside \(J\).
+The resulting points have integral \(c^\top z\) and average to
+the vector obtained by zeroing \(x\) outside \(J\). This contradicts
+the separating inequality, proving the lemma.
+\end{proof}
+
+In particular the index exactly measures the clique sizes controlled
+on every graph. The constant \(1/k\) vector belongs to the relaxation
+even on \(K_{k+1}\), where it violates the next clique inequality.
+
+\subsection{A graph with a prescribed fractional optimum}
+
+Use the formula with \(h\) clauses and constants \(B,\gamma\)
+from Section~\ref{joint:gap}. Put
+\[
+ d=R-1,\qquad b=1/R,\qquad \delta=\frac{b}{d^{h+2}}.
+\]
+We first use positive integer weights. Specify the graph by listing
+cliques and individual edges. Some \(R\)-cliques are marked.
+All vertices mentioned are distinct unless explicitly shared.
+Write a sum of symbols for a clique on those vertices.
+A coefficient on a symbol counts distinct occurrence vertices.
+The symbols that need multiple occurrences are
+\[
+                 t,\ A_0,\ldots,A_h,\qquad a=A_h.
+\]
+We group their occurrences so that the number of vertices and the
+total weight remain small even for growing \(R\).
+
+\paragraph{Enforcing equality with paired rims.}
+For a group of \(q\) occurrences of one symbol, \(1\le q\le d\),
+take two disjoint rims with one common center adjacent to both rims.
+Use cyclic indices on each rim.
+\begin{enumerate}
+\item The first rim is the complement of a \((2d+1)\)-cycle.
+For each \(i\) mark the clique consisting of the center and the
+\(d\) positions \(i,i+2,\ldots,i+2(d-1)\).
+The group's occurrences are at \(0,2,\ldots,2(q-1)\).
+\item The second rim is the \((d-1)\)-st power of a
+\((3d-1)\)-cycle, with edges joining positions at cyclic distance
+at most \(d-1\). Mark the center together with each window of
+\(d\) consecutive positions. This rim has no external occurrences.
+\end{enumerate}
+For each symbol order its groups along a path. Identify position
+\(1\) on the first rim of each group with position \(-1\) on the
+first rim of the next. These shared positions are never occurrences.
+Each group has \(5d\) marked rows. Each position lies in \(d\)
+rows of its own rim. We will use these counts to give integer
+weights to the center and rim vertices.
+
+\paragraph{The recurrence.}
+For \(0\le i<h\) use one vertex \(C_i\) shared by two marked cliques
+\begin{equation}\label{sag:rec}
+            C_i+d A_i,\qquad C_i+A_{i+1}+(d-1)t .
+\end{equation}
+Use three fresh groups of sizes \(d,1,d-1\) in that order.
+Add an unmarked clique \(R a\) on \(R\) more singleton groups.
+
+\paragraph{Terminal cliques.}
+Add an unmarked clique \(T=\{y_0,\ldots,y_{d-1}\}\) and mark
+\(y_0+d t\). For each \(1\le j\le d-1\) use vertices \(e_j,w_j,f_j\)
+and mark four cliques
+\begin{equation}\label{sag:end}
+\begin{gathered}
+        e_j+d a,\qquad e_j+w_j+t+(d-2)a,\\
+        f_j+w_j+(d-1)a,\qquad f_j+y_j+(d-1)t .
+\end{gathered}
+\end{equation}
+In these \(4d-3\) marked cliques, use a fresh group for every nonzero
+block of \(a\) or \(t\) in each clique.
+
+\paragraph{The formula.}
+For each variable, mark a clique of \(R\) labels representing its two
+possible truth values as evenly as possible. For each clause, mark a
+clique of \(R\) labels representing its three positions as evenly as
+possible. Join a clause label to each variable label falsifying the
+literal it selects. For each marked label clique \(v_1,\ldots,v_R\)
+add an unmarked clique \(a_1,\ldots,a_R\) of occurrences of \(a\)
+using two private groups of sizes \(d\) and one. Join \(v_i\)
+to all \(a_j\) with \(j\ne i\). Thus each label lies in an unmarked
+clique with \(d\) occurrences of \(a\).
+
+\paragraph{Clique number.}
+There are no additional edges. The graph is connected and has bounded
+degree for fixed \(R\). Each rim has clique number \(d\).
+For the first rim this follows from the independence number of the
+cycle. For the second, fix a clique member at zero. All other members
+lie within \(d-1\) positions to the left or right. The span of the
+two extremes is at most \(2(d-1)\), leaving the other path longer
+than \(d-1\), so their span must be at most \(d-1\). Occurrences in
+the same group already form a clique on the first rim. No external
+edge increases a rim's clique number.
+
+A clique containing a center therefore has size at most \(R\).
+In the external graph on the occurrences and the other vertices
+from the displayed rows and the formula, the same bound holds.
+In \eqref{sag:rec} there are no edges between the two sets of
+occurrences at \(C_i\). The rows in \eqref{sag:end} form a path of cliques meeting
+at single vertices, attached at \(y_j\) to \(T\).
+A label clique with its attached occurrences is the complement of
+a perfect matching. A clique spanning variable and clause labels
+has size at most \(\lceil R/2\rceil+\lceil R/3\rceil\le R\).
+Finally, a clique spanning different rims can use an internal rim
+position outside the occurrences only at the unique shared position
+between two consecutive groups. Such a position sees no external
+vertices except occurrences. A clique of \(R\) occurrences spanning
+groups must be the unmarked \(R a\) or an entire clique of attached
+occurrences. Each includes position zero in the contributing groups,
+which is nonadjacent to the shared position. Thus no clique exceeds
+size \(R\), and the marked cliques attain that size.
+
+\paragraph{Integer weights.}
+Let \(p\) be the number of groups, \(m_0\) the number of marked
+cliques outside the rims and \(m_\Phi\) the number of marked label
+cliques. Give every rim row price \(2/d\). In addition, give price
+six to every external marked row and to each first-rim row beginning
+at \(0,1,2,3\) in each group. The sum of incident prices is integral
+at each vertex. Indeed the fractional prices contribute two per rim
+position, four at each shared position and ten at each center.
+The sum of all prices so far and the adjusted total are
+\[
+ U_0=10p+6(m_0+4p),\qquad
+ \omega=\left\lceil U_0/m_\Phi\right\rceil,\qquad U=U_0+\omega m_\Phi.
+\]
+To obtain the vertex weights, take the incident price sums and add
+\(\omega\) to each formula label. Finally add a unit to position zero
+of the \(A_0\) group and subtract a unit from position zero of a
+\(t\) group in the recurrence.
+All weights are positive integers. Use these two occurrences as
+representatives of their symbols. For each other symbol use position
+zero of any of its first rims. Write the same letter for a vertex
+or symbol and its coordinate.
+
+For \(x\in Q_R\) the slack of a marked clique \(C\) is \(1-x(C)\).
+Let \(D\) be the sum of slacks on rows charged six, \(D_\Phi\) the
+sum on marked label cliques and \(E\) the sum of all rim slacks
+divided by \(d\). The objective is exactly
+\[
+                      U-6D-2E-\omega D_\Phi+A_0-t.
+\]
+
+\paragraph{Bounding the objective.}
+On a first rim the marked equations with starting indices \(i\) and
+\(i+2\) compare positions \(i\) and \(i-1\), bounding their difference
+by the sum of the two slacks. The pairs \(0,2\) and \(1,3\) thus
+compare position zero with its two possible shared positions.
+A path through the groups of one symbol uses each such row at most
+once. Hence any two position-zero occurrences of that symbol differ
+by at most \(D\). For a group \(g\), let \(E_g\) be the sum of its
+first-rim slacks divided by \(d\). Comparing along consecutive indices
+on this rim uses each row at most twice. Every position on it
+therefore differs from its position zero by at most \(2dE_g\).
+
+To estimate \eqref{sag:rec} more precisely, write \(z_j\) for the
+positions on one first rim and \(\sigma_j\) for the slack of the
+marked row starting at \(j\). Then
+\(z_j-z_{j-1}=\sigma_{j+2}-\sigma_j\). Telescoping and summing over
+the \(q\) occurrences in this group gives
+\begin{equation}\label{sag:block}
+ \sum_{r=0}^{q-1}(z_{2r}-z_0)=
+          \sum_{j=3}^{2q}\sigma_j-(q-1)(\sigma_1+\sigma_2).
+\end{equation}
+In particular a block has excess over \(qz_0\) at most \(dE_g\).
+For the first and second groups in \eqref{sag:rec} we will instead
+use the lower bound from \eqref{sag:block} and the fact that a
+singleton has zero excess.
+
+Let \(g_i\) be the group of \(d-1\) copies of \(t\) at step \(i\).
+Subtracting the second marked sum from the first and passing to
+representatives gives
+\begin{equation}\label{sag:step}
+   dA_i-A_{i+1}-(d-1)t\ \le\ (3d-1)D+dE_{g_i}.
+\end{equation}
+Indeed, changing the \(2d\) position-zero values counted with their
+multiplicities costs at most \(2dD\). The slack of the second
+external row and \((d-1)(\sigma_1+\sigma_2)\) on the \(A_i\) rim
+together cost at most \((d-1)D\), since these are distinct rows
+charged six. The remaining positive excess, from \(g_i\), is at most
+\(dE_{g_i}\).
+
+The unmarked clique \(R a\) uses singleton groups, so \(a\le b+D\).
+In a marked terminal row \(C\), the absolute residual from one after
+replacing the occurrences by representatives is at most
+\[
+                   (d+1)D+2d^2\sum_{g\text{ used in }C}E_g .
+\]
+Indeed at most \(d\) occurrences change and each group has size at
+most \(d\). For \(j\ge1\), subtracting the first row from the second
+and the third from the fourth in \eqref{sag:end} and adding gives
+\(y_j-Ra+dt\) as an alternating sum of the four residuals.
+Let \(E_{\rm end}\) be the sum of \(E_g\) over these terminal
+groups, which are disjoint across all terminal rows. Summing the
+bounds, including the row for \(y_0\), and using \(x(T)\le1\) gives
+\[
+ d^2(a-t)\le a+(4d-3)(d+1)D+2d^2E_{\rm end},\qquad
+ a-t\le b/d^2+5D+2E_{\rm end}.
+\]
+Multiply \eqref{sag:step} by \(d^{-i-1}\) and sum. Since
+\((3d-1)/(d-1)\le5\), we obtain
+\[
+ A_0-t\le d^{-h}(a-t)+5(1-d^{-h})D+
+                       \sum_{i=0}^{h-1}d^{-i}E_{g_i}
+         \le \delta+5D+E.
+\]
+Here \(2d^{-h}\le1\) and no \(g_i\) is a terminal group. Hence
+\begin{equation}\label{sag:obj}
+           U-6D-2E-\omega D_\Phi+A_0-t\le U+\delta-D-E-\omega D_\Phi .
+\end{equation}
+
+To reach \(U+\delta\) requires \(D=E=0\), \(a=b\) and \(a-t=b/d^2\).
+The tight rows on each first rim force equality of all its values.
+On a second rim consecutive windows compare positions \(d\) steps
+apart, so all values agree by \(\gcd(d,3d-1)=1\). The common center
+then forces both rim values to be the same, and the shared positions
+give agreement throughout the path for each symbol. The center
+equals one minus \(d\) times that symbol.
+All the resulting coordinates are forced. In addition to the rim and
+center values specified above they are
+\begin{equation}\label{sag:point}
+\begin{aligned}
+ t&=(d-1)/d^2, & A_i&=t+d^{i-h} b/d^2,\\
+ C_i&=1-dA_i,& y_j&=1/d \quad(0\le j<d),\\
+ e_j&=b,& w_j&=2b-t,\qquad f_j=t\quad(1\le j<d).
+\end{aligned}
+\end{equation}
+The unmarked clique through each label bounds its value by \(1-db=b\).
+Its marked clique then forces equality for every label. All coordinates
+lie in \([t,1/d]\). These assignments make all marked cliques tight.
+It remains to certify feasibility in the stronger relaxations.
+
+\subsection{Consistent distributions on small vertex sets}
+
+\begin{lemma}\label{sag:moments}
+The vector \(x\) of \eqref{sag:point}, with the stated rim, center
+and label values, belongs to \(\mathcal A_R(G)\).
+\end{lemma}
+\begin{proof}
+Every vertex outside \(T\) adjacent to \(T\) has exactly one neighbor
+there and has value \(t=(d-1)/d^2\). Choose \(B_*\) uniformly in \(T\)
+and define numbers \(p_v\) as follows. On \(T\) take the indicator of
+\(B_*\). Set \(p_v=0\) on its neighbors outside \(T\), set \(p_v=1/d\)
+on neighbors of the other vertices of \(T\) outside \(T\), and keep
+\(p_v=x_v\) elsewhere. Thus \(\mathbb E p_v=x_v\) for every vertex.
+For \(|A|\le R\) propose the following probabilities that all vertices
+of \(A\) are selected,
+\[
+       m_A=\mathbf 1_{\{A\ {\rm stable}\}}\,
+                      \mathbb E\prod_{v\in A}p_v .
+\]
+On any set \(U\) with \(|U|\le R\), inclusion-exclusion prescribes
+the probability of selecting exactly \(A\subseteq U\) as
+\(\sum_{A\subseteq J\subseteq U}(-1)^{|J|-|A|}m_J\).
+These entries sum to one, vanish on nonstable sets and are consistent
+under restriction, since they invert the same inclusion probabilities.
+We check nonnegativity.
+
+For fixed \(B_*\) and \(H\subseteq V(G)\setminus T\), put
+\[
+ Z_H=\sum_{\substack{J\subseteq H\\J\ {\rm stable}}}
+                    (-1)^{|J|}\prod_{v\in J}p_v .
+\]
+Here \(p_v\le1/d\). For \(|H|\le d+1\) we have
+\begin{equation}\label{sag:union}
+                 1-\sum_{v\in H}p_v\le Z_H\le1 .
+\end{equation}
+Indeed \(Z_\varnothing=1\), and writing \(N[v]\) for a closed
+neighborhood gives
+\(Z_H=Z_{H\setminus\{v\}}-p_v Z_{H\setminus N[v]}\).
+Inductively the two smaller terms before multiplication lie in
+\([0,1]\) since they use at most \(d\) vertices. This proves the
+bounds. Moreover adding an edge \(uv\) decreases \(Z_H\) by
+\(p_up_v Z_{H\setminus(N[u]\cup N[v])}\ge0\), using the neighborhoods
+before addition.
+
+On a set \(U\) disjoint from \(T\), the entry for a stable \(A\)
+is the average of \((\prod_{v\in A}p_v)Z_{U\setminus N[A]}\),
+where \(N[A]\) is the union of its closed neighborhoods.
+This is nonnegative if \(A\ne\varnothing\) or \(|U|\le d\).
+When \(U\) meets \(T\), for fixed \(B_*\) its terminal coordinates
+are deterministic. The remaining at most \(d\) vertices use this
+same formula, since neighbors of \(B_*\) have zero weight. Thus the
+only entry still to check is \(\mathbb E Z_H\) for \(H\) disjoint
+from \(T\) with \(|H|=R=d+1\). The average here is important. We
+do not require a distribution for each separate choice of \(B_*\)
+on these sets.
+
+Call a nonterminal vertex high if \(x_v>b\) and low otherwise.
+The high vertices are
+independent and have \(p_v=x_v\). They consist of some centers,
+the vertices \(C_i\) and the vertices \(w_j\). A center has precisely
+its two rims as neighbors, all with one common coordinate.
+The neighbors of \(w_j\) or \(C_i\) form two disjoint \(d\)-cliques
+with no edges between them, from its two marked rows.
+Among the neighbors of a
+given \(C_i\) or \(w_j\), at most one, namely \(f_j\) for \(w_j\),
+has a varying \(p_v\). Any two high vertices with a common neighbor
+include a center, since the neighborhoods of the \(C_i\) and
+\(w_j\) are pairwise disjoint.
+
+We bound \(\mathbb E Z_H\) according to the number \(j\) of high
+vertices in \(H\). In the estimates below we may add edges to
+\(G[H]\) to obtain a lower bound. For any remaining nonedge with
+at least one fixed \(p_v\), its expected product is the product of
+the two coordinates.
+
+\paragraph{No high vertices.}
+Equation~\eqref{sag:union} gives \(1-Rb=0\) as a lower bound.
+
+\paragraph{One high vertex.}
+If it is nonadjacent to a vertex in \(H\), keep just that nonedge \(uv\)
+and add every other missing edge. The lower bound becomes
+\[
+ 1-x(H)+x_ux_v\ \ge\ 1-1/d-db+b/d=0 .
+\]
+The expression decreases as its coordinates increase up to their
+respective bounds \(1/d\) and \(b\).
+If the high vertex is adjacent to all the others and they are on
+its two rims or in one of its marked rows, then \(x(H)=1\) and
+\eqref{sag:union} suffices.
+
+In the remaining case the \(d\) neighbors meet both marked rows of
+a vertex \(C_i\) or \(w_j\). If \(d\ge3\), there are at least
+\(d-1\ge2\) missing edges across the two groups. Keep exactly two.
+There is no stable triple after adding the other edges. Both expected
+pair products factor as above. The lower bound \(1-x(H)\) plus these
+two products decreases in every coordinate up to its bound, since
+even a common endpoint has derivative at most \(-1+2b\). We get
+\[
+                 1-1/d-db+2b^2\ge0.
+\]
+If \(d=2\), keep the single missing edge. At \(C_i\) one neighbor
+has value \(A_i\), the other at most \(A_{i+1}\). The bound becomes
+\[
+       A_i-A_{i+1}+A_i A_{i+1}\ge -1/24+1/16>0 ,
+\]
+since \(A_{i+1}-A_i\le1/24\) and \(t=1/4\).
+For \(w_j=5/12\) the bound is \(1-5/12-2b+b^2>0\).
+
+\paragraph{Two high vertices.}
+If either misses a low vertex, keep just this nonedge and the one
+between the high vertices. Again there is no stable triple. The same
+coordinatewise estimate, using \(1/d+b\le1\) for a shared endpoint,
+gives the lower bound
+\[
+     1-2/d-(d-1)b+1/d^2+b/d=\frac{1}{d^2(d+1)} .
+\]
+Otherwise all \(d-1\) low vertices are common neighbors. One high
+vertex is a center, so the common neighbors have the same value
+\(u\) and that center has value \(1-du\). Write \(z\le1/d\) for
+the other high value. Adding all missing edges between low vertices
+gives the bound \(du(1-z)-(d-1)u=u(1-dz)\ge0\).
+
+\paragraph{At least three high vertices.}
+Keep only the missing edges between high vertices. This gives
+\[
+              \mathbb E Z_H\ \ge\ (1-1/d)^j-(R-j)b\ge0 .
+\]
+At \(j=3\) the difference is \((2d-1)/(d^3(d+1))\).
+Thereafter the first term is multiplied by \(1-1/d\) at each step
+and the second decreases by at least this proportion.
+This proves nonnegativity in every case.
+
+\paragraph{Conditional probabilities.}
+First specify only that \(q\le R-2\) vertices in a set \(A\) are
+selected, with \(m_A>0\). For an unspecified vertex \(v\), the
+conditional marginal is \(m_{A\cup\{v\}}/m_A\). This is zero if \(v\)
+is adjacent to \(A\), and at most \(1/d\) if \(v\notin T\), by the
+product formula. If \(v\in T\) and \(A\) meets \(T\), the marginal
+is zero. Otherwise the product in \(m_A\) is constant over the
+choices of \(B_*\) avoiding neighbors of \(A\) and zero elsewhere.
+At least \(d-q\) choices remain. The marginal is thus at most
+\(1/(d-q)\) for every unspecified vertex.
+Requiring another \(\ell-q\) indicators to be zero leaves conditional
+mass at least \(1-(\ell-q)/(d-q)\) by the union bound.
+Dividing by this lower bound gives \(1/(d-\ell)\) for
+\(\ell\le R-2\), precisely \eqref{sag:cond}.
+\end{proof}
+
+By Lemmas~\ref{sag:mixed} and~\ref{sag:moments}, the point is feasible
+for every relaxation in
+Theorem~\ref{sag:main}. All are contained in \(Q_R\).
+The bound \eqref{sag:obj} and its equality conditions prove uniqueness
+in vertex coordinates on the weighted graph.
+
+\subsection{Integral values and unit weights}
+
+For a satisfying assignment set all occurrence symbols to zero,
+every rim to zero and every center to one. Take all \(C_i\), take
+\(y_0\) alone in \(T\), and take \(e_j,f_j\) but no \(w_j\).
+Choose one correct label at each variable and a true position at each
+clause. These choices give a stable set meeting every marked clique.
+Its weight \(U\) is optimal by \eqref{sag:obj} and \(\delta<1\).
+
+Conversely, from any stable set read the chosen variable labels
+and complete missing variables arbitrarily. A violated clause must
+have no selected clause label or must use a variable with no selected
+label. Each missing variable can account for at most \(B\) such
+clauses. In the second case of the satisfiability gap,
+\(D_\Phi\ge\gamma h/B\). By \eqref{sag:obj} a Boolean solution has
+weight at most \(U-\omega D_\Phi\), since its weight and
+\(\omega D_\Phi\) are integral and \(\delta<1\).
+Hence its weight is at most \(U-\omega\gamma h/B\).
+
+Replace each vertex \(v\) by as many mutually nonadjacent twins as
+its weight, and each edge by all edges between the two corresponding
+classes. The result is connected of bounded degree and still has
+clique number \(R\). Its order is exactly \(n=RU=\Theta_R(h)\),
+since the two weight adjustments cancel.
+For a feasible vector of \(Q_R\) on this graph, take the maximum in
+each class. Choosing one maximizing representative per class embeds
+the original graph, so the resulting vector is feasible for its
+\(Q_R\). The original weighted objective is at least the new objective,
+with equality only when each class is constant.
+
+Conversely the weighted optimum lifts to the same value on all
+twins in each class. The transport argument in the proof of
+Lemma~\ref{sag:mixed} applies to every sequence of operations.
+For each set of at most \(R\) twins sample the
+local distribution on the represented old vertices and give twins
+of the same vertex the same indicator. These distributions are
+consistent, giving membership in \(\mathcal D_R\). We only needed
+the stronger conditional bounds on the weighted graph, since twins
+share an indicator. This proves the uniqueness assertion after removing
+weights. All distributions can be produced in polynomial time for
+fixed \(R\), by the displayed formulas with \(O_R(h)\)-bit rationals.
+
+A stable set likewise projects by recording nonempty classes and
+lifts by taking entire classes. Put \(M=n-U=dU\). The complementary
+cover optima are \(L=M-\delta\), and either \(P=M\) or
+\(P\ge M+\omega\gamma h/B\). Since \(m_\Phi\le4h\),
+\[
+              U\le2\omega m_\Phi\le8\omega h,\qquad
+              \frac{\omega\gamma h}{BM}\ge\frac{\gamma}{8Bd}.
+\]
+This completes the proof of Theorem~\ref{sag:main} with
+\(\eta=\gamma/(8B)\).
+
+\subsection{Growing numbers of rounds}
+
+The reduction is uniform in \(R\). If there are \(\ell\le3h\)
+variables then \(m_\Phi=\ell+h\), and the counts of groups and
+external marked cliques are
+\[
+\begin{aligned}
+     p&=3h+(4+\mathbf 1_{\{d>2\}})(d-1)+R+1+2m_\Phi,\\
+     m_0&=2h+4d-3+m_\Phi .
+\end{aligned}
+\]
+Each step in \eqref{sag:rec} uses three groups. Each four-row
+system in \eqref{sag:end} uses four groups, plus one if \(d>2\).
+The unmarked \(R a\) and the row for \(y_0\) use \(R+1\)
+more groups. Each label clique uses two. Thus
+\(U_0=\Theta(h+R)\) and \(U=\Theta(h+R)\), giving
+\begin{equation}\label{sag:size}
+                       n=\Theta(R(h+R))
+\end{equation}
+with absolute constants. For \(R\le 2h+1\) we have \(\omega=O(1)\).
+Each vertex lies in at most two pairs of rims and in a bounded
+number of external marked cliques. Therefore its weight is bounded
+by an absolute constant. The degree before copying is \(O_B(R)\),
+including at labels since a variable meets at most \(B\) clauses.
+After copying the maximum degree is \(\Theta_B(R)\), with the lower
+bound coming from the clique number.
+
+\begin{corollary}\label{sag:growing}
+Fix a rational \(0<\rho\le1/2\). The gap distinction of
+Theorem~\ref{sag:main} remains NP-hard for a supplied
+\(R=\Theta(n^\rho)\) with \(R-1\) a power of two,
+\(h=\Theta(n^{1-\rho})\) and maximum degree \(\Theta(n^\rho)\).
+All sequences ending at this index still have the same supplied
+unique optimum in vertex coordinates. The local distributions can
+be specified by an algorithm returning joint inclusion probabilities.
+Starting from the edge LP, the number of rounds is \(R-2\)
+for each linear lift and \(\log_2(R-1)\) for either cutting-plane
+closure. The positive defect in the first case is
+\(2^{-\Theta(n^{1-\rho}\log n)}\).
+In that case, a polynomial-time algorithm guaranteed to find a cover
+within \(1+\eta/(2(R-1))\) of optimum would imply
+\(\mathrm P=\mathrm{NP}\).
+\end{corollary}
+\begin{proof}
+Take \(R-1\) to be the least power of two at least
+\(\max\{2,h^{\rho/(1-\rho)}\}\). Fixed rational exponents permit
+exact integer comparisons. We have \(R\le2h+1\), so
+\eqref{sag:size} gives \(h=\Theta(n^{1-\rho})\) and the asserted
+size of \(R\).
+Both the graph and the vector in \eqref{sag:point} can be written
+in time polynomial in \(h+R\). The coordinates have common denominator
+\(Rd^{h+2}\) and require \(O(h\log R)\) bits each.
+For a query on at most \(R\) vertices,
+collapse repeated twin classes, test stability and evaluate \(m_A\)
+by averaging \(d\) products of at most \(R\) rationals. This gives
+a polynomial-size description and polynomial evaluation time for
+the inclusion probabilities. We make no polynomial size claim
+for an explicit list of all tables or for the lifted LP.
+The verified-cover test after Theorem~\ref{sag:main} uses the
+supplied \(R\) and works without computing any closure.
+For a guarantee in expectation the same test succeeds with
+probability \(\Omega(1/R)\) by Markov's inequality, so \(O(R)\)
+repetitions suffice.
+\end{proof}
+
+\paragraph{A size bound for the conditional certificates.}
+The square-root range is sharp for the proof using
+\(\mathcal A_R\) on the weighted graph. Suppose
+\(x\in\mathcal A_R(G)\) is an extreme point of \(Q_R(G)\)
+with some positive coordinate different from \(1/R\).
+Then
+\[
+         |\{v:x_v>0\}|\ \ge\ d+(d-1)^2,\qquad d=R-1 .
+\]
+Indeed, restrict the tight clique rows to the positive support.
+They have full column rank since the zero coordinates are fixed.
+If every restricted row had size \(R\), the constant \(1/R\)
+vector would solve the same equations. Some tight restricted clique
+\(T'\) is therefore smaller. By \eqref{sag:cond} it has size \(d\)
+and all its coordinates are \(1/d\).
+
+For a positive vertex outside \(T'\), condition on its selection
+in the local law on that vertex and \(T'\). Exactly one member
+of \(T'\) is selected, and each conditional marginal there is at
+most \(1/(d-1)\). The outside vertex can thus be adjacent to at
+most one member of \(T'\). At least \(d-1\) members of \(T'\)
+must occur in another tight restricted row, since otherwise two
+columns coincide. Each such row contains a single member of \(T'\)
+and needs at least \(d-1\) outside vertices of positive value.
+They are disjoint for distinct members, proving the bound.
+This restriction applies to the specified conditional witness.
+Other witnesses for the hierarchies could have different behavior.
+
+\paragraph{Precision and the next round.}
+For \(Q_R\) every constraint has integer right side and row norm at
+most \(\sqrt R\). Cramer's rule and Hadamard's inequality give
+\(P-L\ge R^{-n/2}\) whenever the defect is positive. Thus the
+exponential order is sharp for this relaxation. For the
+Chv\'atal--Gomory closures in Lemma~\ref{sag:cg} with \(R\ge5\),
+the estimate \(P-L\ge R^{-n/2}/(R-1)\) holds for positive defect
+whenever an optimum lies in the indicated box. Indeed the substitution
+\(z_v=1-(R-1)x_v\) converts that restricted problem into fractional
+vertex cover on the \(R\)-cliques, with \(0\le z_v\le1\).
+All smaller clique constraints are redundant there.
+These estimates concern the stated systems. In particular the
+number of variables in a lift can exceed \(n\).
+
+The construction necessarily changes with the round. One more
+Chv\'atal--Gomory closure rounds down the nonintegral stable set
+objective bound. One more application of \(N_0\) also excludes a
+unique fractional optimum, since splitting on a fractional coordinate
+would require two different optimal points. The same exclusion
+follows for \(N\), and for the next Sherali--Adams level by the
+conditioning argument in \eqref{sag:chain}.
+
+\section{The sharp determinant exponent for growing cliques}
+\label{sec:sahalf}
+
+The row norms of \(Q_R\) give the lower bound \(R^{-n/2}\) on
+a positive defect. We can approach the coefficient \(1/2\) in
+this exponent while retaining a hardness gap of order \(1/R\)
+above one. For the clique and Chv\'atal--Gomory relaxations we
+can also go beyond the square-root range of
+Corollary~\ref{sag:growing}.
+
+\begin{theorem}\label{sah:half}
+Fix rational \(0<\epsilon<1/2\) and \(0<\rho<1\).
+For some rational \(\eta_\epsilon>0\) it is NP-hard to distinguish
+\[
+        P=M\qquad\text{from}\qquad
+        P\ge(1+\eta_\epsilon/(R-1))M,\qquad M=(R-1)n/R ,
+\]
+on connected unweighted simple graphs with supplied clique number
+\(R=\Theta_\epsilon(n^\rho)\), maximum degree
+\(\Theta_\epsilon(R)\), \(R\mid n\), and \(R-1\) a power of two.
+In both cases the following relaxations have a common supplied
+unique optimum in vertex coordinates, of cover value
+\[
+             L=M-\delta,\qquad
+             0<\delta\le R^{-(1/2-\epsilon)n}.
+\]
+\begin{enumerate}
+\item For \(0<\rho\le1/2\) all the relaxations and intersections
+in Theorem~\ref{sag:main} work simultaneously, with the same
+coordinate bounds and the inclusion probability algorithm of
+Corollary~\ref{sag:growing}.
+\item For \(1/2<\rho<1\) the assertion holds simultaneously for
+\(Q_R\) and every \(\mathrm{CG}^r(Q_s)\) with \(R=1+2^r(s-1)\).
+The stable set coordinates are in
+\([(1-1/(2d))/R,\,3/(2R)]\), where \(d=R-1\).
+The vertices above \(1/d\) form a stable set.
+\end{enumerate}
+\end{theorem}
+
+In particular the first case includes \(R-2\) rounds of each
+linear lift from the edge LP. Both include \(\log_2(R-1)\)
+Chv\'atal--Gomory rounds from that LP. On the side \(P=M\),
+the verified-cover argument following Theorem~\ref{sag:main}
+again rules out a polynomial-time recovery guarantee of
+\(1+\eta_\epsilon/(2(R-1))\) unless \(\mathrm P=\mathrm{NP}\).
+
+There is a numerical reason for changing the coordinate bounds
+in the second case. Write \(b=1/R\). A nonuniform vertex of
+\(Q_R\) in \([b-b/d^2,1/d]^n\) must have a tight \(d\)-clique.
+Otherwise the uniform \(b\) vector solves the same full-rank
+equations. Its \(d\) clique entries at \(1/d\) give total excess
+\(b\) above uniform, while every other vertex offsets at most
+\(b/d^2\). Thus \(x(V)=nb+\delta\) with \(0<\delta<b/d^2\)
+already requires \(n\ge d+d^2\), even without local laws.
+
+\paragraph{A larger box for the cutting planes.}
+Suppose \(R=2k-1\), \(k\ge4\), and consider one of the pure
+Chv\'atal--Gomory sequences of the theorem with at least one step.
+Its preceding relaxation contains \([0,1/k]^n\) by
+Lemma~\ref{sag:cg} and its proof. We claim that every \(x\in Q_R\)
+with \(x_v\le3/(2d)\) and with a stable set of vertices above
+\(1/d\) survives the next closure. It lies in the preceding box.
+As in that lemma take an integral nonnegative normal of positive
+coefficient sum \(S\), with sum \(H\) on the stable set in question.
+Its value at \(x\) is at most \((S+H/2)/d\).
+For \(S\le2k-1\), either this is a clique indicator or a stable
+set gives a value at least two, which suffices since
+\(3(2k-1)/(2d)\le2\). For \(S\ge2k\) let
+\(u=\lfloor S/k\rfloor\ge2\). The box and the stable set give
+a rounded right side at least \(\max(u,H)\). Now
+\[
+           S+u/2\le (u+1)k-1+u/2\le u(2k-2)=ud
+\]
+by \((u-1)k\ge5u/2-1\). This proves the claim for \(H\le u\),
+and increasing \(H\) beyond \(u\) increases the right side faster.
+In particular, if a pure closure has an optimum as in this claim,
+restrict \(Q_R\) to the indicated box with that stable set fixed
+as the only vertices allowed above \(1/d\). The restricted
+problem has the same optimum. Its right sides have common
+denominator \(2d\), so a positive defect is at least
+\(R^{-n/2}/(2d)\). This gives the same leading coefficient for
+these cutting planes under the stated coordinate condition.
+
+\subsection{The construction}
+
+We use the bounded-occurrence gap and notation of
+Section~\ref{sec:sagraph}, with \(h\) clauses and \(m_\Phi\le4h\)
+variable and clause rows. Choose a sufficiently large fixed power
+of two \(q=2^{a_0}\ge128\) with \(a_0\equiv1\pmod6\).
+Take \(m=q^s\) with \(s\equiv3\pmod6\), \(s\ge3\), and put
+\[
+ d=m,\qquad R=m+1,\qquad b=1/R,\qquad
+ p=m-1,\qquad \ell=4h,\qquad N=pq,\qquad A=m^{\ell/2}.
+\]
+We have \(9\mid R\) since \(m\) is a power of two with exponent
+congruent to three modulo six. We use one of two terminal
+constructions, called the first and second cases in the order
+of the theorem. Define
+\begin{equation}\label{sah:defect}
+ \xi=\begin{cases}
+          b/d^2 &\text{in the first case},\\
+          b/(2d)&\text{in the second case},
+       \end{cases}
+ \qquad t_*=b-\xi,\qquad
+ F=\frac{A(A^p-1)(A^q-1)}{A^N-1},\qquad \delta=\xi F .
+\end{equation}
+
+The idea is to replace \eqref{sag:rec} by an array of \(pq\)
+coordinates per layer. A linear transform on the centered arrays
+squares to \(mI\). After \(\ell\) layers a cyclic shift therefore
+places \(pq\) factors of \(A\) in series. Nearly all vertices
+of the final graph carry one of these array entries.
+
+\paragraph{Common components.}
+Keep the formula and its private anchors. Use the unmarked cap
+\(Ra\) with two occurrence groups of sizes \(d,1\).
+Use the paired rims of Section~\ref{sec:sagraph}, with secondary
+lengths specified below. The only symbols needing groups are
+\(a,t\). Insert a paired group with no external occurrences
+between every two consecutive groups of the same symbol before
+identifying positions \(1,-1\) along its path. This keeps groups
+with external occurrences from sharing any internal positions.
+
+Keep the unmarked terminal clique \(T=\{y_0,\ldots,y_{d-1}\}\).
+Write \(f_j^-\) for the vertex \(f_j\) in \eqref{sag:end}.
+In both cases we use triples of marked cliques
+\begin{equation}\label{sah:triples}
+         e_j+da,\qquad e_j+w_j+t+(d-2)a,\qquad
+         f_j^-+w_j+(d-1)a .
+\end{equation}
+For \(j=1,2\) also use three fresh vertices \(e'_j,v_j,f_j^+\)
+and mark
+\begin{equation}\label{sah:plus}
+         e'_j+da,\qquad e'_j+v_j+w_j+(d-2)a,\qquad
+         f_j^++v_j+(d-1)a .
+\end{equation}
+Use a private group for each block of \(a,t\) in these rows.
+
+\paragraph{First terminal construction.}
+Use the entire terminal construction of Section~\ref{sec:sagraph}.
+Thus \eqref{sah:triples} is used for \(1\le j<d\), and the
+remaining marked rows are \(y_0+dt\) and
+\(f_j^-+y_j+(d-1)t\) for \(1\le j<d\).
+
+\paragraph{Second terminal construction.}
+Put \(r=R/9\), \(k=3r\). Use \eqref{sah:triples} only for
+\(1\le j\le6\). For each cyclic start \(i\) modulo \(d\),
+mark a row with terminals \(y_i,\ldots,y_{i+k-1}\) and one
+choice from each of \(2k=6r\) positions. At each position
+partition the starts into nine consecutive intervals of lengths
+\(r,\ldots,r,r-1\). Use each offset \(j=0,\ldots,r-1\) six times,
+with interval starts \(j+ur\bmod d\), \(0\le u\le8\).
+Each position has nine vertices, one per interval. Its choice in
+row \(i\) is the vertex of the interval containing \(i\).
+Join it to exactly the union of the terminal windows for those
+starts, and join every two choices from different positions.
+Choices at the same position are nonadjacent.
+
+Distinguish one position of offset zero. Its first three intervals
+give precisely the starts whose windows contain \(y_{k-1}\).
+Use ordinary \(t\) occurrences on those three intervals and
+\(f_1^-,\ldots,f_6^-\) on the remaining six in order.
+At every other position use ordinary \(t\) occurrences on all
+nine intervals. For each interval index, use one group for all
+ordinary choices of that index. There are at most \(6r\)
+occurrences in it, already forming a clique.
+
+We check all cliques within these terminals and choices. The
+terminals compatible with a choice on interval \(I\) form an arc
+of size \(k+|I|-1\le4r-1<d/2\). In a clique meeting both sides,
+the intersection of those arcs is an arc, by lifting them to
+intervals within half a circle on either side of a common point.
+If its size is \(k+j\) with \(j\ge0\), the selected intervals
+must all contain the corresponding \(j+1\) consecutive starts.
+Indeed one obtains \(I\) from its terminal arc by trimming the
+last \(k-1\) points. Each boundary between successive starts
+is a cut at six or more positions. Since \(j\le r-1\), none of
+the \(j\) intervening boundaries can occur at the same position
+as another. Thus at least \(6j\) positions are absent.
+The clique has size at most \(k+j+2k-6j\), below \(R\) if
+\(j>0\). At \(j=0\), reaching \(R\) requires the full common
+window and all positions, giving its marked row. All other cases
+have size below \(R\) by counting.
+
+\paragraph{Transfer cliques.}
+Let \(V_0=\mathbb F_q^s\setminus\{0\}\). Index its \(p\)
+elements in an arbitrary cyclic order by \(\mathbb Z/p\), and
+index the colors in \(\mathbb F_q\) by \(\mathbb Z/q\). Use
+field arithmetic in the dot products and color translations
+below. The distinguished pair \(z_0\) is the first position and
+first color in the cyclic orders. The permutation \(\pi\) advancing
+both orders by one has a single orbit \(z_j=\pi^j(z_0)\)
+of length \(N\), since \(p,q\) are coprime.
+
+Use \(\ell\) layers numbered \(u=0,\ldots,\ell-1\) cyclically.
+Each has \(pq\) signal vertices \(X_{u,i,c}\) for \(i\in V_0\),
+\(c\in\mathbb F_q\). Give it two further vertices \(Z_{u,1},Z_{u,2}\),
+a private group \(B_u\) of \(d\) occurrences of \(a\), and a second
+group of \(q\) occurrences \(a_{u,c}\) of \(a\).
+Fix a surjection \(\phi:V_0\to\{1,2\}\). Let \(\pi_u\) be the
+identity except \(\pi_{\ell-1}=\pi\). Mark the cliques
+\begin{align}
+             & Z_{u,j}+B_u
+                       &&(j=1,2),\label{sah:anchors}\\
+             & Z_{u,\phi(i)}
+                  +\sum_{j\in V_0}X_{u,j,c+i\cdot j}
+                  +X_{u+1,\pi_u(i,c)}
+                       &&(i\in V_0,\ c\in\mathbb F_q),\label{sah:trans}\\
+             & Z_{u,1}+a_{u,c}+\sum_{j\in V_0} X_{u,j,c}
+                       &&(c\in\mathbb F_q).\label{sah:zero}
+\end{align}
+The last \(q\) equations supply the omitted zero position.
+In the last layer alone, in the rows of \eqref{sah:trans} at
+\begin{equation}\label{sah:rect}
+        z_{N-2},\qquad z_{N-2-p},\qquad
+        z_{N-2-q},\qquad z_{N-2-p-q},
+\end{equation}
+replace the indicated \(Z\) by \(f_1^+,f_1^-,f_2^-,f_2^+\),
+respectively. These four cells form a rectangle since \(p\)
+does not change the position and \(q\) does not change the color.
+Let \(H\) have respective signs \(-,+,+,-\) there and zeros
+elsewhere. Its row and column sums vanish. Neither of the two
+positions, numbered \(p-2,p-2-q\) from zero, is the predecessor
+of the first position.
+
+\paragraph{Remaining clique checks.}
+There are no other edges. The usual rim bounds apply since a
+secondary rim will have length at least \(3d-1\). Consecutive
+groups have no edges between their distinct positions. Thus any
+clique using an internal rim position or a center is covered by
+a single group. In the external graph, the formula cliques and
+their anchors have the old bounds. The new rows in
+\eqref{sah:plus} form a path attached at \(w_j\). Each substituted
+\(f\) sees just one row of signal neighbors, with no edges
+from those signals to its other neighbors. A clique meeting
+\(B_u\) can use at most one \(Z\). Different \(a_{u,c}\) have
+disjoint signal neighborhoods, and a clique containing one
+together with a signal lies inside \eqref{sah:zero}.
+
+In one layer the colors of any position are mutually nonadjacent.
+Edges between layers occur only in one direction of a transition
+between consecutive layers, with no triangle of layers.
+Consider a clique of inputs and targets of one transition.
+If at least two of each occur, two distinct target rows agree
+on at most \(m/q\) input choices, by uniformity of a nonzero
+linear functional on the full vector space. Conversely two
+inputs fix a relative color difference attainable at at most
+\(m/q\) target positions and with at most one target color
+at each. Thus in this case there are at most \(2m/q<m\)
+signals. Otherwise there are at most \(p+1=m\).
+To reach \(R\) through \eqref{sah:trans}, the case of one input
+and \(p\) targets is impossible. Each \(Z\) misses an entire
+target position, and a substituted \(f\) sees just one target.
+With \(p\) inputs and one target the target forces its entire
+row. This proves clique number \(R\). Every \(R\)-clique
+through a signal or a \(w_j,f_j^+\) is marked.
+
+\subsection{Integer weights}
+
+We give prices to marked rows. We call a row heavy when it
+receives the charge 201 below. This charge will control the
+error in the auxiliary equations. Let \(\lambda=1/R\).
+
+\begin{enumerate}
+\item Give each row of \eqref{sah:trans} and \eqref{sah:zero}
+price \(\lambda\). Each signal appears in \(p\) ordinary input
+rows, one omitted-position row and one target row. Its incident
+price is exactly one.
+\item Charge 201 on the four primary starts \(0,1,2,3\) in
+every group, the formula marks, \eqref{sah:triples},
+\eqref{sah:plus} and \eqref{sah:anchors}. In the first case also
+charge 201 on all remaining terminal marks. In the second case
+price the \(d\) terminal windows at \(\beta=1/r=9/R\) each.
+Change the three charges in \eqref{sah:triples} at \(j=6\)
+by \(+\beta,-\beta,+\beta\), respectively. This balances the
+short interval at \(f_6^-\) and cancels at \(e_6,w_6\).
+Each terminal has window incidence \(k\beta=3\).
+\item If \(Z_{u,j}\) occurs \(n_{u,j}\) times in
+\eqref{sah:trans} and \eqref{sah:zero}, add
+\(\lceil\lambda n_{u,j}\rceil-\lambda n_{u,j}\) to its row in
+\eqref{sah:anchors}. Write \(b_u=4\) for the last layer and
+zero otherwise. Then \(\sum_j n_{u,j}=mq-b_u\).
+For \(j=1,2\), subtract \(\lambda\) from the third row of
+\eqref{sah:triples} and change the prices of
+\eqref{sah:plus} by \(-\lambda,+\lambda,-\lambda\).
+This balances the new \(f_j^\pm\) incidences and cancels
+at \(w_j,e'_j,v_j\).
+\end{enumerate}
+
+All sums of incident charges so far are integral except possibly
+at occurrences of \(a,t\). Record the residual charges there
+modulo integers. On each position of \(B_u\) use
+\((q+b_u)/R\), and on each \(a_{u,c}\) use \(\lambda\).
+Record also the signed changes \(\pm\lambda\) on occurrences
+in \eqref{sah:triples} and \eqref{sah:plus}. These changes
+total \(-2d\lambda\) per \(j=1,2\), so the sum on \(a\)
+from these rules is
+\[
+            \sum_u\frac{d(q+b_u)+q}{R}-4d\lambda=\ell q .
+\]
+In the second case also record the changes \(\pm\beta\) in the
+three rows at \(j=6\), and \(-\beta\) for the \(6r-1\) ordinary
+short choices, of incidence \(1-\beta\). This adds
+\(\beta[d-(d-2)+(d-1)]=9\) on \(a\), and \(-6r\beta=-6\)
+on \(t\). Hence the total is integral on each symbol path.
+
+Let \(r_i\) be the residual sum on the occurrences of the \(i\)-th
+group of a path. Set
+\[
+         z'_i=\Big\lceil\sum_{j\le i}r_j\Big\rceil-\sum_{j\le i}r_j .
+\]
+These numbers lie in \([0,1)\) and vanish at both ends, with
+the initial value taken before the first group. In group \(i\)
+put \(-z'_{i-1}\) and \(z'_i\) at primary positions \(-1\)
+and 1 respectively. The two contributions cancel at shared
+positions. Write \(s_j\) for all the resulting residuals in one
+group, zero at other positions. The sum \(s'=\sum_j s_j\) is
+an integer.
+
+Set \(Q=q\) on a group \(B_u\) and \(Q=0\) otherwise.
+In addition to any heavy charges give the primary row
+beginning at \(j+2\) the price
+\[
+                      (201-Q)/d+s_j+s_{j+1}.
+\]
+Use secondary length \(4d+Q-201\) and secondary row prices \(1/d\).
+The length is at least \(3d-1\) and odd, hence coprime to the
+power of two \(d\). Therefore the secondary clique bound and
+the cyclic equality argument of Section~\ref{sec:sagraph}
+hold. At primary position \(j\), the new incident charge is
+\(201-Q+s'-s_j\), since the rows containing that position begin
+at \(j,j-2,\ldots,j-2d+2\), and their pairs cover precisely
+the positions other than \(j\). At secondary positions the
+charge is one. At the center it is
+\[
+     (2d+1)(201-Q)/d+(4d+Q-201)/d+2s'=406+2(s'-Q).
+\]
+This proves integrality, with the center price bounded by an
+absolute constant since \(|s'-Q|\le9\).
+Indeed on \(B_u\) the raw residual sum is \(d(q+b_u)/R\),
+which differs from \(q\) by at most four. On every other
+group the raw sum has absolute value below nine. The two
+shared adjustments change this sum by less than one and give
+an integer.
+
+The final prices are positive. Every primary row retains at least
+\(100/d\) in addition to 100 on any heavy row. Indeed a negative
+shared adjustment occurs only on heavy starts 0 and 1. Ordinary
+negative residuals have magnitude at most \(9/R\) and occur at
+nonconsecutive positions. On \(B_u\), every consecutive pair
+except \(2d-1,2d\) contains an external occurrence. That exception
+affects heavy start zero. Every nonheavy price there is at least
+\((201-q)/d+q/(d+1)\ge200/d\).
+
+Take the sums of incident prices as vertex weights, adding one
+unit to each formula label. Write \(U\) for the total row price
+plus \(m_\Phi\). Add a bonus of one to \(X_{0,z_0}\) and subtract
+one from an ordinary position-zero representative of \(a\) on
+the cap. The weights are positive integers and sum to \(RU\).
+
+\subsection{Controlling the objective}
+
+Use vertex names for coordinates of a vector in \(Q_R\).
+Write \(D\) for the sum of heavy slacks and \(E\) for the sum
+of primary rim slacks divided by \(d\). Write \(E'\) for the
+sum of secondary slacks divided by \(d\) and \(D_\Phi\) for the
+sum of formula slacks. Let \(S\) be the total of the slacks
+\(\sigma_{u,i,c}\) in \eqref{sah:trans} and \(\sigma_{u,*,c}\)
+in \eqref{sah:zero}. In the second case write \(W\) for the
+total window slack. Terms in \(W\) throughout are omitted
+in the first case. The objective is at most
+\begin{equation}\label{sah:obj}
+   U-100(D+E)-E'-\lambda S-\beta W-D_\Phi+X_{0,z_0}-a .
+\end{equation}
+
+\paragraph{Auxiliary estimates.}
+Use the indicated origin for \(a\) and any position-zero
+representative for \(t\). By \eqref{sag:block}, the sum of
+\(v\) occurrences in a group differs from \(v\) copies of its
+symbol by at most \((2v-1)D+dE_g\), with \(E_g\) the primary
+slack sum of that group divided by \(d\). An individual
+occurrence differs by at most \(D+2dE\). In particular
+\[
+             a\le b+2D+E,\qquad
+             |\bar b_u-a|\le2D+E,\qquad
+             \bar b_u=x(B_u)/d .
+\]
+The residual in each row of \eqref{sah:triples} or
+\eqref{sah:plus} after replacing the occurrences by their symbols
+is at most \(3d(D+E)\). Thus, writing \(J=D+E\), we have
+\begin{align*}
+ |w_j-(2a-t)|&\le6dJ,\\
+ |f_j^--(1-Ra+t)|&\le9dJ,\\
+ |f_j^+-(1-Ra+2a-t)|&\le15dJ .
+\end{align*}
+
+Put \(g=a-t\). In the first case the terminal calculation before
+\eqref{sag:obj} gives
+\[
+        g\le a/d^2+(4d-3)(d+1)D/d^2+2E\le\xi+6D+3E .
+\]
+In the second case sum the \(d\) marked window rows.
+Each terminal occurs \(k\) times, and exactly \(d-k\) rows use
+an \(f_j^-\). The expression
+\[
+                   kx(T)+2kd\,t+(d-k)(1-Ra)
+\]
+differs from \(d-W\) by at most \(d[2k(D+2dE)+9dJ]\).
+Using \(x(T)\le1\) and \(2kd-(d-k)R=k\) gives
+\[
+                   g\le a/(2d)+15J+2dE+W/(2kd).
+\]
+Consequently in either case, since \(0<F\le1/A\le1/d^2\),
+\begin{equation}\label{sah:feed}
+                    gF\le\delta+6J+\beta W/2 .
+\end{equation}
+At zero slacks in the two estimates for \(g\), respectively,
+we retain \(g\le a/d^2\) and \(g\le a/(2d)\).
+
+\paragraph{Array estimates.}
+Define a linear transformation \(\mathcal T\) on the \(p\)-by-\(q\)
+arrays by
+\[
+                 (\mathcal T X)_{i,c}
+                     =\sum_{j\in V_0}X_{j,c+i\cdot j}.
+\]
+Let \(\Pi\) subtract the row and column averages and add the
+grand average. Thus \(\Pi X\) has zero row and column sums.
+This subspace is invariant under \(\mathcal T\).
+The color sums vanish by translation. A nonzero linear functional
+on the full vector space takes each field value \(m/q\) times,
+and omitting the zero vector removes one occurrence of zero.
+This gives vanishing position sums too. The transformation is
+symmetric in characteristic two, so it commutes with \(\Pi\).
+For every doubly centered array \(X\),
+\[
+                             \mathcal T^2X=m X .
+\]
+Indeed the contribution to entry \((i,c)\) from position \(i\)
+is \(p X_{i,c}\). Each other position \(j\) contributes
+\(-X_{j,c}\) by color centering and omission of the zero vector.
+These contributions sum to another \(X_{i,c}\).
+Centering an incidence row of \(\mathcal T\) gives
+\[
+  (\mathcal T\Pi)_{i,c;j,t}
+     =\mathbf 1_{\{t=c+i\cdot j\}}
+                   -\frac{m/q-\mathbf 1_{\{c=t\}}}{p}.
+\]
+Its entries are bounded in magnitude by \(1-1/(q+1)\) since
+\((m/q-1)/(m-1)\ge1/(q+1)\). Entries of \(\Pi\) itself are
+bounded in magnitude by \(1-1/q\).
+
+Write \(\alpha_{u,j}\) for the slacks in \eqref{sah:anchors}.
+Then \(Z_{u,j}=1-d\bar b_u-\alpha_{u,j}\), within \(3dJ\) of
+\(1-da\). In the last layer define \(G_{i,c}\) to be the
+omitted \(Z\) minus its replacement in \eqref{sah:rect}, zero
+elsewhere. The auxiliary bounds show that
+\[
+         G=gH+e,\qquad |\operatorname{supp}e|\le4,\qquad
+                            \|e\|_\infty\le20dJ .
+\]
+The transfer equations become
+\begin{equation}\label{sah:step}
+ X_{u+1,\pi_u(i,c)}=-(\mathcal T X_u)_{i,c}
+     +d\bar b_u+\alpha_{u,\phi(i)}-\sigma_{u,i,c}
+     +\mathbf 1_{\{u=\ell-1\}}G_{i,c}.
+\end{equation}
+
+Write \(z_0=(i_0,c_0)\). From \eqref{sah:zero} the corresponding
+column average in layer zero satisfies
+\[
+ \frac1p\sum_j X_{0,j,c_0}-a
+       =\frac{d(\bar b_0-a)+\alpha_{0,1}-\sigma_{0,*,c_0}
+                        -(a_{0,c_0}-a)}{p}
+       \le4J .
+\]
+For the row average subtract the grand average. In
+\eqref{sah:step} for the last layer, the color average of
+\(\mathcal T X_{\ell-1}\) is independent of position. The
+predecessor of \(i_0\) is untouched by \eqref{sah:rect}.
+Since \(H\) has zero row sums,
+\[
+ \frac1q\sum_c X_{0,i_0,c}-\frac1{pq}\sum_{j,c}X_{0,j,c}
+       \le D+\frac{S_{\rm last}}{pq}+\frac{80dJ}{pq}
+       \le 7J+\frac{S_{\rm last}}{pq},
+\]
+where \(S_{\rm last}\) counts the final \eqref{sah:trans}
+slacks only.
+
+For the centered part put \(U_u=\Pi X_u\) and
+\((\mathcal P X)_{i,c}=X_{\pi(i,c)}\).
+The final permutation preserves double centering. The
+\(\alpha\) term in \eqref{sah:step} is constant across colors.
+Thus composing the \(\ell\) centered equations gives
+\begin{equation}\label{sah:cycle}
+ (\mathcal P-AI)U_0
+    =gH+\Pi e-\sum_{u=0}^{\ell-1}
+                        (-\mathcal T)^{\ell-1-u}\Pi\sigma_u ,
+\end{equation}
+where \(\sigma_u\) is the array of \eqref{sah:trans} slacks.
+The maximum absolute row sum and column sum of
+\((\mathcal P-AI)^{-1}\) are at most \(1/(A-1)\) by its
+geometric series. The contribution of \(gH\) to entry \(z_0\)
+of \(U_0\) is exactly
+\[
+          -\frac{g}{A^N-1}
+                \sum_{j=0}^{N-1}A^{N-1-j}H_{z_j}=gF .
+\]
+The contribution of \(\Pi e\) is at most
+\(80dJ/(A-1)\le J\).
+
+Each transfer slack affects this centered entry by at most
+\[
+           \frac{A}{m(A-1)}
+                 \left(1-\frac1{q+1}\right)<\lambda.
+\]
+Indeed each matrix multiplying \(\sigma_u\) on the right
+of \eqref{sah:cycle} is up to sign a power of \(m\) no greater
+than \(A/m\) times \(\Pi\) or \(\mathcal T\Pi\).
+Strictness follows from \(A(m-q)>m(q+1)\).
+For the last layer, \eqref{sah:cycle} gives the better bound
+\(1/(A-1)\), so even with the row average its coefficient is
+at most \(1/(A-1)+1/(pq)<\lambda\).
+
+Adding the column average minus \(a\), the row average minus
+the grand average, and the centered entry now gives, for some
+\(0<c<\lambda\),
+\[
+             X_{0,z_0}-a\le gF+12J+c S .
+\]
+By \eqref{sah:feed} and \eqref{sah:obj}, the objective is at most
+\begin{equation}\label{sah:bound}
+       U+\delta-82J-E'-(\lambda-c)S-\beta W/2-D_\Phi.
+\end{equation}
+
+\subsection{The common optimum}
+
+To attain \(U+\delta\), every marked row must be tight.
+As in Section~\ref{sec:sagraph}, the two rims and the path of
+shared positions force all occurrences of each symbol equal,
+with the center one minus \(d\) times the rim value.
+Equation~\eqref{sah:cycle} and the average estimates require
+\(g=\xi\). Since \(a\le b\), the exact terminal bounds then
+give \(a=b,\ t=t_*\). Hence
+\[
+      e_j=e'_j=b,\qquad v_j=f_j^-=t_*,
+                   \qquad w_j=f_j^+=b+\xi
+\]
+where the indicated vertices exist. In the first case \(y_j=1/d\)
+as before. In the second case every terminal window has the
+same sum on its \(2k\) choices. Shifting the window by one
+therefore gives \(y_i=y_{i+k}\). Since \(\gcd(k,d)=1\) and
+\(x(T)=1\), again \(y_i=1/d\). The formula anchors and tight
+label cliques force all labels to \(b\).
+
+All \(Z_{u,j}\) and \(a_{u,c}\) equal \(b\).
+Equation~\eqref{sah:zero} fixes every column average at \(b\).
+Averaging \eqref{sah:step} across each row gives \(db-pb=b\),
+including at the substitutions since \(H\) has zero row sums.
+Thus \(X_u=b\mathbf 1+U_u\), with \(U_0\) uniquely given by
+\eqref{sah:cycle} and \(U_u=(-\mathcal T)^u U_0\) for \(u<\ell\).
+Conversely these formulas satisfy all marked rows. Since \(H\)
+has only four nonzero entries, the sum of absolute entries of
+\(U_0\) is at most \(4\xi/(A-1)\). Each entry of each \(U_u\)
+has magnitude at most
+\[
+                         \frac{4A\xi}{m(A-1)}\le\xi/2,
+\]
+using \(\mathcal T^2=mI\) on centered arrays.
+
+The only possible entries above \(1/d\) are centers of \(t\)
+groups, which form a stable set. These centers have value \(1/d\)
+in the first case and \(3/(2R)\) in the second. Every clique
+through a center satisfies its inequality by the common value
+of its neighbors. Every other clique of size at most \(d\)
+satisfies its inequality by the box bound. Full cliques through
+signals, terminals or \(w_j,f_j^+\) were checked above, and
+every remaining full clique has entries at most \(b\).
+Thus this is the unique optimum in \(Q_R\), attaining \(U+\delta\).
+For the second case the larger-box argument already gives all
+the required memberships.
+
+\paragraph{Local laws in the first case.}
+Use the same inclusion probabilities as Lemma~\ref{sag:moments}.
+Every outside neighbor of \(T\) still sees exactly one terminal
+and has value \(t_*=(d-1)/d^2\). Thus one may choose a uniform
+terminal \(B_*\), take its indicator on \(T\), and give each
+outside neighbor of \(T\) parameter zero or \(1/d\) according
+as it sees \(B_*\) or not. Keep \(p_v=x_v\) elsewhere and use
+the expected product of these parameters on stable sets and
+zero on other sets. The inversion argument,
+\eqref{sag:union} and the proof of the conditional cap
+\eqref{sag:cond} use only this form of the parameters.
+It remains to check the averaged empty probability on a set
+of \(R\) nonterminal vertices. Adding edges gives a lower
+bound by the same deletion argument.
+
+If the set contains a center \(c\), complete the other \(d\)
+vertices to a clique. Each of the \(j\) neighbors of \(c\)
+has the same value \(z\), and \(p_c=1-dz\) is constant.
+Write \(I\) for its \(d-j\) nonneighbors among the other
+vertices. The lower bound is
+\[
+        1-p_c-jz-(1-p_c)\sum_{v\in I}x_v
+            =z\left(d-j-d\sum_{v\in I}x_v\right)\ge0 .
+\]
+Otherwise the entries are at most \(b+\xi\), and the only
+ones exceeding \(b+\xi/2\) are among the pairwise nonadjacent
+vertices \(w_j,f_j^+\). Every pair of distinct vertices here
+has \(\mathbb E(p_u p_v)\ge(d-2)/d^3\). When both parameters
+vary, at least \(d-2\) terminal choices avoid their neighbors.
+Otherwise the product of their means is at least \(t_*^2\).
+For a clique its inequality suffices. With at least two missing
+edges, keep exactly two and add the others. There is no stable
+triple. The two pair products have sum in expectation at least
+\(2(d-2)/d^3\ge R\xi\), covering the maximum excess over one.
+With just one missing edge, at most two vertices exceed
+\(b+\xi/2\). The excess is at most
+\((d+3)\xi/2\le(d-2)/d^3\), covered by that pair.
+This proves membership in \(\mathcal A_R\), so
+Lemma~\ref{sag:mixed} gives all the asserted memberships
+in the first case.
+
+\subsection{Integral solutions and size}
+
+For a satisfying assignment select all centers, no rim vertices,
+every \(e_j,e'_j,f_j^-,f_j^+\) where present, all \(Z_{u,j}\)
+and no signals. Choose one correct label per variable and one
+true position per clause. In the first case take \(y_0\).
+In the second take \(y_{k-1}\). Its windows use the first
+three intervals of the distinguished position, so it sees none
+of the selected \(f_j^-\). Every window is hit once by the
+terminal or one of those six choices. Thus in either case this
+stable set meets every marked row once, including the substitutions,
+and the signed adjustment is zero. Its weight is \(U\), optimal
+by \eqref{sah:bound} and integrality. The number \(U\) is
+integral even in the other case, as arbitrary choices of one
+label per row give the same count if one ignores the conflicts.
+In that case \(D_\Phi\ge\gamma h/B\) by the original formula
+argument. Since \(\delta<1\), the integer weight of any stable
+set is at most \(U-\gamma h/B\).
+
+Apply the independent-twin replacement from
+Theorem~\ref{sag:main}. Taking a maximum in each class proves
+uniqueness for \(Q_R\), and repeating the old coordinates
+preserves membership for all the indicated sequences by the
+integral substitution argument. Copying indicators gives the
+local laws in the first case. As before, the conditional
+certificate is used only before copying. The paths, terminal
+rows and formula anchors connect the graph.
+
+The total rim price per group is bounded by an absolute constant
+by the center calculation. The price at each position is also
+bounded, using \(s'-Q=O(1)\). Each layer adds two groups before
+the extra groups on the paths, a bounded number of heavy rows,
+and \(mq\) transfer rows of price \(1/(m+1)\). Outside the
+layers there are \(O(h+d)\) groups and heavy rows in the first
+case and \(O(h)\) in the second. The window prices in the
+second case total \(9d/R\).
+
+Choose \(m\) as the largest allowed \(q^s\) at most
+\(h^{\rho/(1-\rho)}\), padding small formulas by disjoint copies
+if needed. Consecutive choices have ratio \(q^6\). For
+\(\rho\le1/2\) we have \(d=m\le h\). Thus in either case
+\[
+       U=\frac{\ell m q}{m+1}+O(h),\qquad
+       n=RU=\ell m q\big(1+O(1/q)\big)
+\]
+with absolute implied constants. In particular \(U=O(qh)\).
+The integral bounds at \(M=dU\) now give the claimed gap
+with \(\eta_\epsilon=\Omega(1/q)\).
+The \(Z_{u,j}\) have weights \(O(q)\) and all other weights
+are bounded by absolute constants. Each signal sees vertices
+in at most three signal layers and a bounded number of
+auxiliaries. A \(Z\) sees \(O(mq)\) signals and \(O(m)\)
+other vertices of bounded weight. All remaining vertices have
+degree \(O_B(mq)\) after copying by the group sizes, bounded
+occurrences of variables and the size of each terminal
+neighborhood. Thus the maximum degree is \(\Theta_\epsilon(R)\).
+
+Finally \eqref{sah:defect} gives
+\[
+ \log(1/\delta)\ge (N-p-q-1)\log A-1,\qquad
+ \log A=(\ell/2)\log m .
+\]
+Since \(N=(m-1)q\) and \(m\ge q^3\), we obtain
+\(\log(1/\delta)/(n\log R)\ge1/2-O(1/q)\).
+Fixing \(q\) sufficiently large in terms of \(\epsilon\)
+proves the desired coefficient. The prescribed choices also
+give \(R=\Theta_\epsilon(n^\rho)\). All coordinates have
+common denominator dividing \(2Rd^2(A^N-1)\), of polynomial
+bit length, by the cyclic inverse in \eqref{sah:cycle}.
+The graph and supplied optimum are constructible in polynomial
+time for the fixed parameters. In the first case the inclusion
+probability algorithm again needs only \(d\) products of at
+most \(R\) factors per query after collapsing twins and
+testing stability. This proves Theorem~\ref{sah:half}.
+
+\section{Recovery from an optimal semidefinite lift}
+\label{psd:models}
+
+We now require a positive semidefinite moment matrix.
+The first such constraint already removes the fractional
+solutions above. We give a new reduction in which every
+optimal lift has the same first moments, and the data supplied
+with the graph include optimal primal and dual solutions.
+
+\begin{theorem}[Semidefinite hierarchies]\label{psd:main}
+Fix either of the following relaxations, with the conventions below.
+\begin{enumerate}
+\item The graph Lasserre relaxation of order \(t\ge2\). Put \(b=2t\).
+\item \(s\ge1\) rounds of Lov\'asz--Schrijver \(N_+\) starting from
+the box and edge inequalities. Put \(b=s+1\).
+\end{enumerate}
+For the chosen relaxation there is a rational \(\epsilon>0\) for
+which the following distinction is NP-hard. The input is a connected
+unweighted simple graph of bounded maximum degree with \(n\) vertices
+and two positive integers \(M,h=\Theta(n)\). In both cases the
+relaxation has a unique optimal vector in the vertex coordinates,
+and its value is
+\[
+                       L=M-2^{-bh}.
+\]
+The two cases are \(P=M\) and \(P\ge(1+\epsilon)M\).
+An exact rational optimal lifted solution and an exact rational dual
+certificate can be supplied for the explicit formulations below.
+For each fixed \(h\), the graphs produced by the reduction even have
+the same entire optimal lifted primal face in common coordinates.
+\end{theorem}
+
+The graph family, the degree bound, and \(\epsilon\) may depend on the
+level. Some vertex coordinates are integral. We do not claim
+uniqueness of the higher moments or branch matrices. The Lasserre
+assertion also holds when one adds
+nonnegativity of all available squarefree moments in stable set
+coordinates. Section~\ref{psd:growing} gives a quantitative version
+for logarithmically growing levels, with a smaller approximation
+gap and a succinct representation of the lifted solution.
+
+\begin{corollary}\label{psd:search}
+On inputs promised to have \(P=M\) in Theorem~\ref{psd:main},
+a polynomial time algorithm returning a vertex cover of size at most
+\((1+\epsilon/2)P\) would imply \(\mathrm P=\mathrm{NP}\).
+The same conclusion with \(\mathrm{NP}=\mathrm{RP}\) holds for
+a randomized algorithm with constant success probability or with
+this approximation ratio in expectation for feasible outputs.
+\end{corollary}
+\begin{proof}
+Apply the verification argument of Section~\ref{joint:gap} with
+the exact data supplied on both sides of the distinction.
+\end{proof}
+
+\paragraph{Relation to integrality gaps.}
+Large gaps for vertex cover persist through many rounds of
+\(N_+\)~\cite{psd:STT,psd:GMPT} and
+Lasserre~\cite{psd:Schoenebeck}. Such bounds describe instances on
+which the relaxation substantially underestimates \(P\).
+Our search promise restricts attention to inputs with exponentially
+small positive error. We use two familiar ingredients from gap
+constructions, the conflict graph of local
+assignments~\cite{psd:FGLSS,psd:STT} and the failure of low-degree
+proofs to refute certain parity systems~\cite{psd:Grigoriev,psd:Schoenebeck}.
+We prove directly the additional property needed here. Every
+nearly optimal solution of a small relaxation must assign a particular
+label a prescribed fraction of the row's active mass, up to an error
+\emph{linear} in its total clique deficit. Bounding this error only
+by the square root of the deficit would not suffice for our use of
+bounded weights.
+
+Gong, Cifuentes and Toriello~\cite[Theorem~2.11 and Section~6]{joint:GCT}
+give a rounding guarantee from relative-interior optimum data
+for the Lov\'asz theta program on certain perfect graphs. They
+also discuss the empirical performance of a variant when the
+theta bound is close to the stability number. The theorem here
+concerns stronger relaxations and arbitrary graphs subject to
+the stated promises.
+
+\subsection{Semidefinite formulations}
+
+We continue to use stable set coordinates \(x\).
+Complementing variables in a moment
+system preserves degree in each direction. In \(N_+\) complementation
+replaces the Gram vector \(w_u\) by \(w_0-w_u\) and exchanges the two
+branches. Thus the change of coordinates respects both hierarchies.
+
+For Lasserre~\cite{psd:Lasserre} we use indeterminates \(X_u\),
+the Boolean equations \(X_u^2=X_u\), and the edge equations
+\(X_uX_v=0\) for \(uv\in E(G)\). Reduce polynomials by these
+identities, setting every monomial containing an edge to zero.
+An order-\(t\) solution is a linear functional \(\mathcal L\)
+on reduced polynomials through degree \(2t\), with
+\[
+      \mathcal L(1)=1,\qquad
+      \mathcal L(f^2)\ge0\quad(\deg f\le t),\qquad
+      x_u=\mathcal L(X_u).
+\]
+Equivalently the moment matrix on monomials of degree at most \(t\)
+is positive semidefinite (PSD). We use its inner product
+\(\langle f,g\rangle=\mathcal L(fg)\), identifying vectors of zero
+norm with zero. The explicit reduction of monomials is part of this
+formulation.
+
+Gvozdenovi\'c and Laurent~\cite[Eq.~(1)]{psd:GL} write edge zeros at
+degree two and impose nonnegativity of the squarefree moments of degree
+\(t+1\). Our upper bound uses no such sign constraints and our
+attaining lift has nonnegative moments through degree \(2t\).
+For \(t\ge2\) a degree-two edge zero already forces all its multiples
+to vanish in feasible moment matrices. Indeed \(X_uX_v\) then has
+squared norm zero. Inductively a larger monomial containing this edge
+and of degree at most \(t\) has squared norm zero by pairing a
+zero-norm prefix with its next variable. Every monomial of degree
+at most \(2t\) containing the edge splits into two factors of degree
+at most \(t\) with the edge in the first factor.
+
+The same primal constraints result from the Boolean equations and
+the usual order-\((t-1)\) localizing matrices for boxes and edges.
+Testing \(1-X_u-X_v\) against \(X_u^2\) gives
+\(-\mathcal L(X_uX_v)\ge0\), while
+\(\mathcal L((X_uX_v)^2)\ge0\) gives the other sign. Conversely
+each box or edge slack \(d\) is idempotent after reduction, so
+\(\mathcal L(df^2)=\mathcal L((df)^2)\ge0\) for \(\deg f\le t-1\).
+Our rational dual assertion is for the formulation with explicit
+monomial reduction.
+
+For the Lov\'asz--Schrijver hierarchy~\cite{sag:LS} put
+\[
+  P_0=\{x\in[0,1]^{V(G)}:x_u+x_v\le1\text{ for }uv\in E(G)\},
+  \qquad P_s=N_+(P_{s-1}).
+\]
+Let \(\widehat P=\{\lambda(1,z):\lambda\ge0,\ z\in P\}\).
+A witness for \(x\in P_s\) at a positive round is a PSD matrix
+\(Y\) indexed by \(0,V(G)\), with
+\[
+  Y_{00}=1,\quad Y_{uu}=Y_{0u}=x_u,\qquad
+  Ye_u,\ Y(e_0-e_u)\in\widehat P_{s-1}\quad(u\in V(G)).
+\]
+We retain both unnormalized recursive branch witnesses in the
+explicit lift. At a node of mass \(\lambda\), replace \(Y_{00}=1\)
+by \(Y_{00}=\lambda\) and scale the coordinates accordingly.
+The leaves satisfy the homogenized inequalities of \(P_0\).
+The two branches add to the current point, so the sets are nested.
+A positive branch fixing \(x_u=1\) forces all neighbors of \(u\)
+to zero. A branch of zero mass is identically zero. Restricting
+either hierarchy to an induced subgraph gives a valid witness there
+by deleting indices, recursively for \(N_+\).
+
+For both hierarchies at a positive level the vectors \(w_u\) for
+the vertex indices of the first moment matrix or the top \(N_+\)
+matrix satisfy
+\[
+   \|w_0\|=1,\qquad
+   \langle w_0,w_u\rangle=\|w_u\|^2=x_u,\qquad
+   \langle w_u,w_v\rangle=0\quad(uv\in E(G)).
+\]
+In particular every clique \(Q\) satisfies
+\begin{equation}\label{psd:clique}
+    1-x(Q)=\Big\|w_0-\sum_{u\in Q}w_u\Big\|^2\ge0 .
+\end{equation}
+
+\subsection{The linear examples become exact at the theta bound}
+\label{joint:obstruction}
+
+Only the displayed Gram conditions are needed for the theta body.
+A tight clique \(Q\) gives \(\sum_{i\in Q} w_i=w_0\). Each tight box
+constraint likewise gives \(w_i=0\) or \(w_i=w_0\).
+At a vertex of \(Q_R\), a nonsingular system of these tight rows
+therefore gives \(w_i=x_i w_0\) for every \(i\). Hence
+\(x_i=x_i^2\). This is also a consequence of the characterization
+of points of the theta body with full-dimensional normal cone
+discussed by de Carli Silva and Tun\c{c}el~\cite[Section~2.3]{joint:ST}.
+Thus a unique fractional clique optimum is excluded. On our
+graphs we can compute exactly how much the bound improves.
+
+\begin{proposition}\label{joint:collapse}
+On the satisfiable outputs of Theorems~\ref{sag:main}
+and~\ref{sah:half}, the theta lower bound for vertex cover
+equals \(M\). The same holds for both hierarchies of
+Theorem~\ref{psd:main}.
+\end{proposition}
+\begin{proof}
+Restrict a Gram representation to a largest-coordinate twin in
+each class. Its weighted stable set objective on the original
+graph is at least the unweighted objective before restriction.
+We use the notation of each linear construction in turn.
+
+On a primary rim let \(Q_j\) be the marked clique at start \(j\),
+put \(e_j=w_0-\sum_{v\in Q_j}w_v\), and use \(u_j\) for the vector
+of rim position \(j\), of squared norm \(z_j\).
+By~\eqref{psd:clique}, \(\|e_j\|^2=\sigma_j\), the row slack.
+The set difference of the two rows gives
+\(u_j-u_{j-1}=e_{j+2}-e_j\). Positions \(-1,1\) are adjacent.
+Since the four starts \(0,1,2,3\) all contribute to \(D\),
+\[
+ z_{-1}+z_1=\|u_1-u_{-1}\|^2
+          =\|e_3-e_1+e_2-e_0\|^2\le4D.
+\]
+Also \(z_0-z_{-1}=\sigma_2-\sigma_0\), so \(z_0\le5D\).
+For Theorem~\ref{sag:main} this gives \(A_0-t\le5D\),
+absorbed by the charge \(6D\). The objective is at most \(U\).
+
+For Theorem~\ref{sah:half}, we have \(g=a-t\le a\le5D\).
+The array estimate preceding~\eqref{sah:bound} therefore gives
+\(X_{0,z_0}-a\le17(D+E)+cS\), since \(F\le1\) and \(c<\lambda\).
+Again~\eqref{sah:obj} gives an objective at most \(U\).
+In both cases a satisfiable formula supplies a stable set attaining
+\(U\), which proves all the claims.
+\end{proof}
+
+\subsection{Rows of a parity system}\label{psd:block}
+
+Let \(H\) be a connected simple graph on \(m\) nodes. Give its
+nodes charges \(\sigma_i\in\{-1,1\}\) with
+\(\prod_i\sigma_i=-1\). A \emph{block} consists of one row \(Q_i\)
+per node \(i\in H\). A row is a clique in the graph \(G\) under
+construction. Its vertices, called labels, are of two types.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item The active labels \(A_i\) are sign assignments \(\alpha\)
+to the edges incident with \(i\) such that
+\(\prod_{e\ni i}\alpha_e=\sigma_i\).
+\item Each row also has the same list of inactive indices.
+The list is allowed to be empty in intermediate arguments.
+\end{itemize}
+Between distinct rows of a block add an edge for each pair of
+conflicting labels. An active and an inactive label conflict,
+different inactive indices conflict, and two active labels conflict
+if they disagree on a shared edge of \(H\).
+An integer stable set hitting every row of a block must be entirely
+inactive. Otherwise every row would be active, so multiplying the
+parity equations would give \(1=-1\).
+
+For any fractional solution let
+\[
+   a_i=x(A_i),\qquad \delta_i=1-x(Q_i),\qquad
+   D=\sum_{i\in V(H)}\delta_i .
+\]
+Call \(D\) the block deficit. When it is zero all rows have the
+same active mass. Indeed the active labels of one row together with
+all inactive labels of another form a clique.
+
+\begin{lemma}[Probabilities within a block]\label{psd:rigidity}
+For each relaxation of Theorem~\ref{psd:main} there is a fixed
+graph \(H\) with a distinguished node \(v\), and an integer \(C\),
+with the following properties. Write \(p=2^{-b}\).
+\begin{enumerate}
+\item If \(D=0\), every active label of row \(i\) has mass
+\(2^{1-\deg_H(i)}a_i\).
+\item For arbitrary \(D\), every active label \(u\) in row \(v\)
+satisfies
+\begin{equation}\label{psd:linear}
+                   |x_u-p a_v|\le C D .
+\end{equation}
+\end{enumerate}
+For Lasserre we take \(m=3t+1\), a distinguished node of degree
+\(2t+1\), and \(C=22\). For \(N_+^s\) we take \(H=K_{s+3}\),
+\(C=5s\), and may distinguish any node.
+\end{lemma}
+
+Sections~\ref{psd:las} and~\ref{psd:ls} prove the lemma. We next
+describe the reduction, including the particular pattern of masses
+for which a simultaneous lift must be constructed.
+
+\subsection{The graph of a formula}\label{psd:formula}
+
+Take the same gap in satisfiability as in
+Section~\ref{joint:gap}, with \(h\) clauses, three literal
+positions per clause and gap constant \(\gamma\).
+
+When we equate an event \(U\subseteq Q\) in one row with an event
+\(U'\subseteq Q'\) in another, we add all edges between labels
+on which their membership indicators differ. The two resulting
+cross cliques give
+\begin{equation}\label{psd:equate}
+      x(U')\le x(U)+1-x(Q),\qquad
+      x(U)\le x(U')+1-x(Q').
+\end{equation}
+
+Make a block for each clause, with the three literal positions as
+its inactive indices. Use the same charges in every block.
+In the distinguished rows of different clause blocks, join two
+inactive labels if their literals are opposite. These are the
+only formula-dependent edges. Along the path of clause blocks
+in clause order, equate the activity events in the distinguished
+rows of consecutive blocks.
+
+The last clause block starts a second path, of \(h\) blocks in all.
+The other \(h-1\) blocks on this path are new, with one inactive
+index apiece. In each distinguished row on the second path designate
+one fixed active label. Between consecutive blocks of this path
+equate selection of the designated label in the earlier block with
+activity of the distinguished row in the later block.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,
+   every node/.style={font=\small},
+   box/.style={draw=ink,rounded corners=2pt,minimum width=1.44cm,
+               minimum height=.66cm,fill=ink!4}]
+  \node[box] (c) at (0,0) {clause 1};
+  \node[box] (d) at (3.05,0) {clause \(h-1\)};
+  \node[box,fill=accent!10,minimum height=1.03cm,align=center]
+       (e) at (5.88,0) {clause \(h\)\\block 1};
+  \node[box] (f) at (8.55,0) {block 2};
+  \node[box] (g) at (11.35,0) {block \(h\)};
+  \draw[thick,ink,dotted] (c) -- (d);
+  \draw[thick,ink] (d) -- (e);
+  \draw[thick,accent,->] (e) -- (f);
+  \draw[thick,accent,dotted,->] (f) -- (g);
+  \node[text=ink] at (2.55,.91) {equal activity};
+  \node[text=accent] at (9.05,.91) {designated label activates next block};
+  \node[text=ember] at (11.35,-.78) {unit bonus};
+\end{tikzpicture}
+\end{center}
+
+Number the second path from 1 through \(h\). Write \(a_j,z_j\)
+for the activity and designated label masses in its \(j\)-th
+distinguished row, and \(D_j\) for that block's deficit. Put
+\(T=(2h-1)m\) and let \(D_*\) be the total deficit of all \(T\)
+rows. Give each vertex weight \(K=C+2\), adding one unit to the
+final designated label. Since the rows partition the vertices,
+the weighted stable set objective is
+\[
+                     K(T-D_*)+z_h .
+\]
+The block lemma and~\eqref{psd:equate} give
+\[
+  a_1\le1,\qquad z_j\le p a_j+C D_j,\qquad
+  a_{j+1}\le z_j+D_j\quad(j<h).
+\]
+Consequently \(z_h\le p^h a_1+(C+1)D_*\) and
+\begin{equation}\label{psd:objective}
+       K(T-D_*)+z_h\le KT+p^h a_1-D_*\le KT+p^h .
+\end{equation}
+
+\begin{lemma}[Simultaneous attainment]\label{psd:attain}
+There is an exact rational lifted solution with every row
+saturated, every clause block fully active, and \(a_j=p^{j-1}\),
+\(z_j=p^j\) on the second path. It can be produced in polynomial
+time for the chosen fixed level.
+\end{lemma}
+
+Section~\ref{psd:lift} proves this lemma. Given attainment,
+equality in~\eqref{psd:objective} forces \(D_*=0\) and \(a_1=1\).
+Hence every clause block is fully active. Lemma~\ref{psd:rigidity}
+fixes the active masses within each row. The equalities between
+successive blocks then give \(a_{j+1}=z_j=p a_j\), fixing every
+remaining active label. Each new row has a single inactive label,
+whose mass is also fixed. This proves projected uniqueness.
+
+\subsection{Integer values and removal of the weights}
+
+For a satisfiable formula, choose a true literal in each clause
+and use its inactive index throughout the corresponding block.
+Use the inactive label in every new row. This gives a stable set of
+weight \(KT\), the integer optimum since \(0<p^h<1\).
+Conversely, in any stable set each completely hit clause block
+chooses a common inactive index, hence a literal. The literals
+chosen in these blocks are mutually consistent. They can all be
+made true by one assignment. In the second case of the satisfiability
+gap, the integer number \(d\) of missed rows is therefore at least
+\(\gamma h>0\), and the stable set has weight at most
+\[
+              K(T-d)+1\le KT-(K-1)\gamma h .
+\]
+
+Replace a vertex of weight \(w\) by \(w\) independent twins,
+replacing an edge by all edges between the corresponding classes.
+An old witness lifts by duplicating the indicator, by literal
+substitution for Lasserre and by duplicating vectors and the
+recursive branch witnesses for \(N_+\). Conversely select one
+largest first-moment twin per class. The induced copy of the
+original graph has a valid restricted witness. The unweighted
+sum is at most the weighted sum on that copy, with equality only
+when all coordinates in each class coincide. Thus the optimum
+and projected uniqueness are preserved. The integer optima
+transform the same way.
+
+The graph is connected by the row cliques, the conflicts within
+each block and the links between consecutive blocks. Its maximum
+degree is bounded since each literal occurs a bounded number of
+times and all block sizes and twin multiplicities are fixed.
+Let \(S=\sum_{i\in V(H)}2^{\deg_H(i)-1}\). The number of vertices
+and the target cover size are
+\[
+   n=K\big((2h-1)S+(4h-1)m\big)+1,\qquad
+   M=n-KT=K\big((2h-1)S+2hm\big)+1 .
+\]
+Both are linear in \(h\). Complementing coordinates gives
+\(L=M-p^h\) and \(P=M\) or \(P\ge M+(K-1)\gamma h\).
+We may take \(\epsilon=(K-1)\gamma/(2K(S+m)+1)\).
+
+\section{Rigidity for graph moments}\label{psd:las}
+
+We now prove Lemma~\ref{psd:rigidity} for Lasserre. The proof
+uses one set of at most \(t\) rows for each factor in a Gram
+inner product. The difficult step changes both factors. Changing
+one vector incurs a norm error of order \(\sqrt D\). The product
+of the two changes incurs an error of order \(D\), and we can
+bound the remaining terms separately at the same scale.
+
+\subsection{The underlying graph}
+
+Use the following Harary graph~\cite{psd:Harary}. Put \(3t+1\)
+nodes on a circle, indexed from zero. Join each node to its \(t\)
+nearest neighbors on each side. If \(3t+1\) is even add all
+diameters. If \(3t+1=2k+1\) add \(\{i,i+k\}\) for
+\(0\le i\le k\). Every ordinary node has degree \(2t+1\).
+In the odd-size case there is a single exceptional node, \(k\),
+of degree \(2t+2\). Distinguish an ordinary node.
+
+After deleting any \(2t\) or fewer nodes the remaining graph is
+connected. A disconnection using only the initial circular edges
+requires two gaps of length at least \(t\). Thus both gaps have
+length \(t\) and the remaining nodes form two intervals of lengths
+\(a\le b'\) with \(a+b'=t+1\). After rotating the numbering,
+the intervals are \([0,a-1]\) and \([a+t,2t]\). For any point
+in the shorter interval all its farthest nodes on the original
+circle belong to the longer interval, since \(a\le(t+1)/2\).
+Each point has an added edge to at least one such node.
+
+\subsection{Comparing two representations of a character}
+
+Write \(q_i=\sum_{u\in Q_i}X_u\) and
+\(B_i=\sum_{u\in A_i}X_u\), so \(\mathcal L(q_i)=1-\delta_i\)
+and \(\mathcal L(B_i)=a_i\). For a nonempty row set \(U\) put
+\(B_U=\prod_{i\in U}B_i\). If every edge in \(F\subseteq E(H)\)
+has an endpoint in \(U\), let \([F]_U\) denote the character
+given by the product of these edge signs on the event that all
+rows of \(U\) are active. More precisely, assign each edge in
+\(F\) to one of its endpoints in \(U\), and write \(F_i\) for
+the edges assigned to \(i\). Use the degree-\(|U|\) polynomial
+\[
+ [F]_U=
+   \prod_{i\in U}\left(
+     \sum_{\alpha\in A_i}
+       \Big(\prod_{e\in F_i}\alpha_e\Big) X_{i,\alpha}\right) .
+\]
+Here \(X_{i,\alpha}\) is the indicator for label \(\alpha\) in
+row \(i\). We have \([\varnothing]_U=B_U\) and \([F]_U^2=B_U\).
+Write \([F]_v\) for a singleton support \(\{v\}\).
+
+All these identities are polynomial identities after reduction by
+the graph equations. To multiply characters, expand the row sums.
+Only compatible active assignments on the union of their supports
+survive. Thus the choice of endpoints is immaterial within that
+union, repeated signs cancel, and the full star of a represented
+node contributes its charge. No positive probability interpretation
+of arbitrary high-order moments is used.
+
+\begin{lemma}\label{psd:transport}
+Let \(f=\pm[F]_U\), \(g=\pm[G]_W\), with nonempty supports, and
+suppose their signs agree on every compatible active assignment
+on \(U\cup W\).
+\begin{enumerate}
+\item If \(|U\cup W|\le2t-1\), then
+\(|\mathcal L(f)-\mathcal L(g)|\le2D\). For \(U\subseteq W\)
+the bound is \(D\).
+\item If \(|U|,|W|\le t\), then
+\(\|f-g\|^2=\|B_U-B_W\|^2\le9D\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Extend \(f\) to the union by multiplying by the missing active sums
+one at a time. If the next row is \(i\) and the current product is
+\(R\), the change up to sign is \(\mathcal L(R(1-q_i))\).
+Indeed any previously included active label forbids every inactive
+label of \(i\). The character \(R\) factors as \(R_1 R_2\)
+on two sets of at most \(t-1\) rows, since at this point at most
+\(2t-2\) rows occur. An empty factor means the constant one.
+For either factor,
+\[
+     \mathcal L(R_j^2(1-q_i))\le\delta_i .
+\]
+To see this, \(R_j^2\) is an active product or one, so
+\((1-R_j^2)(1-q_i)\) reduces to an idempotent of degree at most
+\(t\) and has nonnegative expectation. Testing the two squares
+of \((1-q_i)(R_1\pm R_2)\) now gives
+\(|\mathcal L(R(1-q_i))|\le\delta_i\).
+The extension costs at most \(D\). Extending \(g\) in the
+same way yields the identical polynomial, proving the first part.
+
+For the second part, \(fg=B_U B_W\) and \(f^2=B_U,\ g^2=B_W\).
+For any \(i\in U\) the first part gives
+\(\|B_U-B_i\|^2=\mathcal L(B_i-B_U)\le D\).
+For distinct \(i\in U,j\in W\) we have
+\[
+  \|B_i-B_j\|^2
+   =\mathcal L\big(B_i(1-q_j)+B_j(1-q_i)\big)
+   \le\delta_i+\delta_j .
+\]
+This uses \(t\ge2\) and the same idempotent argument. When \(i=j\)
+the difference vanishes. Decompose \(B_U-B_W\) through \(B_i,B_j\)
+and use that the squared norm of a sum of three vectors is at most
+three times the sum of their squared norms.
+\end{proof}
+
+In particular an inner product of two differences from the second
+part of Lemma~\ref{psd:transport} has absolute value at most \(9D\).
+We use this consequence twice below.
+
+\subsection{Ordinary rows}
+
+Write \(IJ\) for the edges between disjoint node sets \(I,J\)
+and \(vI\) if the first set is a singleton. Put
+\(\sigma_I=\prod_{i\in I}\sigma_i\).
+Fix an ordinary node \(v\) and a nonempty proper subset \(F\)
+of its star. Complementing \(F\) within the star changes the
+character only by a factor \(\sigma_v\). Assume \(|F|\le t\).
+Partition the other \(3t\) nodes into \(I,J,R\), all of size
+\(t\), so that \(vI=F\). This is possible since \(v\) has \(t-1\)
+nonneighbors and \(t-|F|\le t-1\).
+Set
+\[
+  \mu=\mathcal L([F]_v),\qquad
+  U_I=[IJ]_I,\quad U_J=[IJ]_J,\quad
+  V_I=[IR]_I,\quad V_R=[IR]_R .
+\]
+We evaluate \(\langle U_J,V_R\rangle\) two ways.
+
+\paragraph{Using the equations on \(I\).}
+We claim that
+\begin{equation}\label{psd:estimate1}
+        |\langle U_J,V_R\rangle-\sigma_I\mu|\le33D .
+\end{equation}
+Let \(f=[F]_I\). Multiplying the parity equations on \(I\)
+cancels the internal edges and gives \(U_I V_I=\sigma_I f\).
+Thus \(\langle U_I,V_I\rangle\) differs from \(\sigma_I\mu\)
+by at most \(2D\), by Lemma~\ref{psd:transport} and
+\(t+1\le2t-1\). Next
+\[
+   \langle U_J,V_I\rangle-\langle U_I,V_I\rangle
+       =\sigma_I\langle f,B_J-B_I\rangle .
+\]
+In this last inner product, replacing \(f\) by \([F]_v\) costs
+at most \(9D\), since both \(f-[F]_v\) and \(B_J-B_I\) are
+differences covered by Lemma~\ref{psd:transport}. Now multiplying
+\([F]_v\) by \(B_J\) or \(B_I\) changes its expectation by at most
+\(D\) in each case. Thus changing \(U_I\) to \(U_J\) in the
+original product costs at most \(11D\). The same reasoning bounds
+the change from \(V_I\) to \(V_R\) with \(U_I\) fixed. Finally
+\[
+\begin{aligned}
+ \langle U_J,V_R\rangle={}&
+       \langle U_I,V_I\rangle+
+       \langle U_J-U_I,V_I\rangle+\langle U_I,V_R-V_I\rangle\\
+       &+\langle U_J-U_I,V_R-V_I\rangle .
+\end{aligned}
+\]
+The last inner product costs at most \(9D\). Summing
+\(2D+11D+11D+9D\) proves~\eqref{psd:estimate1}.
+
+\paragraph{Using the equations on \(J,R\).}
+Multiplying these equations cancels the repeated \(JR\) signs and
+gives
+\[
+      \langle U_J,V_R\rangle
+        =\sigma_J\sigma_R\langle[vJ]_J,[vR]_R\rangle .
+\]
+Start with both characters represented in row \(v\). Their product
+has expectation \(\sigma_v\mu\), since \(vJ\cup vR\) is the
+complement of \(F\) in the star of \(v\). Changing either one
+alone to the indicated representation extends this product to
+\(t+1\) rows, costing at most \(D\). The inner product of the two
+differences costs at most \(9D\), as before. Hence
+\begin{equation}\label{psd:estimate2}
+  |\langle U_J,V_R\rangle-\sigma_J\sigma_R\sigma_v\mu|\le11D .
+\end{equation}
+The coefficients of \(\mu\) in~\eqref{psd:estimate1}
+and~\eqref{psd:estimate2} are opposite. Thus \(|\mu|\le22D\).
+
+To recover a probability, fix \(2t\) of the \(2t+1\) incident
+edges, say the set \(E_v'\). The assignment to these determines the
+last sign. For any active label \(\alpha\),
+\[
+   X_{v,\alpha}=2^{-2t}\sum_{F\subseteq E_v'}
+             \Big(\prod_{e\in F}\alpha_e\Big)[F]_v .
+\]
+The constant term contributes \(2^{-2t}a_v\) in expectation and
+all other terms together contribute at most \(22D\) in absolute
+value. This proves~\eqref{psd:linear} for every ordinary row.
+
+\subsection{The exceptional row}
+
+The exceptional node, if present, is never used as a distinguished
+node. We only need its probabilities when \(D=0\). Each singleton
+character then has mean zero by transfer to the ordinary node
+at the other end of its edge, and so does its complement.
+For every remaining nonconstant character, partition the star
+of the exceptional node \(v\) into \(F,F'\) of sizes at least two.
+Choose disjoint sets \(I,J\) of \(t\) other nodes each with
+\(vI\subseteq F\) and \(vJ\subseteq F'\). There are \(t-2\)
+nonneighbors of \(v\), and the required number
+\((t-|F|)_++(t-|F'|)_+\) is at most \(t-2\).
+Let \(R\) be the remaining \(t\) nodes apart from \(v\).
+Put \(P_0'=F\cap vR,\ P_1'=F'\cap vR\) and
+\(Z_R=[IR\cup P_0']_R\).
+
+The two representations \(U_I=[IJ]_I\) and \(U_J=[IJ]_J\)
+are equal as Gram vectors by Lemma~\ref{psd:transport}. Multiply
+the equations on \(I\) in the first product below and on \(J,R\)
+in the second. Then transfer each factor in the middle expressions
+to row \(v\), again at zero vector cost. This gives
+\[
+\begin{aligned}
+  \langle U_I,Z_R\rangle
+    &=\sigma_I\langle[vI]_I,[P_0']_R\rangle
+      =\sigma_I\mathcal L([F]_v),\\
+  \langle U_J,Z_R\rangle
+    &=\sigma_J\sigma_R\langle[vJ]_J,[P_1']_R\rangle
+      =\sigma_J\sigma_R\sigma_v\mathcal L([F]_v).
+\end{aligned}
+\]
+Opposite coefficients force zero mean. Expanding the label indicators
+on all but one of the incident edges now gives the claimed uniformity.
+This completes Lemma~\ref{psd:rigidity} for Lasserre.
+
+\section{Rigidity for the semidefinite Lov\'asz--Schrijver lift}
+\label{psd:ls}
+
+Take \(H=K_{s+3}\). We prove~\eqref{psd:linear} for all its rows
+by induction on \(s\), for all choices of charges of negative product
+and all common lists of inactive indices. This will give both parts of
+Lemma~\ref{psd:rigidity}.
+
+For a row \(Q\) write \(w_Q=\sum_{i\in Q}w_i\) for the sum of its
+Gram vectors in the top matrix \(Y\), and \(\delta_Q=1-x(Q)\).
+For two distinct rows \(Q,R\) and \(j\in R\) put
+\[
+            e_{Q|j}=x_j-\sum_{i\in Q}Y_{ij}.
+\]
+For \(s\ge2\) this is nonnegative by the clique inequality
+in the branch selecting \(j\). For \(s=1\), an active \(j\)
+leaves just two compatible active labels in \(Q\), since the
+shared sign and one parity are fixed on three incident signs.
+An inactive \(j\) leaves only its own inactive index.
+Thus the edge LP still gives \(e_{Q|j}\ge0\). Also
+\begin{equation}\label{psd:ls-err}
+   \sum_{j\in R} e_{Q|j}
+    =x(R)-\langle w_Q,w_R\rangle
+    \le \tfrac32(\delta_Q+\delta_R) .
+\end{equation}
+Indeed \(\|w_0-w_Q\|^2=\delta_Q\), and the inner product of
+the two deficit vectors has absolute value at most
+\((\delta_Q+\delta_R)/2\). This estimate controls errors from
+recombining columns even though a row need not be saturated in
+each conditional solution.
+
+\subsection{One round and four rows}
+
+Call the rows \(O,L',R,T'\). Name the six edge signs so that
+the equations of \(O,T',L',R\), respectively, are
+\[
+ e=\sigma_O ab,\qquad e=\sigma_{T'} cd,\qquad
+ a=\sigma_{L'}cw,\qquad b=\sigma_R dw .
+\]
+Write \(f_O\) for the signed mass of \(e\) in row \(O\), which
+is the active mass with \(e=1\) minus that with \(e=-1\), and
+similarly \(f_{T'}\). The plus labels of \(O\), minus labels of
+\(T'\) and all inactive labels of \(T'\) form a clique. Thus the
+plus mass in \(O\) exceeds the plus mass in \(T'\) by at most
+\(\delta_{T'}\). Using both signs and both directions gives
+\begin{equation}\label{psd:sign-diff}
+               |f_O-f_{T'}|\le\delta_O+\delta_{T'} .
+\end{equation}
+
+In a column for an active \(j\in R\), the signs \(b,d,w\) are
+fixed. Rows \(O,L'\) each have two compatible labels indexed by
+\(a\). Let their entries be \(o_+,o_-\) and \(\ell_+,\ell_-\).
+The cross edges for disagreement imply
+\(o_\pm+\ell_\mp\le x_j\) by the conditional edge LP. Therefore
+\[
+   |(o_+-o_-)-(\ell_+-\ell_-)|
+        \le e_{O|j}+e_{L'|j} .
+\]
+Indeed \(o_\pm-\ell_\pm\le e_{L'|j}\) and
+\(\ell_\pm-o_\pm\le e_{O|j}\). Likewise the signed masses of
+\(c\) in \(T'\) and \(L'\) differ by at most
+\(e_{T'|j}+e_{L'|j}\). In row \(L'\) the expressions
+\(\sigma_O ab\) and \(\sigma_{T'} cd\) are opposite, since
+\(a=\sigma_{L'}cw\), \(b=\sigma_R dw\), and the charge product
+is negative. Hence the sum of the signed \(e\)-masses of \(O,T'\)
+in column \(j\) has absolute value at most
+\(e_{O|j}+2e_{L'|j}+e_{T'|j}\).
+For inactive \(j\) both signed masses vanish.
+
+Sum over \(j\in R\). Recovering the unconditional signed mass of
+row \(O\) from this sum costs at most
+\(\sum_{i\in O}e_{R|i}\) by symmetry of \(Y\), and similarly for
+\(T'\). The six sums in~\eqref{psd:ls-err}, counted with their
+multiplicities, give \(|f_O+f_{T'}|\le9D\).
+Together with~\eqref{psd:sign-diff} this gives \(|f_O|\le5D\).
+Every edge sign has this bound. On three signs with fixed parity
+the indicator of a label \(\alpha\) is one quarter of the active
+indicator plus one quarter of each individual sign multiplied by
+its value under \(\alpha\), with signs taken to be zero on inactive
+labels. Thus~\eqref{psd:linear} holds with coefficient \(4\), hence also
+with \(5\).
+
+\subsection{Averaging over choices of the row to condition on}
+
+For \(s\ge2\) and \(m=s+3\), we prove simultaneously that every
+signed edge mass and every deviation in~\eqref{psd:linear} have
+absolute value at most \(5sD\). The four-row case started both
+inductions. The averaging argument below keeps the coefficient
+linear in \(s\).
+
+For each row \(R\) let \(d_R=w_0-w_R\), and put \(z=\sum_R d_R\).
+For \(j\in R\) let \(D_j=\sum_{Q\ne R}e_{Q|j}\). This is the
+total deficit of the remaining rows in column \(j\), in
+unnormalized coordinates. We have the exact identities
+\[
+ \sum_{j\in R}e_{Q|j}=\delta_Q-\langle d_Q,d_R\rangle,\qquad
+ \sum_{j\in R}D_j=D-\langle z,d_R\rangle .
+\]
+The second uses \(\|d_R\|^2=\delta_R\).
+Suppose \(k\) rows in a set \(\mathcal B\) are excluded as choices
+for \(R\), and set \(y=\sum_{Q\in\mathcal B}d_Q\).
+Completing a square gives
+\begin{equation}\label{psd:averaging}
+\begin{aligned}
+  \frac1{m-k}\sum_{R\notin\mathcal B}\sum_{j\in R}D_j
+    &=D+\frac{\langle z,y\rangle-\|z\|^2}{m-k}\\
+    &\le D+\frac{\|y\|^2}{4(m-k)}
+     \le\left(1+\frac{k}{4(m-k)}\right)D .
+\end{aligned}
+\end{equation}
+
+For an active \(j\in R\) of positive mass the branch selecting
+\(j\) fixes all incident signs. Restrict the \(N_+^{s-1}\) witness
+to the compatible active labels of the remaining rows. This is the
+block on \(K_{m-1}\) without inactive indices, with each remaining
+charge multiplied by the incident sign prescribed by \(j\). The
+charge product is unchanged since those signs multiply to
+\(\sigma_R\). Incompatible labels are zero, so the unnormalized
+deficit in this restricted block is exactly \(D_j\). This permits
+both induction hypotheses with bound \(5(s-1)D_j\). The estimates
+hold trivially at a zero column. Inactive columns give zero mass
+to all active labels in the other rows.
+
+\paragraph{A signed edge mass.}
+Exclude the two rows at the ends of its edge. In every active
+branch the same edge remains available in the smaller block.
+The signed mass at either endpoint in column \(j\) has absolute
+value at most \(5(s-1)D_j\). Recombining columns for a given
+\(R\) costs at most \(3D/2\) by~\eqref{psd:ls-err}. Averaging
+with \(k=2\) in~\eqref{psd:averaging} bounds the absolute signed
+mass by
+\[
+       \left[5(s-1)\left(1+\frac1{2(s+1)}\right)
+                         +\frac32\right]D\le 5sD .
+\]
+
+\paragraph{An individual label.}
+Fix an active label \(u\) in row \(O\) and exclude only \(O\).
+For \(R\ne O\) let \(J_R\) be the active labels of \(R\)
+compatible with \(u\). For \(j\in J_R\) the remaining row \(O\)
+has active mass \(x_j-e_{O|j}\), and its number of active labels
+has halved. With \(p=2^{-(s+1)}\), induction gives
+\[
+    \left|Y_{uj}-2p(x_j-e_{O|j})\right|\le5(s-1)D_j .
+\]
+All other entries \(Y_{uj}\) with \(j\in R\) vanish.
+The quantity \(2x(J_R)\) equals \(a_R\) plus or minus the signed
+mass in \(R\) of the edge \(OR\), which we just bounded.
+Also \(|a_R-a_O|\le D\) by the two cliques of conflicting
+activity. Thus
+\[
+ \begin{aligned}
+ |x_u-p a_O|
+ &\le e_{R|u}+5(s-1)\sum_{j\in R}D_j
+       +2p\sum_{j\in R}e_{O|j}+p(5s+1)D\\
+ &\le 5(s-1)\sum_{j\in R}D_j+
+       \left(\frac32+(5s+4)p\right)D .
+ \end{aligned}
+\]
+Use~\eqref{psd:averaging} with \(k=1\). The resulting coefficient
+of \(D\) is at most
+\[
+   5(s-1)\left(1+\frac1{4(s+2)}\right)+
+              \frac32+(5s+4)2^{-s-1}\le5s,
+\]
+since the last summand decreases from \(7/4\) at \(s=2\).
+This proves Lemma~\ref{psd:rigidity}.
+
+\section{Constructing the optimal lift}\label{psd:lift}
+
+We prove Lemma~\ref{psd:attain}. First we describe uniform laws
+for sets of active rows within a single block. We then explain why
+their use in many successive blocks respects the level of the
+chosen hierarchy.
+
+\subsection{Uniform laws for proper sets of rows}
+
+In either graph \(H\), let \(W\) be any proper subset of the nodes.
+Use the uniform law on all sign assignments to the edges incident
+with \(W\) satisfying the equations at \(W\), with one common sign
+on each internal edge. This law exists. Moreover, if \(U\subseteq W\)
+and \(H-U\) is connected, its restriction to the rows of \(U\) is
+the corresponding uniform law on \(U\).
+
+Indeed, fix any legal signs at \(U\) and take a spanning tree of
+\(H-U\) rooted outside \(W\). Set the remaining off-tree signs
+arbitrarily and process the tree toward the root. When a node of
+\(W\setminus U\) is reached, choose the sign toward its parent to
+satisfy that equation. At a node outside \(W\) this sign is free.
+The root has no equation to satisfy. Thus every legal assignment
+on \(U\) extends. Each fiber of the restriction has equal size
+since, in binary coordinates, the legal assignments are affine
+spaces and restriction is a coordinate projection. Starting with
+\(U=\varnothing\) gives nonemptiness. In particular every singleton
+law is uniform for our two graphs.
+
+\subsection{The moment matrix of a single block}
+
+Use the graph of Section~\ref{psd:las}. On at most \(2t\) rows the
+uniform laws are consistent, since deletion of any such set leaves
+a connected graph. They define the expectations of products of
+at most \(2t\) label indicators, supported entirely on active labels.
+All Boolean and edge equations hold locally.
+
+To verify positivity, index vectors by pairs consisting of a set
+\(U\) of at most \(t\) rows and a character on their incident signs.
+Include the empty support with its constant character. Compute
+each pairwise inner product by the uniform law on the union of
+the two supports. These numbers belong to \(\{0,1,-1\}\) since
+a character under a uniform affine binary law is constant or
+balanced. For \emph{any three} such indices the union of the
+supports has size at most \(3t<|V(H)|\). The law on that union
+realizes all three pairwise products, by the restriction property
+for sets of size at most \(2t\).
+
+Consequently nonzero inner product is an equivalence relation on
+these indices. Indeed two correlations of magnitude one in a
+triple force the third to be their product, since the corresponding
+sign functions are equal or opposite almost surely under its law.
+Relative signs are thus consistent within each equivalence class.
+Give each class a distinct orthogonal unit vector, using for each
+index its sign relative to a representative. This realizes the
+entire Gram matrix. Every monomial of at most \(t\) row-label
+indicators expands in characters on those rows. Taking these
+linear combinations proves positivity of the moment matrix.
+
+\subsection{Activation through a sequence of blocks}\label{psd:activate}
+
+Start with a separate copy of the all-active construction in each
+block. In a clause block retain its base active indicators and set
+all inactive indicators to zero. On the second path let \(Z_j\)
+be the \emph{base} indicator of the designated label in block \(j\).
+For each new block \(j\ge2\) put
+\[
+                 F_j=\prod_{\ell<j} Z_\ell .
+\]
+For an active base indicator \(U\) in any row of this block use
+the graph indicator \(F_j U\). For the single inactive index
+in that row use \(1-F_j\). In particular selection of the
+designated label in the preceding block is exactly the event
+\(F_j=1\).
+
+Each graph indicator is affine in the base variables of
+\emph{each block separately}. Further, looking at one graph
+indicator requires at most one specified row per base block.
+This second observation applies also to its complement.
+Thus \(k\) queried graph variables require at most \(k\) base
+rows in any block, however long the path. Whenever the uniform
+laws are defined and consistent on those rows, take independent
+laws across blocks. Pointwise in these local choices the graph
+indicators are Boolean, obey all conflicts among the queried
+vertices, and choose one label per queried row if the entire
+row is observed. In particular the clause conflicts hold since
+their inactive indicators vanish.
+
+For Lasserre take the tensor product of the base functionals on
+polynomials of degree at most \(2t\) separately in each block.
+The substituted products of at most \(2t\) graph variables have
+well-defined expectations by the local laws just described.
+They are nonnegative and satisfy all graph and Boolean identities.
+On polynomials of degree at most \(t\) in graph variables the
+squared-norm form is a restriction of the tensor product of the
+base moment matrices, so it is PSD. All rows are saturated.
+Independence across blocks gives \(a_j=p^{j-1}\), \(z_j=p^j\),
+as required.
+
+\subsection{A recursive witness for the semidefinite lift}
+
+For \(N_+^s\) use \(K_{s+3}\). The uniform row laws are consistent
+on all proper subsets. Conditioning on an exposure of complete row
+labels leaves a complete graph on the unexposed nodes, with each
+remaining charge multiplied by the product of the already exposed
+signs incident there. On any proper subset of the remaining rows,
+the conditional distribution is exactly the new uniform law.
+This follows by fixing the exposed labels in the uniform law on
+the union of the queried and exposed rows and deleting the fixed
+edges.
+
+\paragraph{The pair matrix.}
+On a residual complete graph of size at least four, the constant
+and label indicators have a PSD matrix of pair moments.
+In a single row's \(L^2\) space for its uniform law, the constant
+and each individual incident sign form an orthonormal system,
+since the row has at least three signs with one parity constraint.
+Embed these systems into a common space. Use a shared unit vector
+for the constant, one orthogonal unit vector per edge sign shared
+between its two rows, and private orthogonal directions for the
+remaining subspace of each row. If a row label has probability
+\(q\), its indicator has constant coefficient \(q\) and coefficient
+\(q\alpha_e\) in the sign direction \(e\). Two labels in distinct
+rows sharing \(e\) thus have inner product
+\(q^2(1+\alpha_e\beta_e)\). This is exactly their pair probability,
+since conditional on the shared unbiased sign the remaining row
+assignments are independent. Entries in the same row are correct
+by its isometric embedding. Fixed or impossible labels may be
+represented by the constant or zero vector.
+
+\paragraph{All branch histories.}
+Use independent base blocks and the substitutions of
+Section~\ref{psd:activate}. At a history of depth \(d\le s\),
+take the first moments conditional on the specified \(d\) graph
+events or their complements. At \(d<s\) take the matrix of
+conditional pair moments as well. Multiply each conditional
+witness by the probability of its history, taking all coordinates
+zero for a zero-probability history. The probabilities agree
+since even \(s\) events and two further graph variables
+use at most \(s+2<s+3\) rows in any one block. At depth \(s\)
+this gives the box and edge inequalities directly.
+
+For \(d<s\) expose the full labels of all base rows used by the
+history, at most \(d\) rows per block. For any full exposure of
+positive probability consistent with the history, there remain
+at least four nodes in each block. Conditional on this exposure
+the blocks are independent. Their pair matrices are PSD by the
+preceding argument. Since every substituted variable is separately
+affine in the blocks, its conditional pair matrix is obtained by
+taking linear combinations in the tensor product of those matrices.
+This is PSD. Averaging over full exposures given the history
+preserves positivity. Finally the indicator identities give the
+required diagonals, and the two unnormalized columns for a vertex
+are exactly the first moments with the two extended histories.
+This constructs the complete recursive witness. The same direct
+probability calculation gives all the required first moments.
+
+\subsection{Bit complexity}
+
+The tensor products and full exposures above prove existence.
+We need only output the entries of the lifted matrices.
+For a fixed level each entry uses a constant number of graph events
+or their complements. Expand complements using the substitutions
+of Section~\ref{psd:activate}. Each indicator there is a product
+of base indicators, a constant, or one minus such a product.
+The resulting constant number of terms have probabilities obtained
+by multiplying one constant-size table entry per block. All entries
+are rational with \(O(h)\) bits. This calculation also handles
+repeated indices, and uses no enumeration of simultaneous exposures
+along the path. Both the moment matrix and the entire unnormalized
+recursive lift have polynomial size for fixed level. Duplication
+of indicators gives the same bounds for the twin graph.
+This proves Lemma~\ref{psd:attain}.
+
+\section{Information in optimal solutions}\label{psd:advice}
+
+\paragraph{A common lifted face.}
+Use the same ordering of the clause positions, blocks, rows, labels
+and twins for all formulas with \(h\) clauses. Omit the edges between
+opposite literals for a moment, retaining all the other edges.
+The fractional upper bound~\eqref{psd:objective}, its attainment
+and projected uniqueness still hold. In every optimal solution
+of this common relaxation each inactive clause label has stable
+set coordinate zero, including all its twins.
+
+In the moment formulation keep all squarefree coordinates in a
+common ambient space, padding forbidden monomials by zeros. Any
+index with first moment zero has vector of norm zero, so every
+monomial containing that index has moment zero by the prefix
+argument of Section~\ref{psd:models}. Thus every added edge
+equation already holds on the whole optimal face.
+In the recursive lift, a zero vertex coordinate stays zero in
+every branch, since the two nonnegative child coordinates add
+to the parent coordinate. Hence the added edge inequalities
+at every leaf also hold throughout that face.
+Adding any of the formula-dependent edges therefore preserves
+the whole optimal primal face. The graph itself is explicit and
+retains its formula-dependent edges. This statement concerns
+what is shared by the optimal solutions.
+
+\paragraph{Rational dual certificates.}
+For clarity, use the moment formulation with explicit edge and
+Boolean reductions, or the unnormalized recursive conic
+formulation. A linear upper bound obtained by adding nonnegative
+rational multiples of PSD square tests and linear inequalities,
+modulo the equalities, gives a dual certificate. We explain how to
+read~\eqref{psd:objective} in this form.
+
+In the moment proof every use of
+\(2|\langle u,v\rangle|\le\|u\|^2+\|v\|^2\) stands for the two
+squares of \(u+v\) and \(u-v\). For three terms use
+\[
+  3\sum_{j=1}^3\|u_j\|^2-
+  \Big\|\sum_{j=1}^3 u_j\Big\|^2
+        =\sum_{i<j}\|u_i-u_j\|^2 .
+\]
+Every idempotent used for a nonnegative expectation in the proof
+of Lemma~\ref{psd:transport} has degree at most \(t\).
+Both signs of~\eqref{psd:estimate1} and~\eqref{psd:estimate2}
+are therefore obtained by rational combinations of degree-\(t\)
+square tests. Adding the appropriate signs and dividing by two
+gives the two bounds on \(\mu\). Expanding a label indicator
+selects one sign for each term. The unused fraction of \(22D\)
+is nonnegative by~\eqref{psd:clique}. Only ordinary rows enter
+the upper bound, so no inference from the assumption \(D=0\)
+is used in the certificate.
+
+For \(N_+\) all comparisons of signed masses are pairs of linear
+inequalities. Equation~\eqref{psd:ls-err} uses the same signed
+square tests on the current Gram matrix. The base inequalities
+in a column are scaled box or edge inequalities of that branch.
+The vanishing of an incompatible entry follows by adding its
+edge bound to the equality fixing the selected vertex and using
+nonnegativity. At higher levels any box or edge inequality is
+available by summing it over the children down to the leaves.
+For~\eqref{psd:averaging} use the square of \(z-y/2\). The bound
+on \(\|y\|^2\) for \(k=2\) follows from the square of the
+difference of the two vectors.
+The induction applies directly to unnormalized branches, including
+zero branches. Hence the bound on a designated label results from
+nonnegative rational combinations of branch inequalities and PSD
+tests. No division by an unknown mass is needed.
+
+Finally the recursion in~\eqref{psd:objective} uses nonnegative
+powers of \(p\), and all increases in coefficients of row deficits
+are justified by~\eqref{psd:clique}. There are \(O(h)\) local
+calculations of fixed size before expanding the recursive
+constraints, and this expansion has polynomial size for fixed
+level. For the unweighted graph average the certificate over a
+uniform choice of one representative per twin class. A local
+term involves only a bounded number of vertex indices, including
+any fixed branch history, so averaging it separately requires
+only a bounded number of choices. This yields exactly the
+unweighted objective since a class of size \(w\) has total old
+coefficient \(w\). All coefficients have polynomial bit length.
+The proof uses no edges between opposite literals, so the dual
+certificate can likewise be chosen independently of the formula
+by giving those constraints zero multipliers. Together with the
+block estimates, the attaining lifts and the integer analysis,
+this completes Theorem~\ref{psd:main}.
+
+\section{Logarithmically growing levels}\label{psd:growing}
+
+The linear dependence on \(s\) in the recursive estimate allows
+the level to grow while the reduction still writes down the whole
+graph. The approximation gap then depends on the level, and the
+size of the explicit lifted formulation also changes.
+
+\begin{corollary}\label{psd:large}
+Choose either hierarchy and let its level be a polynomial time
+computable function of \(h\), subject to \(t\ge2\) or \(s\ge1\),
+respectively. Define \(b\) as in Theorem~\ref{psd:main} and suppose
+\(b=O(\log(h+1))\). Put \(K=24\) for graph moments and
+\(K=5s+2\) for \(N_+^s\). For an absolute rational \(\eta>0\),
+the reduction still gives an NP-hard distinction
+\[
+       P=M \qquad\text{or}\qquad
+       P\ge\left(1+\frac{\eta}{b2^b}\right)M .
+\]
+The graphs have \(n=\Theta(Khb2^b)\) vertices, maximum degree
+\(\Theta(Kb2^b)\), and \(M=\Theta(n)\). The unique projected
+optimum has value \(M-2^{-bh}\). One may give this vector and a
+polynomial time procedure returning any requested entry of one
+exact optimal primal lift.
+\end{corollary}
+\begin{proof}
+The graph construction and all inequalities above hold at each
+individual level. Here \(m=\Theta(b)\), \(m\le 2b\), and
+\(m2^b\le S\le(m+1)2^b\). The exact counts give the claimed
+size and \(2K(S+m)+1\le 7Kb2^b\). Thus \(\eta=\gamma/20\)
+suffices. A vertex has neighbors in its own block, a bounded
+number of adjacent path blocks and a bounded number of clauses
+with an opposite literal. This gives the upper bound on degree.
+An active label has conflicts with half of the active labels in
+each row adjacent in \(H\), giving the lower bound. All vertices
+and edges can be enumerated in polynomial time in \(h\).
+
+A requested moment or an unnormalized recursive matrix entry
+uses \(O(b)\) graph events or their complements. Collapse twins
+and expand complements in the construction of
+Section~\ref{psd:activate}. This gives at most \(2^{O(b)}\)
+terms. Each term factors across \(2h-1\) independent blocks.
+In a block, a specified list of row labels has probability given
+by the fraction of sign assignments satisfying the prescribed
+labels among those satisfying the queried row equations. Both
+counts follow by elimination over \(\mathbb F_2\) on
+\(O(b^2)\) signs. Each factor is zero or a power of \(1/2\)
+with exponent at most \(|E(H)|\). The entries therefore have
+a common denominator dividing \(2^{(2h-1)|E(H)|}\) and use
+\(O(hb^2)\) bits. This yields the promised evaluator.
+\end{proof}
+
+The full explicit lift and dual certificate are promised as
+polynomial-size advice only for fixed levels. In the corollary
+the YES-only search argument applies at ratio
+\(1+\eta/(2b2^b)\). An expected guarantee for feasible outputs
+gives acceptance probability \(\Omega(1/(b2^b))\) on YES inputs,
+still sufficient for polynomial amplification. For example
+\(b=\Theta(\log h)\) gives a logarithmic level in \(n\), with
+positive error \(2^{-bh}\) and a shrinking approximation gap.
+
+\subsection{A matching guarantee on the constructed graphs}
+
+The dependence on the level in Corollary~\ref{psd:large} can
+be read off from the integer optimum. In the next proposition
+\(K,m,T\) are as in Section~\ref{psd:formula}. The algorithm
+requires no identification of blocks or literal positions in its
+input.
+
+\begin{proposition}\label{psd:match}
+On any output of the semidefinite reduction, let \(u\) be the
+fewest clauses violated by an assignment to the source formula.
+Then \(P=M+Ku\). Given only the graph and its optimal stable set
+coordinates \(x\), a polynomial time algorithm returns a cover
+of size at most \(M+Kh\). Its approximation ratio is at most
+\(1+1/(m2^b)\).
+\end{proposition}
+\begin{proof}
+Choose inactive indices throughout. In each satisfied clause
+block choose a true literal. In every other clause block omit
+the distinguished row and choose any one index in all remaining
+rows. This gives stable weight \(K(T-u)\) for an assignment
+violating \(u\) clauses. Conversely every stable set misses at
+least \(u\) clause rows by the consistency argument in
+Section~\ref{psd:formula}. If \(h\ge2\) and the terminal
+bonus is collected, parity forces an additional missed row in
+the last block, costing more than the bonus. For \(h=1\)
+the single clause is satisfiable and the integer value was
+already proved. This establishes the formula for \(P\).
+
+In the unweighted graph, the vertices with \(x_v=0\) are exactly
+the inactive clause labels and their twins. They induce a complete
+tripartite graph in each block, with \(Km\) vertices per part,
+together with the edges between opposite literal positions in
+distinct distinguished rows. In this induced graph retain only
+vertices of minimum degree. This degree is \(2Km\) since every
+nondistinguished row has no external conflicts in the induced
+graph. The retained graph is a disjoint union of complete
+tripartite graphs, with at least \(K(m-1)\) vertices left in
+each part. Pick a largest part in every component. Also pick
+all vertices with \(x_v>1/2\). These are exactly the inactive
+labels of the \(h-1\) new blocks and their twins, since
+\(p=2^{-b}\le1/4\). The two selections together form a stable
+set of size at least
+\[
+                  Kh(m-1)+K(h-1)m=KT-Kh .
+\]
+The complement is a cover of size at most \(M+Kh\).
+The ratio follows from \(M\ge K(2h-1)m2^b\).
+\end{proof}
+
+This algorithm exploits the graph structure of the reduction.
+It gives the order \(1+\Theta(1/(b2^b))\) together with
+Corollary~\ref{psd:large} on this family alone.
+
+\section{A limitation at graph order one}\label{psd:one}
+
+At zero error with nonunique optima, recovery can be hard even
+given an optimal theta matrix. Use only the unit-weight clause
+blocks of Section~\ref{psd:formula} with \(H=K_4\) and no bonus.
+Take orthonormal vectors for the handle \(w_0\) and one direction
+\(u_e\) per edge of each copy of \(H\). Give inactive labels zero
+vectors and active labels \((w_0+\sum_{e\ni i}\alpha_e u_e)/4\).
+Two distinct active labels of one row differ in two signs.
+Across rows a conflicting sign cancels the handle term. Thus all
+entries are nonnegative, every edge has inner product zero, and
+the row cliques certify the optimum \(4h\). By parity and literal
+consistency the integer optimum is \(4h\) on satisfiable inputs
+and at most \((4-\gamma)h\) on the other side.
+
+\paragraph{Why a positive bonus is different.}
+The linear estimate for graph moments uses \(t+1\le2t-1\).
+There is a general obstruction at order one, the theta
+body~\cite[Section~3.5]{psd:Laurent}, with or without entrywise
+nonnegativity~\cite[Eq.~(1)]{psd:GL}. One round of \(N_+\)
+imposes further column constraints.
+
+\begin{proposition}\label{psd:variation}
+Let \(x\) be feasible in either order-one system, with Gram vectors
+\(w_0,w_i\) as in Section~\ref{psd:models}. Let \(\mathcal Q\) be
+a finite family of cliques tight at \(x\). If for some vector \(c\)
+and constants \(k_Q\) every feasible \(x'\) satisfies
+\[
+       c^\top(x'-x)\le\sum_{Q\in\mathcal Q} k_Q(1-x'(Q)),
+\]
+then \(\sum_i c_i w_i=(c^\top x)w_0\).
+\end{proposition}
+\begin{proof}
+Put \(u_i=w_i/\sqrt{x_i}\) for \(x_i>0\) and \(u_i=0\)
+otherwise. A zero coordinate has zero vector. Work in a Euclidean
+space of dimension at least two, adjoining a zero coordinate to
+the representation if needed. For each unit direction \(d\perp w_0\),
+replace the constant vector and all
+vertex vectors by
+\[
+     h_\tau=\frac{w_0+\tau d}{\sqrt{1+\tau^2}},\qquad
+     w_i(\tau)=\langle u_i,h_\tau\rangle u_i .
+\]
+At zero these are the original vectors. The diagonal identities
+and edge orthogonality persist. All previously positive scale
+factors remain positive for sufficiently small \(|\tau|\), so
+pairwise nonnegativity also persists if required. Zero vectors
+remain zero and coincident vectors stay coincident.
+
+The nonzero \(u_i\) of any clique \(Q\) are orthonormal.
+Writing \(\Pi_Q\) for projection onto their span gives
+\(x(\tau)(Q)=\|\Pi_Q h_\tau\|^2\) for the new first moments.
+If \(Q\) was tight, \(\Pi_Q w_0=w_0\), so its deficit is
+\(\tau^2\|(I-\Pi_Q)d\|^2/(1+\tau^2)\).
+The derivative of \(x_i(\tau)\) at zero is
+\(2\langle w_i,d\rangle\). The assumed bound for both signs of
+\(\tau\) forces \(\sum_i c_iw_i\) to be parallel to \(w_0\).
+Taking the inner product with \(w_0\) gives the coefficient.
+\end{proof}
+
+In particular, if \(u\) belongs to a clique \(A\) and
+\(x_u=\rho x(A)>0\) with \(0<\rho<1\), no upper bound on
+\(x'_u-\rho x'(A)\) by a fixed multiple of the total deficit
+of tight cliques can hold. The proposition would force
+\(w_u-\rho\sum_{i\in A}w_i=0\), whose squared norm is actually
+\(\rho(1-\rho)x(A)>0\).
+Nor can a single fractional bonus \(x_u\) maximize an objective
+consisting of that bonus plus weighted tight clique sums, since
+\(\|w_u-x_uw_0\|^2=x_u(1-x_u)>0\).
+With entrywise nonnegativity this last obstruction extends to
+any nonnegative integer bonus vector \(c\) of value
+\(0<\beta=c^\top x<1\). Optimality would give
+\[
+          \beta^2=\Big\|\sum_i c_iw_i\Big\|^2
+                   \ge\sum_i c_i^2x_i\ge\beta .
+\]
+This obstruction concerns the linear estimate and the form of the
+bonus. In the companion manuscript \emph{Recovering a vertex cover
+from the Lov\'asz theta bound}, a pair of opposite perturbations
+produces positive-error hardness at order one with a unique vector
+of optimal vertex coordinates. In those instances order two and
+one round of \(N_+\) already close the gap on the satisfiable
+side. The higher-order constructions here address different
+constraints.
+
+\clearpage
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+\bibitem{sag:BDG}
+M.~Bodur, S.~Dash, and O.~G\"unl\"uk.
+\href{https://optimization-online.org/wp-content/uploads/2015/03/4850.pdf}{Cutting
+planes from extended LP formulations}.
+Optimization Online, manuscript of March 7, 2016.
+
+\bibitem{joint:BP}
+S.~Busygin and D.~V.~Pasechnik.
+\href{https://doi.org/10.1016/j.disc.2006.01.004}{On NP-hardness
+of the clique partition---independence number gap recognition
+and related problems}.
+\emph{Discrete Mathematics} 306 (2006), 460--463.
+
+\bibitem{sag:CC}
+M.~Camp\^elo and G.~Cornu\'ejols.
+\href{https://www.andrew.cmu.edu/user/gc0v/webpub/CampeloCornuejols.pdf}{Stable
+sets, corner polyhedra and the Chv\'atal closure}.
+\emph{Operations Research Letters} 37 (2009), 375--378.
+
+\bibitem{joint:ST}
+M.~K.~de Carli Silva and L.~Tun\c{c}el.
+\href{https://doi.org/10.1137/130945818}{Vertices of spectrahedra
+arising from the elliptope, the theta body, and their relatives}.
+\emph{SIAM Journal on Optimization} 25 (2015), 295--316.
+
+\bibitem{psd:FGLSS}
+U.~Feige, S.~Goldwasser, L.~Lov\'asz, S.~Safra, and M.~Szegedy.
+\href{https://doi.org/10.1145/226643.226652}{Interactive proofs and
+the hardness of approximating cliques}.
+\emph{Journal of the ACM} 43 (1996), 268--292.
+
+\bibitem{psd:GMPT}
+K.~Georgiou, A.~Magen, T.~Pitassi, and I.~Tourlakis.
+\href{https://doi.org/10.1137/080721479}{Integrality gaps of
+\(2-o(1)\) for Vertex Cover SDPs in the Lov\'asz--Schrijver hierarchy}.
+\emph{SIAM Journal on Computing} 39 (2010), 3553--3570.
+
+\bibitem{joint:GCT}
+R.~Gong, D.~Cifuentes, and A.~Toriello.
+\href{https://arxiv.org/abs/2504.07204v2}{Rounding the Lov\'asz
+theta function with a value function approximation}.
+arXiv:2504.07204v2 (2026).
+
+\bibitem{psd:Grigoriev}
+D.~Grigoriev.
+\href{https://doi.org/10.1016/S0304-3975(00)00157-2}{Linear lower
+bound on degrees of Positivstellensatz calculus proofs for the parity}.
+\emph{Theoretical Computer Science} 259 (2001), 613--622.
+
+\bibitem{psd:GL}
+N.~Gvozdenovi\'c and M.~Laurent.
+\href{https://ir.cwi.nl/pub/11672/11672D.pdf}{Semidefinite bounds for
+the stability number of a graph via sums of squares of polynomials}.
+In \emph{Integer Programming and Combinatorial Optimization}
+(IPCO 2005), LNCS 3509, 136--151.
+
+\bibitem{psd:Harary}
+F.~Harary.
+\href{https://doi.org/10.1073/pnas.48.7.1142}{The maximum
+connectivity of a graph}.
+\emph{Proceedings of the National Academy of Sciences} 48 (1962), 1142--1146.
+
+\bibitem{psd:Lasserre}
+J.~B.~Lasserre.
+\href{https://doi.org/10.1137/S1052623400380079}{An explicit equivalent
+positive semidefinite program for nonlinear 0--1 programs}.
+\emph{SIAM Journal on Optimization} 12 (2002), 756--769.
+
+\bibitem{sag:Laurent}
+M.~Laurent.
+\href{https://doi.org/10.1287/moor.28.3.470.16391}{A Comparison of the
+Sherali--Adams, Lov\'asz--Schrijver, and Lasserre Relaxations for
+0--1 Programming}.
+\emph{Mathematics of Operations Research} 28 (2003), 470--496.
+
+\bibitem{psd:Laurent}
+M.~Laurent.
+\href{https://homepages.cwi.nl/~monique/lnmb22/lnmb20.pdf}{Networks
+and Semidefinite Programming}.
+LNMB PhD course notes, February 8, 2015.
+
+\bibitem{sag:VC}
+D.~Lokshtanov, N.~S.~Narayanaswamy, V.~Raman, M.~S.~Ramanujan and
+S.~Saurabh.
+\href{https://doi.org/10.1145/2566616}{Faster Parameterized Algorithms
+Using Linear Programming}.
+\emph{ACM Transactions on Algorithms} 11 (2014), Article 15.
+
+\bibitem{sag:LS}
+L.~Lov\'asz and A.~Schrijver.
+\href{https://doi.org/10.1137/0801013}{Cones of Matrices and Set-Functions
+and 0--1 Optimization}.
+\emph{SIAM Journal on Optimization} 1 (1991), 166--190.
+
+\bibitem{sag:Paradise}
+O.~Paradise.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2020.2}{Smooth and Strong PCPs}.
+In \emph{11th Innovations in Theoretical Computer Science Conference
+(ITCS 2020)}, LIPIcs 151 (2020), 2:1--2:41.
+
+\bibitem{psd:Schoenebeck}
+G.~Schoenebeck.
+\href{https://doi.org/10.1109/FOCS.2008.74}{Linear level Lasserre
+lower bounds for certain \(k\)-CSPs}.
+In \emph{49th Annual IEEE Symposium on Foundations of Computer Science}
+(FOCS 2008), 593--602.
+
+\bibitem{psd:STT}
+G.~Schoenebeck, L.~Trevisan, and M.~Tulsiani.
+\href{https://doi.org/10.1109/CCC.2007.2}{A linear round lower bound
+for Lov\'asz--Schrijver SDP relaxations of Vertex Cover}.
+In \emph{22nd Annual IEEE Conference on Computational Complexity}
+(CCC 2007), 205--216.
+
+\bibitem{sag:SA}
+H.~D.~Sherali and W.~P.~Adams.
+\href{https://doi.org/10.1137/0403036}{A Hierarchy of Relaxations
+between the Continuous and Convex Hull Representations for Zero-One
+Programming Problems}.
+\emph{SIAM Journal on Discrete Mathematics} 3 (1990), 411--430.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,1806 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Optimal oracle approximation for fixed menus},pdfsubject={Rounding and hiding by balanced refinements}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\LP}{\operatorname{LP}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\one}{\mathbf{1}}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink} Optimal oracle approximation for submodular\\[3pt]
+assignment with fixed menus\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+Each client must choose one destination from its menu. At each
+destination a common monotone submodular function prices the
+set of clients assigned there. For every fixed finite menu family
+we characterize the best polynomial-query approximation ratio,
+both with and without additive assignment prices. The answer is
+a computable supremum over finite systems of types. A type can
+split its mass across destinations, but the resulting submodular
+fee on the pieces must dominate every fractional combination of
+the original type prices in a precise sense.
+
+For every fixed additive tolerance in the ratio, a polynomial-time
+algorithm attains this threshold within that tolerance. It uses
+quadratically many value queries deterministically, or
+\(O(n\log(2n))\) in the randomized version. Every strictly smaller
+ratio requires exponentially many queries, even for matroid ranks
+with an optimal configuration LP and its dual supplied. For
+evaluation circuits the same threshold holds under
+\(\mathrm{NP}\ne\mathrm{RP}\). A finite example separates the
+refinement cost from the usual fractional optimum.
+\end{abstract}
+
+\section{The approximation problem}
+
+There are \(T\ge1\) destinations and a nonempty collection
+\(\mathcal I\subseteq 2^{[T]}\setminus\{\varnothing\}\)
+of permitted menus. Each client \(i\) has one menu from
+\(\mathcal I\). Any menu can appear any number of times.
+A legal assignment puts each client at one destination in its
+menu. It pays
+\[
+            \sum_{t=1}^T f(S_t)+\sum_{i=1}^n d_{i,t_i},
+          \qquad S_t=\{i:t_i=t\}.
+\]
+The fee \(f\) is the same at all destinations. It has
+\(f(\varnothing)=0\), is monotone under inclusion and is
+submodular, meaning
+\(f(S)+f(S')\ge f(S\cup S')+f(S\cap S')\).
+One query specifies a subset and returns its fee. We consider
+two separate models. In the first all \(d_{it}\) vanish.
+In the second they are arbitrary nonnegative numbers on
+allowed choices. A fee or a price can vanish.
+There are no capacity constraints.
+
+For example, all intervals in \([T]\) give assignment to an
+ordered calendar with hard time windows. Taking the full menu
+and all singleton menus in the first model gives monotone
+submodular multiway partition~\cite{BCJ}. The forced clients of
+one destination can be combined into one terminal. A missing
+terminal can be represented by an element of zero fee.
+The parameter \(T\) is fixed in our complexity statements.
+The dependence on \(T\) can be very large.
+
+\subsection{A fractional assignment that remembers the pieces}
+
+For a normalized monotone submodular function \(g\) on a finite
+set \(\mathcal X\), define its Lov\'asz extension by
+\[
+  \widehat g(v)=\int_0^1 g(\{X:v_X\ge s\})\,ds
+               \qquad (0\le v_X\le1).
+\]
+Order the coordinates by decreasing \(v_X\). The increments
+\(z_X\) of \(g\) along this order satisfy
+\(z(U)\le g(U)\) for all \(U\), by diminishing returns, and
+\(z\cdot v=\widehat g(v)\) by integration.
+Every vector satisfying the subset inequalities gives
+\(z\cdot v\le\widehat g(v)\). Thus the extension is convex.
+These observations will also be used for a fee restricted to
+a subset of clients.
+
+A \emph{seed} has a finite set \(\mathcal X\) of \(b\ge1\)
+types, each with menu \(I_X\in\mathcal I\), fees \(g\) as above,
+and prices \(c_{Xt}\) in the specified model.
+Let \(G(g,c)\) be the minimum cost of assigning the types as
+indivisible clients. Each type has a probability vector
+\(p_X\) on \(I_X\). The incidence set consists of all
+\((X,t)\) with \(t\in I_X\), including those with \(p_{Xt}=0\).
+Write \(B_X\) for the incidences at \(X\), and
+\(\operatorname{col}_t\) for all those at \(t\).
+For a subset \(A\) of incidences write
+\(A_X=\{t:(X,t)\in A\}\) and \(v_X(A)=p_X(A_X)\).
+
+\begin{definition}\label{seed:def}
+A \emph{balanced refinement} is a normalized monotone submodular
+fee \(F\) on the incidences satisfying
+\begin{equation}\label{seed:eq}
+   F\Big(\bigcup_{X\in U}B_X\Big)=g(U)
+       \quad(U\subseteq\mathcal X),\qquad
+   F(A)\ge\widehat g(v(A))\quad\text{for every }A .
+\end{equation}
+Its column cost and the parameter of the menu family are
+\[
+ C=\sum_t F(\operatorname{col}_t)+\sum_{X,t}c_{Xt}p_{Xt},
+ \qquad
+ \Gamma=\sup_{\text{rational seeds and refinements with }C>0}
+                       \frac{G(g,c)}{C}.
+\]
+\end{definition}
+
+The first equality allows us to forget a split exactly.
+The second condition tests every partial collection of pieces.
+By the greedy formula it is equivalent to requiring
+\(\sum_{(X,t)\in A}z_Xp_{Xt}\le F(A)\)
+for every greedy vector of \(g\) and every \(A\).
+The fee \(g(\{X:A_X\ne\varnothing\})\) is always a feasible
+refinement, possibly expensive. In particular
+\(1\le\Gamma\le T\). One type suffices for the lower inequality,
+and assigning each type to a cheapest destination gives the
+upper inequality since \(C\ge g(\mathcal X)+\sum_X\min_t c_{Xt}\).
+
+For fixed marginals the ordinary configuration LP charges
+\(\sum_t\widehat g(p_{\cdot t})+\sum_{X,t}c_{Xt}p_{Xt}\).
+Indeed, at each destination, taking the threshold sets of the
+column as configurations realizes this value. The greedy
+inequality bounds below the price of any other configuration
+mixture with those marginals. Excess coverage can be trimmed
+by removing individual clients. By~\eqref{seed:eq}, the
+ordinary fractional price is at most \(C\). The distinction
+can be strict even after optimizing the probabilities.
+
+\begin{theorem}[Threshold]\label{seed:main}
+For each fixed menu family and either price model, the infimum
+of approximation ratios achievable with polynomially many fee
+queries is \(\Gamma\). The same infimum holds for polynomial-time
+oracle algorithms with polynomial-bit rational inputs and answers.
+It is unchanged by restricting fees to matroid ranks, even with
+an optimal configuration solution and a dual certificate given.
+
+For each fixed rational \(\varepsilon>0\) one can compute
+\(\Gamma\) to absolute accuracy \(\varepsilon\) and achieve ratio
+\(\Gamma+\varepsilon\) with computable parameter dependence
+and a polynomial of absolute degree in the input size.
+Every ratio \(1\le a<\Gamma\) requires \(\exp(\Omega(n))\)
+queries along infinitely many sizes, including for randomized
+algorithms with constant success probability or a guarantee
+in expectation. The query lower bound allows unlimited
+computation between queries.
+
+If the fee is supplied by a polynomial-size evaluation circuit,
+a polynomial-time approximation achieving any such \(a\)
+would imply \(\mathrm{NP}=\mathrm{RP}\), even on the indicated
+matroid-rank instances.
+\end{theorem}
+
+The upper bound is Theorem~\ref{up:main}. The query and circuit
+lower bounds are proved in
+Sections~\ref{lo:oracle} and~\ref{lo:circuit}. The theorem leaves
+open whether an algorithm can always achieve the endpoint itself.
+The circuit lower bound uses randomized witness isolation. The
+unconditional query statement is independent of complexity
+hypotheses.
+
+Two examples clarify the distinction. In Theorem~\ref{ex:main}
+the LP costs \(10\). The best balanced refinement costs \(31/3\),
+but restricting the refinement to the unique LP profile raises
+the minimum to \(52/5\). The integral price is \(12\).
+In contrast, for the eight destinations of Theorem~\ref{gr:main}
+the worst ordinary LP gap and the oracle threshold both equal
+\(18/13\). On these same menus the LP gap is \(11/8\) for coverage
+and \(4/3\) for maximum fees. Thus the set of allowed choices
+can be held fixed while the three classes give different gaps.
+
+\subsection{Why this condition appears}
+
+Consider the three menus \(12,23,13\), where \(12\) denotes
+\(\{1,2\}\), and give every nonempty collection of types price
+one. Each type splits in half between its two destinations.
+Charge a set of incidences half the number of represented
+destinations, capped at one. This is submodular, and it dominates
+\(\max_X v_X(A)=\widehat g(v(A))\).
+The column cost is \(3/2\) and the integral optimum is 2.
+The role of the incidence fee is to certify compatibility of
+all the splits, without specifying an actual random choice
+of one destination per type.
+
+This certificate includes the following two familiar ways
+to build examples.
+\begin{enumerate}
+\item Suppose a finite group preserves a fee and all individual
+menus and charges. Group the clients by orbits. In any assignment
+let \(p_{Xt}\) be the fraction of orbit \(X\) sent to \(t\).
+Price each set of incidences by its union of actual clients.
+The images under a uniform group element have the same price
+and marginal \(v_X(A)\) at every member of \(X\). Convexity
+gives~\eqref{seed:eq}. Type prices are the sums of individual
+charges, so the two optima in the symmetry-gap construction
+of Elmachtoub, Natura and Neuwohner~\cite{ENN} are precisely
+\(G\) and \(C\) when the chosen assignment is optimal.
+\item Suppose \(g=\sum_e g_e\) is a sum of normalized monotone
+submodular functions on scopes \(e\), with an assignment law
+\(Y_e\) in each scope having the prescribed one-type marginals.
+Then
+\[
+       F(A)=\sum_e \E g_e(\{X\in e:(X,Y_e(X))\in A\})
+\]
+is balanced by the same argument. Its column cost is the
+local-distribution price. In the three-menu example, however,
+any such decomposition of the given \(g\) satisfies
+\(g_e(\mathcal X)=g_e(\{X\})\) for each \(X\), extending
+each summand by ignoring outside types. This follows from
+nonnegativity of all the differences. Thus every nonzero
+summand sees all three types and is constant on nonempty sets.
+Each local assignment costs at least twice that constant.
+No such local laws achieve \(3/2\) for this fixed fee.
+\end{enumerate}
+
+The following identity explains the lower bound. It characterizes
+exactly the use of invariant minimizers in
+\cite[Lemma~14, equation~(7)]{ENN} in the present setting.
+\begin{lemma}\label{seed:min}
+Assume the full-block equalities in~\eqref{seed:eq}.
+For any \(h_X\ge g(\{X\})\), balance is equivalent to the
+following identity for every \(\alpha\in[0,1]^\mathcal X\):
+\[
+ \min_A\left[F(A)+\sum_X h_X\alpha_X(1-v_X(A))\right]
+ =
+ \min_{U\subseteq\mathcal X}
+       \left[g(U)+\sum_{X\notin U}h_X\alpha_X\right].
+\]
+\end{lemma}
+\begin{proof}
+Whole blocks give one inequality. For the other insert
+the balance bound on the left and integrate the expression on
+the right at \(U=\{X:v_X(A)\ge s\}\). Conversely, fix \(A\)
+and use a greedy vector \(z\) in the order of \(v(A)\).
+Set \(\alpha_X=z_X/h_X\), taking zero if \(h_X=0\).
+The right side is \(g(\mathcal X)\) by the subset inequalities
+and the greedy total. Evaluating at \(A\) on the left forces
+\(F(A)\ge z\cdot v(A)\).
+\end{proof}
+
+\paragraph{Relation to prior work.}
+Vondr\'ak~\cite{Vondrak} developed the symmetry-gap method
+for submodular maximization. Ene, Vondr\'ak and Wu~\cite[Section~6]{EVW}
+relate multilinear symmetry gaps and local-distribution LP gaps
+for languages of minimization constraints. We use the full
+version of their results. The hiding argument here builds on
+the common-fee construction of~\cite[Theorem~10]{ENN}.
+Lemma~\ref{seed:min} and a small concave correction let us
+use any balanced refinement. We make no claim that the worst
+ratio over symmetric seeds is strictly smaller.
+
+General precedents for computable approximation thresholds
+include Raghavendra's SDP characterization~\cite{Rag} and
+Yoshida's bounded-degree query results~\cite{Yoshida}.
+Kumar, Manokaran, Tulsiani and Vishnoi~\cite[Section~7]{KMTV}
+group variables by rounded profiles and enumerate assignments
+to the resulting types in strict covering and packing problems.
+Here the fee can depend on every client at once and can be
+unknown until queried. The converse in Theorem~\ref{seed:main}
+uses a changing partition. Each unsuccessful search for a
+refinement yields a separating direction valid for all cheap
+integral assignments. Thus the same finite certificate
+both bounds the cost of rounding and hides a cheaper integral
+solution from value queries.
+
+\section{Finding a small balanced refinement}\label{up:section}
+
+The upper bound uses a partition chosen from a fractional assignment.
+A failed test on that partition gives a linear inequality valid for
+every integral assignment of low cost. Although the partition may
+change at every step, the same low-cost assignments satisfy every
+inequality. This lets us use one distance estimate for the whole search.
+
+\begin{theorem}\label{up:main}
+Fix the permitted menus on \(T\) destinations and choose either price
+model. For each rational \(0<\varepsilon\le1\), a deterministic algorithm
+achieves ratio \(\Gamma+\varepsilon\) with
+\(O_{T,\varepsilon}(n^2)\) fee queries on \(n\ge1\) clients.
+A randomized algorithm achieves the same ratio in expectation with a
+worst-case bound of \(O_{T,\varepsilon}(n\log(2n))\) queries.
+Both algorithms use \(O_{T,\varepsilon}(n^2)\) exact arithmetic
+operations and comparisons, also for real-valued fees and prices.
+For rational data of bit length at most \(L\) per entry or oracle
+answer, the bit cost outside the oracle is
+\(K(T,\varepsilon)\operatorname{poly}(n,L)\), with an absolute
+polynomial degree and a computable \(K\).
+The constants in the query and arithmetic bounds are computable as
+well. One can compute a rational interval of length at most
+\(\varepsilon\) containing \(\Gamma\).
+\end{theorem}
+
+\subsection{Preprocessing and the finite grid}\label{up:grid}
+
+Subtract each client's minimum legal price from all its prices. This
+subtracts the same nonnegative constant from every assignment, so a
+ratio of at least one carries back. If \(f([n])=0\), take any cheapest
+choice at every client. Otherwise divide the fee and prices by
+\(f([n])\). We use \(f,d\) for these normalized data and cap prices
+at \(2T\). In the model without prices take \(d=0\).
+The all-cheapest assignment has cost at most \(T\), so capping
+preserves the optimum, which belongs to \([1,T]\).
+Only assignments avoiding capped entries will be unpacked.
+
+Put \(\delta=\varepsilon/(20T(T+1))\).
+For a positive dyadic number \(\tau\le\delta/(4T)\), define
+\[
+ \mathcal Q=\{\min(1,\tau(1+\delta/4)^j): j=0,1,\ldots\},
+ \qquad B=T\,2^T|\mathcal Q|^T .
+\]
+Choose \(\tau\) by successive halving until
+\(2BT^2\tau\le\delta\). This terminates since
+\(|\mathcal Q|=O_\delta(1+\log(1/\tau))\).
+The chosen parameters are rational and depend only on \(T,\varepsilon\).
+All grid and trial counts below can be found by comparisons of
+rational numbers, without evaluating logarithms.
+
+Let \(x\) range over the product of the clients' legal probability
+simplices. Round each legal coordinate up to the first element of
+\(\mathcal Q\) at least as large, including rounding zeros up to
+\(\tau\). Group clients by menu, vector of rounded coordinates, and a
+designated cheapest date, breaking ties by index. There are at most
+\(B\) nonempty types. Normalize the rounded vector of each type \(X\)
+to a probability vector \(p_X\) on its menu \(I_X\).
+The rounded sum lies between one and
+\(1+\delta/4+T\tau\). In particular, for \(i\in X\) and \(t\in I_X\),
+\begin{equation}\label{up:round}
+ x_{it}\le (1+\delta)p_{Xt},\qquad
+ p_{Xt}\le(1+\delta)x_{it}+\tau,\qquad
+ p_{Xt}\ge \pi:=\tau/(1+\delta).
+\end{equation}
+We use the positive floor to repair an approximate balance
+inequality. The tolerance in the search is \(\eta=\delta\pi\).
+
+Write \(R\) for the largest seed ratio with \(1\le b\le B\) and each
+\(p_X\) obtained by normalizing a vector in \(\mathcal Q^{I_X}\).
+This finite restriction on menus and probabilities still allows
+arbitrary fees, refinements and legal prices. We will show in
+Section~\ref{up:compute} that \(R\) is rational, computable and
+unchanged by allowing real data in this restricted maximization.
+We use \(1\le R\le\Gamma\le T\). The lower bound follows already
+with one type of fee one, zero prices, and the modular refinement
+given by its probability vector.
+
+\subsection{A test on one partition}\label{up:test}
+
+For the partition at the current \(x\), let \(\mathcal X\) be the set
+of types and query
+\[
+                  g(U)=f\Big(\bigcup_{X\in U}X\Big)
+                        \qquad(U\subseteq\mathcal X).
+\]
+These \(2^{|\mathcal X|}\) values suffice for the test. Put
+\(B_X=\{(X,t):t\in I_X\}\).
+Let \(\mathcal P\) be the polytope of normalized monotone submodular
+functions \(F\) on the incidences satisfying
+\(F(\bigcup_{X\in U}B_X)=g(U)\) for every \(U\).
+All coordinates belong to \([0,1]\).
+For a set \(A\) of incidences put \(A_X=\{t:(X,t)\in A\}\) and
+\[
+ U_A=\{X:A_X\ne\varnothing\},\qquad
+ W_A=\{X:A_X=I_X\},\qquad
+ b_A=g(U_A)-g(W_A).
+\]
+The function \(A\mapsto g(U_A)\) belongs to \(\mathcal P\).
+Indeed supports commute with unions, and the support of an
+intersection is contained in the intersection of the supports.
+Every \(F\in\mathcal P\) satisfies
+\(g(W_A)\le F(A)\le g(U_A)\).
+
+For each \(A\), order the types by decreasing \(p_X(A_X)\), breaking
+ties by index. Write \(a_X\) for the increment of \(g\) when \(X\)
+joins the preceding types in this order, suppressing the dependence
+of \(a_X\) on \(A\). The full types come first, then the partial
+types \(U_A\setminus W_A\), then the rest. Consequently
+\begin{align}
+ \sum_{X\in U_A\setminus W_A}a_X&=b_A,\nonumber\\
+ L_A:=\widehat g\big((p_X(A_X))_X\big)
+     &=g(W_A)+\sum_{X\in U_A\setminus W_A}a_X p_X(A_X),\qquad
+ g(U_A)-L_A\ge\pi b_A .\label{up:slack}
+\end{align}
+The identity follows by integrating the prefix costs. Every partial
+type misses at least one coordinate of mass at least \(\pi\).
+
+Fix a proposed bound \(1\le Z\le2T\). The test asks for some
+\(F\in\mathcal P\) with
+\begin{equation}\label{up:testeq}
+ r_j+h_j(F)\le\eta
+ \qquad
+ \big(j=0\ \text{or}\ j=A\ \text{with}\ b_A>0\big),
+\end{equation}
+where \(x_i(A_X)=\sum_{t\in A_X}x_{it}\) and
+\begin{align*}
+ r_0&=\sum_{i,t}d_{it}x_{it}-Z,
+ & h_0(F)&=\sum_{t=1}^T F(\operatorname{col}_t),\\
+ r_A&=\frac{1}{b_A}\sum_{X\in U_A\setminus W_A}
+             a_X\min_{i\in X} x_i(A_X),
+ & h_A(F)&=\frac{g(W_A)-F(A)}{b_A}.
+\end{align*}
+The minimum makes the test inexpensive in fee queries.
+Its use in producing a valid direction requires a separate argument.
+
+\begin{lemma}\label{up:pass}
+If the test passes, one can find an assignment of normalized cost
+at most \(R(1+(2T+5)\delta)Z\) using the type data alone.
+\end{lemma}
+\begin{proof}
+From the complement of \(A_X\) in~\eqref{up:round},
+\(x_i(A_X)\ge(1+\delta)p_X(A_X)-\delta\).
+Using~\eqref{up:testeq} and~\eqref{up:slack} gives
+\[
+ F(A)\ge(1+\delta)L_A-\delta g(U_A)-\eta b_A .
+\]
+When \(b_A=0\) the same inequality holds by the full-block
+equalities and monotonicity. Since
+\(\eta b_A\le\delta(g(U_A)-L_A)\), the function
+\[
+               F'(A)=\frac{F(A)+2\delta g(U_A)}{1+2\delta}
+\]
+belongs to \(\mathcal P\) and satisfies \(F'(A)\ge L_A\).
+This is the required balanced refinement.
+
+Give type \(X\) prices \(c_{Xt}=\min(2T,\sum_{i\in X}d_{it})\).
+It has a common zero-price date. The type optimum is at most \(T\),
+so it avoids both the type caps and the individual caps. Its
+unpacking has exactly the same cost before capping. By~\eqref{up:round},
+\[
+ \sum_{X,t} c_{Xt}p_{Xt}
+ \le (1+\delta)\sum_{i,t} d_{it}x_{it}+2BT^2\tau
+ \le (1+\delta)\sum_{i,t} d_{it}x_{it}+\delta .
+\]
+The sum of column fees increased by at most \(2\delta T\) in the
+repair. Hence the seed's column cost is at most
+\[
+ (1+\delta)(Z+\eta)+(2T+1)\delta
+             \le (1+(2T+5)\delta) Z .
+\]
+It is at least \(g(\mathcal X)=1\) by subadditivity. Enumerate the
+at most \(T^B\) type assignments and choose the cheapest. The
+definition of \(R\) proves the bound.
+\end{proof}
+
+\subsection{A certificate when the test fails}\label{up:cut}
+
+All linear programs at a single partition have dimensions and
+numbers of rows bounded in terms of \(T,\varepsilon\) alone.
+The following explicit alternative will also control the encoding
+length of the updates. Write \(j\) for an index in~\eqref{up:testeq}
+and let \(F_1,\ldots,F_s\) be the vertices of \(\mathcal P\).
+Consider the auxiliary polytope
+\begin{equation}\label{up:dual}
+ \lambda_j\ge0,\qquad \sum_j\lambda_j=1,\qquad
+ -1\le u\le T,\qquad
+ u\le\sum_j\lambda_j h_j(F_l)\quad(1\le l\le s).
+\end{equation}
+Its coefficients depend on the partition and its fees alone.
+The test fails if and only if some vertex of~\eqref{up:dual} satisfies
+\begin{equation}\label{up:reject}
+                       u+\sum_j\lambda_j r_j>\eta.
+\end{equation}
+Indeed the bound on \(u\) against the vertices holds on all of
+\(\mathcal P\), so this inequality precludes acceptance.
+Conversely, if the test fails, choose \(F_*\in\mathcal P\)
+minimizing
+\(\sum_j(r_j+h_j(F)-\eta)_+^2\), where \(a_+=\max(a,0)\).
+The positive parts at \(F_*\) have positive sum.
+Normalize them to a probability vector \(\lambda\).
+Taking the one-sided derivative towards each \(F\in\mathcal P\)
+shows that \(F_*\) minimizes \(\sum_j\lambda_j h_j(F)\).
+Its minimum \(u\) belongs to \([-1,T]\), and
+\eqref{up:reject} holds. Maximizing its left side gives a vertex
+with the required property.
+
+One can enumerate the vertices above by solving all square
+independent subsystems of active rows and checking feasibility.
+For completeness, on a nonempty bounded polytope, take a maximizer
+of a linear functional with as many independent tight rows as
+possible. If they do not span, a small displacement in either
+direction along their common nullspace stays feasible. The
+objective is constant along this line, so one can continue to a
+new independent tight row, a contradiction. This also covers
+lower-dimensional polytopes. Thus the procedure uses only arithmetic
+and comparisons. No quadratic program has to be solved.
+
+\paragraph{Lifting a direction to the clients.}
+For each \(A\) in the test refine the ordering of the types into a
+client ordering, keeping each type consecutive. Let \(v_i\) be the
+increment of \(f\) at client \(i\). These are the usual greedy
+coefficients~\cite[Proposition~3.2]{up:bach}. They are nonnegative,
+sum to \(a_X\) on type \(X\), and obey
+\(\sum_{i\in S}v_i\le f(S)\) for every client set \(S\).
+For the last assertion, deleting the clients outside \(S\) from the
+order can only increase the remaining increments by diminishing
+returns.
+
+With \(y\) another fractional assignment, define affine functions
+\[
+ \ell_0(y)=\sum_{i,t}d_{it}y_{it}-Z,\qquad
+ \ell_A(y)=\frac1{b_A}
+     \sum_{X\in U_A\setminus W_A}\ \sum_{i\in X}v_i y_i(A_X).
+\]
+In particular \(\ell_j(x)\ge r_j\) at the tested point.
+For any integral assignment \(z\) of cost at most \(Z\), write
+\(z_i\) for its chosen date and identify \(z\) with its indicator
+array. Put
+\[
+ F_z(A)=f(\{i:z_i\in A_{X_i}\}),
+\]
+where \(X_i\) is the type of client \(i\). This function belongs to
+\(\mathcal P\), since the displayed inverse image preserves unions
+and intersections and carries full blocks to whole types.
+The greedy bound on that inverse image gives
+\(\ell_A(z)+h_A(F_z)\le0\), including the contribution \(g(W_A)\)
+of the full types. The price bound gives
+\(\ell_0(z)+h_0(F_z)\le0\).
+Consequently, at any failed test choose a vertex as in
+\eqref{up:reject} and let \(w=\sum_j\lambda_j\nabla\ell_j\). Then
+\begin{equation}\label{up:direction}
+                    w\cdot(x-z)>\eta
+\end{equation}
+for \emph{every} such \(z\). This uses no regularity of the rule
+forming the partition.
+
+\subsection{Weighted projections and arithmetic}\label{up:project}
+
+Use the diagonal matrix \(D\) with entries
+\(D_{it}=1/n+d_{it}\), and write
+\(\|y\|_D^2=y^\top Dy\).
+The projection argument follows the distance estimate for online
+gradient descent~\cite[Theorem~1]{up:zink}. Here the choice of
+metric makes the initial squared distance bounded independently of
+\(n\). Start at the all-cheapest assignment \(x^0\). For any
+integral comparator \(z\) as above,
+\[
+ \|x^0-z\|_D^2\le 2+Z\le D_0:=2+2T.
+\]
+Indeed at most two entries differ per client, and the price part
+is at most the total price of \(z\).
+Also, with \(M=2T^2n\),
+\[
+ \|\nabla\ell_0\|_{D^{-1}}^2\le\sum_{i,t}d_{it}\le M,\qquad
+ \|\nabla\ell_A\|_{D^{-1}}^2
+ \le nT\sum_{X\in U_A\setminus W_A}\sum_{i\in X}
+                    (v_i/b_A)^2\le nT .
+\]
+The last coefficients are nonnegative with sum one.
+Convexity gives \(\|w\|_{D^{-1}}^2\le M\).
+
+At a failed test replace \(x\) by
+\[
+    x^+=\Pi_D\big(x-(\eta/M)D^{-1}w\big),
+\]
+where \(\Pi_D\) is nearest-point projection onto the product of
+legal simplices in this metric. For any input \(y\) to the
+projection, the output in row \(i\) has coordinates
+\begin{equation}\label{up:water}
+     \big(y_{it}-s_i/D_{it}\big)_+,\qquad
+     \sum_{t\in I_{X_i}}\big(y_{it}-s_i/D_{it}\big)_+=1 .
+\end{equation}
+To compute \(s_i\), try each nonempty set of positive coordinates,
+solve the displayed linear equation on it, and check the signs.
+The sum is continuous and strictly decreasing wherever positive.
+For the resulting array \(x^+\), the entries of \(D(y-x^+)\)
+in row \(i\) equal \(s_i\) on its positive coordinates and are
+at most \(s_i\) elsewhere. Thus
+\((y-x^+)^\top D(z-x^+)\le0\) for every feasible \(z\).
+Expanding the square proves both the projection formula and
+\(\|x^+-z\|_D^2\le\|y-z\|_D^2\).
+
+Taking the update above and using~\eqref{up:direction} yields
+\begin{equation}\label{up:progress}
+ \|x^+-z\|_D^2
+ \le \|x-z\|_D^2-\frac{2\eta}M w\cdot(x-z)
+              +\frac{\eta^2}{M^2}\|w\|_{D^{-1}}^2
+ <\|x-z\|_D^2-\frac{\eta^2}M .
+\end{equation}
+Allow \(\lceil D_0M/\eta^2\rceil+1\) tests for a given \(Z\).
+If a comparator exists, at least one test must pass, even with a
+different partition at each iteration.
+
+Try \(Z=1,1+\delta,(1+\delta)^2,\ldots\) up to and including the
+first value at least \(T\). Return the best assignment obtained,
+including the all-cheapest assignment as a fallback.
+For the first bound at least the optimum, Lemma~\ref{up:pass}
+gives approximation ratio at most
+\begin{equation}\label{up:ratio}
+       R(1+(2T+5)\delta)(1+\delta)
+                  \le R+\varepsilon/2 ,
+\end{equation}
+using \(R\le T\). This bound carries back through the price
+normalization. There are \(O_{T,\varepsilon}(n)\) tests, each
+requiring \(O_{T,\varepsilon}(n)\) arithmetic operations,
+comparisons and fee queries. The greedy vectors can be formed by
+prefix queries.
+
+\paragraph{Bit cost.}
+Suppose the input prices and queried values are rational with at
+most \(L\) bits each. In this paragraph all implicit constants may
+depend computably on \(T,\varepsilon\).
+After normalization, the entries of \(g\), the greedy increments,
+and the ratios \(v_i/b_A\) used above have \(O(L+1)\) bits.
+The vertices of \(\mathcal P\) and~\eqref{up:dual} have the same
+bound by the fixed-size linear systems defining them.
+Crucially the current coordinates of \(x\) enter only the
+selection of the partition and the comparisons in~\eqref{up:reject}.
+Thus every entry of \(w\) has \(O(L+1)\) bits regardless of the
+number of past iterations.
+
+Maintain a common denominator for each row of \(x\).
+The update before projection can multiply it by an integer with
+\(O(L+\log(2n))\) bits, by taking products over at most \(T\)
+coordinates. For the positive set \(J\) in~\eqref{up:water},
+\[
+          s_i=\frac{\sum_{t\in J}y_{it}-1}
+                         {\sum_{t\in J}D_{it}^{-1}} .
+\]
+Thus the projection only multiplies the row denominator by
+another integer of \(O(L+\log(2n))\) bits. This holds for every
+trial set. The resulting coordinates lie in \([0,1]\), so
+\(O(n(L+\log(2n)))\) bits per coordinate suffice over the entire
+run. The sums across all clients in the tests can use products
+of row denominators, of length \(O(n^2(L+\log(2n)))\) bits.
+The other intermediate quantities satisfy the same bound using
+ordinary reduced rational arithmetic. Together with the operation
+count this gives a polynomial bit bound with absolute exponent.
+
+\subsection{Fewer queries by sampling a greedy increment}\label{up:sample}
+
+The test~\eqref{up:testeq} needs no individual greedy coefficient.
+At a rejection, keep the price vector in the update. For each
+other index \(A\), independently sample one client from its
+partial types, approximately in proportion to \(v_i/b_A\).
+Use the vector supported on that client's row with ones at its
+dates in \(A_{X_i}\) and zeros elsewhere, in place of
+\(\nabla\ell_A\). Call the resulting convex combination
+\(\widetilde w\).
+
+In the order for \(A\) the partial clients form a consecutive
+interval. For a prefix \(P\) of this interval the cumulative
+probability is
+\[
+       \frac{f\big(P\cup\bigcup_{X\in W_A}X\big)-g(W_A)}{b_A}.
+\]
+Use the least power of two \(m_0\ge4n/\eta\).
+For uniform \(j\in\{1,\ldots,m_0\}\), find by binary search the
+first cumulative probability at least \(j/m_0\). Each client's
+sampling probability differs from \(v_i/b_A\) by at most \(1/m_0\),
+since consecutive cumulative probabilities round down to the
+mesh \(1/m_0\). One draw takes \(O(\log(2n))\) queries and
+\(O_{T,\varepsilon}(\log(2n))\) random bits.
+
+For each eligible \(z\), condition on the history up to the
+rejection and the selected certificate. A sampled client's
+contribution to the inner product with \(x-z\) lies in \([-1,1]\).
+Hence
+\[
+ \E[\widetilde w\cdot(x-z)\mid\text{history}]
+          \ge w\cdot(x-z)-n/m_0\ge3\eta/4,\qquad
+ \|\widetilde w\|_{D^{-1}}^2\le M .
+\]
+The norm bound uses at most \(T\) ones in a sampled row.
+Taking expectations in the first inequality of
+\eqref{up:progress} with \(\widetilde w\) in place of \(w\) gives
+expected decrease at least \(\eta^2/(2M)\) at each rejection.
+Freeze the process at the first acceptance.
+Summing the expectation bounds shows that the expected number of
+rejections up to any horizon is at most \(2D_0M/\eta^2\).
+Thus \(\lceil4D_0M/\eta^2\rceil\) tests suffice for acceptance
+with probability at least \(1/2\) whenever \(Z\) admits a comparator.
+
+Run independent trials at each bound. With
+\(\lceil\log_2(2T/\varepsilon)\rceil\) trials the first sufficient
+bound fails throughout with probability at most
+\(\varepsilon/(2T)\). On success~\eqref{up:ratio} holds, and the
+fallback has ratio at most \(T\). This gives the stated expected
+ratio and worst-case query count. More generally,
+\(\lceil\log_2(1/\rho)\rceil\) trials for \(0<\rho<1\) give
+\eqref{up:ratio} with probability at least \(1-\rho\).
+The arithmetic and bit estimates still hold for the stated
+expectation guarantee. One can maintain a prefix as an incidence
+vector. Over one binary search the total movement of its endpoint
+is \(O(n)\), by geometric decrease of the search interval.
+Even if the oracle requires a fresh copy of each set, the total
+number of bits written is polynomial with absolute exponent.
+
+\subsection{Computing the threshold}\label{up:compute}
+
+For given \(b\le B\), menus and normalized grid vectors,
+maximize the ratio by normalizing the column cost \(C\) to one.
+Use variables \(g,F,c\) subject to all seed conditions and add
+a variable \(y\ge0\) to maximize, bounded above by the cost of
+each integral type assignment. These are rational linear
+constraints. In the balance inequalities the order of the
+coordinates for each Lov\'asz extension is fixed by the chosen
+probabilities. All fee coordinates are bounded by \(g([b])\le1\),
+and \(c_{Xt}\le T/\tau\) since even an arbitrary grid
+vector has entries at least \(\tau\) and sum at most \(T\)
+before normalization. In the model without prices set every \(c_{Xt}=0\).
+The vertex argument of Section~\ref{up:cut} gives a rational
+optimum even if real variables are allowed. Enumerating all the
+finite choices yields \(R\).
+
+To bound the loss from the grid directly, consider an arbitrary
+seed, with types now playing the role of clients. Apply the same
+price shifts and scaling as in Section~\ref{up:grid}. If the total
+fee is zero, the original ratio is at most one. Otherwise let
+\(Z\) be the seed's scaled column cost after the shifts and before
+capping prices. If \(Z>T\), the scaled integral optimum is at most
+\(T\), which suffices. In the remaining case \(1\le Z\le T\),
+take \(x\) to be the seed's own distributions and form the grid
+partition. The test passes even at zero tolerance.
+
+Indeed, from the scaled original refinement form \(F\) by replacing
+each grouped incidence \((X,t)\) by all old incidences \((i,t)\),
+\(i\in X\), and evaluating the old refinement on the resulting
+union. This pullback belongs to \(\mathcal P\) and preserves
+column fees. Capping the prices can only decrease the fractional
+linear cost. For each \(A\), original balance gives
+\[
+ F(A)\ge\widehat f\big((x_i(A_{X_i}))_i\big)
+       \ge\sum_i v_i x_i(A_{X_i})
+       \ge g(W_A)+b_A r_A
+               \qquad (b_A>0).
+\]
+Here \(f\) denotes the scaled fee on the original types.
+The middle inequality follows by integrating the greedy bound
+on every threshold set. This proves the claim about the test.
+Lemma~\ref{up:pass} now gives an integral assignment to the
+original types. It avoids all caps, so restoring the scaling
+and the nonnegative common price shift gives
+\[
+                R\le\Gamma\le R(1+(2T+5)\delta).
+\]
+The interval has length at most \(\varepsilon\). The argument
+also bounds the ratio of any real seed, even with arbitrary
+real probability vectors, by the same right side. Letting
+\(\varepsilon\) tend to zero proves equality of the rational
+and real suprema and completes the proof of
+Theorem~\ref{up:main}.
+
+\section{Hiding a balanced refinement}\label{lo:oracle}
+
+Fix a number \(a\) with \(1\le a<\Gamma\) and a rational seed
+with \(G>a C\). The seed, including its menu family, now has
+constant size. We follow the replication and concentration
+strategy of~\cite{ENN}. Invariance is replaced by
+Lemma~\ref{seed:min}. We give the construction directly in
+integer rank units.
+
+Rescale \(g,F,c\) by one positive rational so all singleton fees
+are at most \(1/2\). Add \(\eta>0\) to both set functions on all
+nonempty sets, for a sufficiently small rational \(\eta<1/4\).
+This maintains balance since the Lov\'asz extension of the
+nonempty-set indicator is a maximum. The strict inequality
+persists by continuity. Continue to call the data \(g,F,c,G,C\)
+and write \(u_X=g(\{X\})\), so
+\(0<u_{\min}\le u_X\le u_{\max}<1\). Choose a rational
+\(\xi>0\) so small that \(G>a(C+\xi b)\).
+
+Replace each type by \(m\) clients with its menu and prices
+\(c_{Xt}\) per client. Assign a hidden color \(w_i\in I_X\) to
+each client of type \(X\) so that exactly \(m p_{Xt}\) have
+color \(t\). For a set of clients \(S\), let \(S_X\) be its
+intersection with row \(X\). Consider the two fees
+\begin{align}
+ R_0(S)&=\min_{U\subseteq\mathcal X}
+           \left[m g(U)+\sum_{X\notin U}|S_X|\right],
+       \label{lo:public}\\
+ R_w(S)&=\min_A\left[m F(A)+m\xi\sum_X v_X(A)(1-v_X(A))
+              +\sum_{i\in S}\one\{(X_i,w_i)\notin A\}\right].
+       \label{lo:hidden}
+\end{align}
+Take \(m\) through multiples of a fixed integer \(L\) clearing
+all denominators of \(p,g,F\) and \(\xi v_X(A)(1-v_X(A))\).
+The clients, prices and menus are public. Only the fee can
+depend on the coloring.
+
+\begin{lemma}\label{lo:sandwich}
+Both functions are matroid ranks. For \(\alpha_X=|S_X|/m\),
+\[
+               m\widehat g(\alpha)\le R_w(S)\le R_0(S),
+\]
+with equality throughout when \(S\) is a union of rows.
+\end{lemma}
+\begin{proof}
+The objectives are submodular jointly in the batch and the
+auxiliary set. The correction is concave in each modular mass.
+An uncovered client contributes its presence indicator minus
+the product of two presence indicators. This product is
+supermodular. Taking unions and intersections of minimizing
+pairs proves submodularity after minimization. Both fees are
+monotone in the batch, normalized and integer valued. Taking
+the empty auxiliary set shows their singleton values are at
+most one. Indeed these conditions characterize matroid ranks.
+The unit increments give heredity of the sets satisfying
+\(R(S)=|S|\). If two such sets have different sizes, some
+element of the larger one increases the rank of the smaller,
+by monotonicity and diminishing returns. Finally retaining the
+unit increments in any ordering of a batch gives an independent
+subset of its full rank.
+
+Write \(v=v(A)\). The uncovered fraction in row \(X\) is at
+least \((\alpha_X-v_X)_+\). Threshold integration and the
+singleton increment bounds give
+\[
+ \widehat g(\alpha)-\widehat g(v)
+              \le\sum_X u_X(\alpha_X-v_X)_+ .
+\]
+Together with balance this gives the first inequality.
+Unions of entire incidence blocks give the second one. For
+a union of rows the corresponding whole-block choice also
+achieves the first bound.
+\end{proof}
+
+\begin{lemma}\label{lo:cost}
+The public optimum is \(mG\). Every hidden optimum is at most
+\(m(C+\xi b)\). All the instances have the same optimal
+configuration LP solution and can be given the same dual
+certificate.
+\end{lemma}
+\begin{proof}
+Assigning whole rows gives the public upper bound. Conversely, in
+a public assignment choose a uniform representative from each
+row and send its type to that client's destination. At each
+destination with batch \(S\), the expected fee of the assigned
+types is at most \(g(U)+\sum_{X\notin U}u_X\alpha_X\) for
+\emph{every} \(U\), hence at most \(R_0(S)/m\). Expected linear
+prices are the actual prices divided by \(m\).
+For the hidden upper bound send each client to its color and use
+\(A=\operatorname{col}_t\) at destination \(t\).
+Each row contributes at most one to the sum of correction terms
+before multiplication by \(m\xi\).
+
+Fix any optimal seed configuration LP solution. Its variables are
+weights on legal pairs of a destination and a set of types,
+with each type covered exactly once in total. No separate
+capacity is required at a destination. If one imposes at most
+one unit of configuration weight there, take threshold mixtures
+and give the capacity dual price zero. Replace every
+type in a configuration by its entire row. Its price multiplies
+by \(m\). For an optimal seed dual \(\pi\) give each client in
+row \(X\) price \(\pi_X\). At a legal batch \(S\) for \(t\),
+integrate the seed dual constraints on
+\(U_s=\{X:\alpha_X\ge s\}\), \(0<s\le1\). This gives
+\[
+  \sum_{i\in S}(\pi_{X_i}-c_{X_i t})
+       \le m\widehat g(\alpha)\le R_w(S)\le R_0(S).
+\]
+The two objective values agree. This does not require that
+the seed profile \(p\) itself be LP optimal.
+\end{proof}
+
+\subsection{A transcript independent of the colors}
+
+Choose the coloring uniformly subject to its row counts.
+For a fixed batch \(S\) and a fixed subset \(J\) of row \(X\)'s
+colors, put \(v=p_X(J)\). The covered count in \(S_X\)
+is hypergeometric with mean \(m\alpha_Xv\). Define
+\[
+       \beta=\min_{X,J:\ 0<p_X(J)<1}
+                       \xi p_X(J)(1-p_X(J))>0 .
+\]
+If the minimum had no terms, assigning the integral profile
+would cost at most \(C\), contrary to \(G>aC\).
+For \(v=0,1\) the count equals its mean. Otherwise, the
+probability of exceeding its mean by more than \(m\beta\)
+is at most \(\exp(-2m\beta^2)\), by Hoeffding's inequality
+for at most \(m\) draws without replacement~\cite[Proposition~1.2]{BM}.
+
+If none of these upper deviations occurs, then for each \(A\)
+the correction term covers the possible shortfall in uncovered
+clients, row by row. The objective in~\eqref{lo:hidden} divided
+by \(m\) is at least
+\[
+             F(A)+\sum_X (1-v_X(A))\alpha_X
+                       \ \ge\ R_0(S)/m
+\]
+by Lemma~\ref{seed:min} with \(h_X=1\).
+In particular every strict discount of a fixed batch reveals
+a positive correlation with some hidden row event.
+
+Fix the algorithm's random tape. Simulate it on public answers
+and record all \(Q\) queries and at most \(T\) returned batches.
+The list is independent of the colors. With failure probability
+at most
+\begin{equation}\label{lo:tail}
+            (Q+T)b\,2^T\exp(-2m\beta^2)
+\end{equation}
+all fees on the list agree. By induction the actual adaptive
+transcript then agrees too. A feasible answer costs at least
+\(mG\). Averaging over tapes gives the same bound on success at
+ratio \(a\) in the joint experiment. For a feasible-output
+algorithm the expected price is at least \(mG\) times one
+minus~\eqref{lo:tail}. Thus \(Q\) must be exponential in
+\(n=bm\) for either guarantee. A bound on the expected number
+of queries can also be truncated at a sufficiently large
+constant multiple, since there is strict slack in the ratio.
+The primal and dual data of Lemma~\ref{lo:cost} can be included
+throughout. Even giving the exact hidden integral optimum for a
+search problem would not help. That number is independent of
+the coloring by within-row permutations. In this variant
+simulate the algorithm with that number on the public transcript,
+extending the fixed-tape decision tree arbitrarily on impossible
+histories up to its query cap.
+
+\subsection{Structure of the hard ranks}
+
+The perturbation by \(\eta\) yields a strong connectivity
+promise. Let \(p_0\) be the smallest positive profile entry and
+\(z=p_0\min(u_{\min},1-u_{\max})\). For either rank \(R\) on
+the full client set \(N\), we have
+\begin{equation}\label{lo:connect}
+ R(S)+R(N\setminus S)-R(N)
+      \ \ge\ \min\big\{|S|,|N\setminus S|,
+                        m\eta,m(1-u_{\max})z\big\}.
+\end{equation}
+In particular the girth and cogirth are linear in the input
+cardinality along this family.
+
+To see this, first suppose \(|S|\le mz\).
+An auxiliary choice with some positive \(v_X\) costs at least
+\(mp_0u_{\min}\) by balance. With all \(v_X=0\) it leaves all
+clients uncovered. Hence \(R(S)=|S|\). On \(N\setminus S\)
+the same choice costs at least
+\[
+          mg(\mathcal X)+m\sum_X(1-u_X)(1-v_X)-|S| .
+\]
+This is at least \(R(N)\) when some \(v_X<1\), and with all
+\(v_X=1\) balance gives the conclusion directly. For the public
+rank take \(v_X=\one\{X\in U\}\) in these arguments.
+
+For larger sides, if both minimizing auxiliary sets are nonempty,
+their combined cost is at least \(R(N)+m\eta\).
+Indeed remove the two nonempty-set bonuses, use subadditivity
+of the original auxiliary costs on their union, and restore
+one bonus for that union. The uncovered counts dominate the
+uncovered count on the union. If one optimizer is empty, say
+on \(S\), then \(R(S)=|S|\) and Lemma~\ref{lo:sandwich} gives
+\(R(N\setminus S)\ge R(N)-u_{\max}|S|\).
+This proves~\eqref{lo:connect}.
+
+\subsection{A linear lower bound below two}
+
+There is also a query cost for achieving some ratios above
+the threshold. Suppose the menus include \(q\ge2\) singleton
+destinations and their union. With prices, the union alone
+suffices by charging \(2q\) to move a forced client. Use one
+forced client of each color at its own date, and \(s\)
+additional clients with the union menu whose colors are
+independent and uniform in \([q]\). The partition matroid
+fee counts distinct colors. The optimum is \(q\). To cost
+less than \(2q-1\), at least two colors must be kept entirely
+at their forced dates. For a fixed output and two specified
+colors, each free client's assigned date excludes at least one
+of the two colors. Thus success has probability at most
+\(\binom q2(1-1/q)^s\) for that output. A deterministic
+\(Q\)-query algorithm has at most \((q+1)^Q\) possible outputs.
+A union bound followed by averaging over random tapes gives
+\(\Omega_q(s)\) queries for any fixed guarantee strictly below
+\(2-1/q\), without LP advice. For expected cost use the constant
+success probability forced by the strict slack. This range is
+nonempty, for example, when there are two destinations and the
+ordinary LP already rounds exactly by complementary thresholds.
+
+\section{Evaluation circuits and the role of isolation}\label{lo:circuit}
+
+We prove the last assertion of Theorem~\ref{seed:main}. The
+circuit can be read by the approximation algorithm. A minimum
+in~\eqref{lo:hidden} can be evaluated by enumeration because the
+seed is fixed. The difficulty is that the circuit constructor
+does not know a satisfying witness with which to color the
+rows. We use the coding approach of Dobzinski and
+Vondr\'ak~\cite{DV} and the related construction
+in~\cite[Appendix~A]{ENN}. The following version handles
+arbitrary rational row marginals, including zeros.
+We give the interpolation and root listing details to make
+the running time and the promise explicit.
+
+\subsection{Detecting a discounted batch}
+
+Consider a Boolean predicate on \(\ell\ge1\) bits. A string
+\(w\in\{0,1\}^{\ell}\) will specify all colors together.
+Let \(q\) be a common denominator of the \(p_{Xt}\) and
+choose maps \(\pi_X:\mathbb Z_q\to I_X\) realizing the corresponding
+frequencies. Fix an integer \(r\ge1\) with
+\(q/2^r\le\beta/2\) and write \(\zeta=\beta/2^{r+1}\).
+Let \(K\) be a binary field of order \(P\), the smallest
+power of two at least
+\(\max(2^r,4096\ell/\zeta^4)\).
+An irreducible defining polynomial can be found by enumeration
+and trial division in time polynomial in \(P\).
+Fix a binary basis, use the ordinary binary dot product in
+that basis, and take linearly independent
+\(\gamma_1,\ldots,\gamma_r\in K\).
+Write \(P_w(U)=\sum_{i=0}^{\ell-1}w_i U^i\).
+
+Each row consists of \(m=P^2 q L\) clients indexed by
+\[
+             (u,y,s,z)\in K^2\times\mathbb Z_q\times[L].
+\]
+Use the \(r\) bits \(B_j=\langle y,\gamma_j P_w(u)\rangle\)
+as the binary expansion of an integer \(b_w(u,y)\).
+Give the client in row \(X\) color
+\(\pi_X((b_w(u,y)+s)\bmod q)\).
+The uniform shift \(s\) gives exactly the required counts
+for every string, even the all-zero string.
+
+\begin{lemma}\label{lo:list}
+From any batch one can list in deterministic polynomial time
+a set of strings containing every \(w\) for which that batch
+has strictly smaller hidden than public fee.
+\end{lemma}
+\begin{proof}
+If \(R_w(S)<R_0(S)\), the deterministic part of the
+transcript argument gives some row \(X\) and subset \(J\)
+of its colors with
+\[
+ \E_{u,y,s,z}\one_S(X,u,y,s,z)
+ \left[\one\{\pi_X((b_w(u,y)+s)\bmod q)\in J\}-p_X(J)\right]>\beta .
+\]
+For each fixed \(s\), expand the bracket in Walsh characters
+on \(r\) formal bits. Its constant coefficient has absolute
+value at most \(q/2^r\), since each residue has probability
+within \(2^{-r}\) of \(1/q\) under uniform formal bits.
+All other coefficients have absolute value at most one.
+Use this identity at the actual bits. For some \(s,z\)
+and some nonempty subset of the \(\gamma_j\) with sum
+\(\gamma\ne0\),
+\begin{equation}\label{lo:corr}
+ \left|\E_{u,y}\one_S(X,u,y,s,z)
+        (-1)^{\langle y,\gamma P_w(u)\rangle}\right|\ge\zeta .
+\end{equation}
+This step uses no independence of the actual bits.
+
+For each of the constant number of choices \(X,s,z,\gamma\)
+and each \(u\), list the \(b\in K\) for which the correlation
+over \(y\) with \((-1)^{\langle y,\gamma b\rangle}\) has
+absolute value at least \(\zeta/2\). Orthogonality bounds
+each list by \(4/\zeta^2\). For the choice in~\eqref{lo:corr},
+at least \(\zeta P/2\) lists contain \(P_w(u)\).
+
+Use polynomial interpolation as in Reed--Solomon list decoding
+\cite{GS}. Put \(D=\lfloor\zeta P/8\rfloor\). Find a nonzero
+\(Q(U,Y)\) of separate degrees at most \(D,\lfloor D/\ell\rfloor\)
+vanishing at all listed pairs. There are at most \(4P/\zeta^2\)
+linear conditions and more coefficients by the choice of \(P\).
+Then \(Q(U,P_w(U))\) has degree at most \(2D\) and more roots
+than this degree, so it vanishes identically.
+
+For completeness, recover all such binary polynomials by
+the successive-coefficient procedure of~\cite{RR}.
+After a prefix \(p_{<j}\), substitute
+\(Y\leftarrow p_{<j}(U)+U^j Y\) and divide out the largest
+common power of \(U\). At \(U=0\) this gives a nonzero
+univariate polynomial. For the next bit try all its roots
+in \(\{0,1\}\). If a root \(b\) has multiplicity \(l\), the
+substitution \(Y\leftarrow b+UY\) gives a nonzero coefficient
+of \(U^lY^l\). At most \(l\) powers of \(U\) can be removed,
+and the new specialization has degree at most \(l\), since a
+term of degree \(a\) in \(Y\) is divisible by \(U^a\) before
+division. Thus the sum of specialization degrees does not
+increase from one level to the next. The number of children
+at every level is bounded by the initial degree in \(Y\).
+All intermediate degrees are polynomial. Check the identity
+at depth \(\ell\), and take the union over all choices.
+\end{proof}
+
+\subsection{The circuit and the randomized reduction}
+
+Hardcode the predicate in a circuit. At a batch \(S\), compute
+\(R_0(S)\), run Lemma~\ref{lo:list}, and take the minimum
+of that public value and all \(R_w(S)\) for listed strings
+satisfying the predicate. The algorithm just described can be
+unrolled in polynomial time. For zero witnesses the circuit is
+exactly \(R_0\). For one witness \(w\) it is exactly \(R_w\)
+on all batches, since a missing witness can only matter if
+there is a strict discount. Both cases have the promised
+matroid structure, as well as identical advice from
+Lemma~\ref{lo:cost}.
+
+We spell out the isolation step~\cite{VV}. Let \(\ell\) be the
+positive bit length of a SAT formula. Number the variables
+consecutively and require all unused witness bits to be zero.
+Thus the \(\ell\)-bit predicate has polynomial size in \(\ell\)
+and the constructed circuit has polynomial size also in the
+client count. Run a sweep of trials
+\(j=1,\ldots,\ell+1\). In trial \(j\) append \(Aw=b\) with
+a uniform binary \(j\times\ell\) matrix and independent
+uniform \(j\)-bit target. With \(N>0\) satisfying assignments,
+some trial has \(\mu=N2^{-j}\in[1/4,1/2]\).
+Pairwise independence bounds the probability of exactly one
+survivor from below by \(\mu-\mu^2\ge3/16\), by subtracting
+the expected number of ordered distinct surviving pairs
+from the expected count of survivors.
+
+Run the proposed approximation on each circuit, enforcing its
+polynomial time bound on all trials. Accept only a feasible
+assignment of circuit price strictly below \(mG\). On an
+unsatisfiable input this is impossible. In the one-witness
+trial it occurs with constant probability by \(a(C+\xi b)<G\),
+using Markov's inequality for a guarantee in expectation.
+Repeating a constant number of independent sweeps yields
+one-sided randomized polynomial time for SAT, hence
+\(\mathrm{NP}=\mathrm{RP}\). This finishes the proof of
+Theorem~\ref{seed:main}.
+
+The time cap is relevant. On inputs with multiple satisfying
+witnesses, the minimum of the hidden fees need not be a rank.
+Such a trial can occur only on a satisfiable source formula.
+Thus the construction proves the stated implication without
+a deterministic many-one gap reduction for every seed.
+The representation used here is an evaluation circuit. The
+proof gives no matrix representation of these matroids.
+
+\section{Four different costs for one common fee}\label{ex:section}
+
+A profile attaining the ordinary Lov\'asz minimum need not minimize
+the cost of a balanced refinement. Even optimizing over profiles can
+leave a strict loss. The example below uses the rank of the four
+pairs of the V\'amos matroid. The motivation comes from the obstruction
+to a submodular tensor product with \(U_{2,3}\) in
+B\'erczi et al.~\cite[Theorem~3.16 and Corollary~3.17]{ex:coupling}.
+We give direct certificates for the assignment costs.
+
+\begin{theorem}\label{ex:main}
+There is a common fee \(g\) on fifteen types with distinct two-element
+menus on \(T=7\) destinations and zero additive prices such that
+\[
+ \underbrace{\min_p\sum_t\widehat g(p_{\cdot t})}_{10}
+ \ <\ \underbrace{\min_{p,F} C}_{31/3}
+ \ <\ \underbrace{\min_{F\,\text{at }p^*} C}_{52/5}
+ \ <\ \underbrace{G(g,0)}_{12}.
+\]
+Extend \(p_X\) by zero outside \(I_X\).
+Here \(p^*\) is the unique Lov\'asz minimizer and the two minima
+involving \(F\) require balance. The value \(31/3\) still holds if
+one drops balance and retains just the normalized monotone
+submodular fee on incidences and its prescribed values on unions
+of whole blocks.
+\end{theorem}
+
+\subsection{The data and the two outer values}
+
+The destinations comprise three core vertices and four auxiliary
+vertices indexed by \(E=\{\mathrm A,\mathrm B,\mathrm C,\mathrm D\}\).
+Join the cores in a triangle and join each auxiliary to all three
+cores. Each edge is a type \(X\) with endpoints \(I_X\). A triangle
+edge carries all four marks in \(E\), and a spoke incident to
+auxiliary \(e\) carries just mark \(e\). Write \(M_X\) for the marks
+of \(X\). The fee is
+\[
+ g(U)=f\left(\bigcup_{X\in U} M_X\right),\qquad
+ f(J)=
+ \begin{cases}
+ 0 & J=\varnothing,\\
+ 2 & |J|=1,\\
+ 3 & |J|=2,\ J\ne\{\mathrm C,\mathrm D\},\\
+ 4 & \text{otherwise}.
+ \end{cases}
+\]
+The marginals of \(f\) decrease under inclusion, and the union map
+preserves joins and sends intersections into intersections. Thus \(g\)
+is monotone submodular. For later use, for \(0\le y_X\le1\),
+threshold integration gives
+\begin{equation}\label{ex:max}
+ \widehat g(y)=\widehat f\big((\max_{X:e\in M_X}y_X)_{e\in E}\big).
+\end{equation}
+
+At least two cores must take triangle edges, paying four each.
+If the third takes no triangle edge and takes the spokes marked by
+\(J\), the remaining cost is at least
+\(f(J)+2|E\setminus J|\ge4\).
+Sending all spokes to their cores gives \(G(g,0)=12\).
+
+Giving each endpoint probability \(1/2\) costs ten in the ordinary
+LP. To certify optimality, price each type at \(2/3\). The full
+incident set at a core has six types and fee four, and the one at
+an auxiliary has three types and fee two. Every proper nonempty
+subset is strictly slack. Indeed, without a triangle edge a subset
+at a core has distinct marks and \(f(J)\ge |J|\).
+With a triangle edge its fee is four. At an auxiliary every
+nonempty subset costs two. Integrating these inequalities gives
+the lower bound \(15\cdot 2/3=10\), and equality forces each
+destination column to be constant on its incident types. Adjacent
+constants sum to one. The triangle forces all constants to be
+\(1/2\), proving uniqueness.
+
+\subsection{A lower certificate for both refinement costs}
+
+Average the incidence fee over permutations of the cores and over the
+independent interchanges of \(\mathrm A,\mathrm B\) and of
+\(\mathrm C,\mathrm D\). This preserves the objective and the
+whole-block identities, as well as balance at \(p^*\) when imposed.
+Let \(v\) be the value of a core column. Any two such columns have
+union of value four since they contain a whole triangle edge. Hence
+\(v\ge2\).
+
+Use words of length four in the displayed mark order. For a fixed mark,
+a digit from \(0\) to \(7\) selects a subset of the three core
+incidences of its spokes, using bits \(1,2,4\). A star selects
+\emph{both} incidences of all three spokes of that mark. In particular
+\(\texttt{7}\) and \(\texttt{*}\) are distinct. Let \(h(x)\) be the
+value of the incidence set selected by \(x\), and put
+\[
+ s_{\mathrm A}=h(\texttt{1000}),\qquad
+ s_{\mathrm C}=h(\texttt{0010}).
+\]
+These are the individual core-side spoke prices in the two
+symmetry classes. Union and intersection of words act on the bits
+with the star above every digit. Use the expressions
+\begin{align*}
+ S(x,y)&=h(x)+h(y)-h(x\cap y)-h(x\cup y),\\
+ P(x,y)&=2v-4-h(x)-h(y)+h(x\cup y).
+\end{align*}
+The first is nonnegative by submodularity. In every use of \(P\),
+\(x,y\) are subsets of distinct core columns. Their subadditivity
+deficit is at most that of the two whole columns, by diminishing
+returns. Thus \(P\ge0\) as well.
+
+\begin{table}[tbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}rcccrcccrccc@{}}
+\toprule
+\(w\)&Term&\(x\)&\(y\)& \(w\)&Term&\(x\)&\(y\)& \(w\)&Term&\(x\)&\(y\)\\
+\cmidrule(r){1-4}\cmidrule(lr){5-8}\cmidrule(l){9-12}
+% ex:lower begin
+1 & S & \texttt{000*} & \texttt{0011} & 2 & S & \texttt{0112} & \texttt{1012} & 1 & S & \texttt{1112} & \texttt{2212} \\
+3 & S & \texttt{000*} & \texttt{0012} & 2 & S & \texttt{012*} & \texttt{102*} & 1 & S & \texttt{112*} & \texttt{11*3} \\
+6 & S & \texttt{000*} & \texttt{00*1} & 2 & S & \texttt{0*00} & \texttt{1100} & 4 & S & \texttt{124*} & \texttt{4*4*} \\
+2 & S & \texttt{000*} & \texttt{0101} & 8 & S & \texttt{0*0*} & \texttt{1101} & 4 & S & \texttt{1*02} & \texttt{*40*} \\
+4 & S & \texttt{0101} & \texttt{0120} & 4 & S & \texttt{0*0*} & \texttt{1111} & 2 & S & \texttt{1*0*} & \texttt{**22} \\
+4 & S & \texttt{0101} & \texttt{2140} & 2 & S & \texttt{0*0*} & \texttt{*10*} & 2 & S & \texttt{3*1*} & \texttt{*3*2} \\
+2 & S & \texttt{0101} & \texttt{2*00} & 1 & S & \texttt{1111} & \texttt{112*} & 3 & P & \texttt{1110} & \texttt{2202} \\
+4 & S & \texttt{010*} & \texttt{2142} & 2 & S & \texttt{1111} & \texttt{**00} & 1 & P & \texttt{1110} & \texttt{0022} \\
+% ex:lower end
+\bottomrule
+\end{tabular*}
+\caption{The weighted terms for the lower certificate.
+Each group of four entries contributes \(w S(x,y)\) or \(w P(x,y)\).}
+\label{ex:lower}
+\end{table}
+
+Sum the weighted terms of Table~\ref{ex:lower} and add the nonnegative
+quantity \(7(v-h(\texttt{1111}))\). Identifying words under the stated
+permutations and substituting \(f(J)\) for the word with stars on
+\(J\) and zeros elsewhere gives
+\begin{equation}\label{ex:dual}
+          15v-12(s_{\mathrm A}+s_{\mathrm C})-8\ge0.
+\end{equation}
+Here any starred set of rank four forces value four regardless of
+the other digits. A whole spoke has price two, so its auxiliary
+column costs at least two minus its core-side price. Consequently
+\[
+ C\ge 3v+8-2(s_{\mathrm A}+s_{\mathrm C})
+       \ge \frac{28}{3}+\frac{v}{2}\ge\frac{31}{3}.
+\]
+At \(p^*\), balance gives \(s_{\mathrm A},s_{\mathrm C}\ge1\)
+and auxiliary column prices at least one. Then~\eqref{ex:dual}
+gives \(v\ge32/15\), whence \(C\ge3v+4\ge52/5\).
+
+\subsection{Attaining the bounds}
+
+We use twelve cells, one per core-side spoke incidence. Write
+\(Q_j\) for the four cells at core \(j\), and \(E_U\) for all cells
+whose mark lies in \(U\subseteq E\). Let \(L(S)\) denote the marks
+present in \(S\) and \(K(S)\) those with all three cells present.
+Expand Table~\ref{ex:upper} by the same permutations as before and set
+\[
+                     b(S)=\min_{(W,r)} \big(r+22|S\setminus W|\big)
+\]
+over the resulting 401 pairs. Here words specify cell sets by bits.
+
+\begin{table}[tbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}crcrcrcrcr@{}}
+\toprule
+\(W\)&\(r\)& \(W\)&\(r\)& \(W\)&\(r\)& \(W\)&\(r\)& \(W\)&\(r\)\\
+\cmidrule(r){1-2}\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+% ex:upper begin
+\texttt{0000} & 0 & \texttt{0312} & 70 & \texttt{1124} & 78 & \texttt{1234} & 89 & \texttt{1717} & 85 \\
+\texttt{0007} & 48 & \texttt{0700} & 48 & \texttt{1135} & 90 & \texttt{1244} & 82 & \texttt{1724} & 87 \\
+\texttt{0101} & 35 & \texttt{0701} & 61 & \texttt{1137} & 94 & \texttt{1247} & 93 & \texttt{3300} & 70 \\
+\texttt{0107} & 61 & \texttt{0707} & 72 & \texttt{1203} & 70 & \texttt{1302} & 70 & \texttt{3311} & 83 \\
+\texttt{0124} & 65 & \texttt{0712} & 74 & \texttt{1204} & 63 & \texttt{1313} & 83 & \texttt{7700} & 72 \\
+\texttt{0125} & 78 & \texttt{1100} & 35 & \texttt{1207} & 74 & \texttt{1700} & 61 & \texttt{7711} & 85 \\
+\texttt{0127} & 82 & \texttt{1111} & 48 & \texttt{1212} & 70 & \texttt{1702} & 74 & \texttt{7777} & 96 \\
+\texttt{0303} & 70 & \texttt{1117} & 74 & \texttt{1214} & 76 & \texttt{1711} & 74 &  &  \\
+% ex:upper end
+\bottomrule
+\end{tabular*}
+\caption{A fee on twelve cells, in units of \(1/24\).}
+\label{ex:upper}
+\end{table}
+
+The integer function \(b\) is normalized, monotone and submodular,
+with the following values and inequalities for \(j\ne k\).
+\begin{align}
+ b(E_U)&=24f(U),\qquad b(Q_j)=48,\qquad b(Q_j\cup Q_k)=96,
+                                                        \label{ex:values}\\
+ b(S)&\ge11f(L(S))+13f(K(S)),                         \label{ex:one}\\
+ b(S\cup Q_j)&\ge48+12f(K(S)).                       \label{ex:two}
+\end{align}
+These are finite integer checks. For reproducibility, compute \(b\)
+by the displayed minimum for all \(4096\) masks. At each \(S\)
+check~\eqref{ex:one} and all three instances of~\eqref{ex:two}.
+For every missing cell \(i\) check \(b(S+i)\ge b(S)\), and for
+every two missing cells \(i<j\) check
+\(b(S+i)+b(S+j)\ge b(S)+b(S+i+j)\).
+These \(108\,544\) inequalities suffice, together with the direct
+substitutions in~\eqref{ex:values}. The accompanying standard-library
+Python script \texttt{verify-separation.py} checks them, the printed
+tables and the cancellation in~\eqref{ex:dual}.
+
+Represent an incidence set by \((S,D)\). Each core-side spoke incidence
+contributes its cell to \(S\). A triangle incidence at core \(j\)
+contributes \(Q_j\) to \(S\). Each auxiliary incidence of mark \(e\)
+contributes \(e\) to \(D\). Take unions of these contributions and put
+\begin{equation}\label{ex:construction}
+ F(S,D)=\frac1{24}\min_{U\subseteq E}
+              \big[b(S\cup E_U)+26|D\setminus U|\big].
+\end{equation}
+This defines a normalized monotone submodular incidence fee.
+Indeed the first term is jointly submodular in \(S,U\), and each
+penalty for \(e\in D\setminus U\) is jointly submodular in \(D,U\).
+Taking the union and intersection of minimizers proves submodularity
+after minimization. The incidence map preserves unions and sends
+intersections into intersections.
+
+Choose probability \(1/2\) at each triangle endpoint and \(11/24\)
+at the core endpoint of every spoke. To prove balance use~\eqref{ex:max}
+and fix \(U\) in~\eqref{ex:construction}. In the absence of triangle
+incidences,~\eqref{ex:one} applied to \(S\cup E_U\) covers mass one
+on \(U\) and \(11/24\) on the remaining represented core marks.
+If the represented triangle incidences occur at one core,
+\eqref{ex:two} gives mass one on \(U\) and \(1/2\) elsewhere.
+If two or more such cores occur, the fee is already four.
+In the first two cases each mark in \(D\setminus U\) can require
+at most \(13/24\) additional mass. Its singleton value is two, so
+the corresponding penalty covers the increase by threshold integration.
+This proves balance. On whole blocks choose \(U\) equal to all
+represented marks in~\eqref{ex:construction}. Equation~\eqref{ex:values}
+gives the reverse inequality, so the fee agrees with \(g\).
+Each core costs \(48/24\) and each auxiliary \(26/24\), totaling \(31/3\).
+
+For one more refinement set
+\[
+ b'(S)=\tfrac13\sum_{k=1}^3 f(L(S\setminus Q_k)),\qquad
+ F'(S,D)=\min_{U\subseteq E}
+                   \big[b'(S\cup E_U)+\tfrac23|D\setminus U|\big].
+\]
+Keep the triangle probabilities and give the core side of each
+spoke probability \(2/3\). A mark present at one core survives in
+two of the three summands, and one present at two cores or included
+in \(U\) survives in all three. Convexity of \(\widehat f\)
+therefore gives the required lower bound before adding the remaining
+auxiliary contributions. Each mark in \(D\setminus U\) requires at
+most one further third of mass. The same proof gives balance,
+the whole-block identities and submodularity. The core and auxiliary
+prices are \(8/3\) and \(2/3\), totaling \(32/3\).
+
+Average this last refinement and its probabilities with weight
+\(1/5\) and the first one with weight \(4/5\).
+Convexity of \(\widehat g\) preserves balance, the resulting
+probabilities equal \(p^*\), and the price is \(52/5\).
+This proves Theorem~\ref{ex:main}.
+
+\paragraph{Scope.}
+All four values concern the same fee and types. For this menu
+family the worst Lov\'asz gap and \(\Gamma\) both equal \(3/2\)
+when the common fee may vary, in either price model.
+To see the upper bound, choose \(u\) uniformly in
+\((0,1/2)\) and round each assignment coordinate to \(0,1/2,1\)
+at thresholds \(u,1-u\). Row sums are preserved and the two
+thresholds give exact LP cost in expectation. For the half-assigned
+edges, exclude a uniform color class of a proper four-coloring
+and send each edge to a cheapest nonexcluded endpoint.
+The two forced choices each have probability \(1/4\), so the
+expected additive price is at most the average of the two prices.
+At each destination the expected increment over its fixed types is
+at most \(3/4\) of the increment from all incident half-assigned
+types. Their LP coefficient is \(1/2\), giving the stated bound.
+For equality, take the six edges of a four-clique with zero
+prices and unit fee on nonempty sets. Its integral
+optimum is three. The half-profile has a balanced refinement of cost
+two by charging \(\min\{1,k/2\}\) on any incidence set representing
+\(k\) distinct destinations.
+
+\section{Three sharp gaps on the same two-choice menus}\label{gr:section}
+
+Consider eight destinations. Two are row vertices \(P,Q\), two are
+column vertices \(L,R\), and four are the cells in the array
+\[
+\begin{array}{c|cc}
+   &L&R\\ \hline
+ P &a&b\\
+ Q &c&d
+\end{array}
+\]
+Join \(P\) to \(Q\), and each row vertex to both column vertices.
+Join each cell to its own row and column vertices, and join the
+two cells in each row. The fifteen edges are the permitted menus.
+In this section \(i\) denotes a type, and \(v\) a destination.
+
+\begin{theorem}\label{gr:main}
+On these menus the supremal ordinary Lov\'asz gaps are
+\[
+\begin{array}{lr}
+ \text{Maximum of nonnegative type weights} & 4/3\\
+ \text{Weighted coverage} & 11/8\\
+ \text{All monotone submodular fees} & 18/13 .
+\end{array}
+\]
+The parameter \(\Gamma\) is \(18/13\). All conclusions hold in either
+price model, with arbitrary type multiplicities and with any additional
+singleton menus. Each value is attained with zero additive prices.
+\end{theorem}
+
+Here a maximum fee has value zero on the empty set. A coverage fee is a
+nonnegative sum of indicators that the batch meets a specified set.
+These include maximum fees by taking successive thresholds of the weights.
+With one client per edge, positive integral weights and no additive
+prices, the maximum-fee problem is Power Vertex Cover~\cite{ABEl}.
+A vertex pays the largest demand assigned to it. All LP gaps here
+refer to the Lov\'asz relaxation of the assignment cost.
+
+\subsection{A rounding bound for any graph}
+
+Round any fractional assignment by choosing one uniform \(u\in(0,1/2)\)
+and replacing each coordinate \(x\) by
+\[
+                  \tfrac12\big(\I_{\{x>u\}}+\I_{\{x>1-u\}}\big).
+\]
+Ignoring ties, the row sums are preserved because each type has at
+most two choices. Each coordinate is unchanged in expectation.
+The new Lov\'asz cost at each destination is the average of the two
+old threshold costs, so the expected LP cost is also unchanged.
+
+Fix the result. At vertex \(v\), let \(A_v\) be the types fixed
+there, and \(B_v\) their union with the incident types that are
+still split equally. Define
+\[
+ \rho(U)=g\left(\bigcup_{v\in U}B_v\right),\qquad
+ w_v=\rho(\{v\}),\quad b_v=g(A_v),\qquad
+ W=\sum_v w_v,\quad B_0=\sum_v b_v .
+\]
+Thus \(\rho\) is a polymatroid on the vertices and the LP opening
+cost is \((W+B_0)/2\).
+
+Given an order, send each split type to its earlier endpoint.
+Write \(N_v^+\) for the later neighbors of \(v\) and
+\(\rho(v\mid U)=\rho(U\cup\{v\})-\rho(U)\).
+The saving at \(v\) relative to \(w_v+b_v\) is at least
+\begin{equation}\label{gr:saving}
+                        \max\{b_v,\rho(v\mid N_v^+)\}.
+\end{equation}
+Indeed the final batch lies in \(B_v\). Its newly assigned types
+also lie in \(\bigcup_{z\in N_v^+} B_z\). By monotonicity and
+submodularity their fee is at most
+\(w_v+\rho(N_v^+)-\rho(N_v^+\cup\{v\})\), to which the fixed
+types add at most \(b_v\).
+
+For a distribution of orders, multiplied by a total weight \(k\),
+suppose the saving is at least \(m(W+B_0)\) and each endpoint
+precedes the other on every edge with weight at least \(m\).
+Then the expected cost is at most \(2(1-m/k)\) times the LP.
+For the opening part this follows by subtraction. Each endpoint
+price of a split type is paid with probability at most \(1-m/k\).
+Fixed prices are unchanged. Averaging also over \(u\) proves the
+bound against the original LP.
+
+\subsection{Orders for the two larger classes}
+
+Use the suffixes and weights below. For every suffix independently
+permute the rows and columns uniformly, moving cells with their
+indices. Order the remaining vertices uniformly as a prefix.
+Juxtaposition denotes an ordered list or its underlying set as
+appropriate.
+\[
+\begin{array}{l@{\quad}rr@{\quad}rrrrr}
+ & k & m & Pcd & PLbd & acLR & PLR & LRac\\ \hline
+ \text{General}  &13&4&4&6&3&0&0\\
+ \text{Coverage} &16&5&4&8&0&2&2
+\end{array}
+\]
+Use the \(b_v\) bound of~\eqref{gr:saving} on the prefix. The
+following counts check both its contribution and the endpoint
+probabilities. The first three entries are the weights of prefix
+membership. Each later entry gives the weight of the first listed
+vertex preceding the second. All other cases follow by symmetry or
+reversal.
+\[
+\begin{array}{l@{\quad}rrr@{\qquad}rrrrr}
+ &P&L&a&PQ&PL&Pa&La&ab\\ \hline
+ \text{General}  &8&7&13/2&13/2&31/4&8&6&13/2\\
+ \text{Coverage} &9&8&9&8&10&9&8&8
+\end{array}
+\]
+For example, to compute an edge entry, average over the four
+row and column permutations, assigning probability \(1/2\) if
+both endpoints are in the prefix. Thus the prefix saves at least
+\(m B_0\), and each direction has weight at least \(m\).
+
+For the suffix contributions we can replace \(\rho\) by its average
+over the four permutations, since the conditional expressions are
+linear in its values. Use the notation
+\[
+ H=\rho(P),\quad M=\rho(L),\quad U=\rho(a),\quad
+ V=\rho(ab),\quad t=\rho(a\mid L),\quad e=\rho(P\mid Lb).
+\]
+In particular \(W=2H+2M+4U\). Summing the conditional terms
+of~\eqref{gr:saving} on each suffix gives
+\begin{equation}\label{gr:suffix}
+\begin{array}{ll}
+ Pcd  & H+V\\
+ PLbd & M+2U+e\\
+ acLR & 2M+2t\\
+ PLR  & 2M+\rho(P\mid LR)\\
+ LRac & M+2U+\rho(L\mid ac).
+\end{array}
+\end{equation}
+
+\paragraph{General fees.}
+Submodularity gives \(\rho(Lb)\le\rho(La)+\rho(ab)-\rho(a)
+=M+t+V-U\). Hence
+\[
+              M+2U+e\ge H+3U-V-t .
+\]
+Use this bound for four copies of \(PLbd\) and \(e\ge0\)
+for the other two. The total suffix saving is at least
+\[
+ 4(H+V)+4(H+3U-V-t)+2(M+2U)+3(2M+2t)
+      =4W+2t .
+\]
+This proves the bound \(2(1-4/13)=18/13\).
+
+\paragraph{Coverage fees.}
+Here \(\rho\) is coverage as well. A feature is present precisely
+at the vertices whose \(B_v\) meets the set defining it.
+By~\eqref{gr:suffix}, a total suffix saving of at least \(5W\)
+is equivalent for these expressions to
+\begin{equation}\label{gr:coverage}
+  2M+2V+4e+\rho(P\mid LR)+\rho(L\mid ac)\ \ge\ 3H .
+\end{equation}
+It suffices to consider one unit feature averaged over the four
+permutations. Call the vertices at which it is present marked.
+Write \(h=2H\) for the number of marked row vertices. Then \(2M\)
+counts marked column vertices, and \(2V\) counts rows containing
+a marked cell.
+
+If at most one column vertex is marked, \(2V+4e\ge h\).
+Indeed each marked row vertex either has a marked cell in its row,
+or contributes to \(4e\) by pairing its empty row with an unmarked
+column vertex. If exactly one column vertex is marked,
+\(1+h\ge3h/2\) suffices. If neither is marked,
+\(\rho(P\mid LR)=H\) supplies the extra \(h/2\).
+Finally, if both are marked, \(2M=2\), and either \(2V\ge1\)
+or \(\rho(L\mid ac)=1\). This proves~\eqref{gr:coverage} and the
+bound \(2(1-5/16)=11/8\).
+
+\subsection{Maximum fees}
+
+Return to the original \(\rho\) before averaging. For a maximum fee,
+\(\rho(S)=\max_{v\in S}w_v\) on nonempty sets. By symmetry a vertex
+of minimum \(w_v\) may be taken to be \(P,L\) or \(a\).
+Use the corresponding three orders, with a bar separating prefix
+and suffix.
+\[
+\begin{array}{c@{\quad}ccc}
+ \text{Minimum}&\multicolumn{3}{c}{\text{Orders}}\\ \hline
+ P & QRacP\mid Lbd & QLbdP\mid Rac & LRbcdP\mid Qa\\
+ L & PLRacd\mid Qb & QLbPd\mid Rac & QRac\mid PLbd\\
+ a & LQRab\mid Pcd & PRac\mid QLbd & PbdQ\mid LRac
+\end{array}
+\]
+In each row every vertex occurs in a prefix and each edge occurs in
+both directions. The conditional suffix savings in the three cases
+sum respectively to
+\[
+\begin{aligned}
+ &W-w_P+w_a,\\
+ &W-w_P+w_b+\rho(P\mid Lb),\\
+ &W-w_Q+\max\{w_c,w_d\}+\rho(Q\mid Ld)+\rho(L\mid ac).
+\end{aligned}
+\]
+All are at least \(W\). In the second case \(w_L\le w_b\).
+In the third, \(w_a\le w_c\), so
+\(\max\{w_c,w_d\}+\rho(L\mid ac)\ge\max\{w_L,w_d\}\).
+The bound with \(k=3,m=1\) gives \(4/3\). The triangle on
+\(P,Q,L\) with unit weights and zero prices attains it. Set any
+other weights to zero. The integral optimum is two and the
+half-assignment costs \(3/2\).
+
+\subsection{Two attaining fees on the full graph}
+
+Use each edge once with zero additive prices. Take two row marks
+\(r_P,r_Q\) and four cell marks \(u_a,u_b,u_c,u_d\).
+In the coverage example add one extra mark \(z\).
+Give the vertices the following sets of marks.
+\begin{itemize}
+\item Each row vertex carries every mark.
+\item Each column vertex carries both row marks, both cell marks
+of its column, and \(z\) if present.
+\item Each cell carries its own mark and the mark of its row.
+\end{itemize}
+An edge carries the intersection of the marks of its endpoints.
+For a batch take the union of its edge marks. The coverage fee
+counts all its marks. The other fee counts its row marks and
+at most three of its distinct cell marks, with no \(z\).
+Both are monotone submodular. Write \(h_0,m_0\) for the values of the
+mark sets at a row and a column vertex. A cell has value two.
+The half-assignment costs \(h_0+m_0+4\), and the two examples give
+\[
+\begin{array}{lrrrr}
+  &h_0&m_0&\text{Half-assignment}&\text{Integral optimum}\\ \hline
+ \text{Coverage}&7&5&16&22\\
+ \text{General}&5&4&13&18
+\end{array}
+\]
+
+For the integral lower bound suppose \(P\) receives \(PQ\).
+It pays \(h_0\). Consider how many of \(QL,QR\) go to \(Q\).
+If neither does, \(L,R\) pay \(m_0\) each. The triangle
+\(Q,c,d\) costs at least four on its own vertices. Indeed sending
+both \(Qc,Qd\) to \(Q\) costs three plus one for \(cd\), and
+otherwise the two edges already cost four at distinct vertices.
+Edge \(ab\) costs another unit.
+
+If just \(QL\) goes to \(Q\), the vertices \(Q,R\) pay at least
+\(m_0\) each. Edges \(La,Lc\) together cost four on \(L,a,c\),
+even if both go to \(L\). Edge \(Qd\) adds at least one, because
+\(u_d\) is missing from the marks of \(QL\). This case and its
+reflection therefore also cost at least \(h_0+2m_0+5\).
+If both go to \(Q\), it pays \(h_0\), and the four edges between
+columns and cells cost at least eight at those endpoints.
+In both examples \(h_0+2m_0+5=2h_0+8\).
+For equality, send every edge touching a row vertex to one such
+vertex and all remaining edges to cells.
+
+Finally these fees have balanced refinements at their half-assignment
+prices. Both are dimensions of sums of rational subspaces \(V_i\).
+Use an independent coordinate for each mark in the coverage case.
+For the other fee use two independent row coordinates and four
+vectors in a complementary three-dimensional space, any three
+independent, for the four cell marks. Take the span of each edge's
+vectors. Choose distinct integers \(t_v\) for the destinations and
+give incidence \((i,v)\) the subspace
+\[
+                 \{(x,t_v x):x\in V_i\}.
+\]
+Charge half the dimension of the sum. For any incidence set let
+\(J\) be the types with both incidences and \(K\) those with at least
+one. Projection onto the first coordinate has image dimension \(g(K)\).
+By subtracting the two lifts of each \(x\in V_i\) for \(i\in J\),
+the kernel contains the second-coordinate copy of \(\sum_{i\in J}V_i\).
+The price is thus at least \((g(K)+g(J))/2\), the required
+Lov\'asz bound. On whole blocks the sum has dimension exactly
+\(2g(K)\), and on a single destination the price is half the
+original incident fee. It follows that \(\Gamma\ge18/13\).
+The reverse bound follows from balance and the ordinary gap.
+This completes the proof of Theorem~\ref{gr:main}.
+
+The coverage and maximum restrictions above concern the common
+fee in the ordinary LP. No representation restriction on the
+incidence fee is used. The accompanying \texttt{verify-grid.py}
+checks the order counts and sums, the feature inequalities and
+every integral assignment in both examples.
+
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{1pt}
+\bibitem{BCJ}
+R.~Bi, K.~Chandrasekaran and S.~Joshi.
+\href{https://doi.org/10.1007/978-3-031-93112-3_6}{Monotone submodular multiway partition}.
+\emph{IPCO}, 2025, 72--85.
+\href{https://arxiv.org/abs/2411.05255}{Full version}.
+
+\bibitem{BM}
+R.~Bardenet and O.-A.~Maillard.
+\href{https://doi.org/10.3150/14-BEJ605}{Concentration inequalities for
+sampling without replacement}. \emph{Bernoulli} 21 (2015), 1361--1385.
+
+\bibitem{DV}
+S.~Dobzinski and J.~Vondr\'ak.
+\href{https://doi.org/10.1145/2213977.2214076}{From query complexity
+to computational complexity}. \emph{STOC}, 2012.
+\href{https://theory.stanford.edu/~jvondrak/data/querytocc.pdf}{Author version}.
+
+\bibitem{ENN}
+A.~N.~Elmachtoub, B.~Natura and M.~Neuwohner.
+\href{https://arxiv.org/abs/2610.18828v2}{Settling the approximability of submodular facility location}.
+Preprint, 2026.
+
+\bibitem{EVW}
+A.~Ene, J.~Vondr\'ak and Y.~Wu.
+\href{https://doi.org/10.1137/1.9781611973105.23}{Local distribution and the symmetry gap: Approximability of multiway partitioning problems}.
+\emph{SODA}, 2013, 306--325.
+Numbering follows the \href{https://arxiv.org/abs/1503.03905}{full version}.
+
+\bibitem{GS}
+V.~Guruswami and M.~Sudan.
+\href{https://doi.org/10.1109/18.782097}{Improved decoding of Reed--Solomon and algebraic-geometry codes}.
+\emph{IEEE Transactions on Information Theory} 45 (1999), 1757--1767.
+
+\bibitem{RR}
+R.~M.~Roth and G.~Ruckenstein.
+\href{https://doi.org/10.1109/18.817522}{Efficient decoding of Reed--Solomon codes beyond half the minimum distance}.
+\emph{IEEE Transactions on Information Theory} 46 (2000), 246--257.
+
+\bibitem{KMTV}
+A.~Kumar, R.~Manokaran, M.~Tulsiani and N.~K.~Vishnoi.
+\href{https://doi.org/10.1137/1.9781611973082.121}{On LP-based approximability
+for strict CSPs}. \emph{SODA}, 2011.
+\href{https://home.ttic.edu/~madhurt/Papers/csp-new.pdf}{Full version}.
+
+\bibitem{Rag}
+P.~Raghavendra.
+\href{https://www.cs.utexas.edu/~danama/courses/projection/raghavendra.pdf}{Optimal
+algorithms and inapproximability results for every CSP?}
+\emph{STOC}, 2008.
+
+\bibitem{VV}
+L.~G.~Valiant and V.~V.~Vazirani.
+\href{https://ics.uci.edu/~vazirani/ValVaz.pdf}{NP is as easy as
+detecting unique solutions}. \emph{Theoretical Computer Science}
+47 (1986), 85--93.
+
+\bibitem{Vondrak}
+J.~Vondr\'ak.
+\href{https://doi.org/10.1137/110832318}{Symmetry and approximability of
+submodular maximization problems}. \emph{SIAM Journal on Computing},
+2013. \href{https://arxiv.org/abs/1110.4860}{Corrected full version}.
+
+\bibitem{Yoshida}
+Y.~Yoshida.
+\href{https://arxiv.org/abs/1006.3368}{Optimal constant-time approximation
+algorithms and (unconditional) inapproximability results for every
+bounded-degree CSP}. \emph{STOC}, 2011.
+
+\bibitem{ABEl}
+E.~Angel, E.~Bampis, B.~Escoffier and M.~Lampis.
+\href{https://dmtcs.episciences.org/articles/4256/download}
+{Parameterized Power Vertex Cover}. \emph{Discrete Mathematics
+and Theoretical Computer Science} 20(2), 2018, article~10.
+
+\bibitem{up:bach}
+F.~Bach.
+\href{https://doi.org/10.1561/2200000039}{Learning with submodular functions:
+a convex optimization perspective}.
+\emph{Foundations and Trends in Machine Learning} 6 (2013), 145--373.
+\href{https://arxiv.org/pdf/1111.6453\#page=23}{Proposition~3.2}.
+
+\bibitem{up:zink}
+M.~Zinkevich.
+\href{https://www.cs.cmu.edu/afs/cs.cmu.edu/Web/People/maz/publications/ICML03.pdf}
+{Online convex programming and generalized infinitesimal gradient ascent}.
+In \emph{Proceedings of the 20th International Conference on Machine Learning},
+2003, 928--936.
+
+\bibitem{ex:coupling}
+K.~B\'erczi, B.~Geh\'er, A.~Imolay, L.~Lov\'asz, B.~Maga and T.~Schwarcz.
+\href{https://doi.org/10.19086/aic.2026.11}{Matroid products via submodular coupling}.
+\emph{Advances in Combinatorics} (2026), paper~11, 34~pp.
+\href{https://arxiv.org/pdf/2411.02197\#page=16}{Theorem~3.16 and Corollary~3.17}.
+\end{thebibliography}
+\end{document}

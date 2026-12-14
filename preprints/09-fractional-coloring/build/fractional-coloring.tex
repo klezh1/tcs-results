@@ -1,0 +1,1868 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={How close can a fractional coloring come to the chromatic number?},pdfsubject={Denominators, multicolorings and the clique relaxation}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\LP}{\operatorname{LP}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink} How close can a fractional coloring come\\[3pt]
+to the chromatic number?\par}
+\vspace{6pt}
+{\large Denominators, multicolorings and the clique relaxation\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+For \(n\)-vertex graphs the largest reduced denominator of a fractional
+chromatic number has binary logarithm
+\(\tfrac12 n\log n-n+O(n/\log n)\).
+The same formula holds for the maximum of the least fold attaining
+the fractional chromatic number. Even among graphs with fractional
+chromatic number eight and chromatic number nine, the attaining
+folds can all share a divisor of this logarithmic size.
+We also realize this precision as the reciprocal
+of a strictly positive gap below the chromatic number, even when the
+chromatic number is five. A second construction gives the same precision
+above the independence number in the clique relaxation.
+For the lower bounds, we encode a dense binary matrix by partial row
+labels and multiply small inverse coefficients along a cycle of
+characters. For the upper bounds, maximality of the independent sets
+forces a cover of the missing incidences by rectangles. Counting paths
+in these rectangles saves a factor of
+\(2^{\Omega(n^{3/4}(\ln n)^{1/4})}\) over the binary determinant bound.
+\end{abstract}
+
+\section{Results}
+
+All graphs are finite and simple. They are unweighted unless weights
+are specified. A fractional coloring gives each independent set of a
+graph \(G\) a nonnegative weight, with total weight at least one on
+the sets containing each vertex. The minimum total weight is
+\(\chi_f(G)\). Write \(\chi(G)\), \(\omega(G)\) and \(\alpha(G)\) for the
+chromatic, clique and independence numbers. With \(x(S)=\sum_{v\in S}x_v\),
+the clique relaxation of the independence number is
+\[
+ {\cal Q}(G)=\{x\ge0:x(C)\le1\text{ for every clique }C\text{ of }G\},
+ \qquad
+ \alpha_f(G)=\max_{x\in{\cal Q}(G)}x(V(G)).
+\]
+Singletons are cliques. Linear programming duality gives
+\(\chi_f(G)=\alpha_f(\overline G)\).
+The two nonnegative errors we study are
+\[
+          \chi(G)-\chi_f(G),\qquad \alpha_f(G)-\alpha(G).
+\]
+The second equals \(\chi_f(\overline G)-\omega(\overline G)\).
+Thus complementation connects the two fractional values, while the
+integer benchmarks lie on different sides.
+
+Write \(\operatorname{den}(x)\) for the reduced denominator of a rational
+number. All logarithms are to base two except for \(\ln\). Put
+\[
+ D(n)=2^{-n}(n+1)^{(n+1)/2},\qquad
+ T(n)=n^{3/4}(\ln n)^{1/4}.
+\]
+The first quantity is the classical Hadamard bound for the absolute
+determinant of a binary matrix of order \(n\).
+
+\begin{theorem}\label{fc:gaps}
+There are absolute constants \(c,C>0\) with the following properties
+for all sufficiently large \(n\).
+\begin{enumerate}[label=\emph{(\roman*)}]
+\item On \(n\) vertices every strictly positive error in either problem
+is at least \(2^{cT(n)}/D(n)\).
+\item There are two graphs \(G,H\) of order \(n\), a common integer \(K\)
+and a common positive rational \(\delta\) such that
+\[
+ \begin{aligned}
+   \chi(G)&=K,&\quad \chi_f(G)&=K-\delta,\\
+   \alpha(H)&=K,&\quad \alpha_f(H)&=K+\delta,
+ \end{aligned}
+ \qquad
+ \delta\le \frac{2^{Cn/\log n}}{D(n)} .
+\]
+The graph \(G\) is connected and fractionally vertex-critical, so
+deleting any vertex strictly reduces \(\chi_f\). Each of
+\({\cal Q}(\overline G)\) and \({\cal Q}(H)\) has a unique maximizing
+vector for the sum of the coordinates, with every coordinate positive.
+\item There is also a connected \(n\)-vertex graph \(G_5\) with
+\[
+            \chi(G_5)=5,\qquad
+             0<5-\chi_f(G_5)\le \frac{2^{Cn/\log n}}{D(n)}.
+\]
+\end{enumerate}
+All three examples can be constructed deterministically in time
+polynomial in \(n\).
+\end{theorem}
+
+A \(b\)-fold coloring assigns \(b\) distinct colors to each vertex
+with disjoint sets of colors on adjacent vertices. Let \(\chi_b(G)\)
+be the fewest colors needed. Define
+\[
+ a(G)=\min\{b\ge1:\chi_b(G)=b\chi_f(G)\},\quad
+ a(n)=\max_{|V(G)|=n}a(G),\quad
+ \operatorname{sd}(n)=\max_{|V(G)|=n}\operatorname{den}(\chi_f(G)).
+\]
+An attaining fold exists by the basis argument below.
+The denominator divides every attaining fold and can be strictly
+smaller than \(a(G)\). For example, take the join of two pentagons.
+Their palettes are disjoint, giving \(\chi=6\) and \(\chi_f=5\).
+On each pentagon the five independent pairs give a two-fold coloring,
+and no fractional coloring can use total weight below \(5/2\) there.
+
+\begin{corollary}\label{fc:den}
+For all sufficiently large \(n\),
+\[
+ \log D(n)-O(n/\log n)
+ \ \le\ \log\operatorname{sd}(n)\ \le\ \log a(n)
+ \ \le\ \log D(n)-\Omega(T(n)).
+\]
+Thus both logarithms equal \(\tfrac12 n\log n-n+O(n/\log n)\).
+The estimates also hold when the maxima are restricted to connected
+graphs of chromatic number five.
+\end{corollary}
+
+Indeed, a rational at a positive distance \(\delta\) from an integer
+has denominator at least \(1/\delta\). The lower bounds follow
+from Theorem~\ref{fc:gaps}(iii). Section~\ref{fc:upper} proves the
+upper bounds directly for an attaining fold.
+
+How large can the fold be when the reduced denominator is one?
+The following theorem gives the same two logarithmic terms even
+for the greatest common divisor of the attaining folds. Define
+\[
+       g(G)=\gcd\{b\ge1:\chi_b(G)=b\chi_f(G)\}.
+\]
+We have \(\operatorname{den}(\chi_f(G))\mid g(G)\) and
+\(g(G)\mid a(G)\). The definition does not require \(g(G)\)
+itself to attain the fractional value.
+
+\begin{theorem}\label{fc:integral}
+For every sufficiently large \(n\) there is a connected graph \(G\)
+on \(n\) vertices such that
+\[
+   \chi_f(G)=8,\qquad \chi(G)=9,\qquad
+   \log g(G)\ge\log D(n)-O(n/\log n).
+\]
+The graph can be constructed deterministically in polynomial time.
+\end{theorem}
+
+There is a shorter way to obtain a weaker separation. Take the
+join of the two graphs \(G,\overline H\) from
+Theorem~\ref{fc:gaps}(ii), each of order \(m\). Its fractional
+chromatic number is \(2K\). Since the two palettes are disjoint,
+each attaining fold attains the value on both parts and is divisible
+by \(\operatorname{den}(\delta)\). For \(n=2m\) this gives the
+leading term \(\tfrac14 n\log n\) in the lower bound.
+Theorem~\ref{fc:integral} uses the dense matrix just once.
+
+\paragraph{Earlier bounds.}
+Chv\'atal, Garey and Johnson~\cite{fc:CGJ} answered a question of
+Erd\H os about attainment by showing that the least attaining fold
+can exceed the order of the graph. Their examples already give
+superpolynomial growth. They proved the upper bound \(n^{n/2}\),
+and Alon, Tuza and Voigt~\cite[Lemma~2.1]{fc:ATV} used the sharper
+binary determinant bound \(D(n)\).
+Fisher~\cite{fc:Fisher} studied the least attaining fold, denoted
+there by \(m(G)\), and gave exponential examples by iterating
+the Mycielski construction. The next two results concern the
+reduced denominator of the value.
+Bonamy, Hylasov\'a, Kaiser and Sereni~\cite[Theorem~1]{fc:BHKS}
+obtained \(\limsup_n\operatorname{sd}(n)^{1/n}\ge\sqrt2\).
+Xu and Zhu~\cite[Theorems~1.1 and~1.4]{fc:XZ} proved
+\[
+ \limsup_n\operatorname{sd}(n)^{1/n}\ge 3^{1/3},\qquad
+ \operatorname{sd}(n)\le D(n)
+          n^{-\frac12\log n+\frac14\log\log n+O(1)} .
+\]
+Their examples give a lower bound of order \(n\) on the binary
+logarithm along a sequence of orders. Corollary~\ref{fc:den} gives a
+superexponential lower bound at every sufficiently large order and
+determines the linear term \(-n\) after \(\frac12 n\log n\).
+On the upper side the saving in the logarithm of the determinant
+bound grows from order \((\log n)^2\) to at least order \(T(n)\).
+
+There is a precedent for one sign of the small integer gap.
+The tower graphs in~\cite[Theorem~5]{fc:BHKS} have fractional
+chromatic number \(\ell+1+1/Q\) for an integer \(Q\) that can be
+exponential in the order. The initial clique and a first-layer
+vertex form a clique of size \(\ell+1\), which is maximum for \(Q>1\).
+Taking complements already gives \(\alpha_f-\alpha=1/Q\).
+Theorem~\ref{fc:gaps} reaches the two leading logarithmic terms
+for both signs and uses the actual chromatic number for the gap
+from below.
+
+\paragraph{Proof strategy.}
+A large determinant leaves open what survives in a reduced fraction.
+For instance, a regular square incidence matrix of row and column
+sum \(r>0\) gives the constant optimal packing \(1/r\) and the value
+\(n/r\), however large the determinant. Large entries of inverse
+binary matrices have their own near-determinant constructions,
+including those of Alon and V\~u~\cite{fc:AV}.
+Here we obtain the denominator from an explicit nonzero distance
+to the integer optimum.
+
+We first bound determinants of bases made from maximal independent
+sets. For the examples we then construct a dense matrix \(C\)
+on \(N\) coordinates. A small change in one binary frequency of its
+right hand side returns to that frequency divided by a large integer.
+Feeding each returned value into a different direction makes these
+divisions multiply. Partial row labels express the \(N\) dense
+constraints with few extra vertices. We use the incidence weighting
+and copying principles of Pr\r u\v sa and Werner~\cite[Sections~4.6--4.7]{fc:PW}
+for the sparse control equations and bound the effect of their slack
+on the optimum. We give a separate encoding with five color
+classes, where it suffices to rule out exact attainment of five.
+In Section~\ref{fc:fixed} we instead hold an input of the linear
+system at zero. The output then has integral total. Its derivative
+in that input forces a particular sum of coloring weights to have
+a large denominator. Two powers of cycles let us impose this
+condition while keeping both coloring numbers fixed.
+
+\section{A determinant bound from maximality}\label{fc:upper}
+
+It suffices to use maximal independent sets in the fractional
+coloring LP. Extend each set to a maximal one and combine equal
+sets, preserving feasibility and cost. Take an optimal basic solution
+of this covering LP with surplus variables. Transpose its basis and
+reverse the signs of the surplus rows. The resulting binary matrix
+\(A\) has as its rows incidence vectors of maximal independent sets
+or standard unit vectors. Cramer's rule clears all basic denominators
+with \(b=|\det A|\). Give each of the scaled independent sets a
+separate color for each copy. Every vertex belongs to at least
+\(b\) copies and may keep any \(b\) of their colors. Conversely,
+dividing a \(b\)-fold coloring by \(b\) gives a fractional coloring.
+Thus \(a(G)\le b\). This is the basic determinant argument
+of~\cite{fc:CGJ,fc:ATV}.
+
+There is also a joint restriction on a graph and its complement.
+For corresponding matrices \(A,A'\), the product \(A(A')^\top\)
+is binary, since a clique and an independent set intersect in at most
+one vertex. Bordering \(\I\I^\top-2B\) by a row and column of ones
+multiplies the absolute determinant of any binary matrix \(B\)
+of order \(n\) by \(2^n\). Hadamard's inequality thus gives
+\begin{equation}\label{fc:product}
+ \operatorname{den}(\chi_f(G))\operatorname{den}(\alpha_f(G))
+ \le a(G)a(\overline G)
+ \le |\det(A(A')^\top)|\le D(n).
+\end{equation}
+In particular, on a single graph the product of two positive errors
+is at least \(1/D(n)\).
+
+\begin{theorem}\label{fc:det}
+Let \(A\) be a square matrix of order \(n\) whose rows are incidence
+vectors of maximal independent sets of an \(n\)-vertex graph or
+standard unit vectors. Then
+\[
+                 |\det A|\le D(n)\exp[-\Omega(T(n))].
+\]
+\end{theorem}
+
+\begin{proof}
+Suppose \(A\) is nonsingular. Let \(Y\) be the bordered sign matrix
+just described for \(B=A\), and put
+\[
+        s=n+1,\qquad t=1+\ln\frac{D(n)}{|\det A|}.
+\]
+We may assume \(t\le n^{4/5}\), since larger \(t\) already give the
+result. The normalized matrix \(Y/\sqrt s\) has absolute determinant
+\(e^{1-t}\).
+
+\paragraph{A small vertex cover.}
+Use the two-column argument from the proof of Xu and
+Zhu~\cite[Proposition~2.3]{fc:XZ}. We allow singleton blocks.
+Project the last \(n\) normalized columns orthogonally off the
+initial column. Their Gram determinant is \(e^{2-2t}\).
+For two vertices forming an edge the only possible bit pairs are
+\(00,10,01\), even on unit rows. Write \(p_0,p_1,p_2\) for their
+frequencies including the initial all-zero bit row. The projected
+two-column Gram matrix is four times the covariance matrix of these
+bits. Its determinant is
+\[
+ 16\big(p_1(1-p_1)p_2(1-p_2)-p_1^2p_2^2\big)
+                      =16p_0p_1p_2\le16/27.
+\]
+The full Gram determinant is bounded above by the product of the
+Gram determinants on disjoint blocks covering the columns, by
+successive orthogonal projection. Grouping the endpoints of a
+matching into pairs and using singleton blocks elsewhere shows that
+every matching has size \(O(t)\). Let \(U\) be the endpoints of a
+maximal matching. Then \(|U|=O(t)\) and \(S=V\setminus U\) is
+independent. Subtracting the initial row of \(Y\) from all rows
+coming from unit vectors gives rows of length two. Thus if there
+are \(u\) such rows, Hadamard gives
+\(e^{1-t}\le(2/\sqrt s)^u\), so \(u=O(t/\ln s)\).
+
+\paragraph{Rectangles of missing incidences.}
+Write \(Y=L+R\) by retaining in \(L\) those singular values
+greater than \(2\sqrt s\). Then for an absolute constant \(C_0\),
+\[
+       \|R\|_{\mathrm{op}}\le2\sqrt s,\qquad
+       \|L\|_F^2\le C_0st.
+\]
+Indeed the squared singular values \(z_i\) of \(Y/\sqrt s\)
+sum to \(s\), and
+\(\sum_i(z_i-1-\ln z_i)=2(t-1)\).
+Each summand is nonnegative and for \(z_i>4\) it is at least a
+positive constant times \(z_i\).
+
+Retain the nonunit maximal-set rows and the columns indexed by
+\(S\). Exclude the border. Also discard any row or column whose
+\emph{full} vector in \(L\) has squared norm exceeding \(Ht\), for
+\(H\ge100C_0\). This last test excludes at most \(s/100\) indices of
+each type. Since
+\[
+ |\I^\top Y\I|\le s(\|L\|_F+\|R\|_{\mathrm{op}})=o(s^2),
+\]
+at least a constant fraction of all \(s^2\) cells are retained
+and positive.
+
+For each \(v\in U\) let \(I_v^0=\{i:A_{iv}=1\}\), let \(I_v\)
+be the retained rows of \(I_v^0\), and let \(J_v\) be the retained
+neighbors of \(v\) in \(S\). All entries of \(Y\) on
+\(I_v^0\times J_v\) are positive. The rectangles
+\(I_v\times J_v\) cover all retained positive entries. Indeed
+a missing vertex of a maximal independent set has a neighbor in
+that set, and for a missing vertex in \(S\) the neighbor lies in \(U\).
+
+If \(|I_v^0|>4Ht\), then for each \(j\in J_v\), Cauchy--Schwarz gives
+\[
+ \sum_{i\in I_v^0}R_{ij}
+   =|I_v^0|-\sum_{i\in I_v^0}L_{ij}>|I_v^0|/2 .
+\]
+Squaring and summing over \(j\), using
+\(\|R^\top\I_{I_v^0}\|_2^2\le4s|I_v^0|\), gives
+\(|I_v^0|\,|J_v|\le16s\). These rectangles cover only \(O(st)\)
+cells in total. For the remaining \(b\) rectangles, subtract the
+initial column of \(Y\) from each corresponding column \(v\).
+Its new norm is \(2\sqrt{|I_v^0|}\le4\sqrt{Ht}\). Hadamard gives
+\[
+ e^{1-t}\le(4\sqrt{Ht/s})^b,\qquad b=O(t/\ln s),
+\]
+using \(t\le n^{4/5}\). This step is why the full row counts
+\(|I_v^0|\) were used in the preceding test.
+
+\paragraph{Counting overlapping rectangles.}
+Consider a remaining nonempty rectangle \(I\times J\) of area
+\(a=|I||J|\). Exclude from this rectangle each row \(i\in I\)
+with \(\sum_{v\in J}L_{iv}<|J|/2\). Its \(R\)-sum on \(J\)
+exceeds \(|J|/2\), so \(\|R\I_J\|_2^2\le4s|J|\) bounds the
+number of excluded cells by \(16s\). The analogous column test costs
+another \(16s\) cells. For a surviving pair \(i,j\), sum over the
+original \(I,J\) before these two exclusions. Since \(L_{uv}=1-R_{uv}\)
+on the rectangle,
+\[
+\begin{aligned}
+ \sum_{u\in I,v\in J} L_{iv}L_{uv}L_{uj}
+   &=\Big(\sum_{v\in J}L_{iv}\Big)\Big(\sum_{u\in I}L_{uj}\Big)
+                -L_{I,j}^{\top}R_{I,J}L_{i,J}^{\top}\\
+   &\ge a/4-2\sqrt s\,Ht .
+\end{aligned}
+\]
+The error uses the operator norm of \(R\) and the two endpoint
+norm bounds.
+
+Let \(W\) be the \(s\)-by-\(s\) nonnegative matrix equal to
+\(L_{ij}^2\) on retained rows and columns, and zero elsewhere.
+Every row and column sum of \(W\) is at most \(Ht\).
+Set \(a_0=16Ht\sqrt{s\ln s}\). When \(a\ge a_0\) the signed sum
+above is at least \(a/8\). Cauchy--Schwarz on its \(a\) terms gives
+\[
+ (WW^\top W)_{ij}
+    \ge\sum_{u\in I,v\in J} L_{iv}^2L_{uv}^2L_{uj}^2
+    \ge a/64\ge a_0/64 .
+\]
+The entry on the left counts weighted paths of length three and is
+the same for every rectangle containing \(i,j\).
+Its sum over all \(i,j\) is at most \(s(Ht)^3\), so there are at most
+\(64s(Ht)^3/a_0\) distinct surviving pairs from large rectangles.
+Smaller rectangles cover at most \(ba_0\) cells. Combining the counts,
+\[
+ \Omega(s^2)\le O(st)+O(sb)+ba_0+\frac{64s(Ht)^3}{a_0}
+      =o(s^2)+O\left(\frac{\sqrt s\,t^2}{\sqrt{\ln s}}\right).
+\]
+This proves \(t=\Omega(s^{3/4}(\ln s)^{1/4})\).
+\end{proof}
+
+The basis argument now gives the upper bound in
+Corollary~\ref{fc:den}. Since the reciprocal denominator bounds any
+positive distance from an integer from below, applying the bound to
+a graph and its complement proves Theorem~\ref{fc:gaps}(i).
+
+\section{A dense matrix with short row descriptions}
+\label{fc:matrix}
+
+We begin the constructions for Theorem~\ref{fc:gaps}(ii) and (iii).
+Let \(D\) be a large positive integer, used without an argument to
+denote a dimension. Let \(q\) be an odd prime. Put
+\[
+ W=\mathbb F_2^D\times\mathbb F_2^D,\quad m=|W|=2^{2D},
+ \qquad Z=\mathbb F_q^2,\quad p=|Z|=q^2,\quad N=pm .
+\]
+We use \(q=\Theta(D^{10})\), with the exact choice in
+Section~\ref{fc:size}. In particular \(D=\Theta(\log N)\),
+\(q=o(\sqrt m)\) and \(p=\Theta(D^{20})\).
+
+\subsection{A sign with overlapping sets of omitted bits}
+
+We seek a sign \(H(x,y)\) on \(W\) for which every input admits many
+free bits without changing the sign, while the geometric mean of
+the absolute Walsh coefficients is close to \(\sqrt m\).
+Put
+\[
+ g=\ceil{D^{1/3}},\quad h=2^g,\quad L=612,\quad
+ k=2^{\lfloor\log(D/(8L))\rfloor},\quad
+ \tau=2^{\lfloor\log(h/D^{200})\rfloor}.
+\]
+Here \(k=\Theta(D)\) counts syndrome labels and
+\(\tau=N^{o(1)}\) counts sets of bits that may be omitted.
+The exponent \(200\) leaves room for the extra copies used
+in Section~\ref{fc:fixed}. We take \(L=3(200+4)\) for the
+counting argument below.
+Call \(y\in\mathbb F_2^D\) typical when
+\(\big||\operatorname{supp}y|-D/2\big|\le D^{3/5}\).
+The fraction of atypical words is at most \(2e^{-2D^{1/5}}\).
+Indeed the sum of \(D\) independent uniform signs has moment
+generating function \((\cosh u)^D\le e^{Du^2/2}\). Apply the
+exponential bound in both tails with \(u=2D^{-2/5}\).
+
+\begin{lemma}\label{fc:family}
+There is a family \(\mathcal F\) of \(\tau\) distinct \(g\)-subsets
+of \([D]\), including five pairwise disjoint sets \(E_1,\ldots,E_5\),
+with the following property. For each typical \(y\) and each
+\(R\subseteq\operatorname{supp}y\) of size at most \(D/8\), some
+\(E\in\mathcal F\) avoids \(R\) and meets \(\operatorname{supp}y\)
+in exactly \(L\) positions.
+\end{lemma}
+\begin{proof}
+For \(t=|\operatorname{supp}y|\), the probability that a uniformly
+random \(g\)-set works is
+\[
+ \frac{\binom{t-|R|}{L}\binom{D-t}{g-L}}{\binom Dg}
+                    \ge c_L g^L 2^{-g}
+\]
+for a constant \(c_L>0\). The first binomial in the numerator
+is at least a constant times \(D^L\), and the second is at least
+\((D/2-D^{3/5}-g)^{g-L}/(g-L)!\). Use
+\(\binom Dg\le D^g/g!\) and \(g(D^{-2/5}+g/D)=o(1)\).
+There are at most \(3^D\) pairs \((y,R)\).
+Repeatedly take a set covering at least the average fraction of
+the uncovered pairs. After \(O(D2^g/g^L)=O(h/D^{203})\) choices
+all pairs are covered. Include the five prescribed sets and add
+arbitrary distinct sets to reach \(\tau\), possible since
+\(\binom Dg\ge(D/g)^g\). Exhaustive search for each greedy choice
+takes polynomial time in \(m\).
+\end{proof}
+
+For each typical \(y\), choose a set \(E_{y,a}\) from this family
+for each \(a\in\mathbb F_2^{\log k}\) in turn, avoiding the already
+chosen active positions. Thus
+\[
+ I_{y,a}=E_{y,a}\cap\operatorname{supp}y,\qquad
+ B_y(x)=\sum_{a\in\mathbb F_2^{\log k}}a\sum_{i\in I_{y,a}}x_i
+\]
+use disjoint sets \(I_{y,a}\) of size \(L\), possible since
+\(kL\le D/8\). All sums in \(B_y\) are binary. Define
+\[
+ H(x,y)=(-1)^{x\cdot y}(1-2\I_{\{B_y(x)=0\}})
+                      \qquad (y\text{ typical}).
+\]
+The test \(B_y(x)=0\) uses the usual Hamming code syndrome on
+the nonzero labels, applied to the parities of the sets \(I_{y,a}\).
+See also~\cite[Section~7]{fc:GSTW} for the code and its character
+expansion. For atypical \(y\ne0\) take a sign constant in \(x\),
+balancing the two signs over these \(y\)'s to within one. Finally set
+\[
+ A_0=\mathbb F_2^{E_1}\cup\mathbb F_2^{E_2},\qquad
+ H(x,0)=1-2\I_{A_0}(x),
+\]
+where each coordinate subspace is zero outside the indicated set.
+Their intersection is \(\{0\}\), so \(|A_0|=2h-1\) is odd.
+
+Write \(\omega_\xi(w)=(-1)^{\xi\cdot w}\) and
+\(\mu_\xi=\sum_{w\in W}H(w)\omega_\xi(w)\).
+The characters are orthogonal, with squared norm \(m\).
+
+\begin{lemma}\label{fc:walsh}
+For each \((x,y)\) there is an \(E\in\mathcal F\) such that changing
+\(x\) arbitrarily on \(E\) preserves \(H(x,y)\). Moreover
+\[
+ \mu_\xi\equiv2\pmod4,\qquad
+ |\mu_0|\le2\sqrt m,\qquad
+ \sum_{\xi\ne0}\log\frac{|\mu_\xi|}{\sqrt m}\ge-O(m/D).
+\]
+\end{lemma}
+\begin{proof}
+For typical \(y\) take \(a=B_y(x)\) when it is nonzero, and any
+nonzero \(a\) otherwise. For \(u\) supported on \(E_{y,a}\),
+\(B_y(u)=a(u\cdot y)\). The zero-syndrome test toggles exactly
+when the parity changes, so the sign is preserved. At \(y=0\)
+and \(x\in A_0\) use a subspace containing \(x\). Outside \(A_0\)
+one nonzero coordinate outside each of \(E_1,E_2\) witnesses
+nonmembership. Some \(E_3,E_4,E_5\) misses both witnesses.
+The remaining slices are constant.
+
+For \(\xi=(v,w)\), at each typical \(y\) expand the zero-syndrome
+indicator as \(k^{-1}\sum_a(-1)^{a\cdot B_y(x)}\). This gives
+\[
+ \sum_x H(x,y)(-1)^{v\cdot x}
+   =2^D\left[(1-2/k)\I_{\{v=y\}}
+         -\frac2k\sum_{a\ne0}\I_{\{v=y+B_y^\top a\}}\right].
+\]
+For \(a\ne0\), precisely \(k/2\) labels have inner product one
+with \(a\). Hence \(B_y^\top a\) has \(kL/2\) nonzero bits, all in
+the support of \(y\). Since \(D/32<kL/2\le D/16\), the shifted
+word has positive, atypically small weight for large \(D\).
+
+Every typical slice contributes a multiple of four. Each constant
+slice with \(y\ne0\) contributes only at \(v=0\), again a multiple
+of four. The \(y=0\) slice contributes
+\[
+       h_v=2^D\I_{\{v=0\}}-2\sum_{x\in A_0}(-1)^{v\cdot x}
+                      \equiv2\pmod4.
+\]
+Thus every \(|\mu_\xi|\ge2\). The balancing of the constant slices
+gives \(|\mu_0|\le 2^{D+1}\). For typical \(v\) the only other
+contribution is from \(y=v\), giving
+\[
+ \mu_{(v,w)}=2^D(1-2/k)(-1)^{w\cdot v}+h_v,\qquad |h_v|<4h.
+\]
+Its magnitude is at least \((1-O(1/D))\sqrt m\).
+The exceptional fraction \(2e^{-2D^{1/5}}\) costs at most \(O(D)\)
+per coefficient in the logarithmic sum. This proves the estimate.
+\end{proof}
+
+The two properties of the lemma can also be seen directly in the
+sign matrix \((H(i+j))_{i,j\in W}\). It has Walsh eigenvalues
+\(\mu_\xi\), hence absolute determinant at least
+\(m^{m/2}2^{-O(m/D)}\). For either sign, its cells have a cover by
+at most \(\tau m/h\) monochromatic rectangles. Fix an omitted set
+and all revealed row bits, and take the columns for which every
+completion gives the specified sign. The first part of the lemma
+ensures coverage.
+
+\subsection{A prime-field factor}
+
+Let \(\chi_q\) be the quadratic character on \(\mathbb F_q\),
+with \(\chi_q(0)=0\). Define the matrices
+\[
+ T_{ab}=\chi_q(b-a),\qquad M=T\otimes T,\qquad
+ \Pi=(I-J/q)\otimes(I-J/q),
+\]
+where \(J\) has all entries one. We have \(TT^\top=qI-J\).
+Indeed a row has squared norm \(q-1\). The sum for two distinct
+rows \(a,c\) is \(-1\) by substituting \((b-a)/(b-c)\) for
+\(b\ne c\), since this runs through every field element except one.
+Also \(T^\top=\chi_q(-1)T\), so \(M\) is symmetric and
+\(M^2=q^2\Pi\). The range of \(\Pi\) comprises arrays on \(Z\)
+whose row and column sums are zero. It has dimension \(d=(q-1)^2\).
+There \(M\) has eigenvalues in \(\{q,-q\}\). On its orthogonal
+complement \(M\) is zero.
+
+We will use paired lists of dyadic vectors \(v_j,w_j\) on \(Z\)
+for \(1\le j\le d\), signs \(\sigma_j\) and a number \(\beta>0\)
+such that
+\begin{equation}\label{fc:vectors}
+ \begin{gathered}
+ Mv_j=\sigma_j qv_j,\qquad w_i^\top v_j=\beta\I_{\{i=j\}},
+ \qquad \|v_j\|_1,\ \|w_j\|_1\le1,\\
+\log(1/\beta)=O(\log p).
+ \end{gathered}
+\end{equation}
+For an explicit choice let \(a,c\) run over \(\mathbb F_q^*\)
+and \(L_a(x,y)=x+ay\). Take \(B=2^{\ceil{\log(2q)}}\) and
+\[
+  v_{a,c}=\frac{\I_{L_a=c}-\I_{L_a=0}}{B},\qquad
+  w_{a,c}=\frac{\I_{L_a=c}}{B}.
+\]
+Different slopes give a bijection between points and pairs of
+line labels, so the stated pairings hold with
+\(\beta=q/B^2\). For any \(s\) we have
+\[
+ \sum_{b\in\mathbb F_q}\chi_q(s-ab)\chi_q(b)
+               =\chi_q(-a)(q\I_{\{s=0\}}-1)
+\]
+by the row inner product of \(T\). Apply this identity to the
+sum of \(M_{z,z'}\) over \(z'\) with \(L_a(z')=c\), taking
+\(s=c-L_a(z)\), and subtract the corresponding sum for \(c=0\).
+It follows that \(Mv_{a,c}=\chi_q(-a)qv_{a,c}\).
+Order the \(d\) pairs arbitrarily to obtain~\eqref{fc:vectors}.
+All coordinates have \(O(\log p)\) bits.
+
+\subsection{One cycle on the binary frequencies}
+
+Choose an invertible binary linear map \(U\) on \(W\) for which
+\(U^\top\) acts in a single cycle on \(W\setminus\{0\}\). Take
+the transpose of multiplication by a generator of the
+multiplicative group of \(\mathbb F_m\) in a binary basis.
+Define an \(N\)-by-\(N\) matrix \(P\), indexed by \(Z\times W\),
+and \(C=I+P\) by
+\begin{equation}\label{fc:P}
+ P_{(z,i),(z',j)}=
+ \begin{cases}
+ (1+M_{zz'}H(Ui+j))/2,&M_{zz'}\ne0,\\
+ 0,&M_{zz'}=0.
+ \end{cases}
+\end{equation}
+The matrix \(C\) is binary since \(M_{zz}=0\), and all its row
+and column sums equal
+\[
+                         r=1+\frac{m(q-1)^2}2 .
+\]
+Indeed every row and column of \(M\) sums to zero and has
+\((q-1)^2\) nonzero entries.
+
+Fix a nonzero character index \(\eta\) supported on one
+bit in the second half of \(W\) and set \(\xi_*=U^\top\eta\),
+\(\omega=\omega_{\xi_*}\). For an array \(X\) write
+\[
+  {\cal R}(X)_z=\frac1m\sum_{i\in W}\omega(i)X_{z,i}.
+\]
+This extracts one coefficient in each of the \(p\) groups.
+In particular it annihilates constant arrays.
+
+\begin{lemma}\label{fc:cycle}
+The matrix \(C\) is invertible. On the subspace of arrays with
+zero sum over \(W\) for each \(z\) the Euclidean operator norm of
+\(C^{-1}\) is at most one. For the linear operator
+\(L u={\cal R}(C^{-1}(u\otimes\omega))\), we have \(\|L\|_2\le1\) and
+\[
+ L v_j=\rho_j v_j,\qquad
+ \rho_j=\frac1{1+\sigma_j R},\qquad
+ R=\prod_{\xi\in W\setminus\{0\}}\frac{q\mu_\xi}{2}.
+\]
+In particular
+\[
+ \log |R|\ge (m-1)(\tfrac12\log N-1)-O(m/D).
+\]
+\end{lemma}
+
+\begin{proof}
+The subspace constant on \(W\) is invariant. The restriction of
+\(C\) there is
+\[
+  I+\tfrac m2 (J-I)\otimes(J-I)+\tfrac{\mu_0}{2}M .
+\]
+The middle term has least singular value \(m/2\), since \(J-I\)
+has eigenvalues \(q-1,-1\). By Lemma~\ref{fc:walsh} the other
+terms together have norm at most \(1+q\sqrt m=o(m)\), proving
+invertibility on this subspace. For a nonzero frequency \(\xi\) and a vector \(v\)
+on \(Z\), changing variables to \(Ui+j\) gives
+\[
+       P(v\otimes\omega_\xi)
+               =\tfrac{\mu_\xi}{2}(Mv)\otimes\omega_{U^\top\xi}.
+\]
+On the kernel of \(M\) we therefore have \(C=I\) for these
+frequencies. On the range of \(M\), the map \(P\) expands norms
+by at least \(q\). Indeed \(|\mu_\xi|\ge2\), the frequencies are
+permuted orthogonally and \(M\) multiplies norms by \(q\).
+The reverse triangle inequality
+proves the asserted inverse norm on the zero-sum subspace.
+The input and output maps defining \(L\) have norms \(\sqrt m\)
+and \(1/\sqrt m\), respectively.
+
+For \(v_j\) fixed, \(P\) takes the associated nonzero frequencies
+around one cycle of odd length \(m-1\). After one circuit their
+common multiplier is \(\sigma_j R\). On this subspace multiply
+\(I+P\) by \(\sum_{a=0}^{m-2}(-P)^a\) to get
+\((1+\sigma_j R)I\). Only the initial term contributes at the
+original frequency. Division gives the formula, and
+Lemma~\ref{fc:walsh} gives the bound on \(|R|\).
+\end{proof}
+
+\section{Multiplying the changes in one linear system}
+\label{fc:chain}
+
+We now arrange \(d\) successive divisions without making \(d\)
+copies of the \(N\) coordinates. Put
+\[
+  \ell=\ceil{\log N},\qquad \lambda=2^{-10\ell},\qquad
+  \zeta=\frac{2^{-\ell}}{64\tau}.
+\]
+For a scale \(0\le\theta\le1/2\), set \(b=\zeta\theta\).
+The vector \(X\) will consist of the main coordinates of a feasible
+point of the clique LP. First consider the linear equations
+with a vector \(u\) on \(Z\) and scalars \(t_0,\ldots,t_d\).
+\begin{equation}\label{fc:feedback}
+ \begin{aligned}
+ t_0&=\theta,&
+  t_j&=w_j^\top{\cal R}(X) &&(1\le j\le d),\\
+ u&=\lambda\sum_{j=1}^d v_jt_{j-1},&
+ C X&= r b\I + u\otimes\omega .
+ \end{aligned}
+\end{equation}
+
+\begin{lemma}\label{fc:ideal}
+For every \(\theta\in[0,1/2]\), system~\eqref{fc:feedback} has a unique
+solution. Write it as \(X^*,u^*,t^*\) with its dependence on
+\(\theta\) understood. Then
+\[
+ \begin{gathered}
+    t_j^*=\lambda\beta\rho_j t_{j-1}^*,\qquad
+    t_d^*=\theta(\lambda\beta)^d\prod_{j=1}^d\rho_j,\qquad
+    \|u^*\|_\infty\le\lambda d\theta,\\
+    \sum_i X^*_{z,i}=mb\quad(z\in Z),\qquad
+    \frac b2\le X^*_{z,i}\le\frac{3b}{2}.
+ \end{gathered}
+\]
+\end{lemma}
+\begin{proof}
+Since \(C\I=r\I\), the last equation gives
+\(X=b\I+C^{-1}(u\otimes\omega)\).
+By Lemma~\ref{fc:cycle}, \({\cal R}(X)=L u\).
+Substitute in the equations for \(t_j\) and apply
+\eqref{fc:vectors}. All terms except \(v_jt_{j-1}\)
+vanish in the equation for \(t_j\). This proves the recurrence
+and determines a unique solution. Since \(|\rho_j|\le1\) and
+\(\beta\le1\), \(|t_j^*|\le\theta\) and the bound on \(u^*\)
+follows. The perturbation of \(b\I\) has zero sum within each
+\(z\) and has Euclidean norm at most \(\sqrt N\lambda d\theta\)
+by Lemma~\ref{fc:cycle}. This is at most \(b/2\) since
+\(\sqrt N\lambda d=o(\zeta)\) by \(\tau=N^{o(1)}\).
+\end{proof}
+
+Let \(\varepsilon\in\{-1,1\}\) select the sign of the desired
+error, and choose \(\varepsilon'\) so that
+\(\varepsilon'\prod_j\rho_j=\varepsilon\prod_j|\rho_j|\).
+At the solution, two additional coordinates will sum to
+\[
+ \left(\frac{\theta}{8}+\varepsilon'\lambda t_d^*\right)
+           +\left(1-\frac{\theta}{8}\right)
+          =1+\varepsilon\,2\theta\,\delta,\qquad
+ \delta=\frac{\lambda}{2}(\lambda\beta)^d
+                              \prod_{j=1}^d|\rho_j| .
+\]
+The formula for \(\delta\) is positive. Its small size follows
+from the product. Each of the \(d\) factors contributes the
+reciprocal of an integer of absolute value at least \(|R|-1\).
+We will realize the whole system at \(\theta=1/2\). For the
+positive sign we also need the binary point at \(\theta=0\).
+
+\section{The graph and its controls}
+\label{fc:graph}
+
+We work on an auxiliary graph \(J_\varepsilon\) with positive
+integer vertex weights, and maximize the corresponding linear
+objective on \({\cal Q}(J_\varepsilon)\). The coordinates at its
+vertices are named after the vertices themselves. We specify all edges below. A chosen list of cliques,
+called marked cliques, will receive weights in the objective.
+A marked clique of slack zero is an equation with right hand
+side one. Other cliques contribute constraints without being marked.
+
+\subsection{Encoding the matrix rows}
+
+Take all \(N\) vertices \(X_{z,i}\) as one clique. A \emph{marker}
+specifies a field label \(z\), a set \(E\in\mathcal F\), and all
+bits of \(Ui=(x,y)\) except the \(x\)-bits on \(E\).
+There are \(\tau N/h\) markers. Two markers are adjacent exactly
+when their field labels agree, they omit different sets and
+their revealed bits agree wherever both are defined. A clique
+of \(\tau\) markers specifies a unique row, since the omitted sets
+have empty intersection and the partial assignments agree.
+
+A marker is adjacent to \(X_{z',j}\) if some completion of the
+partial word gives a row whose \(C\)-entry at that column is one.
+The common \(X\)-neighbors of the \(\tau\) markers for a row
+are \emph{exactly} the columns with entry one in that row.
+Indeed consider a missing column. If \(M_{zz'}=0\), only the
+identity entry is possible. A different \(z'\) rules it out,
+and if \(z'=z\) with \(j\ne i\), some marker reveals a bit in
+which \(Uj\) differs from \(Ui\). If \(M_{zz'}\ne0\), apply
+Lemma~\ref{fc:walsh} to \(Ui+j\). The marker omitting the set
+given there preserves the rejecting sign for every completion.
+
+For each \(z\) and \(\nu\in\{-1,1\}\) take a vertex \(B_{z,\nu}\)
+adjacent to all \(X\)-vertices and to every marker of the same
+\(z\) with \(\omega(i)=\nu\). Each marker determines this sign,
+since \(\omega(i)=(-1)^{\eta\cdot Ui}\) depends on one \(y\)-bit.
+There are no edges between these new vertices.
+For each row \((z,i)\), use its \(\tau\) markers, \(B_{z,\omega(i)}\)
+and its indicated \(X\)-vertices as a \emph{row clique}. These
+cliques are unmarked.
+
+The intended value of a marker is \(\theta/(2\tau)\).
+The intended value at \(B_{z,\nu}\) is
+\[
+            1-\big((1/2+r\zeta)\theta+\nu u_z^*\big).
+\]
+With these values the tight row constraints are exactly the last
+equation of~\eqref{fc:feedback}. Any clique in this part of the
+graph with \(\tau\) markers is contained in a row clique. With
+at most \(\tau-1\) markers, even adding all \(X\)-vertices and
+one \(B\)-vertex is feasible. Indeed \(Nb\le\theta/(64\tau)\)
+and \(|u_z^*|\le\lambda d\theta\le\theta/(64\tau)\), while a
+missing marker releases \(\theta/(2\tau)\).
+
+\subsection{Measuring one coefficient and the total}
+
+For each pair \(z,\nu\) use a new vertex with intended value
+\(1-a_{z,\nu}\), adjacent exactly to the \(X_{z,i}\) with
+\(\omega(i)=\nu\) among the main vertices. The resulting clique
+will enforce
+\begin{equation}\label{fc:measure}
+       \sum_{i:\,\omega(i)=\nu} X_{z,i}\ \le\ a_{z,\nu}
+\end{equation}
+when the control vertices are at their prescribed values.
+Take a separate vertex \(A\) with intended value \(1-Nb\)
+adjacent to all \(X\)-vertices. These \(2p+1\) vertices have no
+other neighbors in the graph so far. Their cliques with the
+indicated \(X\)'s are unmarked. Add one marked control equation
+\begin{equation}\label{fc:mass}
+            \sum_{z,\nu} a_{z,\nu}+(1-Nb)=1 .
+\end{equation}
+The occurrences in this equation are fresh vertices, as described
+below. At the intended point take equality in~\eqref{fc:measure}.
+Thus \(a_{z,\nu}\le mb\) and
+\[
+                o_z=(a_{z,1}-a_{z,-1})/m
+                         ={\cal R}(X)_z .
+\]
+For controls evaluated away from this point we use the same
+formula for \(o\) in terms of the control values \(a\).
+Define linear forms
+\begin{equation}\label{fc:forms}
+ u(\theta,a)=\lambda\left(v_1\theta+
+                  \sum_{j=2}^d v_j w_{j-1}^\top o\right),
+ \qquad
+ y(\theta,a)=\theta/8+\varepsilon'\lambda w_d^\top o.
+\end{equation}
+The controls will give \(B_{z,\nu}\) the complement of
+\((1/2+r\zeta)\theta+\nu u_z(\theta,a)\).
+Finally take two vertices \(Y,F\) with prescribed values
+\(y(\theta,a)\), \(1-\theta/8\). Put an unmarked edge \(YF\)
+in the case \(\varepsilon=-1\) only. These vertices have no
+other neighbors except their control attachments.
+
+\subsection{Implementing the controls}
+\label{fc:controls}
+
+We give the details of the attachments, including their behavior
+when marked cliques have slack. For a quantity \(x\) in the
+control system, make two vertices joined by a marked edge.
+Call these its positive and complementary vertices and use
+the coordinate at the positive vertex as the actual value of \(x\).
+Use a fresh vertex for each occurrence of \(x\) or \(1-x\).
+Join it to the appropriate member of the pair by a path of
+length two with a fresh middle vertex. Mark both path edges.
+At equality this copies the given coordinate. The markers, the
+vertices \(B_{z,\nu}\), \(A\), the vertices of~\eqref{fc:measure}
+outside \(X\), and \(Y,F\) are such occurrences.
+No \(X\)-vertex requires a path.
+
+Make the occurrences in each new control equation a clique,
+marking it. Distinct equations use disjoint occurrence vertices.
+The middle of a path has two nonadjacent neighbors.
+Consequently this prescription adds no further cliques that need
+checking. Let \(D_0\) be the sum of slacks of all marked cliques,
+counting multiplicity. The discrepancy between the endpoints
+of a copying path is at most the sum of its two slacks. A
+complementary vertex differs from \(1-x\) by the slack of
+its pair. In particular the \emph{total} copying error on all
+positive occurrences in~\eqref{fc:mass} is at most \(D_0\).
+
+Use a pair for \(\theta\), imposing \(\theta+\theta\le1\)
+through two fresh positive occurrences. For \(\varepsilon=-1\)
+mark this edge. For \(\varepsilon=1\) leave it unmarked and mark
+the original pair of \(\theta\) a second time. Thus the counts of
+marked cliques and their sizes are unchanged. Let \(\theta_0\)
+be \(1/2\) in the first case and the actual value of \(\theta\)
+clipped to \([0,1/2]\) in the second. In either case
+\(|\theta-\theta_0|\le 2D_0\).
+
+Halving a value \(x\) uses \(z+z+(1-x)=1\). Averaging \(x,y\)
+uses a fresh \(w\) and the two equations
+\[
+                z+z+(1-w)=1,\qquad x+y+(1-w)=1 .
+\]
+They impose \(z=(x+y)/2\). The error in the average of the
+actual input coordinates is bounded by the sum of the slacks of
+these two rows and their copying paths, since the common
+complementary coordinate cancels. A halving has the analogous
+bound including the pair of \(x\).
+
+For clarity, the following implementation realizes all the forms
+with small integer costs and controlled errors.
+\begin{enumerate}
+\item A fixed dyadic multiple \(c\theta\), \(0<c<1\), takes
+\(O(B)\) operations for \(B\) bits. Read a reduced binary
+numerator from the low end. Start with \(\theta/2\), then halve
+on a zero bit and average with \(\theta\) on a one bit.
+At the intended point with \(\theta=1/2\), every average with
+\(\theta\) has its other input strictly below \(1/2\).
+The values are within \(O(D_0)\) of the respective multiples
+of \(\theta_0\), since each update contracts the previous error
+by \(1/2\) and adds \(O(D_0)\).
+\item Each of the terms \(\nu u_z\) and
+\(\varepsilon'\lambda w_d^\top o\) is a signed sum of differences
+of the inputs \(a_{z,1},a_{z,-1}\), and possibly \(\theta\).
+Write \(\theta=2(\theta-\theta/2)\), absorb negative signs by
+exchanging the two inputs, and include the division by \(m\)
+in the coefficients. The sum of the now nonnegative coefficients
+is at most \(\lambda(2+d/m)<1/8\), by~\eqref{fc:vectors}.
+Complete the sum to one with the difference
+\(\theta/8-\theta/8\). This writes each signed term as \(U_1-U_2\)
+for two dyadic convex combinations of positive quantities.
+
+A convex combination on \(s\) inputs with \(B\)-bit dyadic
+coefficients takes \(O(s B)\) averaging operations. Partition
+the unit interval into the indicated lengths on a mesh of
+\(2^{-B}\). Bisect a cell only when its interior contains a
+partition boundary. Use the specified input on unsplit leaves
+and average up the tree. There are at most \(s-1\) splits per
+depth. Collapse every subtree with identical leaf inputs.
+The error at the root relative to the actual leaf values is at
+most the sum of the local gate errors, hence \(O(D_0)\) by
+disjointness of the rows and paths of these averaging gates.
+In particular no factor \(B\) is needed in this error bound.
+At the intended point no remaining average has both inputs
+equal to \(1/2\). The only leaf that can reach \(1/2\) is
+\(\theta\). Both root values are at most \(\theta/4\), by the
+filler weight and the bound \(a_{z,\nu}\le mb\).
+\item To obtain \(c\theta+U_1-U_2\) use two marked equations
+\(x+U_2+(1-w)=1\) and \(c\theta+U_1+(1-w)=1\).
+Here \(c=1/2+r\zeta\) or \(1/8\).
+At the intended point both \(x\) and \(w\) lie strictly between
+zero and one for \(\theta=1/2\), by the bounds on \(u^*,t_d^*\)
+and the preceding paragraph. The error in the difference is
+\(O(D_0)\). Include both sign choices for \(y\) in the list of
+computations, using only the specified one at the occurrence \(Y\).
+\end{enumerate}
+
+Thus on any feasible assignment all controls compute their
+specified expressions, evaluated at \(\theta_0\) and the actual
+positive vertices \(a\), with error \(O(D_0)\) per coordinate.
+The constants are absolute. When \(\theta=1/2\) and \(a\) is
+chosen from Lemma~\ref{fc:ideal}, all control coordinates,
+including complements and path interiors, are strictly between
+zero and one. At \(\theta=0\) with \(X=a=0\), the positive
+vertices of the controls are zero and their complements are one,
+giving a binary assignment. The latter assignment is only
+needed for \(\varepsilon=1\).
+
+The coefficient bit lengths are \(O(\log N)\). Indeed the
+products use the common dyadic denominators of~\eqref{fc:vectors},
+the powers of two \(m,\lambda^{-1},\zeta^{-1}\), and sums of at
+most \(p\) terms per coefficient. There are \(O(p)\) computed
+forms, each on \(O(p)\) inputs. All control cliques and paths
+together have total marked incidence
+\begin{equation}\label{fc:overhead}
+                  O(\tau N/h+p^2\log N).
+\end{equation}
+This counts the long row~\eqref{fc:mass} as well. Every auxiliary vertex lies in at least one marked clique.
+
+\section{Why the prescribed point is optimal}
+\label{fc:optimal}
+
+Give each \(X\)-vertex and each of \(A,Y,F\) one unit of weight.
+For every marked clique add \(k\) to the weight of each of its
+vertices. The penalty is \(k=\Theta(D)\) even though a row contains
+\(\tau\) markers, with \(\tau/k\to\infty\). Let \(b_0\) count the marked cliques with multiplicity
+and put \(K_0=kb_0+2\). These are positive integer weights,
+and their sum is
+\begin{equation}\label{fc:order}
+                N+O(k\tau N/h+kp^2\log N)
+\end{equation}
+by~\eqref{fc:overhead}. The marked scale edges have the same length in both
+versions, and we compute both signs of \(y\) in each. Thus the
+weight sum and \(K_0\) agree for the two signs. At the intended point with \(\theta=1/2\),
+every marked clique is tight, \(A+\sum X=1\), and \(Y+F=1+
+\varepsilon\delta\). Thus the value is \(K_0+\varepsilon\delta\).
+
+\begin{lemma}\label{fc:opt}
+For all sufficiently large parameters in the stated range the
+intended point is the unique maximizer.
+\end{lemma}
+\begin{proof}
+Consider any feasible point. Retain \(D_0,\theta_0\) from
+Section~\ref{fc:controls}, and write
+\[
+        \Delta=1-A-\sum X\ge0,\qquad
+        s=\text{sum of the slacks of the \(N\) row cliques}.
+\]
+The sum of the \(X\)'s is \(N\zeta\theta_0-\Delta+O(D_0)\)
+by the control for \(A\).
+The marked equation~\eqref{fc:mass} gives
+\(\sum_{z,\nu} a_{z,\nu}=N\zeta\theta_0+O(D_0)\).
+Summing the slacks of the \(2p\) measurement cliques
+therefore gives \(\Delta+O(pD_0)\). This uses an \(O(D_0)\)
+error in each of their complementary occurrences. In particular
+\begin{equation}\label{fc:o-error}
+          \|o-{\cal R}(X)\|_2\le
+                    \frac{\Delta+O(pD_0)}{m},
+\end{equation}
+since before dividing by \(m\) the sum of absolute coordinate
+errors is bounded by the total nonnegative slack and the copying
+errors.
+
+Write \(u=u(\theta_0,a)\) and let \(S\ge0\) be the vector of
+row slacks. The \(\tau\) markers and one vertex \(B\) per row give
+\[
+ C X=r\zeta\theta_0\I+u\otimes\omega-S+e,\qquad
+           \|e\|_\infty=O(\tau D_0).
+\]
+Summing cancels the signed term since \(\omega\) has mean zero.
+Every column of \(C\) sums to \(r\), so
+\begin{equation}\label{fc:s-error}
+                 s=r\Delta+O(N\tau D_0).
+\end{equation}
+Applying \({\cal R}C^{-1}\) to the displayed equation gives
+\[
+ \|{\cal R}(X)-L u\|_2\le
+              (s+O(\sqrt N \tau D_0))/\sqrt m .
+\]
+Indeed the space constant on \(W\) is annihilated by
+\({\cal R}C^{-1}\). Its orthogonal complement has inverse norm
+at most one by Lemma~\ref{fc:cycle}. We used \(\|S\|_2\le s\).
+
+Let \(o^*={\cal R}(X^*)\) at scale \(\theta_0\).
+The linear part of \(o\mapsto L u\) has Euclidean operator norm
+at most \(\lambda d<1/2\), by~\eqref{fc:vectors}.
+Since \(o^*=L u^*\), inequalities~\eqref{fc:o-error}
+and~\eqref{fc:s-error} give
+\[
+             \|o-o^*\|_2\le 2\|o-Lu\|_2
+                         =O(N\tau(D_0+\Delta)).
+\]
+It follows from~\eqref{fc:forms} and the two output controls that
+\[
+  Y+F\le 1+\varepsilon\,2\theta_0\delta+
+           O(D_0)+O(\lambda N \tau(D_0+\Delta)).
+\]
+Here the output term is at most \(1+\varepsilon\delta\)
+before the error terms. For \(\varepsilon=-1\) we set
+\(\theta_0=1/2\), and for \(\varepsilon=1\) we have
+\(\theta_0\le1/2\).
+
+The full objective equals
+\(k b_0-kD_0+1-\Delta+Y+F\).
+As \(k\to\infty\) and \(\lambda N \tau=o(1)\), it is at most
+\[
+            K_0+\varepsilon\delta
+                 -\tfrac{k}{2}D_0-\tfrac12\Delta
+\]
+for all sufficiently large \(N\).
+Thus equality requires \(D_0=\Delta=0\), and in the positive
+case also \(\theta_0=1/2\) since \(\delta>0\).
+Every row and measurement clique is then tight by their
+nonnegative slacks. The controls have no error, so
+Lemma~\ref{fc:ideal} determines \(X\) uniquely.
+Equations~\eqref{fc:measure} determine \(a\). The operations for
+all other vertices, including the intermediate quantities in
+averages, are now determined. This proves uniqueness.
+\end{proof}
+
+\paragraph{Integer solutions and the removal of weights.}
+Replace a vertex of weight \(w\) by \(w\) mutually nonadjacent
+vertices, and every original edge by all edges between its
+replacement classes. A clique projects to a clique. Conversely
+a choice of a maximum coordinate in each class projects a feasible
+point to the weighted LP, with no decrease in the objective.
+Repeating the old coordinates within each class realizes the
+converse. Equality requires constant values in each class, hence
+uniqueness and positivity persist.
+
+For \(\varepsilon=-1\) partition the new vertices into cliques
+by using \(k\) copies of every marked clique, then the clique
+of all \(X\) with \(A\), and the edge \(YF\).
+Each incidence consumes one separate copy of its old vertex.
+This is a coloring of the complement with \(K_0\) colors,
+and its fractional chromatic number is \(K_0-\delta>K_0-1\).
+Therefore its chromatic number is exactly \(K_0\).
+For \(\varepsilon=1\) the binary point at \(\theta=0\) gives
+an independent set of size \(K_0\) after replacement.
+Its optimality follows from the LP value \(K_0+\delta<K_0+1\).
+Strict positivity and uniqueness also imply fractional
+vertex-criticality in the coloring example. If deletion preserved
+the value, extend an optimal dual of the smaller graph by a zero
+at the deleted vertex to contradict uniqueness and positivity.
+
+\section{All orders and estimates}
+\label{fc:size}
+
+Let \(n\) be large and \(l=\ceil{\log n}\).
+Take \(D=\lfloor l/2\rfloor-10\ceil{\log l}\),
+\(m=2^{2D}\) and \(Q=\sqrt{n/m}=\Theta(l^{10})\).
+Choose a prime \(q\) with
+\[
+       (1-2/l^3)Q < q \le (1-1/l^3)Q .
+\]
+Such a prime exists by Baker, Harman and Pintz~\cite[Theorem~1]{fc:BHP}.
+At the right endpoint \(x\) their interval
+\([x-x^{0.525},x]\) fits since \(Q/l^3=\Theta(Q^{0.7})\).
+Then \(q=\Theta(D^{10})\), as promised, and
+\(N=q^2m=n(1-\Theta(1/l^3))\). Since \(\tau/h\le D^{-200}\),
+\(k=\Theta(D)\) and \(p=\Theta(D^{20})\), the overhead in
+\eqref{fc:order} is
+\[
+ O(N/D^{199}+D^{42})=o(n/l^3).
+\]
+Pad each of the two unweighted clique LP graphs with the same
+number of isolated vertices to reach \(n\).
+This adds the same integer to the two values in each example,
+preserves uniqueness with all new coordinates equal to one,
+and makes the complement in the coloring example connected.
+Denote the new common integer by \(K\).
+
+To estimate the gap, \(|1+\sigma_j R|\ge |R|/2\),
+\(\beta,\lambda\le1\) and Lemma~\ref{fc:cycle} give
+\[
+ \log(1/\delta)\ \ge\
+    d(m-1)\left(\tfrac12\log N-1\right)-O(dm/D)-d .
+\]
+Now \(d(m-1)=N(1-O(1/q+1/m))\),
+\(dm/D=O(n/l)\) and \((n-N)\log n=O(n/l)\).
+The right side is at least
+\(\tfrac12 n\log n-n-O(n/\log n)=\log D(n)-O(n/\log n)\).
+This proves the numerical assertions of Theorem~\ref{fc:gaps}(ii).
+
+All choices can be made deterministically in time polynomial in
+the order of the output graph. One can search for \(q\) by trial
+division, and find the binary field and a multiplicative generator
+by enumeration and direct order checks in time polynomial in \(m\).
+Lemma~\ref{fc:family} supplies a polynomial search for the omitted
+sets. The required sign \(\varepsilon'\) can be computed from the
+Walsh sums using integer arithmetic on \(O(N\log N)\) bits. The tiny
+error itself does not have to be encoded in any edge or weight.
+The graph uses only the explicit incidences and the dyadic
+coefficients of the controls.
+
+\section{A strict gap with five colors}\label{fc:five}
+
+We now prove Theorem~\ref{fc:gaps}(iii). Keep the parameters chosen
+in Section~\ref{fc:size}. Again we describe a graph in which
+cliques have capacity one. Five cliques will partition its vertices.
+We exhibit a feasible vector of total at least \(5-\delta\) and
+show that no feasible vector has total five. The complement then
+has chromatic number five. We use only the equations at exact
+saturation from the earlier construction.
+
+\subsection{A list of inequalities with a distinguished partition}
+
+Start with the negative sign in Sections~\ref{fc:chain}--\ref{fc:graph}.
+Use a list of prescribed rows on nonnegative variables, each row
+bounding the sum on its columns by one. Keep the marked rows, the
+\(N\) matrix rows, the measurement rows, the row consisting of \(A\)
+and all \(X\), and the output edge \(YF\). Remove all markers and
+their control paths, omitting the computation of their value.
+Each matrix row now consists of its indicated \(X\)'s and the
+single column \(B_{z,\omega(i)}\). Change the latter control to
+give \(B_{z,\nu}\) the value
+\[
+                    1-(r\zeta\theta+\nu u_z).
+\]
+In the signed addition in Section~\ref{fc:controls} this replaces
+\(1/2+r\zeta\) with the positive dyadic \(r\zeta=\Theta(1/\tau)\).
+The construction remains feasible at the intended point, since
+\(\lambda d=o(1/\tau)\). It preserves the equations
+\eqref{fc:feedback} at saturation.
+
+Designate one copy of each marked row, the row of \(A\) with all
+\(X\), and \(YF\). Let \(K_1\) be their number. They cover every
+column and use each main column exactly once. Separate the occurrences
+of every column in the designated rows into distinct copies in
+cyclic order. These rows now partition the copies. For every occurrence
+of a duplicated column, add a row obtained from its partition row
+by replacing just that occurrence by its successor. Use the first
+copy of each column in every undesignated original row. Write
+\(N+H_1\) for the number of resulting columns, called the data.
+Since all marker paths are gone, the count in~\eqref{fc:overhead}
+gives
+\[
+ H_1=O(p^2\log N),\qquad K_1=O(H_1+1).
+\]
+Besides the matrix rows there are \(O(H_1+p+1)\) rows.
+In particular the main columns require no substitution rows.
+
+Repeating the intended values yields a feasible assignment with
+total \(K_1-\delta\). Total \(K_1\) is impossible. Indeed it would
+saturate all partition rows. Each substitution would force a
+successor value to be at most the original one. Thus all copies of
+each column agree. The marked equations then force \(\theta=1/2\)
+and the controls are exact. The row of \(A\) gives
+\(\sum X=N\zeta\theta\), so \eqref{fc:mass} forces equality in
+every measurement. The matrix right hand sides sum to
+\(Nr\zeta\theta\) by cancellation of the signed terms. The column
+sums of \(C\) force every matrix row tight as well. Now
+Lemma~\ref{fc:ideal} gives \(Y+F=1-\delta\), contradicting the
+tight output edge.
+
+\paragraph{Selecting a row.}
+Assign each row a distinct binary label of common length
+\(l_0=O(\log N)\), beginning with a bit distinguishing matrix
+rows from other rows. The matrix labels continue with a fixed-length
+encoding of \(z\) and the bits of \(Ui\), followed by zero padding
+if needed. A selector has a partial label and a set of data neighbors.
+For each matrix label and \(E\in\mathcal F\), omit the \(x\)-bits
+in \(E\). Use one selector per such partial label, with neighbors
+the union of the data in its completed rows. For each other row use
+\(\tau\) distinct selectors with its full label and precisely that
+row as neighbors. Their total number is
+\[
+       M_0=\tau N/h+O(\tau(H_1+p+1))
+                =O(N/D^{200})+N^{o(1)}.
+\]
+A full label admits either no selector or exactly \(\tau\).
+In the latter case their common data neighbors are exactly its row.
+For the matrix labels this follows from the same omitted-set test
+as in Section~\ref{fc:graph}. All omitted bits are free for fixed
+\(z\), and the sign column is determined by the retained \(y\)-bits.
+
+\subsection{Four cliques that fix the scale}
+
+Put
+\[
+ R_0=M_0+2,\qquad B_0=4(l_0R_0+2M_0+\tau+4),\qquad L_0=B_0+K_1,
+ \qquad b_1=\frac1{B_0+1},\quad t=\frac{b_1}{K_1}.
+\]
+Use four cliques \(\mathcal A,\mathcal P,\mathcal C,\mathcal D\)
+in this cyclic order, each indexed by the same \(L_0\) positions.
+There are \(K_1\) small positions of target weight \(t\) and
+\(B_0\) large positions of target weight \(b_1\), totaling one.
+In increasing order place all small positions first, then the
+large positions as follows.
+\[
+\begin{array}{c|ccccccc}
+ \text{position or interval}& e&I&J&U&d_0&J'&I'\\ \hline
+ \text{length}&1&l_0R_0&M_0&M_0&1&M_0&l_0R_0
+\end{array}
+\]
+All unused large positions follow \(I'\).
+
+From each clique to the next join position \(r\) to position \(s\)
+exactly when \(r>s\). Between opposite cliques use the following
+two rules.
+\begin{enumerate}
+\item Between \(\mathcal A,\mathcal C\) put all edges except a
+matching given by a permutation of the positions. Use one cycle on
+the small positions and one on the large positions. Require this
+permutation to send \(I\) to \(I'\) and \(J\) to \(J'\) in order.
+The prescribed disjoint directed pairs and all unused singletons
+can be concatenated into the large cycle.
+\item In each of \(\mathcal P,\mathcal D\) group all small positions
+together and keep every large position as a singleton group. Pair
+the groups by exchanging the small group and the singleton \(e\),
+and matching the rest identically. Put all edges except those
+between paired groups.
+\end{enumerate}
+These weights are feasible. Opposite cliques use at most one side
+of each pair of equal-mass groups. On three consecutive cliques,
+the position indices strictly decrease between classes, so their
+total weight is at most one. The same reasoning handles two
+consecutive cliques, and all four cannot occur together.
+
+\paragraph{Inserting the row constraints.}
+Divide \(I,I'\) into corresponding blocks of \(R_0\) positions,
+one block per bit. For each bit take its block in \(\mathcal A_I\)
+as the zero literal and its block in \(\mathcal C_{I'}\) as the
+one literal. At most \(R_0\) vertices of this pair of blocks can
+occur together, by the missing matching. Taking a whole block for
+each chosen bit value gives a clique.
+
+Place the \(M_0\) selectors at \(\mathcal P_U\). Join each to every
+literal block compatible with its partial label. All these edges
+are new because \(I<U<I'\). Replace the vertex at
+\(\mathcal D_{d_0}\) by the clique of all data columns. Each data
+vertex inherits the old neighbors of this position, except that
+each selector keeps just its prescribed data neighbors. These
+selector edges were originally present because \(d_0\notin U\)
+is outside the exchanged groups. Every data vertex sees all
+literals by \(I<d_0<I'\).
+
+Call the literals, selectors and data the active vertices. Add a
+fifth clique consisting of an edge \(fg\). Besides this edge, join
+\(f\) precisely to the active vertices and \(g\) to the positions
+of \(\mathcal D\) remaining after omitting \(l_0R_0+\tau\) large
+positions, including \(d_0\), and one small position. Thus the two
+endpoints have no common neighbor. Set
+\[
+                        a=(l_0R_0+\tau)b_1+t .
+\]
+
+\subsection{A feasible total just below five}
+
+Keep the target weights, taking the data assignment of total
+\(K_1-\delta\) scaled by \(t\) at position \(d_0\).
+This position now has mass \(b_1-\delta t\).
+Assign \(f,g\) the values \(1-a,a\), respectively.
+The total is \(5-\delta t\).
+
+The neighbors chosen for \(g\) in \(\mathcal D\) have weight
+\(1-a\). Consider a clique through \(f\) avoiding \(g\).
+If a bit is unrepresented, the weight besides \(f\) is at most
+\[
+                  (l_0-1)R_0b_1+M_0b_1+b_1 < a.
+\]
+Otherwise pick one represented value at every bit. All selectors
+in the clique are compatible with this assignment, and the total
+literal weight is at most \(l_0R_0b_1\). With fewer than \(\tau\)
+selectors even all the data fit. With exactly \(\tau\), the common
+data neighbors form a row of weight at most \(t\). This proves
+feasibility through \(f\).
+
+It remains to check the first four classes. Count all data as
+one position of mass at most \(b_1\). A clique using no new
+selector--literal edge is feasible by the original checks. The
+new edges join different positions in consecutive classes, so
+cliques on two classes still obey the bound. The following cases
+cover all larger cliques using a new edge.
+\begin{enumerate}
+\item On \(\mathcal A,\mathcal P,\mathcal C\), an ordinary
+position \(r\notin U\) of \(\mathcal P\) forces all participating
+\(\mathcal A\)-indices above \(r\) and all \(\mathcal C\)-indices
+below \(r\). Thus all positions are distinct. If only selectors
+occur in \(\mathcal P\), they exclude all of \(\mathcal A_J\)
+and \(\mathcal C_{J'}\). These \(M_0\) missing matched pairs free
+weight \(M_0b_1\) in the opposite-class bound, enough for every
+selector.
+\item On \(\mathcal D,\mathcal A,\mathcal P\) a new edge requires
+an \(\mathcal A_I\) vertex. All participating \(\mathcal D\)-indices
+exceed its index and so avoid the exchanged groups. Therefore
+\(\mathcal P,\mathcal D\) cannot share a position.
+\item On \(\mathcal P,\mathcal C,\mathcal D\) a new edge requires
+a \(\mathcal C_{I'}\) vertex. All ordinary \(\mathcal P\)-indices
+exceed its index, and selectors also avoid the exchanged groups.
+Again \(\mathcal P,\mathcal D\) cannot share a position.
+\item There is no new edge on \(\mathcal C,\mathcal D,\mathcal A\).
+With all four classes present this unmodified chain forces the
+\(\mathcal C\)-indices above the \(\mathcal D\)-indices and those
+above the \(\mathcal A\)-indices. An ordinary \(\mathcal P\)-index
+would force the reverse relation between \(\mathcal A,\mathcal C\).
+Only selectors occur in \(\mathcal P\), so the opposite pair
+\(\mathcal P,\mathcal D\) has no shared position.
+\end{enumerate}
+In each distinct-position case the total is at most the sum of
+one copy of every target weight, which is one.
+
+\subsection{Ruling out equality}
+
+Suppose the total is five. Then the first four cliques have total
+four and \(f+g=1\). Treat \(\mathcal D_{d_0}\) as a single position
+of mass equal to the sum on all data. In the cyclic concatenation
+of the four ordered classes, every window of \(L_0\) consecutive
+positions is a clique. Each belongs to a partition into four such
+windows, so all windows are tight. Subtracting consecutive window
+equations gives equal values at the same position across classes.
+
+The missing matching between \(\mathcal A,\mathcal C\) now forces
+the position values to be constant on both permutation cycles.
+Indeed replacing a position of either class by its matched partner
+in the other gives a clique, proving both inequalities on their
+values. In \(\mathcal P\), replace \(e\) by all small positions of
+\(\mathcal D\), or all small positions by \(e\) of \(\mathcal D\).
+Both cliques survive since neither uses \(\mathcal D_{d_0}\).
+Thus one large value equals \(K_1\) small values. The class sum
+forces the values \(b_1,t\), including total data mass \(b_1=K_1t\).
+
+The chosen neighbors of \(g\) give \(g\le a\), so \(f\ge1-a\).
+For any valid row label take \(f\), its \(l_0\) full literal blocks,
+all \(\tau\) compatible selectors and all columns in the row.
+They form a clique, leaving at most
+\(a-l_0R_0b_1-\tau b_1=t\) for those columns. Dividing the data
+by \(t\) gives a feasible assignment to the row list of total
+\(K_1\), a contradiction. The clique LP is compact, so its optimum
+is strictly below five.
+
+\paragraph{Order and connectivity.}
+Before padding the graph has \(N+H_1+4L_0+1\) vertices. Here
+\[
+ B_0+K_1+H_1
+       =O(N/D^{199})+N^{o(1)}=o(n/(\log n)^3).
+\]
+The complement is connected. Equal positions in consecutive classes
+are joined there, including every data vertex at \(d_0\).
+Between \(\mathcal C,\mathcal D\) the complement also joins every
+smaller index to every larger one. Each of \(f,g\) has a neighbor
+in these four classes in the complement. Pad this complement to order
+\(n\) with copies of a vertex having the same open neighborhood.
+Each copy can share all colors of its original and belong to every
+independent set carrying its fractional colors. Restriction gives
+the reverse bounds on both coloring numbers.
+All steps take polynomial time. We have obtained
+\(5-\delta t\le\chi_f(G_5)<5\) and \(\chi(G_5)=5\).
+This completes Theorem~\ref{fc:gaps} and Corollary~\ref{fc:den}.
+
+\section{Attaining folds at an integral value}\label{fc:fixed}
+
+We prove Theorem~\ref{fc:integral}. We first force a large
+denominator in a sum of optimal covering weights. We then realize
+the covering problem by a graph in which those weights can be
+recovered from \emph{any} attaining multicoloring.
+
+\subsection{Testing the weights on tight rows}
+
+Consider a list of subsets \(R\) of a column set \(I\) and the
+packing problem
+\[
+ \max\{x(I):x\ge0,\ x(R)\le1\text{ for all listed rows }R\}.
+\]
+Its dual minimizes the sum of nonnegative row prices subject to
+load at least one on each column. Repeated rows can have distinct
+labels. Suppose \(x\) is a strictly positive optimum and \(v\) is
+a vector such that
+\begin{equation}\label{fc:direction}
+ v(R)\in\mathbb Z\quad\text{whenever }x(R)=1,\qquad
+ v(I)=j_0+\gamma,\quad j_0\in\mathbb Z,\quad 0<\gamma<1 .
+\end{equation}
+Every optimal vector of prices \(y\) has unit loads and uses only
+tight rows. Thus
+\begin{equation}\label{fc:prices}
+              j_0+\gamma=\sum_R y_R v(R).
+\end{equation}
+If all prices are multiples of \(1/b\) for an integer \(b\), then
+\(\operatorname{den}(\gamma)\mid b\). We will obtain \(v\) by
+differentiating affine assignments. We only use their row sums,
+so feasibility is required just at the starting point.
+
+The same argument works for positive integer column weights \(w_i\),
+with weighted totals and loads \(w_i\). To return to unit weights,
+make \(w_i\) copies of column \(i\), indexed from zero.
+For each old row \(R\) divide \([0,1)\) at all points \(j/w_i\)
+with \(i\in R\) and \(0<j<w_i\). For each resulting interval
+take one row using copy \(\lfloor t w_i\rfloor\) of each \(i\in R\),
+where \(t\) lies inside that interval. There are at most
+\(1+\sum_{i\in R}(w_i-1)\) such rows. Averaging their inequalities
+with the interval lengths shows that the copy means give a
+feasible point of the weighted problem with the same objective.
+Uniform repetition gives the converse. Repeating both \(x\) and
+\(v\) preserves positivity, the row sums and the two totals
+in the new unweighted problem.
+
+\subsection{Holding the input at zero}
+
+Use the parameters of Section~\ref{fc:size}. We need a row list,
+so we omit the markers and their control paths as in
+Section~\ref{fc:five}. Keep all marked control rows, including
+the equation fixing \(\theta=1/2\) at equality, all matrix and
+measurement rows, and the row of \(A\) with all \(X\).
+Keep the output vertices \(Y,F\) and their controls but omit
+the row \(YF\). Use \(\varepsilon=1\) for the output sign.
+As in Section~\ref{fc:five}, the intended value at \(B_{z,\nu}\)
+is \(1-(r\zeta\theta+\nu u_z)\).
+
+Introduce a control \(T\) with its marked complementary pair
+and one new marked row
+\[
+                    T+(1-\theta/8)\le1 .
+\]
+The row uses fresh occurrences with the usual marked copying
+paths. Write \(h_0=T-\theta/8\). In~\eqref{fc:forms} replace
+the forcing term \(v_1\theta\) by \(v_1 h_0\), so that
+\begin{equation}\label{fc:zero-input}
+    u=\lambda\left(v_1h_0+
+                 \sum_{j=2}^d v_jw_{j-1}^\top o\right).
+\end{equation}
+In the signed averages we can use this difference directly in
+place of \(2(\theta-\theta/2)\), decreasing the coefficient bound.
+As in Section~\ref{fc:optimal} give one unit of weight to each
+of \(A,Y,F\) and all \(X\), and add \(k\) per marked incidence.
+Write \(b_0\) for the new number of marked rows and put
+\(K=kb_0+2\).
+
+Set \(\theta=1/2\) and \(T=\theta/8\). Then \(u=o=0\) and
+\(X=\zeta\theta\I\). Take the measurement right hand sides equal
+to the corresponding sums and evaluate the controls exactly.
+All listed rows are tight and the total is \(K\).
+All coordinates are strictly positive by the checks in
+Section~\ref{fc:controls}. In particular the new input pair
+has values \(1/16,15/16\), and the smaller baseline
+\(r\zeta\theta>0\) for the signed additions has zero perturbation
+at this point.
+
+\paragraph{Optimality.}
+Let \(D_0\) be the sum of the marked slacks at any feasible point
+and \(\Delta=1-A-\sum X\). The input row and copying controls
+give \(\theta=1/2+O(D_0)\) and \(h_0=O(D_0)\). Hence we can
+evaluate the forms at scale \(1/2\), input zero and the actual
+\(a\)'s with error \(O(D_0)\) per output. The bounds
+of Section~\ref{fc:optimal} apply to this list. More explicitly,
+the measurement slacks give
+\[
+   \sum X=N\zeta/2-\Delta+O(D_0),\qquad
+   \|o-{\cal R}(X)\|_2\le(\Delta+O(pD_0))/m .
+\]
+Use \(u\) from~\eqref{fc:zero-input} with \(h_0=0\). The vector
+\(S\) of nonnegative matrix slacks satisfies
+\[
+   CX=r\zeta\I/2+u\otimes\omega-S+e,\qquad
+   \|e\|_\infty=O(D_0),\qquad
+   \sum S=r\Delta+O(ND_0).
+\]
+The last equality follows by summing the first and using
+cancellation of the signed term. Lemma~\ref{fc:cycle} gives
+\[
+       \|{\cal R}(X)-Lu\|_2
+              \le(\sum S+O(\sqrt N D_0))/\sqrt m .
+\]
+The map \(o\mapsto Lu\) is now linear of norm at most
+\(\lambda d<1/2\). Thus \(\|o\|_2=O(N(D_0+\Delta))\) and
+\(Y+F\le1+O(D_0)+O(\lambda N(D_0+\Delta))\).
+The objective is \(kb_0-kD_0+1-\Delta+Y+F\), at most \(K\)
+for large \(N\) since \(k\to\infty\) and \(\lambda N=o(1)\).
+
+\paragraph{The direction.}
+Hold \(\theta=1/2\), put \(T=1/16+h_0\), and evaluate the
+linear equations other than the new marked row exactly.
+The proof of Lemma~\ref{fc:ideal} gives
+\[
+ \begin{gathered}
+     t_0=h_0,\qquad t_j=\lambda\beta\rho_jt_{j-1},\qquad
+     \sum X=N\zeta/2,\\
+     Y+F=1+\gamma h_0,\qquad
+     \gamma=\lambda(\lambda\beta)^d\prod_{j=1}^d|\rho_j|=2\delta .
+ \end{gathered}
+\]
+These assignments are affine in \(h_0\). All row sums are
+constantly one except the new marked row, of sum \(1+h_0\).
+Differentiation gives a vector \(v\) of weighted total \(k+\gamma\)
+and row sums zero or one. In particular
+\begin{equation}\label{fc:large-divisor}
+       \log\operatorname{den}(\gamma)\ge\log(1/\gamma)
+                         \ge\log D(n)-O(n/\log n)
+\end{equation}
+by Section~\ref{fc:size}. Apply the unit-weight conversion above.
+We have a positive optimum of integer total \(K\) and a direction
+satisfying~\eqref{fc:direction} with \(j_0=k\).
+
+\subsection{Encoding the row prices with eight fractional colors}
+
+Give the rows distinct binary labels of common length \(l_0\).
+As in Section~\ref{fc:five}, a selector specifies a partial label
+and a set of data columns. We will use two properties.
+\begin{enumerate}
+\item Each complete word admits either no compatible selectors
+or exactly \(\tau\). In the latter case it labels a row and the
+common data neighbors of its selectors are exactly that row.
+\item For every selector there is a column belonging to every
+row compatible with that selector.
+\end{enumerate}
+The second property bounds the price paid by rows using one
+selector. We verify both properties in Section~\ref{fc:labels}.
+
+Let \(M_0\) be the number of selectors. Put
+\[
+ \begin{gathered}
+ B=100l_0K(M_0+1),\qquad \alpha_0=2KM_0+2,\qquad
+ s=K+\alpha_0,\qquad \epsilon=1/s,\\
+ c=s/B,\qquad a=(2K\tau+1)/B .
+ \end{gathered}
+\]
+In particular \(a,c<1/10\) and
+\((2KM_0+K)/B<1/(10l_0)\).
+
+For a cycle of length \(L\) we call its \((r-1)\)st power a
+cycle of width \(r\). Its edges join positions at cyclic distance
+less than \(r\). A window of \(r\) consecutive positions is a
+clique. We use two possible lengths, both giving clique number \(r\).
+For \(L=2r+1\), the missing edges have step \(r\) and form an
+odd cycle, whose largest independent set has size \(r\).
+For \(L=3r-1\), every clique lies in a window. Indeed from one
+member its two extremes are each at distance at most \(r-1\).
+The path between the extremes avoiding the chosen member has length
+at least \(L-2(r-1)>r-1\), so the span through that member is at
+most \(r-1\).
+
+We build a weighted graph for the clique relaxation. The values
+specified along with the vertices will give an optimal point.
+Weights are one unless stated otherwise. There are no edges
+beyond the following rules.
+
+\begin{enumerate}
+\item Take a cycle of width \(B\) and length \(3B-1\), with value
+\(1/B\) at every position. Place three disjoint consecutive
+intervals \(A_0,I_0,I_1\) in this order, with lengths
+\[
+       2KM_0,\qquad B-\alpha_0,\qquad B-2K\tau-1.
+\]
+In particular \(A_0\cup I_0\) is an interval of length \(B-2\).
+The positions in \(A_0\) are active and form a clique.
+Divide them into blocks of \(2K\) positions per selector.
+
+\item Make the data columns a clique with values \(x_i/B\), of
+total \(K/B\). Make a pair of nonadjacent literals for each
+label bit, with all edges between different pairs and all edges
+to the data. Give every literal value \((1-a)/l_0\).
+Each position of a selector block sees its compatible literals
+and its prescribed data columns.
+
+\item Make a vertex \(P_0\) of weight two and value \(a\),
+adjacent to all literals and to \(I_1\).
+Add a vertex \(W_0\) of weight one and value \(\alpha_0/B\),
+adjacent to all data and to \(I_0\).
+
+\item Make a vertex \(U_0\) of weight three and value \(1-c\),
+adjacent to all data and to \(W_0\). Give \(U_0\) a private
+cycle of width \(s\) and length \(2s+1\), joining it to every
+position of that cycle. Give each such position value \(1/B\).
+\end{enumerate}
+
+\paragraph{Feasibility and the tight cliques.}
+The width-\(B\) cycle is feasible, with every full window tight.
+Through \(P_0\) a tight clique uses either all of \(I_1\) or one
+literal of each bit. The two sets of neighbors have no edges
+between them. The same separation holds at \(U_0\). A tight
+clique through it uses either a maximum clique of its private
+cycle or \(W_0\) and all data, since both choices give mass \(c\).
+A clique contained in the private cycle has strict slack.
+Through \(W_0\) and avoiding \(U_0\), the only tight clique
+uses all of \(I_0\). Indeed \(W_0\) and all data have mass
+\(c<1\), and no data vertex is adjacent to \(I_0\).
+
+Any remaining clique involving data or literals uses only the
+active part of the width-\(B\) cycle. If a bit is absent, the
+entire active part and all data together have mass less than
+\(1/(10l_0)\), less than the mass of the missing literal.
+Otherwise one literal of each bit is present, and at most
+\(\tau\) compatible blocks can occur. With fewer than \(\tau\)
+blocks even all the data fit strictly, since
+\(2K(\tau-1)+K<2K\tau+1\). With all \(\tau\) blocks represented,
+the common data neighbors are the row of that label, of mass
+at most \(1/B\). Equality requires every compatible position and
+every column of a tight row, by positivity. Call these cliques
+the full row cliques.
+
+The weighted total is
+\[
+ \underbrace{3-1/B}_{\text{first cycle}}
+ +\underbrace{2}_{\text{literals and }P_0}
+ +\underbrace{c+3(1-c)+(2s+1)/B}_{\text{data, }W_0,\,U_0\text{ and private cycle}}
+ =8 ,
+\]
+since \(s=cB\).
+
+\paragraph{Covering at total eight.}
+Choose optimal row prices \(y_R\) of total \(K\). Give the full
+row cliques prices \(\epsilon y_R\), so the data receive load
+\(\epsilon\) each. On each literal pair the incoming loads sum
+to \(\epsilon K<1\). Put total price \(2-\epsilon K\) on cliques
+of \(P_0\) with complete assignments. To do this choose one
+literal from each pair independently with probability
+\((1-\text{its incoming load})/(2-\epsilon K)\).
+This fills the literals. Give \(P_0\) with \(I_1\) the remaining
+price \(\epsilon K\).
+
+Give every full window of the private cycle together with \(U_0\)
+price \(1/s\). Each position gets load one and \(U_0\) gets
+load \(2+\epsilon\). Give \(U_0\) with \(W_0\) and all data
+price \(1-\epsilon\), filling \(U_0\) and all data. Give \(W_0\)
+with \(I_0\) the remaining price \(\epsilon\).
+
+It remains to fill the first cycle. Let \(z_i\) be the load so
+far at position \(i\). At each active position \(z_i\le\epsilon\).
+Indeed all rows using that selector share a data column, whose
+load under \(y\) is one. On \(I_0\) the load is \(\epsilon\),
+on \(I_1\) it is \(K\epsilon\), and elsewhere outside \(A_0\)
+it is zero. Summing the loads gives
+\[
+ \begin{aligned}
+ Z&=2K\tau\,\epsilon K+(B-\alpha_0)\epsilon
+                              +(B-2K\tau-1)\epsilon K\\
+  &=(K+1)B\epsilon-1 .
+ \end{aligned}
+\]
+Price the width-\(B\) window starting at \(i\), with indices
+modulo \(3B-1\), by
+\[
+             (K+1)\epsilon-z_i-z_{i-B}-z_{i-2B}.
+\]
+The three positions have cyclic distances at least \(B-1\).
+Hence at most one is in \(A_0\cup I_0\) and at most one in
+\(I_1\), making the price nonnegative. At position \(j\) the
+starts \(j-B+1,\ldots,j\) contribute
+\[
+      (K+1)B\epsilon-\sum_{r=0}^{3B-1}z_{j-r}
+          =(K+1)B\epsilon-Z-z_j=1-z_j .
+\]
+Every vertex is now covered to exactly its weight, and only tight
+cliques have positive prices. This proves optimality.
+
+Replace \(P_0,U_0\) by independent copies according to their
+weights, keeping all edges between adjacent classes. Uniform
+repetition of the coordinates preserves feasibility and strict
+positivity. Dividing each priced clique evenly among its copy
+choices gives a cover at the same total. Thus the complementary
+graph \(G\) has \(\chi_f(G)=8\).
+
+\paragraph{Recovering the divisor.}
+Take a \(b\)-fold coloring of \(G\) with \(8b\) colors.
+Project the cliques for the colors back to the weighted graph
+and give each price \(1/b\). The loads are the prescribed
+weights, and optimality forces every used clique to be tight.
+Count the loads on the private cycle of \(U_0\). A tight clique
+meeting it contains \(U_0\) and exactly \(s\) positions. These
+cliques therefore have total price \((2s+1)/s=2+\epsilon\).
+This sum is a multiple of \(1/b\), so \(s\mid b\). Since \(U_0\)
+has load three, its clique with \(W_0\) and all data must have
+price \(1-\epsilon\).
+
+Consequently every data column receives load \(\epsilon\)
+from full row cliques. Their prices \(q_R\) are multiples of
+\(1/b\) and use only tight rows. Write \(b=su\). Then the prices
+\(s q_R\) give unit loads on the data and are multiples of
+\(1/u\). By~\eqref{fc:prices},
+\[
+                      k+\gamma=s\sum_R q_R v(R).
+\]
+It follows that \(s\operatorname{den}(\gamma)\mid b\) for every
+attaining fold. This proves the required bound on \(g(G)\)
+by~\eqref{fc:large-divisor}.
+
+In fact \(su\) attains the fractional value exactly when there
+are optimal row prices in multiples of \(1/u\). For the converse,
+start with such row prices. The displayed prices in the cover
+above are multiples of \(1/(su)\), with one choice to make for
+the complete assignments. After scaling by \(su\), their required
+number and the remaining loads on the literals are integers.
+At each bit distribute the two required literal counts among
+the same list of assignments, in any order. This gives the
+prescribed marginals. Finally distribute the \(2su\) occurrences
+of \(P_0\) evenly among its two copies and the \(3su\) occurrences
+of \(U_0\) evenly among its three copies. Each substitution
+preserves the clique. The resulting \(8su\) cliques give the
+claimed \(su\)-fold coloring.
+
+\paragraph{Ordinary coloring.}
+There is a partition into nine cliques before complementation.
+Partition the first cycle into three consecutive cliques of
+sizes \(B,B,B-1\). Take two complementary assignments of the
+literals, each with a copy of \(P_0\). Use two disjoint windows
+on the private cycle of \(U_0\), each with a copy of \(U_0\),
+and a singleton for its remaining position. Put the third copy
+of \(U_0\) with \(W_0\) and all data.
+Since \(\operatorname{den}(\gamma)>1\), eight colors are impossible.
+The coloring graph is connected. After complementation the two
+cycles are completely joined to each other and every other vertex
+has a neighbor in their union.
+
+\subsection{Labels and order}\label{fc:labels}
+
+There were \(O(p^2\log N)\) marked incidences, auxiliary columns
+and nonmatrix rows before the unit-weight conversion.
+Consequently \(K=O(D^{42})\) and the number of data columns is
+\(N+O(D^{42})\). After conversion there are at most polynomially
+many nonmatrix rows in \(D\). Each matrix row had one auxiliary
+column \(B_{z,\nu}\), of weight \(k\) since it was the endpoint of
+just one marked path. It thus gives \(k\) variants, each with
+one of these copies. The other columns of a matrix row are the
+main \(X\)'s, all of weight one.
+
+Use \(l_0=O(\log N)\) bits per label. As in Section~\ref{fc:five},
+distinguish the two row types by the first bit, give each
+nonmatrix row a distinct full label and use \(\tau\) full-label
+selectors for it. The matrix labels specify \(z\), the copy
+index, the bits of \(Ui\) and any required padding.
+Take one selector for each partial word obtained by omitting
+the first-half bits in one member of \(\mathcal F\). Its neighbors
+are the union of the data in all completions. These completions
+retain the sign bit and the copy index, so have the same auxiliary
+column. For the main columns the common-neighbor test is the
+one proved in Section~\ref{fc:graph}. Since every omitted bit
+is free, an invalid word admits no selector. Moreover all rows
+using any one matrix selector contain its fixed auxiliary copy.
+A full-label selector belongs to just one row, which is nonempty.
+Thus both selector properties hold, with
+\[
+ M_0=k\tau N/h+\tau D^{O(1)}
+          =O(N/D^{199})+N^{o(1)}.
+\]
+The extra vertices number
+\[
+     O(B+s+l_0)=O(l_0 K(M_0+1))
+               =O(N/D^{156})+N^{o(1)}=o(n/(\log n)^3).
+\]
+Together with the data this fits in \(n\) vertices by
+Section~\ref{fc:size}. As in Section~\ref{fc:five}, pad with
+copies of a vertex having the same open neighborhood in \(G\).
+Every fold extends by sharing colors, and restriction gives the
+reverse inequality for each fold. All steps in the graph
+construction are deterministic and polynomial in \(n\). The
+prices used to prove optimality are not needed to construct
+the graph. This proves Theorem~\ref{fc:integral}.
+
+\begin{thebibliography}{99}\small
+\bibitem{fc:ATV}
+N.~Alon, Zs.~Tuza and M.~Voigt.
+\href{https://doi.org/10.1016/S0012-365X(96)00159-8}{Choosability
+and fractional chromatic numbers}.
+\emph{Discrete Mathematics} 165--166 (1997), 31--38.
+
+\bibitem{fc:AV}
+N.~Alon and V.~H.~V\~u.
+\href{https://doi.org/10.1006/jcta.1997.2780}{Anti-Hadamard matrices,
+coin weighing, threshold gates, and indecomposable hypergraphs}.
+\emph{Journal of Combinatorial Theory, Series A} 79 (1997), 133--160.
+
+\bibitem{fc:BHP}
+R.~C.~Baker, G.~Harman and J.~Pintz.
+\href{https://www.cs.umd.edu/~gasarch/BLOGPAPERS/BakerHarmanPintz.pdf}{The
+difference between consecutive primes, II}.
+\emph{Proceedings of the London Mathematical Society} (3) 83
+(2001), 532--562.
+
+\bibitem{fc:BHKS}
+M.~Bonamy, K.~Hylasov\'a, T.~Kaiser and J.-S.~Sereni.
+\href{https://doi.org/10.37236/14524}{Lower Bound on the Maximum
+Denominator of Fractional Chromatic Numbers}.
+\emph{The Electronic Journal of Combinatorics} 33 (2026), \#P2.38.
+
+\bibitem{fc:CGJ}
+V.~Chv\'atal, M.~R.~Garey and D.~S.~Johnson.
+\href{https://doi.org/10.1016/S0167-5060(08)70329-7}{Two Results
+Concerning Multicoloring}.
+\emph{Annals of Discrete Mathematics} 2 (1978), 151--154.
+
+\bibitem{fc:Fisher}
+D.~C.~Fisher.
+\href{https://doi.org/10.1002/jgt.3190200403}{Fractional colorings
+with large denominators}.
+\emph{Journal of Graph Theory} 20 (1995), 403--409.
+
+\bibitem{fc:GSTW}
+P.~Gopalan, R.~A.~Servedio, A.~Tal and A.~Wigderson.
+\href{https://eccc.weizmann.ac.il/report/2016/069/}{Degree and sensitivity:
+tails of two distributions}.
+Electronic Colloquium on Computational Complexity, TR16-069 (2016).
+
+\bibitem{fc:PW}
+D.~Pr\r u\v sa and T.~Werner.
+\href{https://doi.org/10.1137/17M1142922}{Solving LP relaxations of some
+NP-hard problems is as hard as solving any linear program}.
+\emph{SIAM Journal on Optimization} 29 (2019), 1745--1771.
+
+\bibitem{fc:XZ}
+X.~Xu and X.~Zhu.
+\href{https://arxiv.org/pdf/2610.41771v2}{Bounds on the maximum reduced
+denominator of the fractional chromatic numbers of \(n\)-vertex graphs}.
+Preprint, arXiv:2610.41771v2 (2026).
+
+\end{thebibliography}
+\end{document}

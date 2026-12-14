@@ -1,0 +1,1240 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Determinants of sparse binary matrices},pdfsubject={Interpolation, stability and eventual periodicity}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\LP}{\operatorname{LP}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\one}{\mathbf1}
+\newcommand{\tr}{\operatorname{tr}}
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink} Determinants of sparse binary matrices\par}
+\vspace{6pt}
+{\large Interpolation, stability and eventual periodicity\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+Let \(A\) be a square zero-one matrix with \(n\) rows and \(e\)
+ones. At each integer density \(r\ge2\) the determinant per row
+of a projective plane of order \(r-1\) gives a uniform upper bound
+at \(e=rn\), whether or not the plane exists. We prove the stronger
+bound obtained by linearly interpolating the logarithms of these
+values at consecutive integers. Equality requires a direct sum of
+the corresponding incidence blocks. At fixed density, a constant
+factor loss permits only a bounded number of rows outside those
+blocks. When both planes exist, this gives an exact eventual
+recurrence in each of the two block counts.
+
+A second, shorter argument treats all tangent lines at real
+parameters \(r\ge3\). At integer \(r\) it bounds the number of
+rows outside the specified plane blocks by \(5000r^4\) times the
+logarithmic deficit. The proofs refine the normalized Gram matrix
+method of Tripodo. They require no upper bound on individual row
+or column sums.
+\end{abstract}
+
+\section{The determinant per row}
+An incidence matrix of a projective plane of order \(d-1\) has
+\[
+ v_d=d^2-d+1\quad\text{rows},\qquad
+ d\quad\text{ones on each line},\qquad
+ \Delta_d=d(d-1)^{(v_d-1)/2}
+\]
+as its determinant in absolute value. Here a line of a matrix is
+a row or a column. Indeed the inner product of distinct rows is
+one, so the Gram matrix is \((d-1)I+J\), where \(J\) is all ones.
+We call such an incidence matrix a \emph{plane block of degree
+\(d\)} and include \(J_3-I_3\) at \(d=2\). Throughout, independent
+permutations of rows and columns are allowed. Repeating a block
+preserves its logarithmic determinant per row. Define, also for
+real \(d\ge2\),
+\[
+ \ell(d)=\frac12\left(\ln(d-1)+
+                       \frac{\ln(d^2/(d-1))}{v_d}\right).
+\]
+Thus \(\ln\Delta_d=v_d\ell(d)\) at integers. For every integer
+\(k\ge2\) let
+\[
+ L_k(d)=\ell(k)+(d-k)\big(\ell(k+1)-\ell(k)\big).
+\]
+
+\begin{theorem}[Interpolation]\label{thm:chord}
+For every binary matrix \(A\) of order \(n>0\) with \(e\) ones and
+every integer \(k\ge2\),
+\[
+                   |\det A|\le\exp\big(nL_k(e/n)\big).
+\]
+Equality holds exactly for direct sums of plane blocks of degrees
+\(k\) and \(k+1\), allowing either degree alone.
+\end{theorem}
+
+The inequality holds over the full range of \(e\) for each chosen
+\(k\). As \(\ell\) is strictly concave on \([2,\infty)\), the
+strongest of these lines on \(k\le e/n\le k+1\) is \(L_k\).
+For \(1\le e/n\le2\) the analogous bound is
+\(\ln|\det A|\le(e-n)(\ln2)/3\), by Araujo, Balogh and
+Wang~\cite[Theorem~3]{ABW}. If \(e<n\) the matrix is singular.
+We use the convention \(\ln0=-\infty\) in inequalities.
+
+For a nonsingular matrix the bipartite graph of its ones has
+square incidence components. Indeed any component with fewer
+columns than rows yields dependent rows, and the total numbers
+on the two sides agree. Let \(U_k(A)\) count the rows outside
+components that are plane blocks of degree \(k\) or \(k+1\).
+
+\begin{theorem}[Stability]\label{thm:stability}
+For each fixed integer \(k\ge2\) there is a constant \(b_k>0\) such
+that
+\[
+          nL_k(e/n)-\ln|\det A|\ge b_k U_k(A).
+\]
+For a single integer \(r\ge3\), let \(U'_r(A)\) count rows outside
+plane components of degree \(r\) alone. Then
+\[
+ n\ell(r)+\ell'(r)(e-rn)-\ln|\det A|
+                       \ge\frac{U'_r(A)}{5000r^4}.
+\]
+The affine upper bound given by the second inequality without the
+penalty holds also for real \(r\ge3\).
+\end{theorem}
+
+At \(e=rn\) a missing plane therefore entails a strictly smaller
+exponential rate. For an illustration take degrees three and four,
+where both planes exist. Seven rows of a Fano block contribute
+\(\ln24\), and thirteen rows of the next block contribute
+\(\ln(4\cdot3^6)\). An order-20 matrix with \(73\) ones has
+determinant at most \(24\cdot4\cdot3^6\), attained by taking
+one of each. More generally, the two row counts required for
+equality are \((k+1)n-e\) and \(e-kn\). When divisibility fails,
+Section~\ref{sec:rates} gives a finite set of residual matrices
+that determines all large maxima at fixed adjacent plane degrees.
+
+\paragraph{Background.}
+Scheinerman~\cite{Sch} studies the maxima obtained by prescribing
+both line sums, just the row sums, or just the total number
+of ones. See also Semonsen~\cite{Sem} for the fixed-row problem.
+The plane construction and the comparison with the classical
+bound of Ryser~\cite{Ryser} are standard. The interpolation here
+uses the per-row plane values. It is different from the expression
+in terms of rectangular volumes in~\cite[Conjecture~7.2]{Sch}.
+
+Tripodo~\cite[Theorem~1]{Tripodo} proved the same affine bound
+with slope \(\ell'(r)\), for all counts of ones and with the
+equality characterization, at integer \(3\le r\le14\).
+His discussion of scope reports a separate proof at \(16\).
+The starting points of our proofs are his diagonal normalization,
+quadratic majorant for the logarithm, fourth-moment expansion,
+and local inequality at an edge. For interpolation we apply a
+different polynomial at each vertex and keep the integer degree
+information. For the single-degree estimate we cap the diagonal
+scalings and use a new tangent for the diagonal squares. The latter
+argument is independent of the interpolation proof and has no
+finite table of degree pairs. Its explicit penalty gives uniform
+control as \(r\) increases.
+
+\paragraph{Organization.}
+Section~\ref{sec:interpolation} proves Theorem~\ref{thm:chord}.
+Section~\ref{sec:two} proves its stability refinement.
+Sections~\ref{sec:cap} and~\ref{sec:off} give the independent
+analytic proof for one parameter. We conclude with the growth
+rates, the exact eventual recurrences and an application to
+circulants.
+
+\section{The interpolation bound}\label{sec:interpolation}
+
+Fix \(k\ge2\). We prove the bound for all counts of ones, keeping
+track of how much it loses on edges joining different degrees.
+Write
+\[
+ s_k=\ell(k+1)-\ell(k),\qquad
+ \Psi_k(A)=n\ell(k)+(e-kn)s_k,\qquad
+ F_k(A)=\Psi_k(A)-\ln|\det A|
+\]
+for nonsingular \(A\). Its incidence graph has a vertex for each
+row and column, with one edge per entry equal to one. Call an edge
+\emph{bad} if its endpoint degrees are neither \((k,k)\) nor
+\((k+1,k+1)\), and let \(D_k(A)\) count the bad edges.
+
+\begin{lemma}\label{lem:edge-penalty}
+For each \(k\ge2\) there is a constant \(c_k>0\) such that every
+nonsingular binary square matrix satisfies
+\[
+                        F_k(A)\ge c_k D_k(A).
+\]
+\end{lemma}
+
+The main step is a bound for \emph{reduced} matrices. These have
+minimum degree at least two, and every degree-two vertex has at least
+one neighbor of degree at least three. For these matrices we retain
+two additional nonnegative terms in~\eqref{eq:interp-residual}.
+We will return to the low degrees by cofactor expansion. This is
+why we need the affine bound on all counts, including for minors
+whose densities leave the interval \([k,k+1]\).
+
+\subsection{The chord and the spectral estimate}
+
+First, \(\ell\) is strictly increasing and strictly concave on
+\([2,\infty)\). For \(d\ge2\), put
+\[
+ t=d-1,\qquad z=d^2/t,\qquad
+ \gamma_0=\frac{z-1-\ln z}{t^2(z-1)^2},\qquad
+ \lambda=td^2\gamma_0 .
+\]
+Direct differentiation gives
+\(\ell'(d)=1/d-1/(2t)+(d-1/2)\gamma_0>0\).
+The quotient
+\[
+ \frac{z-1-\ln z}{(z-1)^2}
+       =\int_0^1\frac{u}{1+u(z-1)}\,du
+\]
+decreases with \(z\), and \(z\) increases with \(d\). Hence
+\(\gamma_0'\le-2\gamma_0/t\). Moreover
+\(\lambda=z(z-1-\ln z)/(z-1)^2\) increases to one, since its
+derivative in \(z\) has numerator \((z+1)\ln z-2(z-1)>0\).
+Thus \(\lambda\ge4(3-\ln4)/9>7/10\), and
+\[
+ \ell''(d)\le-\frac1{d^2}+\frac1{2t^2}-\frac{\lambda}{dt^2}<0 .
+\]
+The last inequality follows from \(d^2/2-(2-\lambda)d+1>0\).
+In particular, \(L_k(i)\ge\ell(i)\) at every integer \(i\ge2\),
+with equality precisely for \(i=k,k+1\).
+
+Now assume \(A\) is reduced and nonsingular. Write \(d_v\) for
+the degree of a vertex \(v\), \(x_v=1/d_v\), and use
+\(x=x_v,\ y=x_w\) at an edge \(vw\).
+Take the symmetric normalized adjacency matrix \(B\) on the \(2n\)
+vertices, with entry \(\sqrt{xy}\) on each edge, and put \(G=B^2\).
+The inequality \(2\sqrt{xy}|a_va_w|\le x a_v^2+y a_w^2\) summed
+over edges gives \(\|B\|_{\rm op}\le1\). The spectrum of \(G\)
+lies in \((0,1]\), and taking determinants gives
+\begin{equation}\label{eq:interp-det}
+           4\ln|\det A|=\operatorname{tr}\ln G+2\sum_v\ln d_v .
+\end{equation}
+
+We use the normalized Gram matrix and quadratic majorization
+of Tripodo~\cite[Section~3]{Tripodo}. The key choice here is
+to use a different polynomial at each degree. For \(x=1/d\), let
+\[
+ q_x=
+ \begin{cases}7/25,&d=2,\\ x(1-x),&d\ge3,\end{cases}
+ \qquad
+ \gamma(x)=\frac{1/q_x-1+\ln q_x}{(1-q_x)^2},
+ \qquad
+ h_x(u)=\ln q_x+\frac{u-q_x}{q_x}-\gamma(x)(u-q_x)^2 .
+\]
+The Hermite interpolation error \(\ln u-h_x(u)\) has the sign
+of \((u-q_x)^2(u-1)\) for \(0<u\le1\), with strict inequality
+off the nodes, since the third derivative of \(\ln u\) is positive.
+Applying this scalar inequality to the spectral measure at \(v\)
+gives a nonnegative remainder
+\[
+                  H_v=(h_x(G)-\ln G)_{vv}\ge0.
+\]
+Thus no common majorant across the diagonal is required.
+
+Let \(s_v=G_{vv}=x\sum_{w\sim v}y\) and
+\(\Delta_v=s_v-x\). Counting closed walks of length four gives
+\begin{equation}\label{eq:interp-walks}
+ Q_v=(G^2)_{vv}-s_v^2-x\sum_{w\sim v}y(s_w-xy)\ge0.
+\end{equation}
+The first subtracted term counts walks returning at step two,
+and the second counts the remaining walks with the same first
+and third neighbor. The remainder consists of four-cycles, with
+positive weights.
+
+At a vertex of degree \(d\), the reference first and second moments,
+obtained by taking all nearby degrees equal to \(d\) and no
+four-cycles, are \(x\) and \(2x^2-x^3\). They are the moments of
+the law with mass \(1/v_d\) at one and the rest at \(x(1-x)\).
+Its expectation of the logarithm is \(2\ell(d)-2\ln d\).
+For \(d\ge3\) the expectation of \(h_x\) is the same. For \(d=2\)
+it exceeds this by
+\[
+ \kappa=\tfrac23\big(h_{1/2}(1/4)-\ln(1/4)\big),\qquad
+                       0<\kappa<.003 .
+\]
+The node \(7/25\) improves the bound at degree-two vertices next
+to higher degrees. We will pay the cost \(\kappa\) at these edges.
+All finite decimals below are rational, and we give the arithmetic
+checks in Section~\ref{sec:interp-checks}.
+
+\subsection{Separating edges and vertex squares}
+
+Put
+\[
+ g(x)=x\gamma(x),\qquad H(x)=(1-x)g(x),\qquad
+ f(x)=x\big(h_x'(x)-g(x)\big).
+\]
+For \(x\le1/3\) we have \(f(x)=1/(1-x)-(x+2x^2)g(x)\).
+From~\eqref{eq:interp-walks}, the difference between
+\((h_x(G))_{vv}\) and the reference expectation of \(h_x\) is
+\[
+ h_x'(x)\Delta_v-\gamma(x)\Delta_v^2-\gamma(x)Q_v
+ -g(x)\sum_{w\sim v}\big[(1-x)(y^2-x^2)+y\Delta_w\big].
+\]
+On summing over \(v\), the terms with \(y\Delta_w\) give
+\[
+ -\sum_v\Delta_v\,x\sum_{w\sim v}g(y)
+ =-\sum_v\Delta_v\left[g(x)+x\sum_{w\sim v}(g(y)-g(x))\right].
+\]
+Use \(\Delta_v=x\sum_{w\sim v}(y-x)\) and combine the two
+orientations of each edge. Writing \(N_2\) for the number of
+degree-two vertices, we obtain from~\eqref{eq:interp-det}
+\begin{align*}
+ 2\sum_v\ell(d_v)-4\ln|\det A|
+ &=\sum_v(H_v+\gamma(x)Q_v)-\kappa N_2\\
+ &\quad+\sum_{vw\in E}
+ \big[(x-y)(f(x)-f(y))-(x^2-y^2)(H(x)-H(y))\big]\\
+ &\quad+\sum_v\left[\gamma(x)\Delta_v^2+
+        x\Delta_v\sum_{w\sim v}(g(y)-g(x))\right].
+\end{align*}
+Each edge in \(E\) is counted once. Complete the square using
+\[
+ Z_x(y)=y-x+\frac{x}{2g(x)}(g(y)-g(x)),\qquad
+ U_v=xg(x)\left(\sum_{w\sim v}Z_x(y)\right)^2 .
+\]
+The final vertex summand is
+\[
+ U_v-\frac{x^3}{4g(x)}
+             \left(\sum_{w\sim v}(g(y)-g(x))\right)^2
+ \ \ge\ U_v-\frac{x^2}{4g(x)}
+             \sum_{w\sim v}(g(y)-g(x))^2
+\]
+by Cauchy--Schwarz. Keeping \(U_v\) lets us control even a single neighbor of a
+different degree.
+
+For degrees \(i,j\), now writing \(x=1/i,\ y=1/j\), define
+\begin{align*}
+ P(i,j)&=(x-y)(f(x)-f(y))-(x^2-y^2)(H(x)-H(y))\\
+       &\qquad-\tfrac14\big(x^2/g(x)+y^2/g(y)\big)(g(x)-g(y))^2,\\
+ W(i,j)&=xg(x)Z_x(y)^2,\\
+ B_k(i,j)&=2\left[\frac{L_k(i)-\ell(i)}i+
+                    \frac{L_k(j)-\ell(j)}j\right].
+\end{align*}
+Distributing the chord excess equally over incident edges gives
+\begin{equation}\label{eq:interp-edge}
+\begin{split}
+ 4F_k(A)\ \ge\ &\sum_v(H_v+\gamma(x_v)Q_v)-\kappa N_2\\
+               &+\sum_{vw\in E}\big[P(d_v,d_w)+B_k(d_v,d_w)\big]
+                   +\sum_v U_v .
+\end{split}
+\end{equation}
+
+\subsection{The sign of the square inputs and the large degrees}
+
+For \(0<x\le1/3\), extend \(g\) from the reciprocal integers by
+the same formula with \(q_x=x(1-x)\). Direct integration gives
+\[
+ g(x)=x\int_0^\infty \frac{ds}{(s+x(1-x))^2(s+1)}
+     =\int_0^\infty\frac{du}{(u+1-x)^2(1+xu)} .
+\]
+In the last step set \(s=xu\). Each integrand on the right is
+log-convex in \(x\), so \(g\) is convex and extends continuously
+to \(g(0)=1\). The integrable function \((u+1/2)^{-2}\) gives
+domination. Write \(g_i=g(1/i)\) and
+\(m_{ij}=(g_i-g_j)/(1/i-1/j)\). We use the bounds
+\begin{equation}\label{eq:interp-g}
+ \begin{gathered}
+  g_{10}>.93,\qquad g_{10}>g_{11},\qquad m_{9,10}<1/8,\qquad
+  g_9<14/15,\\
+  g_8<.935,\qquad m_{8,9}<.21,\qquad g_7<.94,\qquad
+  m_{7,8}<.304,\\
+  1.25<g_2<1.253,\qquad g_3<1.10,\qquad f(1/2)>2-g_2-.14 .
+ \end{gathered}
+\end{equation}
+On \([0,1/3]\) we have \(g(x)>.9\). Indeed to the right of
+\(1/10\) use \(g_{10}>g_{11}\), and to the left the slope up to
+\(1/10\) is at most \(m_{9,10}\). Convexity and the endpoint
+values give \(g(x)\le1\) up to \(1/7\), and \(g(x)<g_2\) up to
+\(1/3\).
+
+Suppose \(i<j\), so \(x>y\). For \(i\ge3\) convexity yields
+\(m=m_{ij}\ge(g(x)-1)/x>-.1/x\). For \(i=2\) we have \(m>0\).
+Thus \(Z_x(y)=(y-x)(1+xm/(2g(x)))\) has the sign of \(y-x\),
+and the corresponding statement holds at the other endpoint.
+In particular, a degree-two vertex has
+\(U_v\ge\sum_{w\sim v}W(2,d_w)\).
+Since each such vertex has a neighbor of degree at least three,
+we may charge \(\kappa\) to every edge from degree two to a
+higher degree. For \(i\le j\), define
+\[
+ E_k(i,j)=P(i,j)+B_k(i,j)+
+       \mathbf1_{\{i=2<j\}}\big(W(i,j)-\kappa\big).
+\]
+In~\eqref{eq:interp-edge} we may now replace the edge term by
+\(E_k(i,j)\) with the endpoint degrees in increasing order, omit
+\(-\kappa N_2\) and keep only the squares at degrees at least three.
+
+We claim \(P(i,j)>0\) for \(7\le i<j\). Substituting \(f,H\)
+gives, for \(3\le i<j\),
+\begin{equation}\label{eq:interp-secant}
+ \frac{P(i,j)}{(x-y)^2}=A_0-D_0m-K_0m^2,\qquad
+ A_0=\frac1{(1-x)(1-y)}-(1+x+y)g_i,
+\end{equation}
+where
+\[
+ D_0=x+2y+y^2-xy,\qquad
+ K_0=\tfrac14(x^2/g_i+y^2/g_j).
+\]
+Thus \(x\le D_0\le x+2y\), \(K_0\le5x^2/9\), and
+\[
+ A_0\ge(1+x+y)(1-g_i)+x^2+xy+y^2 .
+\]
+Take \(i\ge7\). If \(m\le0\), then \(K_0|m|<x\) and \(A_0>0\).
+If \(m>0\), convexity gives \(m\le m_{7,8}<.304\), so
+\(K_0m^2/x<.01\).
+For \(i\ge9\), \(m\le1/8\) and \(1-g(x)\ge.6x\) by the chord
+from zero to \(1/9\). Hence \(A_0/x\ge.6>3/8+.01\).
+At \(i=8\) we have \(m<.21\) and
+\(A_0/x\ge.52+1/8>3(.21)+.01\).
+At \(i=7\), put \(s=y/x\le1\). A lower bound for
+\((A_0-D_0m-K_0m^2)/x\) is
+\[
+ .42+.06(1+s)+\frac{1+s+s^2}{7}-.304(1+2s)-.01 .
+\]
+This decreases on \([0,1]\) and is positive at one. This proves
+the claim.
+
+\subsection{The remaining degree pairs}\label{sec:interp-checks}
+
+For \(2\le i<j\), put \(k_0=k_0(i,j)=\lfloor2ij/(i+j)\rfloor\).
+The minimum of \(B_k(i,j)\) over integers \(k\ge2\) occurs at
+\(k_0\). Indeed it depends on the chord value at \(2ij/(i+j)\).
+Successive chord lines meet at their shared integer and have
+decreasing slopes.
+
+For fixed \(i\), this minimum is nondecreasing in \(j>i\).
+To see this, let \(\varphi(s)=s\ell(1/s)\) and interpolate its
+values linearly on the reciprocal integers \(1/d\), \(d\ge2\),
+to give \(\widehat\varphi\). Both functions are concave since
+\(\varphi''(s)=\ell''(1/s)/s^3<0\). The affine function
+\(sL_k(1/s)\) is the chord on \([1/(k+1),1/k]\). Hence
+\[
+ \min_k B_k(i,j)=
+ 2\big[2\widehat\varphi((x+y)/2)-\widehat\varphi(x)-\widehat\varphi(y)\big].
+\]
+This is nondecreasing as \(y\) decreases, by the ordering of the
+slopes at \(y\) and at \((x+y)/2\).
+
+Call a pair \emph{exceptional} when \(i=k,\ j=k+1,\ 2\le k\le6\).
+We will use the following estimates, where the entries in the
+table are multiplied by \(10^{-5}\) to give \(\tau_i,\rho_i,\sigma_i\).
+\[
+\begin{array}{c|rrrrr}
+ i&2&3&4&5&6\\ \hline
+ 10^5\tau_i &1000&400&600&400&100\\
+ 10^5\rho_i &0&320&50&10&2\\
+ 10^5\sigma_i&1250&180&30&5&1
+\end{array}
+\]
+For \(i<j,\ i\le6\) and a nonexceptional pair, \(E_k(i,j)>\tau_i\).
+For an exceptional pair,
+\begin{equation}\label{eq:interp-exc}
+ \begin{gathered}
+ E_i(i,i+1)>-(\rho_i+\sigma_i),\qquad W(i+1,i)>\sigma_i,\\
+ W(i,i+1)>\rho_i\quad(i\ge3).
+ \end{gathered}
+\end{equation}
+We also need
+\begin{equation}\label{eq:interp-ends}
+ E_2(3,j)>.026\quad(j\ge4),\qquad
+ E_6(7,j)>.002\quad(j\ge8).
+\end{equation}
+
+\paragraph{The unbounded range.}
+Suppose \(i\le6\) and \(j\ge8\). Then \(.9<g_j\le1\).
+The table gives lower bounds \(b_i\) for \(B_{k_0(i,8)}(i,8)\)
+and upper bounds \(G_i\) for \(\max\{g_i-.9,1-g_i\}\).
+\[
+\begin{array}{c|rrrrr}
+ i&2&3&4&5&6\\ \hline
+ b_i&.128&.052&.022&.009&.0029\\
+ G_i&.353&.200&.108&.070&.051
+\end{array}
+\]
+In~\eqref{eq:interp-secant} we have
+\[
+ A_0\ge\frac1{1-x}-(1+x)g_i\ge0,\qquad
+ (x-y)D_0\le (x-y)(x+2y)\le\tfrac98 x^2.
+\]
+For the first pair of inequalities use \((1-x)g_i<1\) and
+\(g_i\le1/(1-x^2)\) for the five entries, using \(g_i\le.9+G_i\). At \(i=2\), formula~\eqref{eq:interp-secant} computes the
+value with \(f(1/2)\) replaced by \(2-g_2\). Restoring the actual
+\(f(1/2)\) costs less than \(.14(x-y)\le.07\) in \(P\) by
+\eqref{eq:interp-g}. Also \(K_0\le.3x^2\) there since
+\(y/x\le1/4\), and \(W(2,j)\ge xg_2(x-1/8)^2>.087\).
+After paying \(.07\) and \(\kappa<.003\), this leaves at least
+\(.014\). Thus for all five values of \(i\),
+\[
+ E_k(i,j)\ge b_i+w_i-x^2(\tfrac98G_i+C_iG_i^2)>\tau_i,
+\]
+where \((w_2,C_2)=(.014,.3)\) and
+\((w_i,C_i)=(0,5/9)\) for \(3\le i\le6\).
+
+\paragraph{The finite range.}
+Only the fifteen pairs \(2\le i<j\le7\) remain. The first table
+gives strict lower bounds for \(10^5E_k(i,j)\) excluding exceptional
+pairs. Evaluate at \(k_0\) except on \(j=i+1\), where the smallest
+nonexceptional value occurs at \(k=i-1\) or \(k=i+1\), subject to
+\(k\ge2\). The second table gives the exceptional estimates.
+Its three numerical columns bound \(10^5 E_i(i,i+1)\),
+\(10^5W(i,i+1)\) and \(10^5 W(i+1,i)\), respectively.
+The degree-two square has already been included in \(E_k\).
+\[
+\begin{array}{c|rrrrr}
+ i\backslash j &3&4&5&6&7\\ \hline
+ 2&5000&1800&5700&9400&11800\\
+ 3&&1956&502&1964&2807\\
+ 4&&&1090&618&1415\\
+ 5&&&&627&429\\
+ 6&&&&&387
+\end{array}
+\qquad
+\begin{array}{c|rrr}
+ i&E_i&W(i,i+1)&W(i+1,i)\\ \hline
+ 2&-1200&\text{--}&1250\\
+ 3&-484&347&226\\
+ 4&-76&75&56\\
+ 5&-15&24&19\\
+ 6&-2&9&8
+\end{array}
+\]
+These bounds imply~\eqref{eq:interp-exc}. For the first part of
+\eqref{eq:interp-ends}, when \(j\ge4\) we have
+\[
+ B_2(3,j)-B_3(3,j)=2(j-3)(s_2-s_3)/j
+                      \ge (s_2-s_3)/2>.031 .
+\]
+Use \(E_3(3,4)>-.00484\) and \(E_3(3,j)>0\) for \(j\ge5\).
+For the other endpoint, \(P(7,j)>0\) for \(j\ge8\), and
+\(B_6(7,j)\ge B_6(7,8)>.002\). Indeed the excess of the
+line \(sL_6(1/s)\) over \(\varphi(s)\) is nondecreasing as \(s\)
+decreases from \(1/7\).
+
+\paragraph{Rational checks.}
+For completeness we specify how to check all displayed decimals
+using only rational arithmetic. For \(q>0\) rational, write
+\(q=2^a u\) with \(1\le u\le2\), and set \(b=(u-1)/(u+1)\).
+Use \(\ln q=a\ln2+\ln u\) and the bounds
+\[
+ 0\le\ln u-2\sum_{j=0}^{12}\frac{b^{2j+1}}{2j+1}
+                \le\frac{2b^{27}}{27(1-b^2)}
+\]
+also at \(u=2\). The upper bound follows by summing the geometric
+tail. Substitution of these intervals in the definitions gives
+\eqref{eq:interp-g}, the tables and the comparisons above.
+For products use the smallest and largest products of endpoints,
+and for a reciprocal of a positive interval invert its endpoints
+in reverse order. In the unbounded-range table the five chord
+indices \(k_0(i,8)\) are \(3,4,5,6,6\), respectively.
+
+\subsection{Using integrality and returning to all matrices}
+
+If \(k\ge7\), all unequal-degree edges already contribute positively.
+For \(2\le k\le6\), assign a cost of \(\rho_k\) to the lower-degree
+endpoint of each exceptional edge and \(\sigma_k\) to its upper-degree
+endpoint. By~\eqref{eq:interp-exc} the sum more than covers any
+negative contribution of that edge. At degree two the assigned cost
+is zero. At any other vertex \(v\) whose neighbors all lie weakly
+on the same side of \(d_v\), the quantities \(Z_x(y)\) have a common
+sign or vanish. Hence
+\[
+                         U_v\ge\sum_{w\sim v}W(d_v,d_w).
+\]
+This suffices for every cost assigned there. Indeed, a single neighbor contributes the square of its term,
+and the cross terms between different neighbors are nonnegative.
+
+Consider a lower-degree endpoint of degree \(k\) with some neighbor
+of degree \(i<k\). Choose one such edge. It has surplus greater than
+\(\tau_i>(k-1)\rho_k\), enough for at most \(k-1\) incident
+exceptional edges. Likewise, at an upper-degree endpoint with some
+neighbor of degree \(j>k+1\), choose one such edge. For \(3\le k\le5\)
+its surplus exceeds \(\tau_{k+1}>k\sigma_k\).
+For \(k=2,6\) the respective bounds \(.026,.002\)
+in~\eqref{eq:interp-ends} both exceed \(k\sigma_k\). A chosen edge has only one endpoint of
+degree \(k\) or \(k+1\), so no edge is used twice.
+
+For each fixed \(k\), the remaining surplus is bounded below by
+a positive constant on every bad edge. Indeed the preceding costs
+and strict margins for small degrees are finite in number, with
+the two unbounded ranges covered by uniform bounds. When \(i,j\ge7\)
+and at least one degree lies outside \(\{k,k+1\}\), use \(P(i,j)\ge0\)
+and
+\[
+ \inf_{\substack{d\in\mathbb Z,\ d\ge2\\d\notin\{k,k+1\}}}
+                  \frac{L_k(d)-\ell(d)}d>0 .
+\]
+Each term is positive and the limit is \(s_k>0\). This also handles
+equal degrees outside the two allowed values. The only remaining
+unequal-degree pair with \(i,j\ge7\) is \(k,k+1\) for \(k\ge7\),
+where \(P(k,k+1)>0\). Consequently for some \(c_k>0\) and every
+reduced nonsingular matrix we have proved
+\begin{equation}\label{eq:interp-residual}
+     4F_k(A)\ge4c_kD_k(A)+\sum_v\big(H_v+\gamma(x_v)Q_v\big).
+\end{equation}
+
+\begin{proof}[Completion of the proof of Lemma~\ref{lem:edge-penalty}]
+Decrease \(c_k>0\) if needed so that
+\[
+ \eta=(k+2)c_k\le\min(.001,s_k/2),\qquad
+ 2c_k\le L_k(2)-\ell(2)\quad\text{if }k\ge3.
+\]
+Prove the result by induction on the order starting with the empty
+matrix. Each incidence component is square by nonsingularity.
+The deficit and the number of bad edges add over components, so
+assume the graph is connected. The reduced case was proved above.
+
+Suppose a cofactor expansion produces a square minor of order
+\(n-m\) by removing rows and columns incident to \(h\) edges
+in total. The number of bad edges can decrease by at most
+\((k+2)h\). Indeed at most \(h\) edges disappear. Each surviving
+bad edge that becomes good has an endpoint whose degree changed
+and whose new degree is at most \(k+1\). At most \(h\) surviving
+vertices lose a neighbor. By induction a nonsingular minor thus
+has absolute determinant at most
+\begin{equation}\label{eq:interp-minor}
+ \exp\big(\Psi_k(A)-c_kD_k(A)\big)
+                 \exp\big(-mL_k(h/m)+\eta h\big).
+\end{equation}
+The same upper bound holds for singular minors. The second factor
+decreases in \(h\).
+
+A degree-one vertex allows expansion with one term, \(m=1\) and
+\(h\ge1\). We have \(L_k(1)\ge L_2(1)>.001\), so the second factor
+is less than one. If every degree is two, the graph is a cycle on
+\(2n\) vertices, with absolute determinant \(|1+(-1)^{n-1}|\).
+This is at most \(2^{n/3}\), meeting the bound only when \(n=3\).
+This degree-two estimate is also a special case of the result
+of Araujo, Balogh and Wang~\cite[Theorem~3]{ABW}. The choice of
+\(c_k\) covers \(D_k(A)=2n\) for \(k\ge3\), and \(D_2(A)=0\).
+
+In the remaining case the degree-two vertices induce paths.
+Because the matrix is not reduced, a maximal such path has at
+least three vertices. Take its first three vertices \(y,u,z\).
+By transposition let \(u\) be a row and \(y,z\) columns. Their
+other row neighbors \(v,w\) are distinct by nonsingularity, with
+\(d_v\ge3,\ d_w\ge2\). Expand at \(u\), then at the surviving
+singleton column from \(y,z\). Each minor has \(m=2\) and loses
+\(3+d_v\) or \(3+d_w\) edges. By~\eqref{eq:interp-minor}, the sum
+of the two second factors is at most
+\[
+ \exp\big(-2L_k(5/2)+5\eta\big)+
+ \exp\big(-2L_k(3)+6\eta\big)
+ \le \exp(-2/3)+\exp(-9/10)<1.
+\]
+Here \(2L_k(5/2)\ge\ell(2)+\ell(3)>.68\) and
+\(2L_k(3)\ge2\ell(3)>.907\). The last comparison follows from
+\(\exp(u)>1+u+u^2/2\) for \(u>0\). This completes the induction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:chord}]
+The inequality follows from Lemma~\ref{lem:edge-penalty}, with
+singular matrices immediate. At equality every incidence component
+is regular of a degree \(d\in\{k,k+1\}\), and the deficit of each
+component vanishes. For \(d=2\) the cycle calculation forces the
+block \(J_3-I_3\) up to permutations. For \(d\ge3\) the component
+is reduced, so~\eqref{eq:interp-residual} forces every \(H_v\)
+and \(Q_v\) to vanish. There are no four-cycles, and the spectrum
+of \(G\) lies in \(\{1,(d-1)/d^2\}\) on that component.
+
+Write \(C\) for the component matrix. The matrix
+\(T=CC^\top-(d-1)I\) is binary with diagonal one and row sums
+\(v_d\). Its spectrum gives \(T^2=v_dT\). Two rows meeting in a
+column of \(C\) have identical supports in \(T\), because their
+inner product there is \(v_d\). Connectivity makes \(T\) an
+all-ones matrix of order \(v_d\). Hence every two rows of \(C\)
+meet once. The same holds for columns since no two meet twice
+and \(v_d\binom d2=\binom{v_d}2\). This is the incidence matrix
+of a projective plane of order \(d-1\). Conversely every listed
+block has determinant of magnitude \(d(d-1)^{(v_d-1)/2}\) and
+achieves equality. The bound multiplies over direct sums.
+\end{proof}
+
+
+\section{Stability for two consecutive degrees}\label{sec:two}
+
+We first prove the two-degree assertion of
+Theorem~\ref{thm:stability}. A bad edge has a direct cost by
+Lemma~\ref{lem:edge-penalty}. A large regular region needs a
+separate argument, since all its edges may have allowed degrees.
+
+\begin{proof}
+Fix \(k\). Begin with a reduced nonsingular matrix. Mark both
+ends of every bad edge and the vertices of each four-cycle of
+good edges. This marks \(O_k(F_k(A))\) vertices. Indeed on each
+such four-cycle the four degrees coincide, at \(k\) or \(k+1\).
+Its contribution to \(\sum_v\gamma(x_v)Q_v\) is bounded below
+by a positive constant depending only on \(k\), by
+\eqref{eq:interp-walks}. Use~\eqref{eq:interp-residual}.
+There are still only \(O_k(F_k(A))\) vertices at distance at
+most four from the marked set. A shortest path to the set uses
+only good edges, and at most \(k+1\) good edges meet any vertex.
+
+Take a row vertex \(i\) farther away. All vertices within four
+steps have the same degree \(d\in\{k,k+1\}\). It is at least
+three by reduction. Let \(S\) consist of \(i\) and the rows sharing
+a column with \(i\). There is no four-cycle through \(i\), so
+\[
+ |S|=v_d,\qquad q=(d-1)/d^2,\qquad
+ z=(G-qI)e_i=d^{-2}\mathbf1_S .
+\]
+By the scalar interpolation remainder, for \(0<u\le1\) we have
+\(h_{1/d}(u)-\ln u\ge(u-q)^2(1-u)/3\), since the third derivative
+of the logarithm is at least two. Thus
+\[
+              3H_i\ge z^\top(I-G)z .
+\]
+If a column meets \(S\) and its complement, the right side is
+at least \(d^{-6}\). In fact the row sums of \(G\) on \(S\) are
+one, since the degrees out to distance four agree. At least one
+entry from \(S\) to its complement is at least \(d^{-2}\).
+By~\eqref{eq:interp-residual} the number of such \(i\) is
+\(O_k(F_k(A))\).
+
+Otherwise \(S\) is the entire row set of a component. That
+component is regular, square, and contains no four-cycle. Counting
+pairs of rows in its columns gives \(v_d\binom d2=\binom{v_d}2\),
+so it is a plane block. We have obtained the required estimate for
+reduced matrices.
+
+For the general case use the cofactor induction of
+Section~\ref{sec:interpolation} with \(b_kU_k\) in place of
+\(c_kD_k\). Deleting \(m\) rows and \(m\) columns and losing \(h\)
+edges can decrease \(U_k\) by at most \(m+v_{k+1}h\).
+Every new plane component must touch at least one lost edge, and
+a lost edge has at most one surviving endpoint. Also \(m\le h\).
+Choose \(b_k\) small enough for the reduced case and
+\((1+v_{k+1})b_k\le\min(.001,s_k/2)\). Then~\eqref{eq:interp-minor}
+holds with the new penalty and \(\eta=(1+v_{k+1})b_k\).
+For a nonsingular cycle of order \(n\ge5\) its deficit per row is
+at least \(\ell(2)-(\ln2)/5>0\). At \(n=3\) either it is allowed
+or \(L_k(2)-\ell(2)>0\). Decreasing \(b_k\) to cover these two
+possibilities completes the induction.
+\end{proof}
+
+\section{An analytic bound at one density}\label{sec:cap}
+
+We give a separate proof of the tangent inequality. It supplies
+the uniform polynomial dependence in the second assertion of
+Theorem~\ref{thm:stability}. The main device is to limit the
+diagonal scaling on the lines of small degree. No cofactor
+expansion is needed in this argument.
+
+Let \(r\ge3\) be real. Write
+\[
+ \begin{gathered}
+ t=r-1,\qquad R=r^2,\qquad v=R-t,\qquad L=r/t,\qquad
+ \gamma=\frac{R/t-1-\ln(R/t)}{v^2},\\
+ \lambda=tR\gamma,\qquad C=r\gamma,\qquad
+ u=2R\gamma-1/t,\qquad B=1-u-2C,\qquad \theta=2/5 .
+ \end{gathered}
+\]
+Then \(\ell'(r)=(1+u-C)/(2r)\), by differentiation.
+Put \(F=n\ell(r)+\ell'(r)(e-rn)-\ln|\det A|\).
+In this section \(G\) denotes a scaled row Gram matrix, indexed by
+the \(n\) rows alone.
+
+\subsection{An identity for the deficit}
+
+Assume \(A\) is nonsingular with row degrees \(d_i\) and column
+degrees \(c_j\). For an edge \(ij\) use the variables
+\[
+ x_i=r/d_i,\qquad y_j=r/c_j,\qquad
+ a_i=\min(x_i,L),\qquad b_j=\min(y_j,L).
+\]
+Let \(M_{ij}=A_{ij}\sqrt{a_i b_j}\) and \(G=MM^\top\).
+The norm of \(M\) is at most \(r\), by applying Cauchy--Schwarz to
+the sum over edges and using \(d_i a_i,c_j b_j\le r\).
+Omit subscripts on edge variables in sums over edges \(E\).
+Taking determinants yields
+\[
+        2\ln|\det A|=\tr\ln G-\frac1r\sum_E(x\ln a+y\ln b).
+\]
+Let \(s_i=G_{ii}\), \(p_j=(M^\top M)_{jj}\), and
+\[
+ h(z)=\ln t+\frac{z-t}{t}-\gamma(z-t)^2
+                 =h_0+h_1z-\gamma z^2.
+\]
+The Hermite remainder has the useful lower bound
+\begin{equation}\label{eq:tangent-rem}
+ h(z)-\ln z=(z-t)^2(R-z)
+   \int_0^\infty\frac{ds}{(s+t)^2(s+R)(s+z)}
+ \ \ge\ \frac{(z-t)^2(R-z)}{16tR^2}
+ \quad(0<z\le R).
+\end{equation}
+For the identity interpolate \(1/(1+s)-1/(z+s)\) in \(z\) at
+\(t,t,R\) and integrate. Indeed multiplication by \(z+s\) makes
+the remainder a cubic with the specified roots and leading
+coefficient determined at \(-s\). For the inequality integrate
+only over \(0\le s\le t\).
+
+Define the three nonnegative quantities
+\[
+ \begin{aligned}
+ H&=\tr(h(G)-\ln G),\\
+ Q&=\sum_{\substack{i\ne i'\\j\ne j'}}
+              M_{ij}M_{i'j}M_{i'j'}M_{ij'},\\
+ V&=\sum_i(s_i-r-r\theta(a_i-1))^2+
+       \sum_j(p_j-r-r\theta(b_j-1))^2 .
+ \end{aligned}
+\]
+For each edge put
+\[
+ \begin{aligned}
+ P(x,y)={}&Bab+Ca^2b^2-x\ln a-y\ln b-B-C+u(x+y-2)\\
+ &-rC\big[2\theta(a-1)(ab-x)-x\theta^2(a-1)^2\\
+ &\hspace{41mm}{}+2\theta(b-1)(ab-y)-y\theta^2(b-1)^2\big].
+ \end{aligned}
+\]
+Then the deficit has the exact expansion
+\begin{equation}\label{eq:tangent-id}
+                2F=H+\gamma Q+\gamma V-\frac1r\sum_E P(x,y).
+\end{equation}
+To verify it, split closed walks of length four according to
+whether they repeat a row or column. This gives
+\[
+ \tr G=\sum_E ab,\qquad
+ \tr G^2=\sum_i s_i^2+\sum_j p_j^2-\sum_E a^2b^2+Q .
+\]
+For example, the row part is
+\[
+ \begin{aligned}
+ \sum_i s_i^2={}&2r\tr G-nR+\sum_i(s_i-r-r\theta(a_i-1))^2\\
+ &+r\sum_E\left[2\theta(a-1)(ab-x)-x\theta^2(a-1)^2\right].
+ \end{aligned}
+\]
+Substitute the two parts into \(\tr h(G)\) and use
+\[
+ r(h_1-4r\gamma)=B,\quad h_0+2\gamma R+B+C=2\ell(r),\quad
+ B+C+2u=2r\ell'(r),\quad\sum_E(x+y)=2rn .
+\]
+
+\subsection{A single inequality for all degree pairs}
+
+We will use
+\begin{equation}\label{eq:tangent-edge}
+ -P(x,y)\ge \frac{(a-1)^2+(b-1)^2}{300t}+
+             \frac{(a-b)^2}{300}
+       +\frac{(x-L)_++(y-L)_+}{70t^2}.
+\end{equation}
+Here \(z_+=\max(z,0)\). Put \(z=R/t\ge9/2\). Then
+\[
+        \lambda=\frac{z(z-1-\ln z)}{(z-1)^2},
+           \qquad .73<\lambda<1.
+\]
+The derivative has numerator \((z+1)\ln z-2(z-1)>0\), and the
+limit is one. The lower endpoint uses \(1.50<\ln(9/2)<1.51\),
+for example from the first five terms of
+\(2\sum_{i\ge0}(7/11)^{2i+1}/(2i+1)\) and a geometric tail.
+In particular \(u>C\).
+
+\paragraph{Beyond the cap.}
+If \(x>L\), then \(a=L\). With \(w=1/t\le1/2\),
+\[
+ S=t\,\partial_xP=-t\ln(1+w)-1+\lambda(2+4w/5+4w^2/25).
+\]
+As \(z\ln z/(z-1)\) is increasing,
+\[
+ \eta=t(1-\lambda)
+     =\frac{z\ln z/(z-1)-1}{1+w+w^2}>
+                 \frac{13}{14(1+w+w^2)}.
+\]
+Use \(\ln(1+w)\ge2w/(2+w)\). We obtain
+\[
+ tS\le \frac1{2+w}+\frac45+\frac{4w}{25}
+                          -\eta(2+4w/5+4w^2/25).
+\]
+After multiplying by \((1+w+w^2)(2+w)\), the right side is at most
+\[
+       \frac{-195+66w+497w^2+198w^3+28w^4}{175}
+       \ \le\ -\frac9{140}.
+\]
+The polynomial increases up to \(w=1/2\), and the multiplier is at
+most \(35/8\). Thus \(\partial_xP\le-1/(70t^2)\), with the same
+estimate for \(y>L\). It suffices to bound \(P(a,b)\).
+
+\paragraph{Below the cap.}
+For \(p=a+b\), direct subtraction gives
+\[
+ \frac{P(a,a)+P(b,b)}2-P(a,b)
+      =(a-b)^2\left[\frac B2+\frac{Cp^2}2-2\theta rC(p-1)\right].
+\]
+The bracket times \(rt\) equals
+\(r^2/2-\lambda[1+r/5+4rp/5-p^2/2]\). Completing the square
+in \(p\) bounds this from below by
+\(9r^2/50-r/5-1\ge rt/300\) for \(r\ge3\).
+For the diagonal use
+\[
+           a\ln a-a+1\ge(a-1)^2(1/2-(a-1)/6),
+\]
+since the fourth derivative of the left side is positive. Hence
+\[
+ P(a,a)\le(a-1)^2D(a),\quad
+ D(a)=-u+C(a+1)^2-2rC(2\theta-\theta^2)a+(a-1)/3 .
+\]
+The quadratic \(D\) is convex, \(D(0)<-1/3\), and
+\[
+ tD(L)=\frac43-\lambda\left(\frac{82}{25}
+                      -\frac{68}{25t}-\frac1{t^2(t+1)}\right)
+ <\frac43-\frac{73}{100}\frac{551}{300}
+ =-\frac{223}{30000}<-\frac1{150}.
+\]
+Combining the two estimates proves~\eqref{eq:tangent-edge}, and
+therefore \(F\ge0\).
+
+At equality every line has degree \(r\). For positive order this
+forces integral \(r\), so the equality statement follows from
+Theorem~\ref{thm:chord}. It follows independently as well from
+\(Q=H=0\). The matrix \(W=AA^\top-tI\) is binary with diagonal one,
+row sums \(v\), and \(W^2=vW\) by~\eqref{eq:tangent-rem}.
+Intersecting rows of \(A\) have identical rows in \(W\).
+Each component gives one all-ones block of order \(v\) in \(W\)
+and hence one plane block in \(A\).
+
+\section{A uniform count of rows outside plane blocks}\label{sec:off}
+
+\begin{proof}[Proof of the single-degree estimate in Theorem~\ref{thm:stability}]
+Take integer \(r\ge3\) and continue to use the notation of
+Section~\ref{sec:cap}. A row or column is regular if its degree
+equals \(r\). Let \(E_*\) count edges with an irregular end and
+let \(E_m\) count edges with exactly one irregular end. If \(d\)
+is a positive integer other than \(r\), then
+\(|\min(r/d,L)-1|\ge1/(r+1)\). At an edge counted by \(E_m\)
+we have \(|a-b|\ge1/(r+1)\). By~\eqref{eq:tangent-id}
+and~\eqref{eq:tangent-edge},
+\[
+ \begin{aligned}
+ E_*&\le600rt(r+1)^2F\le1200r^4F,\\
+ E_m&\le600r(r+1)^2F\le1200r^3F .
+ \end{aligned}
+\]
+There are at most \(F/(2\gamma)\) four-cycles with all four
+vertices regular, since each contributes four to \(Q\).
+
+Exclude rows within distance two of any irregular vertex, and rows
+lying on an all-regular four-cycle. This excludes at most
+\[
+       E_*+(1+r)E_m+F/\gamma\le2802r^4F
+\]
+rows. In fact a shortest path from a regular row to the nearest
+irregular vertex within distance two uses a mixed edge, and at
+most one more step at its regular endpoint. Use
+\(\gamma>.73/(tR)\) for the last term.
+
+Put \(z_i=(G-tI)e_i\). Summing~\eqref{eq:tangent-rem} on the
+spectrum of \(G\) gives
+\begin{equation}\label{eq:energy}
+       \sum_i z_i^\top(RI-G)z_i\le16tR^2H\le32tR^2F.
+\end{equation}
+Each term is nonnegative. For a remaining row \(i\) we have
+\(z_i=\mathbf1_S\), where \(S\) consists of \(i\) and the rows
+sharing a column with it. These rows are regular and distinct, and
+\(|S|=1+r(r-1)=v\). If \(m_j\) is the number of neighbors of
+column \(j\) in \(S\), then
+\[
+ z_i^\top(RI-G)z_i
+   =R|S|-\|M^\top\mathbf1_S\|^2
+   =\sum_j m_j(r-b_jm_j).
+\]
+Each summand is nonnegative since \(b_jc_j\le r\). A column meeting
+both \(S\) and its complement contributes at least
+\(rm_j(c_j-m_j)/c_j\ge r/2\). Thus~\eqref{eq:energy} excludes at
+most \(64tR^2F/r\le64r^4F\) more rows.
+
+For each row still remaining, \(S\) is the whole row set of its
+component, since all its members connect to \(i\) and no column
+leaves \(S\). This component is square of order \(v\) and all its
+rows have degree \(r\). If any column has degree different from
+\(r\), another or the same one has degree greater than \(r\) by
+the mean column sum. Charge such a component to at least \(r\)
+mixed edges. This accounts for at most \(vE_m/r\le1200r^4F\) rows.
+
+Now consider a regular component \(A_0\) of order \(v\).
+Write \(\nu_1,\ldots,\nu_{v-1}\) for the eigenvalues of
+\(A_0A_0^\top\) on \(\one^\perp\). The remaining eigenvalue is
+\(R\), so \(\sum\nu_j=(v-1)t\). Unless the component is a plane,
+the integral matrix \(A_0A_0^\top-tI-J\) is nonzero. Its squared
+Frobenius norm is \(\sum_j(\nu_j-t)^2\ge1\). Therefore
+\[
+     2F(A_0)=\sum_j\big(\nu_j/t-1-\ln(\nu_j/t)\big)
+                                       \ge1/(8t^2).
+\]
+Indeed \(x-1-\ln x\ge(x-1)^2/8\) for \(0<x\le2\) by the second
+derivative, and it exceeds \(1-\ln2\) for \(x>2\). The deficits
+are additive and nonnegative, so this last case accounts for
+at most \(16vt^2F\le16r^4F\) rows. The sum of the four bounds is
+less than \(5000r^4F\) whenever \(F>0\), as required.
+\end{proof}
+
+\section{Growth rates and exact recurrences}\label{sec:rates}
+
+\subsection{Two kinds of blocks}
+
+Write \(M_T(n,e/n)\) for the maximum absolute determinant at exactly
+\(e\) ones, following~\cite{Sch}. Fix an integer \(k\ge2\). For
+nonnegative integers \(a,b\) set
+\[
+     n=a+b,\qquad e=ka+(k+1)b,\qquad
+     T_k(a,b)=M_T(n,e/n)
+\]
+whenever \(n\ge k+1\). Here \(a,b\) are counts of rows in the
+ideal mixture. They need not be multiples of the block orders.
+
+\begin{theorem}\label{thm:period}
+If plane blocks of degrees \(k,k+1\) both exist, then for all
+\(n\ge2k+1\) one has
+\[
+                 \ln T_k(a,b)=a\ell(k)+b\ell(k+1)+O_k(1).
+\]
+There is a constant \(m_k\) such that
+\[
+ \begin{aligned}
+ T_k(a+v_k,b)&=\Delta_k T_k(a,b) &&(a\ge m_k,\ b\ge0),\\
+ T_k(a,b+v_{k+1})&=\Delta_{k+1} T_k(a,b) &&(a\ge0,\ b\ge m_k).
+ \end{aligned}
+\]
+If no plane of degree \(k\) exists, the logarithmic upper bound
+drops by at least a positive constant times \(a\). For a missing
+plane of degree \(k+1\) it drops by at least a positive constant
+times \(b\). The constants may depend on \(k\).
+\end{theorem}
+
+\begin{proof}
+With both planes available, take as many blocks of each type as
+possible from the corresponding row counts, always leaving at
+least \(2k+1\) rows in total. The remaining counts \(a',b'\) sum to
+\(m=O_k(1)\). Use a unit upper triangular matrix with exactly
+\(ka'+(k+1)b'\) ones. This is possible since
+\(m\le ka'+(k+1)b'\le m(m+1)/2\). Its determinant is one.
+Theorem~\ref{thm:chord} gives the other bound.
+
+A maximizer now has \(U_k(A)=O_k(1)\) and \(D_k(A)=O_k(1)\).
+The submatrix on these exceptional components has at most
+\((k+1)U_k(A)+D_k(A)\) ones. Thus the two block types occupy
+\(a+O_k(1)\) and \(b+O_k(1)\) rows respectively, by subtracting
+the orders and edge counts. For sufficiently large \(a\), a
+maximizer at \((a+v_k,b)\) contains a degree-\(k\) plane block.
+Delete it for one direction of the recurrence. Appending such
+a block proves the reverse inequality. The second recurrence has
+the same proof with the other block.
+
+If the lower degree is missing, all rows except the \(U_k(A)\)
+exceptional ones have degree \(k+1\). Thus \(a\le(k+1)U_k(A)\).
+If the upper degree is missing, then \(b\le U_k(A)+D_k(A)\)
+by the same upper bound on the number of exceptional ones.
+Theorem~\ref{thm:stability} and Lemma~\ref{lem:edge-penalty}
+give the losses.
+\end{proof}
+
+In particular, when both planes exist, dividing \(T_k(a,b)\)
+by the exponential of the interpolated bound gives an eventually
+periodic function of each count separately. At any fixed rational
+density strictly between \(k\) and \(k+1\) the interpolation gives
+the exact limiting exponential base if and only if both planes
+exist. For existence of the limit along admissible orders, use
+direct sums to repeat any fixed nonsingular example and fill
+a bounded remainder of admissible order at least \(2k+1\) by the
+triangular construction. This bounds the lower limit by the rate
+of every fixed example. The upper limit is at most the supremum
+of those rates.
+
+\subsection{One degree with different constraints}
+
+At integer \(k\ge3\), let \(M(n,k),M_R(n,k)\) have both line
+sums or only row sums prescribed to be \(k\), respectively.
+Continue to write \(M_T(n,k)\) for just the total \(kn\).
+The same conclusion below holds if the total is at most \(kn\).
+
+\begin{corollary}\label{cor:one}
+For each of the three maxima \(M_*(n,k)\) the limit
+\(\lim_{n\to\infty}M_*(n,k)^{1/n}\) exists. It is
+\(\exp(\ell(k))\) if a plane of order \(k-1\) exists. Otherwise
+it is at most \(\exp(\ell(k)-1/(5000k^4))\).
+In the first case, for all sufficiently large \(n\),
+\[
+                 M_*(n+v_k,k)=\Delta_k M_*(n,k).
+\]
+Any fixed factor approximation to the maximum has only \(O_k(1)\)
+exceptional rows, where the bound also depends on the factor.
+\end{corollary}
+
+\begin{proof}
+There are nonsingular symmetric matrices with both line sums
+\(k\) at orders \(k+1,k+2\). Use \(J-I\) and \(J-A_Q\), where
+\(Q\) is a union of odd cycles on \(k+2\) vertices with adjacency
+matrix \(A_Q\). For odd order use one cycle, and for even order
+take lengths \(3,k-1\). On an odd cycle \(A_Qx=0\) would give
+\(x_{i+2}=-x_i\), hence \(x=0\). The complement \(J-A_Q\) is
+therefore invertible on \(\one^\perp\), and has eigenvalue \(k\)
+on \(\one\). The two orders are coprime, so all large orders
+have such fillers. Repetition of a fixed example with a bounded
+filler gives convergence as above.
+
+When there is a plane, repeat its block leaving a bounded filler.
+This gives \(\ln M_*(n,k)\ge n\ell(k)-O_k(1)\). The single-degree
+bound in Theorem~\ref{thm:stability} then forces all but a bounded
+number of rows into plane components, even with a bounded loss in
+log determinant. Delete or append a block as before. When there
+is no plane, every row is exceptional, giving the asserted bound.
+\end{proof}
+
+Consequently at a fixed plane degree the comparisons
+\(M=M_R\) and \(M_R=M_T\) are eventually periodic with period
+\(v_k\). For symmetric matrices with diagonal ones allowed,
+the maximum satisfies the same recurrence at step \(2v_k\)
+with factor \(\Delta_k^2\). Indeed, for an incidence block \(C\)
+use the symmetric block
+\(\left(\begin{smallmatrix}0&C\\C^\top&0\end{smallmatrix}\right)\).
+The fillers in the proof are symmetric. In any symmetric optimizer,
+transposition permutes the plane components in orbits of size one
+or two. One orbit of size two or two orbits of size one can be
+removed while preserving symmetry once the order is large enough.
+
+\subsection{Circulants}
+
+Let \(M_C(n,k)\) denote the maximum under the additional requirement
+that the matrix be circulant. A cyclic \((v,k,1)\) difference set
+is a \(k\)-subset of \(\mathbb Z_v\) in which every nonzero group
+element is an ordered difference exactly once.
+
+\begin{corollary}\label{cor:circulant}
+Fix \(k\ge3\) for which a plane of order \(k-1\) exists.
+At all sufficiently large \(n\), one has \(M_C(n,k)=M(n,k)\)
+exactly when \(v_k\mid n\) and a cyclic \((v_k,k,1)\) difference
+set exists. In every other case
+\[
+              M_C(n,k)/M(n,k)\le\exp(O_k(1)-n/(5000k^4)).
+\]
+In particular, for prime power \(k-1\) the condition is just
+\(v_k\mid n\).
+\end{corollary}
+
+\begin{proof}
+Let \(S\) be the first row support in \(\mathbb Z_n\) and \(s\in S\).
+The subgroup \(H=\langle S-S\rangle\) consists of displacements
+along even walks in the row class. Each incidence component has
+rows \(a+H\) and columns \(a+s+H\). They are copies of one
+circulant on \(H\) with support \(S-s\). If one is a plane, all
+are, \(|H|=v_k\), and its unique intersections give the difference
+property. Conversely such a difference set inside the subgroup of
+size \(v_k\) attains the plane bound. Every other nonsingular
+circulant has all \(n\) rows exceptional, so apply
+Theorem~\ref{thm:stability} and the filler bound.
+Singer's construction~\cite{Singer} gives the final assertion.
+For \(q=k-1\) the cyclic group
+\(\mathbb F_{q^3}^\times/\mathbb F_q^\times\) acts regularly on
+points and lines of the projective plane. In fact a nontrivial
+element cannot preserve a two-dimensional subspace, since a
+representative outside the base field generates the extension.
+The indices on any single line form the required difference set.
+\end{proof}
+
+This gives an eventual comparison for the two maxima studied
+in~\cite[Problem~6.4(c)]{LLR}. The proof concerns absolute
+maxima. It makes no assertion about equality of the full sets
+of determinant values.
+
+\subsection{Comparison with Ryser}
+
+For \(n\ge v_k\) consider Ryser's bound~\cite{Ryser}
+\[
+       R(n,k)=k\left(k-\frac{k(k-1)}{n-1}\right)^{(n-1)/2}.
+\]
+For \(n>v_k\), \(R(n,k)>\exp(n\ell(k))\). Uniformly for
+\(n\ge v_k\) as \(k\to\infty\),
+\[
+ \ln R(n,k)-n\ell(k)
+       =(n-v_k)\left(\frac1{2k}+O\left(\frac{\ln k}{k^2}\right)\right).
+\]
+Indeed the difference is zero at \(n=v_k\). Put
+\(w=(k-1)/(n-1)\le1/k\). The derivative of \(\ln R(n,k)\)
+in real \(n\) is
+\(\tfrac12(\ln k+\ln(1-w)+w/(1-w))=\tfrac12\ln k+O(1/k^2)\).
+It is at least \(\tfrac12\ln k>\ell(k)\), by strict AM--GM on
+\(k^2,k-1,\ldots,k-1\) of length \(v_k\) and mean \(k\).
+Subtracting \(\ell(k)\) and integrating gives the formula.
+This comparison is sharp whenever a plane exists and \(v_k\mid n\).
+
+\paragraph{Verification materials.}
+The companion source archive includes an exact rational check of the
+finite inequalities in Section~\ref{sec:interp-checks}. The Lean
+development formalizes the real tangent inequality, the equality
+criterion and a penalty for irregular degrees. The chord estimate
+and the counts of entire components are proved here separately.
+
+\begin{thebibliography}{99}
+
+\bibitem{ABW}
+I. Araujo, J. Balogh and Y. Wang.
+\href{https://arxiv.org/abs/2011.01892}{Maximum determinant and
+permanent of sparse 0-1 matrices}.
+arXiv:2011.01892, 2020.
+
+\bibitem{LLR}
+C.-K. Li, J. S.-J. Lin and L. Rodman.
+\href{https://cklixx.people.wm.edu/llr.pdf}{Determinants of certain
+classes of zero-one matrices with equal line sums}.
+\emph{Rocky Mountain J. Math.} 29 (1999), 1363--1385.
+
+\bibitem{Ryser}
+H. J. Ryser.
+\href{https://doi.org/10.4153/CJM-1956-028-4}{Maximal determinants
+in combinatorial investigations}.
+\emph{Canad. J. Math.} 8 (1956), 245--249.
+
+\bibitem{Sch}
+D. Scheinerman.
+\href{https://arxiv.org/abs/1902.09644}{Maximal determinants of sparse
+zero-one matrices}.
+arXiv:1902.09644, 2019.
+
+\bibitem{Sem}
+J. Semonsen.
+\href{https://arxiv.org/abs/2002.02482}{An asymptotic determinant
+bound on 0-1 matrices with fixed row sums}.
+arXiv:2002.02482, 2020.
+
+\bibitem{Singer}
+J. Singer.
+\href{https://doi.org/10.1090/S0002-9947-1938-1501951-4}{A theorem
+in finite projective geometry and some applications to number theory}.
+\emph{Trans. Amer. Math. Soc.} 43 (1938), 377--385.
+
+\bibitem{Tripodo}
+J. Tripodo.
+\href{https://hexagonmath.org/pdf/2610.00457v2}{Projective-plane
+determinant bounds for sparse binary matrices}.
+Hexagon 2610.00457v2, 2026.
+\end{thebibliography}
+\end{document}

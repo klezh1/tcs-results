@@ -1,0 +1,1580 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Denominators of fractional covering numbers},pdfsubject={Uniform hypergraphs with a prescribed edge budget}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\LP}{\operatorname{LP}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\den}{\operatorname{den}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\begin{document}
+
+\begin{center}
+{\Large\bfseries\color{ink} Denominators of fractional covering numbers\par}
+\vspace{6pt}
+{\large Uniform hypergraphs with a prescribed edge budget\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+Let \(d_r(n)\) be the largest reduced denominator of the fractional
+vertex cover number of an \(r\)-uniform hypergraph with at most \(n\)
+edges. We prove that \(d_r(n)^{1/n}\) converges for every fixed
+\(r\ge3\). For triples its limit is at least the positive root
+of \(x^3=x^2+1\), and is less than \(1.554674\).
+This proves convergence and rules out the proposed value \(\sqrt2\)
+in the problem of Chung, F\"uredi, Garey and Graham.
+The limit equals a growth rate for the largest invariant factor
+of a class of sparse incidence matrices. The proof couples copies
+of a linear system in a cycle and controls cancellation in the
+sum of the solution coordinates.
+
+Uniformly in \(r,n\) we have
+\(\log d_r(n)=\tfrac12n\log\min(r,n)+O(n)\).
+If \(r\to\infty\) and \(r\le n^{1-\epsilon}\) for any fixed
+\(\epsilon>0\), the error improves to \(o(n)\).
+For the latter bound we join incidences of projective spaces by
+a cyclic permutation. Deleting one incidence exposes a large
+denominator in the optimal value.
+\end{abstract}
+
+\section{The parameter}
+
+For a finite hypergraph \(H=(V,E)\), write
+\[
+ \begin{aligned}
+ \tau^*(H)
+ &=\min\left\{\sum_{i\in V}x_i:x\ge0,\quad
+                          \sum_{i\in e}x_i\ge1\quad(e\in E)\right\}\\
+ &=\max\left\{\sum_{e\in E}y_e:y\ge0,\quad
+                          \sum_{e\ni i}y_e\le1\quad(i\in V)\right\}.
+ \end{aligned}
+\]
+These are the fractional vertex cover and fractional matching
+programs. For a rational \(s\), let \(\den(s)\) be its denominator
+in lowest terms, with \(\den(0)=1\). We study
+\[
+ d_r(n)=\max\{\den(\tau^*(H)): |E|\le n,\ |e|=r\text{ for every }e\in E\}.
+\]
+We count distinct edges. Repeating an edge leaves the first program
+unchanged. Deleting isolated vertices leaves both values unchanged,
+so the maximum is attained. Throughout, logs are natural.
+
+Chung, F\"uredi, Garey and Graham~\cite{CFGG} constructed triples
+giving the lower exponential base \(\sqrt2\), and used determinants
+to obtain the upper base \(\sqrt3\). The parameter concerns the
+\emph{total} of the matching weights. For example the seven lines
+of the Fano plane give a nonsingular matrix of determinant magnitude
+\(24\), but their covering number is \(7/3\). Even a disjoint union
+of many such systems has denominator at most three. In general a
+regular \(r\)-uniform hypergraph of positive degree has covering
+number \(|V|/r\), by uniform weights in the two programs. Large
+degrees of indecomposable regular multihypergraphs~\cite{Furedi92}
+do not directly give a corresponding denominator.
+
+\begin{theorem}\label{main:fixed}
+For every integer \(r\ge3\) the limit
+\(\lambda_r=\lim_{n\to\infty}d_r(n)^{1/n}\) exists. For \(r=3\),
+\[
+ 1.465571\ldots=\omega\ \le\ \lambda_3
+   \ <\ 1.554674 ,
+ \qquad \omega^3=\omega^2+1 .
+\]
+\end{theorem}
+
+The lower bound comes from a connected linear hypergraph of maximum
+vertex degree three, with unique optima in both programs.
+Convergence is a separate difficulty. Disjoint union adds the
+objectives, so even two identical large denominators need not give
+a larger one. In Section~\ref{sec:rate} we select a sparse linear
+form on an inverse matrix and propagate its denominator around a cycle,
+using only a vanishing proportion of extra edges per copy. A
+perturbation at one input and at one output prevents cancellation.
+Section~\ref{sec:strict} explains why the exponential base is
+strictly smaller than the projective-plane determinant bound for
+every fixed \(r\). For the sharper upper bound on triples in
+Proposition~\ref{main:cubic-upper}, we also use rank modulo two.
+A local pattern responsible for a small loss in the determinant
+estimate forces cancellation in the denominator.
+
+\begin{theorem}\label{main:growing}
+For \(r,n\ge1\) put \(R=\min(r,n)\). Uniformly in these parameters,
+\[
+       \tfrac12n\log R-O(n)\ \le\ \log d_r(n)
+                              \ \le\ \tfrac12n\log R .
+\]
+For each fixed \(\epsilon>0\), if \(r\to\infty\) and
+\(r\le n^{1-\epsilon}\), then
+\[
+              \log d_r(n)=\tfrac12n\log r+o(n).
+\]
+In particular \(\lambda_r=(1+o(1))\sqrt r\) as \(r\to\infty\).
+\end{theorem}
+
+These results address the parameter of~\cite[Remark~5.3]{CFGG}
+and~\cite[Problem~5.27]{Furedi}. The exact value of
+\(\lambda_3\) remains undetermined.
+The uniform estimate uses a chain of sign matrices in
+Section~\ref{sec:mixed}. To obtain the vanishing error per edge in
+Section~\ref{sec:projective}, the matrix itself must be nearly
+extremal for the sparse determinant problem. In that construction
+we can exhibit the cancellation explicitly and bound its size.
+
+\section{A chain of triples}\label{sec:triples}
+
+Set \(D_0=D_1=D_2=1\) and \(D_{j+3}=D_{j+2}+D_j\) for \(j\ge0\).
+The first four constraints below use the small example of
+Chung et al.~\cite[Figure~2]{CFGG}. The signed recurrence associated
+with offsets \(0,1,3\) also appears in the sparse inverse construction
+of Elkies~\cite{Elkies}. The two ends of our chain ensure positivity
+of both certificates and leave one uncancelled term in the value.
+
+\begin{proposition}\label{main:cubic}
+For \(h\ge6\) there is a connected linear hypergraph with \(h+8\)
+distinct triples, \(h+13\) vertices and maximum degree three such that
+\begin{equation}\label{eq:cubic}
+                   9\tau^*(H)=3h+29+\frac{(-1)^{h+1}}{D_h}.
+\end{equation}
+Both optimal vectors are unique, and every edge has positive
+fractional matching weight. In particular \(D_h\mid\den(\tau^*(H))\).
+\end{proposition}
+
+\begin{proof}
+Use matching variables \(a,b,c,d,\ x_1,\ldots,x_h,\ p,q_1,q_2,q_3\).
+Each expression in the display is a vertex, listing its incident
+edges. Its upper bound in the matching program is one. Write
+\(x_{-1}=a,\ x_0=b\) and omit the term \(x_{h+1}\).
+\[
+\begin{array}{@{}ll@{}}
+\toprule
+\text{Position}&\text{Rows of the vertex-by-edge matrix }M\\
+\midrule
+\text{First four}&a+b+c,\quad a+d,\quad b+d,\quad c+d\\
+1\le i\le h & x_{i-2}+x_i+x_{i+1}\\
+\text{Last four}&p+q_1+x_h,\quad p+q_2+x_{h-1},\quad
+                     p+q_3,\quad q_1+q_2+q_3\\
+\bottomrule
+\end{array}
+\]
+Exactly \(c,x_1,q_1,q_2,q_3\) have two incidences, and all other
+edges have three. Give each of the five short edges one fresh private
+vertex. The resulting incidence graph is connected. No pair of edges
+shares two vertices. This follows in the middle from the three distinct
+positive differences of \(-2,0,1\), and at each end by inspection of the
+four rows and their two attachments. In particular the edges are distinct.
+
+Let \(J\) reverse the \(h\) coordinates of the chain and let \(W\)
+swap the two four-coordinate groups and act by \(J\) on the middle.
+The matrix \(M\), before adding the private vertices, satisfies
+\(M^\top=WMW\). Indeed, the two end blocks are transposes, reversal
+transposes the middle Toeplitz block, and the entries coupling the
+first two end coordinates to the chain are reflected at the other end.
+
+We solve \(Mv=\one\). The initial rows give \(a=b=c=1/3,\ d=2/3\).
+For \(z_i=3x_i-1\) the chain obeys
+\[
+ z_{-1}=z_0=0,\qquad z_{h+1}=-1,\qquad z_{i+1}=-z_i-z_{i-2}.
+\]
+Hence \(z_i=(-1)^{i-1}D_{i-1}z_1\) for \(1\le i\le h+1\), so
+\[
+ z_1=\frac{(-1)^{h+1}}{D_h},\qquad
+ x_h=\frac{1+D_{h-1}/D_h}{3},\qquad
+ x_{h-1}=\frac{1-D_{h-2}/D_h}{3}.
+\]
+All \(x_i\) lie in \((0,2/3)\) since \(D_j<D_h\) for \(j<h\).
+The remaining equations give
+\[
+ p=\frac{2-x_h-x_{h-1}}3,\quad
+ q_1=1-p-x_h,\quad q_2=1-p-x_{h-1},\quad q_3=1-p .
+\]
+Here \(0<p<1\) and the smallest \(q\)-coordinate satisfies
+\[
+ q_1=\frac{1-2x_h+x_{h-1}}3
+       =\frac{D_{h-3}-D_{h-5}}{9D_h}>0 .
+\]
+The three \(q\)-coordinates sum to one. Thus \(v\) is strictly
+inside the box and uniquely determined. In particular \(M\) is
+invertible.
+
+The matching \(v\) leaves every private row slack. The cover
+\(Wv\) on the original rows, extended by zeros at the private
+vertices, satisfies \(M^\top Wv=\one\) and has the same total.
+All original rows must be tight in any optimal matching. All private
+prices must vanish and all columns must be tight in any optimal cover.
+Invertibility now proves both uniqueness claims. Summing the
+original rows gives
+\[
+ 3\tau^*(H)=h+8+c+x_1+q_1+q_2+q_3=h+9+1/3+x_1 ,
+\]
+which is~\eqref{eq:cubic}. The right side of~\eqref{eq:cubic} has
+reduced denominator exactly \(D_h\).
+\end{proof}
+
+For \(h=6,7,8\) the respective covering numbers are
+\(281/54,451/81,688/117\). Induction using the characteristic
+equation of \(\omega\) gives
+\(\omega^{h-2}\le D_h\le\omega^h\). Since
+\((\sqrt2)^3-(\sqrt2)^2-1=2\sqrt2-3<0\), even the lower limit
+of \(d_3(n)^{1/n}\) exceeds \(\sqrt2\).
+Padding edges with private vertices preserves both certificates
+for any larger uniform size. In general such padding is harmless
+for a fractional matching, since each nonempty edge already has
+weight at most one.
+
+The finite construction and value formula of
+Proposition~\ref{main:cubic} also have a Lean verification over
+the rationals, in the accompanying module
+\texttt{Precision.Triple}. The exponential rate and the other
+constructions below use the written arguments.
+
+
+\section{Existence of the exponential rate}
+\label{sec:rate}
+
+For a nonsingular square integer matrix \(A\), let \(s(A)\) be the
+least positive integer \(s\) such that \(sA^{-1}\) is integral.
+This is the largest invariant factor in the Smith normal form of
+\(A\). Indeed, unimodular row and column operations preserve \(s(A)\),
+and for the Smith diagonal the last entry is a multiple of all earlier
+entries. Define
+\[
+ S_r(n)=\max_A s(A),
+\]
+where the maximum ranges over nonsingular square zero-one matrices
+of order at most \(n\), with at most \(r\) ones per row, satisfying
+\begin{equation}\label{rate:positive}
+             A^{-1}\mathbf1>0,\qquad A^{-\top}\mathbf1>0 .
+\end{equation}
+All vector inequalities here are coordinatewise.
+
+\begin{theorem}\label{thm:rate}
+For every fixed integer \(r\ge3\) the two limits
+\[
+       \lim_{n\to\infty}\frac{\log d_r(n)}{n}
+       \qquad\text{and}\qquad
+       \lim_{n\to\infty}\frac{\log S_r(n)}{n}
+\]
+exist and are equal.
+\end{theorem}
+
+The difficulty is that summing rational coordinates can cancel most
+of their common denominator. We will select a linear form involving
+few coordinates, then couple copies of the same matrix in a cycle.
+The scalar equation around the cycle raises a large denominator to
+a high power. A small change to one input and a small change to one
+objective coefficient expose that power in the optimum. The extra
+edges for these two changes are paid for only once, independently of
+the length of the cycle.
+
+\subsection{A square system and a sparse linear form}
+
+We have
+\begin{equation}\label{rate:upper}
+                  d_r(n)\le S_r(n)\le r^{n/2}.
+\end{equation}
+For the first inequality take an optimal fractional cover and an
+optimal fractional matching. Retain the rows of the incidence matrix
+with positive matching weight and the columns with positive cover
+weight. Complementary slackness gives \(Ax=\mathbf1\) and
+\(A^\top y=\mathbf1\) for the restricted vectors. If the columns
+are dependent, move \(x\) along a nonzero kernel direction until a
+coordinate first vanishes and delete that column. The sum of the
+coordinates is unchanged since \(\mathbf1^\top=y^\top A\).
+Do the analogous operation on \(y\) for dependent rows. At termination
+the matrix is square, satisfies \eqref{rate:positive}, and has order
+at most the number of edges. The denominator of \(\mathbf1^\top x\)
+divides \(s(A)\). The empty system has integral value.
+The second inequality follows from \(s(A)\mid |\det A|\)
+and Hadamard's inequality.
+
+Fix \(r\) throughout the proof. Constants in asymptotic estimates
+may depend on \(r\). We use natural logarithms. Write
+\[
+                   R=\max\{2,\lfloor\sqrt{\log n}\rfloor\}.
+\]
+
+\begin{lemma}\label{rate:sample}
+For any matrix \(A\) in the definition of \(S_r(n)\) with \(s(A)>1\),
+there are nonzero nonnegative integer vectors \(b,c\), each supported
+on \(O(n/\log n)\) indices and with entries at most \(R\), such that
+\[
+  \log\operatorname{den}(c^\top A^{-1}b)
+       \ge \log s(A)-O(n/R+R\log R).
+\]
+Here \(\operatorname{den}\) is the positive reduced denominator.
+\end{lemma}
+
+\begin{proof}
+Let \(s=s(A)\) and \(T=sA^{-1}\). For every prime \(p\mid s\)
+there is an entry of \(T\) prime to \(p\), by minimality of \(s\).
+Choose one such entry for each prime. Let \(I,J\) be the sets
+of row and column indices so chosen. The number \(h\) of distinct
+prime divisors of \(s\) satisfies \((h+1)!\le s\le r^{n/2}\), hence
+\(h=O(n/\log n)\).
+
+Choose the entries of \(c\) on \(I\) and of \(b\) on \(J\)
+independently and uniformly in \(\{1,\ldots,R\}\), with zeros
+elsewhere. Set \(F=c^\top Tb\). For \(p\mid s\), condition on
+all variables except the two at the chosen entry. The coefficient
+of the first is affine in the second with slope prime to \(p\).
+If \(p\ge R\), that coefficient vanishes modulo \(p\) with probability
+at most \(1/R\). Otherwise at most one choice of the first variable
+makes \(F\) vanish modulo \(p\). Thus \(\Pr(p\mid F)\le2/R\).
+
+For \(p<R\) put \(u=\lceil\log_p R\rceil\). The same coefficient
+vanishes modulo \(p^u\) with probability at most \(1/R\).
+If its valuation is less than \(u\), the condition \(p^{2u}\mid F\)
+restricts the first variable to at most one residue class modulo
+\(p^u\). Thus \(\Pr(p^{2u}\mid F)\le2/R\). The expected logarithm
+of the cancellation is bounded by
+\[
+    \mathbb E\log\gcd(F,s)
+        \le \frac{2\log s}{R}
+             +\sum_{p<R}2\lceil\log_p R\rceil\log p
+        =O(n/R+R\log R).
+\]
+Some choice gives the required denominator of \(F/s\).
+\end{proof}
+
+\subsection{Repeating a linear system}
+
+Let \(A\) have order \(m\le n\) and satisfy \eqref{rate:positive}.
+We may remove singleton rows or columns without changing \(s(A)\).
+In fact a singleton row forces its variable to have value one in
+\(A^{-1}\mathbf1\). Positivity and nonsingularity preclude any other
+row containing that variable. The transpose argument covers singleton
+columns. After removing the isolated unit entries, every row and column
+has at least two ones and
+\[
+      x^0=A^{-1}\mathbf1\in(0,1)^m,\qquad
+      y^0=A^{-\top}\mathbf1\in(0,1)^m.
+\]
+Here \(m\) denotes the remaining order.
+
+Use \(b,c\) from Lemma~\ref{rate:sample}. Let \(M\) be the least
+power of two at least \(2\sum_j c_j+2\), and put
+\[
+ \kappa=1/M,\qquad a=\frac{M-2\sum_j c_j}{4M},\qquad
+ g=\kappa c^\top A^{-1}b=P/Q,\qquad \gcd(P,Q)=1,\quad Q>0 .
+\]
+Division by \(M\) cannot decrease a reduced denominator. We will
+need the construction only when \(Q>2\).
+
+Take \(k\ge2\) blocks indexed cyclically, with vectors \(x_i\)
+and scalar variables \(z_i\). For a small rational \(\eta>0\)
+consider the equations
+\begin{equation}\label{rate:cycle}
+ \begin{aligned}
+ A x_i+b(z_{i+1}-z_i)&=\mathbf1,\\
+ z_i&=a+\kappa c^\top x_i+t\mathbf1_{\{i=k\}},
+         &t&=\eta/M,\qquad z_{k+1}=z_1 .
+ \end{aligned}
+\end{equation}
+At \(\eta=0\) the constant solution has \(x_i=x^0\) and
+\(z_i=z^*=a+\kappa c^\top x^0\in(0,1/2)\).
+Writing \(\Delta_i=z_i-z^*\) gives
+\begin{equation}\label{rate:scalar}
+       (1-g)\Delta_i+g\Delta_{i+1}=t\mathbf1_{\{i=k\}} .
+\end{equation}
+The inverse of this scalar system has induced \(1\)- and
+\(\infty\)-norms at most \(1/\big||1-g|-|g|\big|\).
+Indeed the cyclic shift is an isometry in both norms, so the
+reverse triangle inequality applies. The bound is finite since
+\(Q>2\), and independent of \(k\).
+Iterating \eqref{rate:scalar} and summing the first equations
+in \eqref{rate:cycle} give
+\begin{equation}\label{rate:output}
+       \Delta_1=\frac{Qt(-P)^{k-1}}{(Q-P)^k-(-P)^k},
+       \qquad \sum_{i=1}^k x_i=k x^0 .
+\end{equation}
+
+\begin{lemma}\label{rate:implementation}
+With \(Q>2\), there are fixed positive dyadic numbers
+\(\eta,\varepsilon\) such that, for every \(k\ge2\), a simple
+\(r\)-uniform hypergraph with at most
+\[
+          k\big(m+O(n/\sqrt{\log n})\big)+O_n(1)
+\]
+edges has fractional covering number \(C_k+\varepsilon\Delta_1\).
+The denominators of the \(C_k\) are bounded independently of \(k\).
+The subscript in \(O_n(1)\) allows dependence on the fixed base
+system, including \(n\), but excludes dependence on \(k\).
+\end{lemma}
+
+\subsection{Tight rows and positive prices}
+
+We prove Lemma~\ref{rate:implementation}. Initially allow positive
+integer costs and repeated occurrences of a variable in a row.
+A displayed row equation specifies a covering inequality with
+left side at least one, which the proposed cover will satisfy at
+equality. A row price is its dual variable. The load at a variable
+is the sum of incident prices, counted with multiplicity. If all
+rows are tight and all loads equal their costs, nonnegativity of
+the cover and prices proves optimality.
+
+We first realize \eqref{rate:cycle} at \(\eta=0\) and exhibit
+strictly positive coordinates and prices. We suppress the block
+index in local descriptions. Variables have cost one unless
+another cost is specified. A complementary variable \(\bar w\)
+will have value \(1-w\) at equality.
+
+\paragraph{The two averages.}
+Form a list of \(M\) inputs. Include \(2c_j\) copies of each
+selected coordinate \(x_j\), followed by two occurrences of a
+variable \(q\) with prescribed value \(1/2\). Fill the remaining
+even number of places with pairs \(x_j,\bar x_j\), cycling evenly
+through \(j\in\operatorname{supp}c\). Each such \(j\) occurs in
+\(m_j=O(R)\) places, counting both forms, since
+\(M=O(R|\operatorname{supp}c|)\). Form a second list by complementing
+each input in the first. Use two complete binary trees with these
+lists. A leaf is half its input and each internal node is the
+average of its two children. The first root is \(z_i\), the second
+is denoted by \(\widetilde z_i\). The sum of corresponding nodes
+is always \(1/2\). In the last block changing \(q\) to
+\(1/2+\eta\) adds \(\eta/M\) to the first root for fixed \(x_i\),
+exactly as in \eqref{rate:cycle}.
+
+For selected \(j\) give \(x_j,\bar x_j\) costs \(2,1\)
+and include \(x_j+\bar x_j=1\). Use two more variables
+\(x'_j,v_j\) with rows
+\[
+                  x_j+v_j=1,\qquad x'_j+v_j=1 .
+\]
+Retain one original occurrence of coordinate \(j\) in \(A\) on
+\(x_j\) and use \(x'_j\) for all its other original occurrences.
+This makes the potentially high-degree variable have unit cost,
+which will matter when we count edges. Unselected coordinates
+need no change. Give \(q,\bar q\) costs \(3,1\) and impose
+\(q+\bar q=1\) and \(2q=1\).
+
+Each tree node has variables \(w,\bar w\) of costs \(2,1\)
+and a row \(w+\bar w=1\). At a leaf with input \(u\) use the row
+\(2w+\bar u=1\), where the complement of a complemented input
+is the original variable. At an internal node with children
+\(w_1,w_2\) use a fresh \(h\) and rows
+\begin{equation}\label{rate:average}
+                 w_1+w_2+h=1,\qquad 2w+h=1 .
+\end{equation}
+These equations implement the stated averages. All nodes lie
+strictly between zero and one half, so all the new variables
+are positive.
+
+\paragraph{The changes to the original rows.}
+For each row \(j\) with \(b_j>0\), choose one occurrence whose
+value at \(x^0\) is at most \(1/2\). Such an occurrence exists
+because there are at least two terms. Use the same choice in
+every block. We need \(b_j\) successive changes of this variable.
+Number all \(H=\sum_j b_j\) steps in a block consecutively,
+in the same order in each block.
+
+In block \(i\), denote the chosen occurrence by \(u_0\), using
+the copy assigned above. For local step \(a'=1,\ldots,b_j\)
+with step number \(\ell\), use fresh variables \(u_{a'},h_{a'}\)
+and the two rows
+\begin{equation}\label{rate:shift}
+       u_{a'-1}+Z^+_{i+1,\ell}+h_{a'}=1,\qquad
+       u_{a'}+Z^-_{i,\ell}+h_{a'}=1 .
+\end{equation}
+The \(Z^\pm_{i,\ell}\) will equal \(z_i\). Replace \(u_0\) in
+the original row by \(u_{b_j}\). Each step adds \(z_{i+1}-z_i\),
+so this implements the first line of \eqref{rate:cycle}. At the
+constant solution \(u_{a'}=u_0\) and \(h_{a'}=1-u_0-z^*>0\).
+
+To supply the copies, for each \(\ell\) use three variables
+\(Z^+_{i,\ell},Z^-_{i,\ell},N_{i,\ell}\) and two rows
+\(Z^\pm_{i,\ell}+N_{i,\ell}=1\).
+Within block \(i\) use the cyclic ordering
+\[
+ (z_i,\bar z_i),\
+ (Z^+_{i,1},Z^-_{i,1},N_{i,1}),\ldots,
+ (Z^+_{i,H},Z^-_{i,H},N_{i,H}) .
+\]
+Add one row making the last variable of each group plus the
+first variable of the next group sum to one. This enforces all
+the copies with \(H+1\) further rows. The second root
+\(\widetilde z_i\) needs no such copies.
+
+\paragraph{Prices for the original rows and the shifts.}
+Give original row \(j\) price \(y_j^0\), and give its two rows
+in each step of \eqref{rate:shift} prices \(y_j^0,1-y_j^0\),
+respectively. Every \(h_{a'}\) receives one, as does each
+\(u_{a'}\) for \(a'\ge1\) from its own step and the next step
+or the original row. Each original occurrence thus receives the
+same price as before, possibly through the first step. Every
+unselected coordinate has load one. At a selected coordinate
+let \(p_j\in(0,1)\) be the price of its one retained occurrence.
+The original loads on \(x_j,x'_j\) are \(p_j,1-p_j\). Give the
+two rows with \(v_j\) prices \(1-p_j,p_j\), respectively, so
+that \(v_j,x'_j\) receive one and \(x_j\) has load one before
+the tree computation.
+
+\paragraph{Prices for the trees and copies.}
+Temporarily leave the cyclic links at price zero. Give all
+node-complement pairs price one. At each internal node let \(s\)
+be the load from its parent, zero for a root. Use prices
+\((1+s)/2,(1-s)/2\) for \eqref{rate:average}. These give load
+one at \(h\) and total load two at the positive node variable.
+Each child gets \((1+s)/2<1\). At a leaf use price \((1-s)/2\)
+for its halving row, again giving load two at the positive variable.
+All leaf halving rows have the same price \(\alpha=1/(2M)\).
+Each selected input and its complement therefore receive
+\(m_j\alpha\) each from the two trees. Price their pair row
+at \(1-m_j\alpha\ge1/2\). This gives exactly the desired costs.
+The dummy variables \(q,\bar q\) receive \(2\alpha\) each from
+the trees, so their pair has price \(1-2\alpha\) and \(2q=1\)
+has price one.
+
+For a step of row \(j\), the variables \(Z^+,Z^-\) receive
+\(y_j^0,1-y_j^0\) from \eqref{rate:shift} across blocks.
+Price their respective rows with \(N\) at \(1-y_j^0,y_j^0\).
+Finally give every cyclic link a common small price \(\xi>0\).
+In each group, including the root, decrease the price on the
+internal pair involving its first variable by \(\xi\).
+All loads stay unchanged. Choose \(\xi\) below the minimum of the
+prices decreased. All prices are now positive and independent
+of \(k\).
+
+\paragraph{Value on the equalities.}
+For a selected coordinate the four variables \(x_j,\bar x_j,x'_j,v_j\)
+cost \(x_j\) plus an integer. Corresponding leaves with their
+complements cost \(5/2\) in total. Corresponding internal nodes
+with their complements and the two private variables in
+\eqref{rate:average} cost \(7/2\) in total. The dummy variables
+cost \(1+2q\). Each step's \(u_{a'},h_{a'}\) together cost
+\(1-z_i\), while the three variables in its copy group cost
+\(1+z_i\). Thus, if the input in the last block changes to
+\(q=1/2+\eta\), the objective at equality is
+\begin{equation}\label{rate:basevalue}
+            k\mathbf1^\top x^0+k C+2\eta
+\end{equation}
+for a fixed half-integer \(C\), using \eqref{rate:output}.
+
+\subsection{Uniform perturbations and the edge count}
+
+\paragraph{Stability for every cycle length.}
+Temporarily change the right side of \(2q=1\) in the last block
+to \(1+2\eta\), and add \(\varepsilon z_1\) to the objective.
+To control both perturbations, delete the cyclic link returning
+to the root in each block. The remaining links form a path and
+still enforce all copies, so the omitted equations follow at the
+intended right sides. The remaining equality matrix \(F_k\) is
+square and invertible, with
+\begin{equation}\label{rate:inverse}
+                \|F_k^{-1}\|_1+\|F_k^{-1}\|_\infty=O_n(1)
+\end{equation}
+in the induced norms.
+
+Indeed, prescribe the \(m\) primary coordinates in each block for
+the moment. All auxiliary equations can be solved in order,
+introducing as many variables as equations at each stage.
+Determine the input copies and complements, the dummy variables,
+the leaves and internal nodes, and then the root copies along
+the path. Finally solve \eqref{rate:shift} in order, using the
+already determined copies of the next block. These operations work
+for arbitrary right sides. Each eliminated variable depends only
+on prescribed coordinates and right sides in its own block and
+the next. The number and size of coefficients per row and per
+column in this substitution are bounded independently of \(k\).
+
+The remaining \(m\) original rows per block now have the coefficients
+of \eqref{rate:cycle} with \(z_i=\kappa c^\top x_i\).
+For arbitrary resulting right sides \(d_i\), solve
+\[
+       (1-g)z_i+g z_{i+1}=\kappa c^\top A^{-1}d_i,
+       \qquad x_i=A^{-1}d_i-A^{-1}b(z_{i+1}-z_i).
+\]
+The scalar inverse has both norms bounded independently of \(k\)
+by \eqref{rate:scalar}. Back substitution proves \eqref{rate:inverse}.
+
+Consequently the input change modifies the coordinates by
+\(O_n(\eta)\) in sup norm. For the objective change keep the
+omitted-link prices fixed and change all remaining prices by
+\(F_k^{-\top}\varepsilon e_{z_1}\), where \(e_{z_1}\) denotes
+the unit vector of the first output. The price changes are
+\(O_n(\varepsilon)\) in sup norm. Since both sets of original
+values have positive lower bounds independent of \(k\), sufficiently
+small positive \(\eta,\varepsilon\) work for every \(k\).
+We now realize both perturbations with integer costs and ordinary
+unit right sides.
+
+\paragraph{One input.}
+Choose \(\eta=2^{-u}\) with \(u\ge3\) sufficiently large.
+Remove the perturbed row at \(q\) and introduce the rows
+\[
+ \begin{gathered}
+  2a_1=1,\qquad
+  a_j+\bar a_j=1,\qquad 2a_{j+1}+\bar a_j=1\quad(1\le j<u),\\
+  q+v=1,\qquad a_1+a_u+v=1 .
+ \end{gathered}
+\]
+All variables except \(q\) are fresh. The rows uniquely determine
+\(q=1/2+2^{-u}\) and positive values of the new variables.
+Their coefficient matrix \(B\) on these variables including
+\(q\) is square and invertible. Add an integer \(W\) to the
+cost per occurrence in these new rows, starting at zero for new
+variables. If the removed price was \(p\), use prices
+\(W\mathbf1+B^{-\top}(2p e_q)\). They cover all new costs and
+restore the removed load \(2p\) at \(q\). Since \(p\) is uniformly
+bounded, a single \(W\ge1\) independent of \(k\) makes the prices
+positive. The objective increases by \(W\) times the number of
+new rows.
+
+\paragraph{One output.}
+Choose \(\varepsilon=2^{-v}\) with \(v\) a sufficiently large
+integer. Remove the extra nonintegral cost at \(z_1\) and use fresh
+variables to compute \(w_v=\varepsilon z_1\) by the rows
+\[
+       w_{j-1}+h_j=1,\qquad 2w_j+h_j=1
+             \quad(1\le j\le v),\qquad w_0=z_1 .
+\]
+Add one cost unit for each occurrence in these rows and another
+unit for \(w_v\). Give the rows respective prices
+\(1-2^{j-v-1},1+2^{j-v-1}\). The corrections cancel at each
+\(h_j\) and each internal \(w_j\), give one extra load at \(w_v\)
+and contribute \(1-\varepsilon\) in total at \(z_1\).
+All costs are integral. The objective increases by \(2v\)
+relative to the temporary objective. By \eqref{rate:basevalue}
+the value is \(C_k+\varepsilon\Delta_1\) with a common bound on
+the denominators of \(C_k\).
+
+\paragraph{Conversion to distinct \(r\)-edges.}
+Replace a variable of cost \(w\) by \(w\) distinct copies of
+unit cost, with its prescribed value on each. If the variable
+occurs \(j\) times in a row then \(j\le w\) by construction.
+Expand each row by making all choices of \(j\) distinct copies
+for each variable occurring \(j\) times. Split the row price
+equally among these choices. Each copy receives the fraction
+\(j/w\) of the old row price, so its total load is one.
+All these rows are tight at the proposed cover.
+
+The rows have at most \(r\) distinct vertices, since the auxiliary
+rows use at most three occurrences. Pad each short row to size
+\(r\) with private new vertices of cover value zero. Each new
+vertex has load at most one because the price of its row is at
+most the total load at any of its old vertices. Merge repeated
+edges by summing their prices. The two feasible certificates still
+have equal objectives, so the unweighted simple hypergraph has
+the required fractional covering number.
+
+It remains to count edges. Away from the two special attachments
+all costs are bounded by three, so a row expands into at most
+\(3^r\) rows since \(\binom{w}{j}\le3\) for \(w\le3\) and
+\(1\le j\le w\). Every original row with only unit costs gives
+a single edge. At most \(|\operatorname{supp}c|\) original rows
+can contain a selected input of cost two, since just one original
+occurrence of each such input was retained. All further occurrences
+on the original side use the unit-cost copy. The trees, shifts,
+copies and complements have \(O(M+H)\) rows per block before
+expansion, with
+\(M+H=O(nR/\log n)=O(n/\sqrt{\log n})\).
+The special attachments change costs on only a bounded number of
+blocks. The numbers of affected rows, their costs, and their
+expansion sizes are bounded for fixed \(n\), independently of \(k\).
+Together they add only \(O_n(1)\) edges.
+This proves the count in Lemma~\ref{rate:implementation} and
+finishes its proof.
+\hfill\(\square\)
+
+\subsection{Passing to the limit}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rate}]
+By \eqref{rate:upper} it suffices to prove
+\[
+        \liminf_{N\to\infty}\frac{\log d_r(N)}{N}
+           \ge \limsup_{n\to\infty}\frac{\log S_r(n)}{n}.
+\]
+If the right side is zero this is immediate. Otherwise take \(n\)
+along a subsequence attaining the positive limsup and choose \(A\)
+attaining \(S_r(n)\). Lemma~\ref{rate:sample} gives
+\(\log Q\ge\log S_r(n)-o(n)\), so \(Q>2\) for large \(n\)
+on this subsequence.
+
+Fix one such \(n\) and put \(D_n=\max(|Q-P|,|P|)\ge Q/2\).
+The two absolute values are distinct since \(Q>2\).
+The denominator in \eqref{rate:output} has magnitude at least
+\(c_n D_n^k\) for some \(c_n>0\) independent of \(k\), and it is
+coprime to \(P\). Multiplication of \((-P)^{k-1}\) by the fixed
+nonzero rational \(\varepsilon Qt\) therefore loses at most its
+absolute reduced numerator as a factor in this bound. Addition
+of \(C_k\) loses at most its denominator, since
+\(\operatorname{den}(x)\le
+\operatorname{den}(x+y)\operatorname{den}(y)\).
+By Lemma~\ref{rate:implementation} there are integers
+\(m_n\le n+o(n)\) and \(B_n\ge1\) such that
+\[
+                  d_r(km_n+B_n)\ge D_n^k/B_n
+                       \qquad(k\ge2).
+\]
+Taking \(k=\lfloor(N-B_n)/m_n\rfloor\) and using monotonicity
+gives
+\(\liminf_{N\to\infty}N^{-1}\log d_r(N)\ge m_n^{-1}\log D_n\).
+Now let \(n\) tend to infinity along the chosen subsequence.
+\end{proof}
+
+
+\section{A strict upper bound on the exponential base}
+\label{sec:strict}
+
+We give a proof for bounded row sizes. This yields a useful loss
+for every component that can contribute a growing denominator.
+The quadratic majorant and the fourth moment follow
+Tripodo~\cite[Section~3]{Tripodo}. That work proves the
+projective-plane bound under a total count of ones for integer
+degrees three through fourteen. Our argument here scales only
+the columns and keeps the remainder in the spectral inequality.
+It applies to every integer \(r\ge3\).
+
+Put \(t=r-1,\ R=r^2,\ v=R-t\), and define
+\[
+ \ell=\tfrac12(\log t+\log(R/t)/v),\qquad
+ \gamma=\frac{v/t-\log(R/t)}{v^2},\qquad
+ \beta=\frac{1/t+1/R-2\log(R/t)/v}{v^2}.
+\]
+Let
+\[
+ f(d)=\log(d/r)+R\gamma(1/d-1/r),\quad
+ a=f'(r)=1/r-\gamma,\quad
+ \phi(d)=a(d-r)-f(d).
+\]
+An incidence component of a matrix is a connected component
+of its bipartite graph on rows and columns.
+
+\begin{proposition}\label{main:strict}
+Set
+\[
+       \epsilon_r=\tfrac12\min\left\{(r-1)\beta,\,
+                    \frac{\phi(r-1)+\phi(r+1)}{r^2}\right\}.
+\]
+Then \(\epsilon_r>0\) and
+\[
+             d_r(n)\le r\exp(n(\ell-\epsilon_r)).
+\]
+\end{proposition}
+
+\begin{proof}
+Let \(A\) be any nonsingular binary matrix of order \(m\) with row
+sizes at most \(r\). Denote its column sizes by \(d_j\), its
+number of ones by \(e\) and its row supports by \(A_i\).
+Write \(B=A\diag(\sqrt{r/d_j})\) and \(G=B^\top B\).
+By Cauchy--Schwarz in each row,
+\[
+       \|Bx\|^2\le r\sum_i\sum_{j\in A_i}(r/d_j)x_j^2=R\|x\|^2 .
+\]
+All diagonal entries of \(G\) are \(r\). Let \(c_{jk}\) be the
+number of rows containing both \(j\) and \(k\), and put
+\(q_i=\sum_{j\in A_i}1/d_j\). As \(\sum_i q_i=m\),
+\[
+ \tr G^2
+  =Rm+R\sum_{j\ne k}\frac{c_{jk}^2}{d_j d_k}
+  \ \ge\ Rm+R\left(\sum_iq_i^2-\sum_j\frac1{d_j}\right)
+  \ \ge\ 2Rm-R\sum_j\frac1{d_j}.
+\]
+
+For \(h(z)=\log t+(z-t)/t-\gamma(z-t)^2\), the difference from
+the logarithm is
+\[
+ h(z)-\log z=(z-t)^2(R-z)
+          \int_0^\infty\frac{ds}{(s+t)^2(s+R)(s+z)} .
+\]
+This follows by interpolating \(1/(1+s)-1/(z+s)\) at \(t,t,R\)
+and integrating, or directly by partial fractions. When \(0<z\le R\)
+the integral is at least its value at \(z=R\), which is \(\beta>0\).
+Write \(W=G-tI\) and \({\cal E}=\tr(W(RI-G)W)\).
+Using \(\tr G=rm\) in the fourth moment estimate gives
+\[
+ \tr W^2\ge vm-R\sum_j(1/d_j-1/r).
+\]
+Sum the interpolation bound over the eigenvalues of \(G\).
+Since \(\log t+1/t-v\gamma=2\ell\), this gives
+\begin{equation}\label{eq:strict}
+ \begin{aligned}
+ 2\log|\det A|&=\log\det G+\sum_j\log(d_j/r)\\
+ &\le 2m\ell-a(rm-e)-\sum_j\phi(d_j)-\beta{\cal E}.
+ \end{aligned}
+\end{equation}
+Here \(2R\gamma<1\). For \(r\ge4\) use \(\gamma<1/(tv)\) and
+\(2r^2<(r-1)(r^2-r+1)\). For \(r=3\) use \(\log(9/2)>1\).
+Thus \(a>0\) and \(f''(d)=(2R\gamma-d)/d^3<0\) on \([1,\infty)\).
+In particular \(\phi\) is strictly convex with minimum zero at \(r\).
+
+\paragraph{A loss at a column.}
+For column \(l\) of \(W\) put \(u_j=\sqrt{r/d_j}\,W_{jl}\).
+We have \(u_l=\sqrt{r/d_l}\) and
+\(u_j=\sqrt{r/d_l}\,r c_{jl}/d_j\) for \(j\ne l\).
+The contribution of this column to \({\cal E}\) is
+\begin{equation}\label{eq:loss}
+        \sum_i\left[r\sum_{j\in A_i}u_j^2-
+                              \left(\sum_{j\in A_i}u_j\right)^2\right].
+\end{equation}
+Each summand is the sum of squared pairwise differences after
+padding that row with zeros to length \(r\).
+
+Call \(l\) good if it and every column meeting it have degree
+at most \(r\). For a good \(l\) every positive \(u_j\) is at least
+one and there are at most \(1+r(r-1)=v\) such indices. If its
+component has a row of size less than \(r\), some row must have
+between one and \(r-1\) positive entries of \(u\). Otherwise every
+row meeting the support has size \(r\) and stays entirely within
+it. Connectivity would force all rows of this component to have
+size \(r\). The same proof applies if the component has more than
+\(v\) columns. Thus in either case~\eqref{eq:loss} is at least
+\(r-1\), since \(p(r-p)\ge r-1\) for \(1\le p<r\).
+
+\paragraph{How many such columns are there?}
+Suppose every component has the short-row or large-size property.
+Put \(U=\sum_j(d_j-r)_+\). We have \(\sum_j(r-d_j)_+\ge U\).
+By convexity on the integers,
+\[
+ \sum_j\phi(d_j)\ge U\big(\phi(r-1)+\phi(r+1)\big).
+\]
+Each column with \(d_j>r\) rules out at most
+\(1+(r-1)d_j\le r^2(d_j-r)\) good centers. Consequently
+\({\cal E}\ge(r-1)\max(0,m-r^2U)\).
+Splitting at \(U=m/r^2\) in~\eqref{eq:strict} gives
+\[
+               \log|\det A|\le m(\ell-\epsilon_r)-a(rm-e)/2.
+\]
+Applying this to the order-one identity shows \(\ell-\epsilon_r>0\).
+
+\paragraph{From matrices to values.}
+Take the square system in the proof of~\eqref{rate:upper}.
+Every incidence component is square by nonsingularity.
+In a component with all rows of size \(r\) the unique solution
+is constant \(1/r\). Their total thus has denominator dividing \(r\).
+All remaining components have a short row. Cramer's rule and
+the last determinant bound applied to their union prove the result.
+\end{proof}
+
+\subsection{A stronger bound for triples}\label{sec:cubic-upper}
+
+For triples we can use the rank modulo two to control a local
+obstruction to the preceding trace argument. A dependence of four
+rows can make the trace loss small at a nearby column. Many such
+columns force a large power of two to divide the product of the
+Smith factors other than the largest. This permits a stronger
+estimate for the denominator.
+
+\begin{proposition}\label{main:cubic-upper}
+Put
+\[
+ p=5-\sqrt{10},\qquad q=5+\sqrt{10},\qquad
+ L_6=\frac{(q-3)\log p+(3-p)\log q}{2(q-p)}.
+\]
+Then \(d_3(n)<1.193\exp(nL_6)\) and
+\[
+                \lambda_3\le\exp(L_6)<1.554674 .
+\]
+\end{proposition}
+
+\begin{proof}
+It suffices to bound the largest Smith factor \(s(A)\) for a
+nonsingular binary matrix \(A\) of order \(m\) with row sizes
+two or three and column sizes at least two. Indeed, the reduction
+in~\eqref{rate:upper} gives a square matrix of order at most \(n\)
+with both \(A^{-1}\one\) and \(A^{-\top}\one\) positive. A singleton
+row forces its only variable to equal one, so every other row
+containing it would be identical by positivity. Thus it is an
+isolated unit block. The transpose argument handles singleton
+columns. Removing these blocks changes the objective by an integer,
+and the denominator of the remaining value divides \(s(A)\).
+The empty system has denominator one.
+
+\paragraph{A cubic majorant.}
+We use new coefficients in this subsection. Set
+\[
+ \begin{aligned}
+ \alpha&=\frac{1/p-\log(q/p)/(q-p)}{q-p},&
+ \beta&=\frac{1/p+1/q-2\log(q/p)/(q-p)}{(q-p)^2},\\
+ \gamma&=\alpha+(2p+q-13)\beta,& a&=1/3-\gamma ,
+ \end{aligned}
+\]
+and put
+\[
+ \phi(x)=a(x-3)-\log(x/3)-9\gamma(1/x-1/3).
+\]
+We will use
+\begin{equation}\label{eq:cubic-constants}
+ \beta>0,\quad 18\gamma/\beta>158,\quad a>12\beta,\quad
+ 2\log 2>72\beta,\quad \phi(2)>9\beta.
+\end{equation}
+We give numerical checks at the end of the proof.
+
+Let \(d_j\) be the column degrees, \(c_{ij}\) the number of rows
+containing both \(i,j\) for \(i\ne j\), and \(H=3m-\sum_j d_j\)
+the number of two-entry rows. Define
+\[
+ D=\diag(\sqrt{3/d_j}),\qquad
+ G=DA^\top A D,\qquad W=G-2I,\qquad
+ {\cal E}=\tr\big(W(9I-G)W\big).
+\]
+Cauchy--Schwarz on the rows gives \(0<G\le9I\). The diagonal
+entries of \(G\) equal three. For each row support \(R\), put
+\(u_R=\sum_{j\in R}1/d_j\). Expanding the squares and using
+\(\sum_R u_R=m\) gives
+\[
+ \begin{aligned}
+ \tr W^2
+ &=m+9\left(\sum_R u_R^2-\sum_j1/d_j\right)
+             +18\sum_{i<j}\frac{c_{ij}(c_{ij}-1)}{d_i d_j}\\
+ &\ge 7m-9\sum_j(1/d_j-1/3)
+             +18\sum_{i<j}\frac{c_{ij}(c_{ij}-1)}{d_i d_j}.
+ \end{aligned}
+\]
+The cubic
+\[
+ h(z)=\log p+(z-p)/p-\alpha(z-p)^2+\beta(z-p)^2(z-q)
+\]
+matches the value and derivative of \(\log z\) at both \(p,q\).
+The Hermite remainder has the sign of the fourth derivative of
+the logarithm, so \(\log z\le h(z)\) for \(z>0\), with equality
+only at the two nodes. In the basis
+\(1,z-2,(z-2)^2,(z-2)^2(9-z)\) the last two coefficients
+of \(h\) are \(-\gamma,-\beta\).
+A random variable \(Z\) supported on \(p,q\) with mean three has
+\[
+ \E(Z-2)^2=7,\qquad
+ \E\big((Z-2)^2(9-Z)\big)=6,\qquad \E h(Z)=2L_6 .
+\]
+Indeed \(Z^2=10Z-15\). Summing the cubic bound over the spectrum
+and using \(\tr G=3m\) and the bound on \(\tr W^2\) gives
+\begin{equation}\label{eq:cubic-spectral}
+ \begin{aligned}
+ 2\log|\det A|
+ &=\log\det G+\sum_j\log(d_j/3)\\
+ &\le 2mL_6+6m\beta-\beta{\cal E}-aH-\sum_j\phi(d_j)
+        -18\gamma\sum_{i<j}\frac{c_{ij}(c_{ij}-1)}{d_i d_j}.
+ \end{aligned}
+\end{equation}
+
+\paragraph{A lower bound on the trace loss.}
+Write \(\nu\) for the nullity of \(A\) modulo two. Let \(n_2\)
+and \(n_{\ge4}\) count columns of degree two and at least four,
+respectively. For each pair with \(c=c_{ij}\ge2\) write
+\(x=\min(d_i,d_j)\), \(y=\max(d_i,d_j)\) and define
+\[
+ \Psi_{ij}=6\big(\one_{\{x=3\}}+\one_{\{y=3\}}+c\big)
+               +2(x-c)(9/x^2+9/y^2).
+\]
+We claim
+\begin{equation}\label{eq:cubic-local}
+ {\cal E}\ge6m-9n_2-6n_{\ge4}-12H-72\nu
+                   -\sum_{i<j:\ c_{ij}\ge2}\Psi_{ij}.
+\end{equation}
+
+Call a column \(l\) a center and set \(z_l=1\),
+\(z_j=3c_{jl}/d_j\) for \(j\ne l\). Since
+\(DWe_l=\sqrt{3/d_l}\,z\), its contribution to \({\cal E}\) is
+\begin{equation}\label{eq:cubic-center}
+ {\cal E}_l=\frac3{d_l}\sum_R
+       \left(3\sum_{j\in R} z_j^2-
+                    \left(\sum_{j\in R}z_j\right)^2\right).
+\end{equation}
+Each summand in parentheses is the sum of the three squared
+pairwise differences after padding the row with zeros to length
+three. In particular \({\cal E}_l\ge0\).
+
+Starting from a target of six per center, discard some centers
+at a cost of at most six each.
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item Centers of degree different from three cost
+\(6n_2+6n_{\ge4}\). Centers in two-entry rows cost at most \(12H\).
+\item Discard every column in any of four distinct rows that sum
+to zero modulo two. For each such relation form its indicator
+vector on the row indices. A basis of the span of these vectors
+can be chosen among them and has size at most \(\nu\). Every
+row index in any such relation belongs to the union of the
+basis supports. At most \(4\nu\) rows and hence \(12\nu\)
+columns are involved. The cost is at most \(72\nu\).
+\item For each repeated pair \(i,j\), discard each endpoint of
+degree three and every third column of a row containing the pair.
+This costs at most \(6(\one_{\{x=3\}}+\one_{\{y=3\}}+c)\).
+\end{itemize}
+
+Each remaining center \(l\) belongs to three triples
+\(\{l,a_i,b_i\}\), \(1\le i\le3\), with all six neighbors distinct.
+Write \(N\) for the six neighbors. No other row contains both
+members of any pair \(\{a_i,b_i\}\), since that would have
+discarded \(l\). Hence any \emph{three-entry} row contained in
+\(N\) selects one member of each pair. Read these rows as binary
+words of length three. If two words differed in exactly two places,
+their two rows and the two corresponding triples through \(l\)
+would sum to zero modulo two. The words are distinct by
+nonsingularity, so any two have odd Hamming distance. There
+are at most two such words, since their parities must differ.
+
+For \(j\in N\), let \(t_j\) count the three-entry rows contained
+in \(N\) that contain \(j\). Here \(z_j=3/d_j\), and only \(l\)
+and its six neighbors have positive entries of \(z\).
+Each triple through \(l\) in~\eqref{eq:cubic-center} contributes
+at least the sum of \((1-z_j)^2\) over its two neighbors.
+Any other row with one or two neighbors contributes at least
+the sum of their squared entries, by the zero in the remaining
+slot. Consequently
+\[
+ {\cal E}_l\ge
+  \sum_{j\in N}\big((1-z_j)^2+(d_j-1-t_j)z_j^2\big).
+\]
+When \(t_j\le1\) the summand is at least
+\[
+        1+\frac{3(d_j-3)}{d_j^2}
+                   \ge 1-\tfrac34\one_{\{d_j=2\}} .
+\]
+A degree-two column neighbors at most four centers, so this
+deduction costs at most \(3n_2\) in total.
+
+If a neighbor occurs twice, the two words differ in one place,
+and their two common columns \(i,j\) form a repeated pair.
+Relative to replacing both multiplicities by one, the loss is
+\(9/d_i^2+9/d_j^2\). Since \(i,j\) belong to different pairs of
+the center, each lies in a triple through \(l\) avoiding the other.
+The endpoint of degree \(x\) lies in \(x-c\) rows avoiding the
+other endpoint. Each allows at most two choices for \(l\).
+Thus at most \(2(x-c)\) remaining centers can incur this loss
+for the same pair. This proves~\eqref{eq:cubic-local}.
+
+\paragraph{Bounding the deductions.}
+Define
+\[
+ B(2)=B(3)=0,\qquad B(d)=\frac{\phi(d)/\beta-6}{2d}
+                         \quad(d\ge4).
+\]
+For integer \(d\) we have
+\begin{equation}\label{eq:cubic-budgets}
+ B(d)\ge\tfrac43(d-4)\quad(4\le d\le12),\qquad
+ B(d)\ge45/4\quad(d\ge13).
+\end{equation}
+Indeed \(\phi''(x)=(x-18\gamma)/x^3>0\) on \([2,\infty)\)
+and \(\phi(3)=\phi'(3)=0\), so
+\((\phi(x)/\beta-6)/x\) increases for \(x\ge3\).
+On \([4,12]\) set \(T(x)=\phi(x)/\beta-6-\tfrac83 x(x-4)\).
+Its second derivative is decreasing since
+\(\phi'''(x)=(54\gamma-2x)/x^4<0\) there. As \(T'(4)>0\),
+the minimum of \(T\) is at an endpoint. The numerical checks
+below give \(T(4)>0,T(12)>0\) and \(B(13)>45/4\).
+
+For \(2\le c\le x\le y\) we now show
+\begin{equation}\label{eq:cubic-pair}
+ \Psi_{ij}\le\frac{18\gamma}{\beta}\frac{c(c-1)}{xy}
+                                 +c(B(x)+B(y)).
+\end{equation}
+The last term of \(\Psi_{ij}/c\) is
+at most \(18(x-2)/x^2\le9/4\). By~\eqref{eq:cubic-constants}
+it suffices that
+\[
+ \frac{158}{xy}+B(x)+B(y)
+         \ge\frac{33}4+3(\one_{\{x=3\}}+\one_{\{y=3\}}).
+\]
+For \(y\ge13\) use~\eqref{eq:cubic-budgets}. For \(y\le3\)
+use \(158/9>57/4\). For \(x\le3<y\le12\) the left side is at least
+\(2\sqrt{158(4/3)/3}-16/3>45/4\) by AM--GM.
+For \(4\le x\le y\le12\) it is at least
+\(3(158(4/3)^2)^{1/3}-32/3>33/4\), again by AM--GM.
+
+Since \(\sum_{j\ne i}c_{ij}\le2d_i\), the terms involving \(B(d_i)\)
+in~\eqref{eq:cubic-pair} sum to at most \(2d_i B(d_i)\).
+For \(d_i\ge4\) this equals \(\phi(d_i)/\beta-6\).
+At degree two, \(\phi(2)/\beta>9\) covers both deductions
+in~\eqref{eq:cubic-local}. Combining~\eqref{eq:cubic-local}
+and~\eqref{eq:cubic-pair} with \(a>12\beta\) gives
+\[
+ 6m\beta\le
+ \beta{\cal E}+aH+\sum_j\phi(d_j)
+    +18\gamma\sum_{i<j}\frac{c_{ij}(c_{ij}-1)}{d_i d_j}
+    +72\beta\nu .
+\]
+Substitution in~\eqref{eq:cubic-spectral} yields
+\[
+                    \log|\det A|\le m L_6+36\beta\nu .
+\]
+In fact the inequality is strict at positive order. Equality
+in the cubic majorant would force the spectrum of \(G\) to lie
+in \(\{p,q\}\). Since \(G\) is similar to the rational matrix
+\(D^2A^\top A\), the conjugate roots would have equal multiplicity,
+giving mean five, contrary to \(\tr G=3m\).
+
+\paragraph{The largest Smith factor.}
+Exactly \(\nu\) Smith factors of \(A\) are even, by reduction
+modulo two. Their product excluding the largest Smith factor
+therefore contributes at least \(2^{\max(\nu-1,0)}\) to
+\(|\det A|/s(A)\). Using~\eqref{eq:cubic-constants} gives
+\[
+ \log s(A)\le mL_6+36\beta\nu-\max(\nu-1,0)\log2
+            \le mL_6+36\beta .
+\]
+This proves the proposition since \(m\le n\) and \(e^{36\beta}<1.193\).
+
+\paragraph{Numerical checks.}
+The formulas above give
+\[
+ \begin{gathered}
+ 0.0048793<\beta<0.0048794,\qquad
+ 0.0430919<\gamma<0.0430920,\qquad
+ T'(4)>2,\\
+ L_6<0.44126534<\log(1.554674),\qquad 36\beta<\log(1.193),\\
+ \phi(2)/\beta>10.36,\qquad \phi(4)/\beta>7.14,\qquad
+ \phi(12)/\beta>271.1,\qquad \phi(13)/\beta>314.6 .
+ \end{gathered}
+\]
+For rational checks bound \(\sqrt{10}\) between
+\(3.162277660168379\) and \(3.162277660168380\) by squaring.
+At the rational endpoints of each logarithm use the sum
+\(2\sum_{j=0}^{99}u^{2j+1}/(2j+1)\), where \(u=(x-1)/(x+1)\).
+For \(2/3\le x\le9\) the error is bounded by
+\(2|u|^{201}/(201(1-u^2))<10^{-20}\).
+\end{proof}
+
+\section{A uniform bound for all edge sizes}\label{sec:mixed}
+
+The matrix in~\eqref{rate:upper} has order at most \(n\), with
+row norms at most \(\sqrt{\min(r,n)}\). Hadamard's inequality gives
+the upper bound of Theorem~\ref{main:growing}, as in~\cite{CFGG}.
+Here we show that the error in its logarithm is at most \(O(n)\)
+even when \(r\) and \(n\) grow at comparable rates.
+
+\subsection{A sign matrix and two extra edges}
+
+We use a matrix from the proof of Hansen, Ibsen-Jensen, Podolskii
+and Tsigaridas~\cite[Sections~5.3--5.4 and 5.8]{Hansen}, based on
+the construction of Alon and V\~u~\cite{AV}. For every sufficiently
+large power of two \(k=2^m\), choose their signed matrix, transposed
+so that the first column of its inverse before transposition becomes
+the first row. Denote the resulting sign matrix by \(B\). Put
+\[
+ u=B^{-1}\one,\quad v=B^{-\top}\one,\quad
+ D=1+\one^\top u,\quad U=u_1,\quad h=B^{-\top}e_1 .
+\]
+The properties we need are
+\begin{equation}\label{eq:signs}
+ B^{-1}\ge0,\qquad U=m-1,\qquad
+ \log D=\tfrac12 k\log k+O(k),\qquad u,v\in\mathbb Z_{>0}^k.
+\end{equation}
+Here and below, matrix inequalities without a spectral qualification
+refer to entries. To see the normalization, the inverse after the
+choice of signs is nonnegative. The absolute values in the special
+column in~\cite[Section~5.4.1]{Hansen} are \(m/2-1\), then \(m\)
+copies of \(1/2\), then zeros. Their sum is \(m-1\).
+The cited lower bound is \(D\ge k^{k/2}/2^{k+o(k)}\).
+The triangular factor in~\cite[Theorem~2.1.1]{AV} has diagonal
+product \(2^{k-1-mk/2}\) and the Walsh factor has determinant
+magnitude \(k^{k/2}\). Thus \(|\det B|=2^{k-1}\).
+A sign matrix with a column replaced by ones still has determinant
+divisible by \(2^{k-1}\), by subtracting the first row from all
+others. Apply Cramer's rule and its transpose. Positivity follows
+since the inverse has no zero row or column. The upper bound on
+\(\log D\) follows from Hadamard's inequality on the cofactors.
+
+Set \(G=(\one\one^\top+B)/2\). The determinant lemma gives
+\(|\det G|=D/2\), and
+\begin{equation}\label{eq:sign-use}
+ Gu=G^\top v=(D/2)\one,\qquad
+ 2G^\top h=U\one+e_1,\qquad 0\le h\le v,\qquad \one^\top h=U .
+\end{equation}
+The matrix \(G\) by itself has fractional covering value
+\(2-2/D\). To combine different orders, we use two additional
+edges per copy and a choice of how much of the first coordinate
+is passed to the next copy.
+
+\subsection{Linking unequal orders}
+
+Take \(\ell\) matrices as above of nondecreasing orders
+\(k_1,\ldots,k_\ell\). All parameters in~\eqref{eq:signs}
+and~\eqref{eq:sign-use} now carry the corresponding index.
+Let \(M\ge1\) be an integer. Between consecutive blocks \(i,i+1\)
+choose an arbitrary integer \(t_i\in[M]\), and write
+\(\theta_i=t_i/M\). Set \(\theta_0=\theta_\ell=0\).
+We construct a hypergraph with
+\[
+ \sum_{i=1}^\ell(k_i+2)+(M+1)(\ell-1)
+ \quad\text{edges, of sizes at most}\quad
+ \max_i\{2k_i+1,k_i+M,M+1\}.
+\]
+
+As in Section~\ref{sec:triples}, rows are vertices and columns
+are edges carrying matching weights. In block \(i\) there are
+\(k_i\) weights \(z_i\) and two more \(a_i,b_i\). Use two groups of
+rows, with sums
+\[
+                 G_i z_i+a_i\one,\qquad G_i z_i+b_i\one .
+\]
+Write \(s_i=z_{i,1}\) for the first weight. At the start use the
+single row \(a_1+b_1\). Between \(i\) and \(i+1\) introduce \(M+1\)
+new weights \(w_{i,j}\), \(j\in\mathbb Z/M\), and \(c_i\).
+Include the rows
+\begin{equation}\label{eq:masked}
+  c_i+s_i,\qquad c_i+\sum_j w_{i,j},\qquad
+  a_{i+1}+b_{i+1}+\sum_{l=0}^{t_i-1} w_{i,j+l}
+                    \quad(j\in\mathbb Z/M).
+\end{equation}
+The last group contains one row per shift even if some rows
+coincide. Different rows correspond to distinct vertices.
+As each edge is a column, counting its occurrences gives the
+size bound above. We can pad to any larger \(r\). In the applications
+we take \(r\) strictly above the bound, so every edge acquires a
+private vertex and the edges are distinct.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small]
+\tikzset{box/.style={draw=ink,fill=ink!4,rounded corners=2pt,align=center,
+    minimum height=13mm,minimum width=25mm},
+    port/.style={draw=accent,fill=accent!5,rounded corners=2pt,
+    minimum height=13mm,align=center,text width=36mm}}
+\node[box] (a) at (0,0) {Block \(i\)\\ \(k_i+2\) edges};
+\node[port] (b) at (5,0) {\(M\) copies of \(s_i/M\)\\plus \(1-s_i\)};
+\node[box] (c) at (10,0) {Block \(i+1\)\\ \(k_{i+1}+2\) edges};
+\draw[->,thick,ink] (a)--node[above]{\(s_i\)}(b);
+\draw[->,thick,ink] (b)--node[above]{\(\theta_i s_i\)}(c);
+\end{tikzpicture}
+\caption{The connecting edges have total matching weight one.
+Cyclic shifts allow any fraction \(t_i/M\) to enter the next
+block while distributing its dual price equally.}
+\end{figure}
+
+\paragraph{Matching weights.}
+Use \(s_0=0\) and put
+\[
+ z_i=\frac{1+\theta_{i-1}s_{i-1}}{D_i}u_i,\qquad
+ a_i=b_i=\frac{1-\theta_{i-1}s_{i-1}}2,\qquad
+ c_i=1-s_i,\qquad w_{i,j}=s_i/M .
+\]
+The last two prescriptions apply only when \(i<\ell\).
+As \(U_i/D_i<1/2\), induction gives \(0<s_i<1\). All rows
+are tight by~\eqref{eq:sign-use}.
+
+\paragraph{Cover weights.}
+Put \(p_{\ell+1}=0\) and, in reverse order, set
+\[
+  p_i=\frac{1+U_i\theta_i p_{i+1}}{D_i},\qquad
+  y_i=p_i v_i-\theta_i p_{i+1}h_i .
+\]
+For all sufficiently large dyadic orders,
+\(D(k)-U(k)\) increases with \(k\), by~\eqref{eq:signs} at \(k\)
+and at \(2k\). Backward induction thus gives
+\(p_{i+1}<1/(D_i-U_i)\), whence
+\(p_i>\theta_i p_{i+1}\) and \(p_i<1/(D_i-U_i)\).
+Consequently \(y_i>0\).
+Give each ordinary group price vector \(y_i\), the first
+row \(a_1+b_1\) price \(p_1\), and the three groups
+in~\eqref{eq:masked} respective prices
+\(\theta_i p_{i+1},\,1-\theta_i p_{i+1},\,p_{i+1}/M\) per row.
+The auxiliary edge \(w_{i,j}\) meets \(t_i\) shifts, so has
+unit load, as does \(c_i\). By~\eqref{eq:sign-use},
+\[
+ p_i+\one^\top y_i=1,\qquad
+ 2G_i^\top y_i=\one-\theta_i p_{i+1}e_1 .
+\]
+The first identity prices \(a_i,b_i\), and the missing term in
+the second is exactly the outgoing load on \(s_i\). Thus all
+edges have unit load. Set all private prices to zero.
+The objective in the two programs is
+\begin{equation}\label{eq:mixed-value}
+ L=3\ell-1-\sum_{i=1}^\ell \frac{s_i}{U_i},\qquad
+ s_i=\frac{U_i}{D_i}(1+\theta_{i-1}s_{i-1}) .
+\end{equation}
+
+\subsection{Avoiding cancellation}
+
+\begin{lemma}\label{lem:avoid}
+Let \(F\) be a multilinear integer polynomial in \(a\) variables
+with nonzero coefficient \(b\) of the product of all variables.
+For independent uniform integers \(t_i\in[M]\), \(M\ge2\), and
+every integer \(Q\ge1\),
+\[
+ \mathbb E\log\gcd(F(t),Q)
+       \le\log|b|+a\left(\frac{\log Q}{M}+O(\log^2 M)\right).
+\]
+\end{lemma}
+\begin{proof}
+For fixed integers \(A,B\), the conditional expectation for
+\(At+B\) is bounded by
+\(\log\gcd(A,Q)+(\log Q)/M+O(\log^2 M)\).
+Indeed, consider \(p^e\parallel Q\) and write
+\(j=\min(e,\operatorname{ord}_p A)\), taking \(j=e\) for \(A=0\).
+Count the first \(j\) powers as lost. For \(1\le l\le e-j\) the
+condition \(p^{j+l}\mid At+B\) is impossible or restricts \(t\)
+to one class modulo \(p^l\). This has probability at most
+\(1/M\) for \(p\ge M\) and at most \(1/M+p^{-l}\) otherwise.
+The latter extra terms sum, with logarithmic weights, to at most
+\(\sum_{2\le i<M}\log(i)/(i-1)=O(\log^2 M)\).
+Condition successively on all variables except one and pass to
+the polynomial of its coefficient. After \(a\) steps only \(b\)
+remains.
+\end{proof}
+
+\begin{proof}[Proof of the uniform estimate in Theorem~\ref{main:growing}]
+Set \(R=\min(n,r)\) and suppose it is sufficiently large.
+Let \(K\) be the largest power of two at most \(R/4\).
+First assume \(n\ge R\log R\). Take \(M=1\) and
+\(\ell=\lfloor n/(K+4)\rfloor\) copies of order \(K\). Write
+\(\rho=U/D=A/C\) in lowest terms. Then
+\[
+      DL=D(3\ell-1)-\ell-\sum_{j=1}^{\ell-1}(\ell-j)\rho^j .
+\]
+For \(\ell\ge2\) the numerator over \(C^{\ell-1}\) is congruent
+to \(-A^{\ell-1}\) modulo \(C\). Thus \(\den(DL)=C^{\ell-1}\)
+and \(C^\ell\mid\den(L)\), since \(C\mid D\).
+For \(\ell=1\) the same divisibility follows from \(L=2-1/D\).
+As \(C\ge D/U\) and
+\(n-\ell K=O(n/K+K)\),~\eqref{eq:signs} gives the bound.
+
+It remains to consider \(R\le n<R\log R\).
+Set \(M=\lceil\log^2 R\rceil\). Write
+\(\lfloor n-2\sqrt R\rfloor\) as a sum of as many \(K\)'s as
+possible, then distinct smaller powers of two, discarding terms
+below \(\sqrt R\). List the retained terms in nondecreasing
+order as \(k_i\). Then \(\ell=O(\log R)\),
+\(\sum k_i=n-O(\sqrt R)\), and the \(O(\log^3 R)\) extra edges fit
+within \(n\). Every edge has size strictly less than \(r\)
+before padding. Moreover
+\[
+ \sum_i k_i\log(R/k_i)=O(n)
+\]
+by the geometric sum for the smaller powers, and \(R/8<K\le R/4\).
+With \(Q=M^{\ell-1}\prod_iD_i\), the numerator
+\(F=Q(L-3\ell+1)\) in~\eqref{eq:mixed-value} is a multilinear
+integer polynomial in \(t_1,\ldots,t_{\ell-1}\). Only the last
+summand can contribute the full product. Its coefficient is
+\(-\prod_{i<\ell} U_i\), including the empty product when
+\(\ell=1\).
+We have \(\log Q=\tfrac12n\log R+O(n)\), while
+Lemma~\ref{lem:avoid} bounds \(\mathbb E\log\gcd(F,Q)\) by \(O(n)\).
+Some choice of the shifts therefore realizes the required denominator.
+\end{proof}
+
+
+\section{A projective construction}\label{sec:projective}
+
+The previous construction allows the edge size to be comparable to
+the number of edges. We now give a sharper estimate when the edge
+size grows more slowly. Start with a projective space of dimension
+\(d\ge2\) over the field with \(q\) elements, where \(q\) is a prime
+power. Put
+\[
+ a=q^{d-1},\qquad b=1+q+\cdots+q^{d-1},\qquad
+ v=1+q+\cdots+q^d,\qquad w=b^2,\qquad s=b+1.
+\]
+Let \(A\) be the hyperplane--point incidence matrix. There are \(v\)
+points, since each is a class of \(q-1\) nonzero vectors under scaling.
+The same count for linear forms gives \(v\) hyperplanes. Counting
+forms vanishing on one or two given independent vectors gives
+\[
+     A\one=A^\top\one=b\one,\qquad
+     A^\top A=aI+(b-a)J,\qquad a+(b-a)v=w,
+\]
+where \(J\) denotes the all-ones matrix.
+
+\begin{proposition}\label{prop:projective}
+For every \(k\ge1\) and \(r\ge s\),
+\[
+ d_r(2kv)\ \ge\
+    \frac{6(a^{kv}-1)}{7v(a^k-1)(w^k-1)} .
+\]
+For fixed \(q,d\), one also has
+\[
+          \lambda_s\ \ge\ (a^{v-1}w)^{1/(2v)}
+                          =|\det A|^{1/v}.
+\]
+\end{proposition}
+
+\begin{proof}
+Take \(k\) copies of \(A\), forming \(B=I_k\otimes A\). On the
+\(kv\) positions take the permutation matrix \(P\) moving a unit
+vector one block forward cyclically. On returning to the first
+block, shift its position within the block by one, also cyclically.
+Thus \(P\) is a single \(kv\)-cycle and commutes with the block
+averaging projection \(E=I_k\otimes(J/v)\). Form
+\[
+      H=\begin{pmatrix} B&I\\ P&B^\top\end{pmatrix}.
+\]
+Every row and column has sum \(s\). Its cover number \(2kv/s\)
+would lose nearly all the arithmetic information in the matrix.
+We will delete a single one of \(P\).
+
+\paragraph{The inverse entry.}
+Eliminating the second group of unknowns gives the matrix
+\[
+ C=P-B^\top B=P-a(I-E)-wE .
+\]
+For \(t>1\), set
+\[
+ F_t=(tI-P)^{-1}=\frac{\sum_{j=0}^{kv-1}t^{kv-1-j}P^j}{t^{kv}-1}.
+\]
+It follows that \(C\) and \(H\) are invertible, with
+\[
+ C^{-1}=-F_a+(F_a-F_w)E,\qquad
+ H^{-1}=
+ \begin{pmatrix}
+ -C^{-1}B^\top & C^{-1}\\
+ I+BC^{-1}B^\top &-BC^{-1}
+ \end{pmatrix}.
+\]
+Fix \(P_{ij}=1\) and put \(u=kv+i\). Going from \(i\) back to
+\(j\) takes \(kv-1\) steps, while going back to its block takes
+\(k-1\) steps modulo \(k\). Hence
+\begin{equation}\label{eq:deleted}
+ \alpha=(H^{-1})_{ju}=(C^{-1})_{ji}
+       =-\frac1{a^{kv}-1}
+          +\frac1{v(a^k-1)}-\frac1{v(w^k-1)} .
+\end{equation}
+In particular \(1-\alpha\ge6/7\).
+
+\paragraph{Positivity after deletion.}
+Entrywise \(0\le(F_a-F_w)E\le F_a E\), by the geometric series
+in inverse powers of \(t\). Each entry of \(F_a E\) is at most
+\(1/(v(a-1))\) by averaging within a block. Thus the entries of
+\(C^{-1}\) lie between
+\(-a^{kv-1}/(a^{kv}-1)\ge-64/127\) and \(1/(v(a-1))\).
+The entries of \(-BC^{-1}\) and \(-C^{-1}B^\top\) are therefore
+at least \(-b/(v(a-1))>-1/2\).
+
+Write \(M=H-e_ue_j^\top\). A rank-one update gives
+\[
+ M^{-1}\one=\frac1s\left(\one+\frac{H^{-1}e_u}{1-\alpha}\right),
+ \qquad
+ M^{-\top}\one=\frac1s\left(\one+\frac{H^{-\top}e_j}{1-\alpha}\right).
+\]
+The bounds just proved make both vectors strictly positive.
+They certify a common primal and dual optimum
+\[
+       L=\frac{2kv}{s}+\frac{1}{s^2(1-\alpha)} .
+\]
+Take the rows as edges. They are distinct by invertibility.
+Pad each to size \(r\) with private vertices of cover weight zero.
+Every edge already contains a vertex, so its matching weight is at
+most one. The additional dual constraints therefore hold.
+
+\paragraph{Cancellation.}
+Write \(\alpha=p/D\) in lowest terms with \(D>0\).
+The numerator of \(L\) over \(s^2(D-p)\) is congruent to \(D\)
+modulo \(D-p\). Hence \(D-p\) divides \(\den(L)\). Multiplying
+\eqref{eq:deleted} by \(v(a^k-1)(w^k-1)\) leaves only one
+possibly nonintegral term. It follows that
+\[
+       D\ge\frac{a^{kv}-1}{v(a^k-1)(w^k-1)} .
+\]
+This proves the finite bound.
+
+For the limiting bound put
+\[
+ U=\frac{a^{kv}-1}{a^k-1},\qquad V=w^k-1,\qquad
+ G=\frac{U-v}{a^k-1}\in\mathbb Z .
+\]
+Now \(v\alpha=G/U-1/V\), and \(\gcd(G,U)\le v\).
+If \(g=\gcd(U,V)\), the numerator \(GV-U\) has greatest common
+divisor at most \(vg\) with \(U\), and exactly \(g\) with \(V\).
+Consequently \(D\ge\den(v\alpha)\ge UV/(vg^2)\). Since \(a^v\)
+and \(w\) are coprime integers greater than one, they are
+multiplicatively independent. The theorem of Bugeaud, Corvaja and
+Zannier~\cite{BCZ} gives
+\[
+            g\le\gcd((a^v)^k-1,w^k-1)=\exp(o(k)).
+\]
+Taking \(2kv\)-th roots proves the second bound. The determinant
+formula follows from the two eigenvalues of \(A^\top A\).
+\end{proof}
+
+For example \(\lambda_4\ge24^{1/7}\) by the Fano plane. There is
+one extra place in each edge for the permutation. This is consistent
+with the strict bound for \(\lambda_3\) in Section~\ref{sec:strict}.
+
+\begin{proof}[Completion of Theorem~\ref{main:growing}]
+Fix \(0<\epsilon<1\) and choose an integer \(d\ge2\) so large that
+\((1-\epsilon)d/(d-1)<1\). For \(r\) sufficiently large, take the
+largest prime \(q\le r^{1/(d-1)}-2\). The prime number theorem gives
+\(a/r\to1\), and \(s\le(q+2)^{d-1}\le r\). Throughout
+\(r\le n^{1-\epsilon}\) we have
+\(v\log r=O(r^{d/(d-1)}\log r)=o(n)\).
+Set \(k=\lfloor n/(2v)\rfloor\). Proposition~\ref{prop:projective}
+gives
+\[
+ \log d_r(n)\ge kv\log a-O(k\log r+\log v)
+              =\tfrac12n\log r-o(n)
+\]
+because \(\log r/v\to0\). The corresponding upper bound follows
+from Hadamard's inequality. Finally, for each large fixed \(r\)
+take \(d=2\) and the largest prime \(q\le r-2\). Private padding
+gives \(\lambda_r\ge\lambda_{q+2}\ge\sqrt q\), proving the last
+assertion.
+\end{proof}
+
+\begin{thebibliography}{99}
+
+\bibitem{AV}
+N. Alon and V. H. V\~u.
+\href{https://web.math.princeton.edu/~nalon/PDFS/av1.pdf}{Anti-Hadamard
+matrices, coin weighing, threshold gates, and indecomposable
+hypergraphs}.
+\emph{J. Combin. Theory Ser. A} 79 (1997), 133--160.
+
+\bibitem{BCZ}
+Y. Bugeaud, P. Corvaja and U. Zannier.
+\href{https://doi.org/10.1007/s00209-002-0449-z}{An upper bound
+for the G.C.D.\ of \(a^n-1\) and \(b^n-1\)}.
+\emph{Math. Z.} 243 (2003), 79--84.
+
+\bibitem{CFGG}
+F. R. K. Chung, Z. F\"uredi, M. R. Garey and R. L. Graham.
+\href{https://fanchung.ucsd.edu/ron/papers/88_01_fractional_covering.pdf}{On
+the fractional covering number of hypergraphs}.
+\emph{SIAM J. Discrete Math.} 1 (1988), 45--49.
+
+\bibitem{Elkies}
+N. D. Elkies.
+\href{https://mathoverflow.net/a/157554}{Answer on inverse entries
+of sparse zero-one matrices}. MathOverflow, 2014.
+
+\bibitem{Furedi}
+Z. F\"uredi.
+\href{https://www.renyi.hu/~furedi/PUBS3/furedi_070_matchings_and_covers_1988.pdf}{Matchings
+and covers in hypergraphs}.
+\emph{Graphs Combin.} 4 (1988), 115--206.
+
+\bibitem{Furedi92}
+Z. F\"uredi.
+\href{https://doi.org/10.1016/0012-365X(92)90590-C}{Indecomposable
+regular graphs and hypergraphs}.
+\emph{Discrete Math.} 101 (1992), 59--64.
+
+\bibitem{Hansen}
+K. A. Hansen, R. Ibsen-Jensen, V. V. Podolskii and E. Tsigaridas.
+\href{https://arxiv.org/abs/1206.1751}{Patience of matrix games}.
+\emph{Discrete Appl. Math.} 161 (2013), 2440--2459.
+
+\bibitem{Tripodo}
+J. Tripodo.
+\href{https://hexagonmath.org/pdf/2610.00457v2}{Projective-plane
+determinant bounds for sparse binary matrices}.
+Hexagon 2610.00457v2, 2026.
+
+\end{thebibliography}
+\end{document}

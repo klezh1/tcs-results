@@ -1,0 +1,1906 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Precision and recovery for set cover and set packing},pdfsubject={Unique LP optima and the complexity of finding an integral solution}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\LP}{\operatorname{LP}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\begin{document}
+
+\begin{center}
+{\Large\bfseries\color{ink} Precision and recovery\\[3pt]
+for set cover and set packing\par}
+\vspace{6pt}
+{\large Choosing between a small cover and a large packing\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+Consider an unweighted set system on \(m\) elements whose covering
+and packing LPs have equal value. Given the minimum cover size \(P\)
+and maximum packing size \(P_{\rm p}\), a solver may return either
+a cover of size at most
+\(\alpha P\ln m\) or a packing of size at least \(P_{\rm p}/m^\beta\).
+For fixed positive rational \(\alpha,\beta\), this is possible in
+polynomial time for all large \(m\) if \(\beta\ge1/2\) or
+\(\alpha+\beta\ge1\). Elsewhere it is NP-hard even when the system
+admits a partition and both LPs have the same explicitly given
+optimal face. The same boundary holds on nonsingular square matrices
+with unique, strictly fractional primal and dual optima common to
+both LPs. In this case the integral optima are consecutive and the
+covering error is \(2^{n+o(n)}n^{-n/2}\) for \(n=m\) sets, within a
+subexponential factor of the determinant bound. On a separate family
+the packing LP has this precision with a unique fractional optimum,
+yet packing remains hard within either \(n^{1-\varepsilon}\) or
+\(m^{1/2-\varepsilon}\).
+\end{abstract}
+
+\section{Two searches on one set system}\label{set:intro}
+
+Suppose that \(B\) available sets partition the elements and that
+every set has the same size. A cover of size \(B\) is then a
+maximum packing, and conversely. A fractional partition tells us
+the value \(B\) even when it gives no integral solution. How well
+can we do if we may choose which of the two tasks to solve?
+We determine the precise tradeoff, first at equality of the
+fractional and integral values, then when each LP has just one
+optimal point.
+
+\paragraph{Notation.}
+The \(n\) columns of \(A\in\{0,1\}^{m\times n}\) are the sets and
+the \(m\) rows are elements. All sets and all rows are nonempty.
+The covering and packing LPs have values
+\[
+ L=\min\{\mathbf1^\top x:Ax\ge\mathbf1,\ x\ge0\},\qquad
+ L_{\rm p}=\max\{\mathbf1^\top x:Ax\le\mathbf1,\ x\ge0\}.
+\]
+Write \(P,P_{\rm p}\) for their respective integral optima, with
+\(x\in\{0,1\}^n\). A fractional partition satisfies
+\(x\ge0,\ Ax=\mathbf1\). If in addition \(y\ge0,\ A^\top y=\mathbf1\),
+then \(x,y\) are optimal for both programs and their duals,
+with \(L=L_{\rm p}=\mathbf1^\top x=\mathbf1^\top y\).
+
+A \(k\)-partite system has \(k\) classes of elements and every set
+meets each class exactly once. We call such a system \emph{regular}
+here when the classes have the same size \(B\), every element
+belongs to the same number \(q\ge2\) of sets, and the sets are
+distinct. Then \(m=kB\), \(n=qB\) and the uniform vectors
+\(x=\mathbf1/q,\ y=\mathbf1/k\) are optimal. Since every price
+is positive, the common primal optimal face is exactly
+\[
+                 \mathcal F(A)=\{x\ge0: Ax=\mathbf1\}.
+\]
+A family of \(B\) sets has exactly \(m\) incidences. Thus a cover
+or a packing of size \(B\) must be a partition. In particular
+\(P=B\) if and only if \(P_{\rm p}=B\).
+
+\paragraph{The precision scale.}
+Every positive covering or packing error \(\Delta\) satisfies
+\begin{equation}\label{set:floor}
+              \Delta\ \ge\ \frac{2^n}{(n+1)^{(n+1)/2}} .
+\end{equation}
+At an optimal vertex choose \(n\) independent tight rows,
+including coordinate rows as needed. The objective denominator
+divides the determinant of this zero-one basis \(C\) in absolute
+value. Border the block \(\mathbf1\mathbf1^\top-2C\) by a first
+row and column of ones. Its determinant has magnitude
+\(2^n|\det C|\), so Hadamard's inequality gives~\eqref{set:floor}.
+
+\begin{theorem}[Choice between covering and packing]\label{set:choice}
+Fix positive rational constants \(\alpha,\beta\). Given \(A\), the
+two integral optima and the LP data specified below, the solver may
+return either
+\[
+       \text{a cover of size at most }\alpha P\ln m
+       \quad\text{or}\quad
+       \text{a packing of size at least } P_{\rm p}/m^\beta .
+\]
+Consider the following two classes separately.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item\label{set:regular} A regular \(k\)-partite system has a partition.
+The solver receives the common optimal face and the two uniform
+solutions above. Here \(P=L=L_{\rm p}=P_{\rm p}=B\).
+\item\label{set:square-main} The matrix is nonsingular and \(m=n\).
+The solver receives \(x=A^{-1}\mathbf1,\ y=A^{-\top}\mathbf1\),
+both in \((0,1)^n\). These are the unique primal and dual optima
+of both programs. For any prescribed constant \(\xi>0\) we require
+\[
+ P=\lceil L\rceil,\qquad P_{\rm p}=\lfloor L\rfloor=P-1,\qquad
+               0<P-L\le 2^{(1+\xi)n}n^{-n/2}.
+\]
+\end{enumerate}
+In each class a polynomial-time algorithm exists for all sufficiently
+large \(m\) if
+\[
+                 \boxed{\ \beta\ge1/2\quad\text{or}\quad
+                              \alpha+\beta\ge1\ } .
+\]
+In the remaining region, a polynomial-time algorithm guaranteed
+to succeed on even one specified class would imply \(\mathrm P=\mathrm{NP}\).
+In the square case the hard families satisfy
+\(P-L=2^{n+o(n)}n^{-n/2}\).
+\end{theorem}
+
+A unique LP optimum at exact equality would already be integral.
+In part~\ref{set:square-main} the covering error is positive and
+the packing error is \(1-(P-L)\). The sum must be one whenever
+the two LP values coincide between consecutive integer optima.
+
+\begin{corollary}\label{set:main}
+For every fixed \(0<\varepsilon<1\), finding a cover of size at
+most \((1-\varepsilon)P\ln m\) is NP-hard in each of the two
+classes in Theorem~\ref{set:choice}.
+\end{corollary}
+\begin{proof}
+Choose a rational \(\alpha\) strictly between \(1-\varepsilon\)
+and one, then \(0<\beta<\min(1/2,1-\alpha)\) rational. A solver
+returning the claimed cover would solve the choice problem.
+\end{proof}
+
+We also determine the choice boundary for a finite list of packing
+factors \(n^a m^\beta k^c\) in the regular setting
+(Theorem~\ref{set:choice-unified}). The next theorem treats the other
+orientation of a very small LP error.
+
+\begin{theorem}[Packing at high precision]\label{pack:main}
+Fix \(0<\varepsilon<1/2\) and \(\xi>0\). Unless
+\(\mathrm P=\mathrm{NP}\), no polynomial-time algorithm can always
+return a packing of size at least
+\[
+              \frac{P_{\rm p}}
+              {\max\{n^{1-\varepsilon},m^{1/2-\varepsilon}\}}
+\]
+on instances with \(P_{\rm p}=\lfloor L_{\rm p}\rfloor\) and
+\(0<L_{\rm p}-P_{\rm p}\le 2^{(1+\xi)n}n^{-n/2}\).
+The hardness holds on a family with error \(2^{n+o(n)}n^{-n/2}\).
+The packing LP has a unique optimum in \((0,1)^n\) and every row
+is tight. The solver receives that vector, the integer \(P_{\rm p}\)
+and a strictly positive optimal dual.
+\end{theorem}
+
+\paragraph{Promises and reductions.}
+All data have polynomial encoding length. Our hardness statements
+concern finding solutions on promised inputs. We give the solver
+the same claimed target values in both cases of a reduction from
+SAT. For satisfiable inputs, called YES, all promises hold. For
+unsatisfiable inputs, called NO, an actual answer meeting the
+claimed targets is impossible. We impose the polynomial time
+bound and check the returned family. Invalid answers and timeouts
+count as failures. We may use rational thresholds strictly within
+the separation margins, computing logarithms to sufficient
+accuracy. The same reductions for randomized algorithms with a
+constant success probability imply \(\mathrm{NP}=\mathrm{RP}\)
+by independent repetition and one-sided verification.
+
+\subsection{Sharpness and two elementary algorithms}
+
+On both positive-error families the reduced
+denominator of the corresponding LP value has base-two logarithm
+\(\tfrac n2\log_2 n-n+o(n)\). Indeed, it is at least \(1/\Delta\)
+by integrality of the target and at most the determinant bound in
+the proof of~\eqref{set:floor}. The asymptotic equalities concern
+growing families of instances, with no assertion at each individual
+order.
+
+For covering, choose a set meeting the largest number of uncovered
+elements. With \(j\) elements left, a set in an optimal cover meets
+at least \(j/P\) of them. Charge the unit price of the greedy set
+equally to its newly covered elements. For the last \(P\) elements
+each charge is at most one. The earlier charges sum to at most
+\(P\sum_{j=P+1}^m1/j\). This gives a cover of size at most
+\[
+                            P(1+\ln(m/P)).
+\]
+If the largest set has size \(k\), the charges on any one set
+sum to at most \(\sum_{j=1}^k1/j\), by considering how many of
+its elements remained at each charge. This is the harmonic
+bound of the classical greedy analysis~\cite{set:Chvatal}.
+
+For packing, repeatedly take a smallest remaining set and delete
+all sets meeting it. Each chosen set of size at most \(\sqrt m\)
+deletes at most \(\sqrt m\) sets of a fixed optimal packing.
+At the first larger choice, fewer than \(\sqrt m\) of its members
+remain, since they are disjoint and all have size greater than
+\(\sqrt m\). This gives a \(\sqrt m\)-approximation. One arbitrary
+set gives an \(n\)-approximation.
+
+\begin{proof}[Algorithmic part of Theorem~\ref{set:choice}]
+For \(\beta\ge1/2\) use the packing algorithm. Otherwise assume
+\(\alpha+\beta\ge1\). If \(P_{\rm p}\le3m^\beta\), enumerate
+families of \(\min(3,P_{\rm p})\) disjoint sets until finding one.
+Such a family exists and meets the packing target. In the other
+case \(P\ge P_{\rm p}>3m^\beta\), so
+\(1+\ln(m/P)<(1-\beta)\ln m\le\alpha\ln m\).
+Here \(P\ge P_{\rm p}\) follows from the common LP value.
+\end{proof}
+
+\subsection{Related work and proof outline}
+
+Feige's partition construction~\cite{set:Feige} and the
+list-agreement form of the reduction~\cite{set:DS,set:Mosh}
+already give an exact partition in the satisfiable case. Adding
+one element for each group of label choices makes the LP lower
+bound exact there. The promise of an exact cover versus no
+small ordinary cover also appears in lattice hardness
+reductions~\cite[Section~4.2.1]{set:HR}. Feige, Lov\'asz and
+Tetali~\cite[proof of Theorem~12]{set:FLT} use a regular system
+with a perfect cover for min sum set cover. Section~\ref{set:pcp}
+gives the regularity and size estimates needed here. In particular
+we may enlarge the universe by any fixed polynomial power without
+changing our polynomial bound on the number of sets.
+
+For unrestricted packing the reduction from independent set has
+one set per vertex and one element per edge. The reduction and the
+square-root approximation appear in the work of Lehmann, O'Callaghan
+and Shoham~\cite{pack:LOS}. Zuckerman's clique theorem~\cite{pack:Z}
+gives the two classical hardness exponents. For our promises we use
+the structure of the proof, including a choice for every random
+string in the satisfiable case. Section~\ref{set:packing} turns
+these choices into a regular system. Recent work on the optimal
+coefficient for large fixed set size~\cite{pack:HM,pack:Hu,pack:LST,pack:MZ}
+addresses a different parameter regime. Here the set size grows
+with the input and perfect coverage is essential.
+
+In Section~\ref{set:both} we pair the variables of the two
+reductions. In a cover, projecting separately on each block of
+the second system recovers covers of the first. In a packing the
+opposite projections recover packings of the second. The number
+of classes adds while the number of sets in the promised partition
+multiplies. This makes it possible to rule out both answers on
+one instance.
+
+For unique optima, Section~\ref{set:device} starts from an explicit
+matrix of Hansen, Ibsen-Jensen, Podolskii and Tsigaridas~\cite{set:H}
+based on Alon and V\~u~\cite{set:AV}. Their results already yield
+an LP value extremely close to two. We make the neighboring
+integer attainable, then use LP complementation~\cite{set:GMZ}
+to obtain a packing example. Section~\ref{set:square-hard} extends
+the regular instances to square systems with positive primal and
+dual vectors. Section~\ref{pack:precision} proves the small-error
+packing theorem. Finally Section~\ref{set:pin} treats prescription
+of a general rational vector, building on the optimal-face
+representations of Pr\r{u}\v{s}a and Werner~\cite{set:PW}.
+
+\section{Set cover with a prescribed partition of the variables}
+\label{set:pcp}
+
+We use the partition construction of Feige~\cite{set:Feige} and the
+list-agreement approach of Moshkovitz~\cite[Section~4]{set:Mosh}.
+We need an exact cover in the satisfiable case, and we will increase
+the universe size while keeping a fixed polynomial bound on the
+number of sets. We give the details of both properties. Enumerating
+tuples of incident edges lets us handle partial projections, parallel
+edges and arbitrary degrees. A random linear term in the analysis
+will make every row have the same size in the construction.
+We also give an elementary construction
+of the partitions using the splitting idea of Naor, Schulman and
+Srinivasan~\cite[Section~5.3, Theorem~9]{set:NSS}.
+
+\begin{theorem}[Set cover with an exact cover in the YES case]
+\label{set:source}
+For every \(0<\varepsilon<1\) there is a constant \(C\) such that
+for every fixed positive integer \(A\) there is a deterministic
+polynomial-time reduction from SAT with the following properties.
+For all sufficiently large input lengths \(r\), put \(u=r^A\).
+The output is an ordinary unweighted set cover instance with
+\(U\le r^C u\) elements and \(d\le r^C\) sets. The variables
+\([d]\) are partitioned into \(1\le K\le d\) nonempty blocks.
+Each block has a selector element contained in exactly the sets of
+that block. All blocks have the same size \(q_{\rm c}\) and every
+element belongs to exactly \(q_{\rm c}\) sets. At this stage
+columns are indexed and may repeat.
+\begin{enumerate}
+\item In the YES case, choosing one variable per block can cover
+every element exactly once.
+\item In the NO case, every cover has at least
+\((1-\varepsilon)K\ln u\) variables.
+\end{enumerate}
+The exponent \(C\) is independent of \(A\). The running time and
+the threshold on \(r\) may depend on \(A\).
+\end{theorem}
+
+\subsection{Projection games and a list bound}
+
+Fix a rational \(0<\delta<\varepsilon/4\) and an integer \(D\ge 2\)
+so large that \(\lambda=D/(D-1)\le 1+\delta\). Write
+\(g=\lceil\log_2 r\rceil\) and \(L=g^2\).
+We first obtain a projection game on a bipartite multigraph
+\((X,Y,E)\). An edge occurrence \(e=(x,y)\) carries a partial map
+\(\pi_e:\Sigma_X\to\Sigma_Y\). An undefined image never satisfies
+an edge. The value is the maximum satisfied fraction of edge
+occurrences. In YES the value is one and in NO it is at most
+\[
+               \xi=\frac{\delta}{2\binom D2 L^2}.
+\]
+Both alphabets and the explicit edge list have size polynomial in
+\(r\), independently of \(A\).
+
+Here are the parameters verifying this projection-game input.
+Use the two-query projection PCP of Moshkovitz and Raz
+\cite[Theorems~9 and~10 and Definition~1.1]{set:MR}.
+A preliminary conversion to 3SAT with polynomial size, padded to
+length at least \(r\), suffices. Let \(c\ge1\) be an integer such
+that at error \(1/J\) the logarithm of the alphabet size is
+\(O(J^c)\). Take \(J=\lceil g^{1/(2c)}\rceil\).
+The randomness is \(O(\log r)\) and the logarithm of the alphabet
+size is \(O(\sqrt g)\). Enumerating the random strings and answers
+therefore gives the explicit game in polynomial time, counting
+repetitions of tests. Take the \(48c\)-fold parallel repetition.
+By Dinur and Steurer~\cite[Corollary~1.3]{set:DS} the NO value is
+at most
+\[
+                   (4/J)^{12c}=O(g^{-6})\le\xi
+\]
+for all sufficiently large \(r\). This uses the exponent \(k/4\)
+for \(k\) repetitions. Perfect completeness is preserved, and the
+number of repetitions is constant. Discard isolated vertices.
+
+Let \(M=|E|\) and let \(d_v\) denote degree with multiplicity.
+Choose a prime \(p\) exceeding both
+\(|\Sigma_Y|+D\) and \(\lceil 2\binom D2 L^2/\delta\rceil\).
+This can be done within twice the larger rounded bound by
+Bertrand's postulate and trial division. Embed the right labels
+and \(D\) further distinct symbols into \(\mathbb F_p\).
+For slot \(i\), map any undefined projection to the \(i\)-th
+further symbol. Denote this extension by \(\bar\pi_{e,i}\).
+
+For each slot \(i\in[D]\), each \(x\in X\) and each \(a\in[d_x]\)
+make a block \((i,x,a)\) with one variable for each
+\((\sigma,b)\in\Sigma_X\times\mathbb F_p\).
+Thus \(K=DM\) and \(q_{\rm c}=p|\Sigma_X|\).
+A test consists of \(y\in Y\), a slope
+\(s\in\mathbb F_p\setminus\{0\}\) and a
+tuple
+\[
+          \big((e_1,a_1),\ldots,(e_D,a_D)\big),
+ \qquad e_i=(x_i,y)\in E,\qquad a_i\in[d_{x_i}].
+\]
+The output of choice \((\sigma,b)\) in slot \(i\) is
+\(\bar\pi_{e_i,i}(\sigma)+sb\).
+Include all such tests, allowing repetition within a tuple.
+The blocks \((i,x_i,a_i)\) are distinct by their slot indices.
+There are at most \(p|Y|M^{2D}\) tests.
+
+For the analysis only, choose \(y\) with probability \(d_y/M\).
+Given \(y\), independently in each slot choose a uniform incident
+edge occurrence and then a uniform copy index at its left endpoint.
+In a fixed slot each of its \(M\) blocks has probability \(1/M\).
+Choose \(s\) independently and uniformly among the nonzero slopes.
+
+In NO, give every block any list of at most \(L\) choices.
+The probability that two different slots have choices on their lists
+with equal outputs is at most \(\delta\). To prove this,
+first ignore the second coordinates and choose one label per
+block. For a fixed slot \(i\) and given \(y\), write \(p_{i,y}(z)\)
+for the probability of image \(z\in\Sigma_Y\) in this slot.
+Its sum over \(z\) is at most one. Then
+\[
+ \mathbb E_y\max_z p_{i,y}(z)\le\xi .
+\]
+Indeed, at each \(x\) choose a uniform copy for slot \(i\) and use
+its label. At each \(y\) choose a maximizing image. This random
+labeling satisfies an expected fraction equal to the left side.
+For a different slot \(j\), conditional independence gives
+\[
+    \Pr(\text{equal defined images in slots }i,j)
+       =\mathbb E_y\sum_z p_{i,y}(z)p_{j,y}(z)\le\xi .
+\]
+For lists, fill the positions up to \(L\) with arbitrary labels
+and take a union bound over \(\binom D2 L^2\) choices of slots and
+positions. This gives a bound of \(\delta/2\) for a collision of
+defined images. The two positions may be chosen independently since
+the slots use disjoint blocks. Two choices with equal second
+coordinates can have equal outputs only through such a collision.
+The extra symbols for undefined images are private to the slots.
+For different second coordinates, condition on the tuple. Each pair
+of choices has equal outputs for at most one slope. A union bound
+over all pairs costs at most \(\binom D2 L^2/(p-1)\le\delta/2\),
+as required.
+
+\subsection{Constructing the partitions}
+
+In the construction of words only, put \(m=p\) and let \(t\) be the largest nonnegative
+integer with \(\lambda^t\le u^{1-\delta}\). Clearing the fixed
+denominator of \(\delta\) makes this an integer comparison.
+We have \(t=\Theta_{\delta,D}(\ln u)\), and \(t\le L\) for
+sufficiently large \(r\) at every fixed \(A\).
+
+We need \(u\) words of length \(m\) over \([D]\), allowing repetitions.
+For every request specifying at most \(t\) distinct positions and
+one forbidden symbol at each, some word must avoid all the specified
+symbols. For each position the classes of word indices with a
+given symbol will be the \(D\) parts of its partition.
+
+\paragraph{Reducing the number of positions.}
+Let \(q=4t^2\), \(a=\lceil\log_2(m+1)\rceil\) and \(H=qa\).
+We construct \(H\) maps from \([m]\) to \([q]\) such that every
+set of at most \(t\) positions is mapped injectively by some map.
+For independent uniform map entries let \(N_{ij}\) count the maps
+identifying \(i\) and \(j\). Then
+\[
+       \mathbb E\sum_{i<j}2^{N_{ij}}
+          =\binom m2(1+1/q)^H<2^{4a}.
+\]
+Here \((1+1/q)^q\le e<4\). Fix the entries one at a time without
+increasing this conditional expectation. For any pair and map the
+factor is two or one if both entries are known, and \(1+1/q\)
+otherwise. All comparisons thus take polynomial time with exact
+rationals. Every pair collides in fewer than \(4a\) maps, so fewer
+than \(H\) maps have a collision in any given set of size at most
+\(t\), by the union bound.
+
+\paragraph{Small requests.}
+Put \(b=\lceil\sqrt t\rceil\) and \(k=\lceil t/b\rceil\).
+On the \(q\) positions list all requests of size at most \(b\).
+Their number \(N\) is at most \((1+qD)^b\), by listing each request
+in increasing order and padding it with blanks.
+A uniform word avoids the forbidden symbols of any one request with
+probability at least \(\lambda^{-b}\). While requests remain,
+construct one word meeting at least this fraction of the remaining
+requests, then remove the ones it meets. Fixing symbols successively
+to maximize the conditional expected number met constructs such a
+word deterministically. The probability for a request is zero after
+a forbidden match and otherwise equals \(\lambda^{-j}\) for \(j\)
+still unspecified requested positions. The resulting family has size
+at most \(\lceil\lambda^b(1+\ln N)\rceil\). Indeed after this many
+steps the remaining count is at most \(N\exp(-1-\ln N)<1\).
+
+\paragraph{Combining the words.}
+For each map and each division of the ordered positions \([q]\)
+into \(k\) consecutive intervals, possibly empty, independently
+choose a word from the small family for each interval. Concatenate
+their restrictions to those intervals and pull the resulting word
+back along the map. Enumerate all the choices. A given request on
+\([m]\) has an injective map on its positions, and one of the divisions
+cuts the ordered images into groups of at most \(b\) requested
+positions each. The choices on those intervals meet the request.
+
+Since \(\log m=O(\log r)=O(t)\), we have \(H=O(t^3)\).
+The number of words produced is bounded by
+\[
+ H(q+1)^k\big\lceil\lambda^b(1+\ln N)\big\rceil^k
+        \le \lambda^t\exp\!\big(O_D(\sqrt t\log t)\big)
+        \le u^{1-\delta+o(1)} .
+\]
+Here \(bk\le t+b\). Listing the small requests also takes only
+\(\exp(O_D(\sqrt t\log t))\) operations up to polynomial factors.
+For large \(r\) there is room to append a constant word and then
+replace each word by all \(D\) cyclic shifts of its symbols, including
+the original word. Fill to length \(u\) by repetition. This gives a
+strictly positive rational law on word indices under which every position
+is uniform on \([D]\). Use uniform mass before the final padding
+and divide the mass of any repeated index equally among its copies.
+This completes a deterministic polynomial-time construction.
+Denote by \(P_{z,i}\) the word indices
+having symbol \(i\) in position \(z\). No collection of at most \(t\)
+parts, with at most one part from each partition, covers \([u]\).
+
+\subsection{The set system and the gap}
+
+Index the positions of a word by \(\mathbb F_p\). Give every
+test a separate copy of \([u]\). A participating choice with
+output \(z\) in slot \(i\) covers \(P_{z,i}\) in this copy.
+Other blocks cover nothing in it. Add a selector element for each
+block, covered by precisely the variables of that block.
+The construction uses \(K q_{\rm c}\) variables and at most
+\(K+up|Y|M^{2D}\) elements.
+
+For each fixed label \(\sigma\) and each slot, varying \(b\)
+runs through every output once, because the slope is nonzero.
+For a given word, summing the number of appearances of symbol
+\(i\) over the slots gives \(p\). Thus its row has size
+\(p|\Sigma_X|=q_{\rm c}\).
+
+In YES choose the satisfying label of \(x\) with \(b=0\)
+in every block \((i,x,a)\). In each test the outputs all equal the
+satisfying label of \(y\). Thus the selected sets use the \(D\)
+different parts of a single partition. Each element is covered
+exactly once, including the selectors.
+
+In NO suppose a cover has \(s_B\) selected variables in block \(B\).
+Retain at most \(L\) of them in each block as a list, keeping all
+if there are at most \(L\). Let \(S\) be the sum of the \(s_B\)
+over the \(D\) blocks in a random test. If \(S\le t\), all their
+selected labels were retained. The selected parts cover the test
+universe, so two different slots must have equal outputs.
+Indeed equal outputs from the same slot give identical parts, which
+can be counted just once. The list bound yields
+\(\Pr(S\le t)\le\delta\). By the uniform marginal in each slot,
+\[
+ \frac{\sum_B s_B}{K}
+   =\frac{\mathbb E S}{D}
+   \ge \frac{(1-\delta)(t+1)}{D}
+   > \frac{(1-\delta)^2}{D\ln\lambda}\ln u
+   \ge (1-\varepsilon)\ln u .
+\]
+The last step uses \(D\ln\lambda\le D/(D-1)\le1+\delta\)
+and \((1-\delta)^2/(1+\delta)\ge1-3\delta\).
+
+The size bounds hold for a common exponent \(C\) independent
+of \(A\), since \(t\le L\) eventually and only the number of
+elements uses the factor \(u\). This proves Theorem~\ref{set:source}.
+
+\subsection{Equality with a uniform dual}\label{set:exact}
+
+For later use we construct a class of selector elements, one for
+each block of columns. An element in this class belongs exactly
+to the columns of its block.
+
+\begin{corollary}[Regular covering source]\label{set:eq}
+Fix \(0<\alpha<1\). For each fixed positive integer \(A\), a
+polynomial-time reduction from SAT gives a regular \(k_{\rm c}\)-partite system with
+\(B_{\rm c}\) blocks and a class of selectors. With \(r\) the SAT
+input length and \(u=r^A\), for all sufficiently large \(r\)
+both the number of columns and
+\(B_{\rm c}\) are at most \(r^{C_0}\), and
+\(k_{\rm c}\le ur^{C_0}\), with \(C_0\) independent of \(A\).
+In YES there is a partition. In NO every cover has at least
+\((1-\alpha)B_{\rm c}\ln u\) sets.
+\end{corollary}
+
+\begin{proof}
+Start from Theorem~\ref{set:source} with error \(\alpha\). The vector \(1/q_{\rm c}\)
+on all columns satisfies all rows at equality. No feasibility
+test or pruning is needed.
+
+Use the family of words with all cyclic shifts just before the
+final padding. Repeat whole copies of this family until its length
+lies between \(u\) and \(2u\). This preserves the coverage
+requirement. In a single test, a word and its \(D-1\) other
+shifts give \(D\) elements. Every choice in a participating block
+covers exactly one of them, since the symbol at its output
+position runs once through \([D]\).
+Complete this class by adding a selector for each of the other
+\(K-D\) blocks. These extra rows duplicate existing requirements.
+Thus a class has \(K\) elements and each column meets it once.
+Also use one class of all selectors.
+
+Replace each choice by two alternatives, splitting its
+fractional coordinate equally. Take two disjoint copies and combine
+their corresponding classes. For each choice \(j\) in a block \(C\)
+and its counterpart \(j'\) in the other copy \(C'\), add a class
+with the two rows on
+\[
+            \{j\}\cup(C'\setminus\{j'\}),\qquad
+            \{j'\}\cup(C\setminus\{j\}),
+\]
+and selectors for all blocks other than \(C,C'\).
+These rows distinguish alternatives and are tight at the copied
+fractional point. Every block and row now has size \(2q_{\rm c}\).
+The new rows are also tight in a YES solution making
+identical choices in the two copies. Giving every row price
+\(1/k\), with \(k\) the number of classes, proves optimality of the
+uniform primal vector \(1/(2q_{\rm c})\).
+
+Write \(B_{\rm c}=2K\) for the final number of blocks. In YES
+there is an exact cover with \(B_{\rm c}\) sets. In NO every
+cover still needs at least \((1-\alpha)B_{\rm c}\ln u\)
+sets by projecting the selected alternatives in each copy.
+There is a constant \(C_0\), independent of \(A\), such that
+the number of columns and \(B_{\rm c}\) are at most \(r^{C_0}\)
+and \(k\le u r^{C_0}\). Thus \(m=k B_{\rm c}\le ur^{2C_0}\).
+\end{proof}
+
+\section{A regular packing source}\label{set:packing}
+
+\subsection{A system of conflicting choices}
+
+We use the consistency graph of Feige, Goldwasser, Lov\'asz, Safra and
+Szegedy~\cite{pack:FGLSS} with the amplification from Zuckerman's
+clique hardness proof~\cite[Section~6]{pack:Z}. We record the
+parameters because the LP will have a separate row for every random
+string. We need perfect completeness on these rows.
+
+\begin{lemma}\label{pack:blocks}
+Fix a rational \(0<\gamma<1/4\). From a SAT instance of length \(r\)
+one can in deterministic polynomial time either certify a NO instance
+or construct \(K=2^R\) blocks of \(q=2^{\lceil\gamma R\rceil}\)
+choices each, where \(R=\Theta_\gamma(\log_2 r)\), together with a
+list of conflicting pairs of choices in distinct blocks. The choices
+in each block assign bits to a fixed set of \(O_\gamma(R)\) proof
+locations. Conflicts are disagreements on common locations. In YES
+one can choose one member of each block without a conflict.
+In NO every conflict-free selection of at most one choice per block
+has size less than \(K^\gamma\).
+\end{lemma}
+
+\begin{proof}
+For an integer \(p\ge3\) fixed below, use the nonadaptive verifier
+of H\aa stad and Khot~\cite[Theorem~1.1 and Section~3.2.1,
+Theorem~3.3]{pack:HK}. It has perfect completeness, and we take
+its soundness at most \(2\cdot2^{-p^2}\). On each random test it
+reads \(4p+p^2\) proof bits. There are at most \(2^{4p}\) accepting
+answer patterns, since in step 6 of their test the \(4p\) answers
+to the initial queries determine the other \(p^2\) answers.
+Use the actual proof locations, undoing any prescribed sign changes
+when recording an answer, and discard inconsistent repetitions.
+
+For fixed \(p\) the outer repetition parameter of that verifier is
+constant. Its random choices of clauses and variables have polynomial
+support, and the additional random functions are on constant-size
+domains. Hence its elementary random outcomes and their rational
+probabilities can be listed in polynomial time. To use uniform
+binary strings, if there are \(s_0\) outcomes of positive probability,
+round each probability down to a multiple of \(2^{-h_0}\), where
+\(h_0=\lceil\log_2 s_0\rceil+p^2\), and assign the remainder to any
+one of these outcomes. For any proof the acceptance probability
+changes by at most \(2^{-p^2}\). Perfect completeness is preserved.
+The resulting verifier has \(h_0=O_p(\log r)\) random bits and
+soundness at most \(3\cdot2^{-p^2}\).
+
+Set \(s=4\cdot2^{-p^2}\). By Zuckerman's disperser
+theorem~\cite[Definition~1.8, Theorem~1.9 and proof of
+Theorem~1.1]{pack:Z}, there is an efficiently computable map
+\[
+ \mathcal D:[2^R]\times[d_0]\longrightarrow [2^h],
+ \qquad h\ge\gamma R/2,\qquad d_0\le C_\gamma R/(p^2-2)
+\]
+such that the images of any \(K^\gamma\) or more inputs in the
+first argument, over all second arguments, contain at least
+\(s\,2^h\) distinct outputs. The degree constant \(C_\gamma\)
+is independent of \(p\). The strong disperser in that theorem
+also gives this property by forgetting the second argument in
+its output, which decreases the number of images by at most \(d_0\).
+Choose \(p\) large enough that \(4p C_\gamma/(p^2-2)\le\gamma\).
+Take \(R\) a sufficiently large constant multiple of
+\(\lceil\log_2(r+1)\rceil\), so that \(h\ge h_0\) and
+\(\gamma R\) is an integer.
+Ignore any extra random bits in a verifier test.
+
+For input \(j\in[K]\) require acceptance on every test indexed by
+\(\mathcal D(j,i)\), \(1\le i\le d_0\). In YES the same proof passes
+all blocks. In NO, a proof passing at least \(K^\gamma\) blocks
+would pass at least an \(s\) fraction of the base strings,
+contradicting \(3\cdot2^{-p^2}<s\).
+
+Each block lists all mutually consistent accepting answer patterns
+for its tests, viewed as partial assignments of proof bits.
+Nonadaptivity fixes the queried locations for the entire block,
+with at most \((4p+p^2)d_0=O_\gamma(R)\) such locations.
+Enumerating at most \(2^{4p d_0}\le2^{\gamma R}\) combinations
+per block suffices. If a block is empty, reject. Pad each nonempty
+block to \(q\) choices by repeating choices if needed. Two choices
+in different blocks conflict if they give different values to a
+common proof bit. Pairwise consistent partial assignments extend
+to a single proof by filling in the remaining bits arbitrarily.
+This proves both cases and the running time.
+\end{proof}
+
+\subsection{From consistency to a partition}
+
+\begin{corollary}[Regular packing source]\label{pack:exact}
+Use the parameters \(K=2^R\) and \(q=2^{\lceil\gamma R\rceil}\)
+of Lemma~\ref{pack:blocks}. Unless an empty block certifies NO,
+one can construct a regular \(k_{\rm p}\)-partite system with
+\(B_{\rm p}=2K\) blocks, a class of selectors, \(4Kq\) columns and
+\(k_{\rm p}=O_\gamma(KR+q)\). In YES there is a partition. In NO
+every packing has size below \(2K^\gamma\).
+\end{corollary}
+
+\begin{proof}
+Start with the blocks of Lemma~\ref{pack:blocks}. Duplicate
+each choice, attaching an additional bit \(b\) taking both possible
+values. Regard this bit as the answer at one new proof location
+read by all blocks. Replace the other bits of the choice by their
+exclusive or with \(b\). Consistent selected choices must then use
+the same \(b\) and decode to consistent original choices. Conversely,
+original consistent choices extend by taking \(b=0\). Every block
+has \(2q\) choices. Each location it reads is assigned one by
+exactly half of them.
+
+Use one selector row \(x(C)\le1\) per block, writing
+\(x(S)=\sum_{i\in S}x_i\). For each two distinct blocks \(C,C'\)
+and each proof location read in both, let \(S\subseteq C\) and
+\(S'\subseteq C'\) consist of their choices assigning one to that
+bit. Include the two rows
+\begin{equation}\label{pack:pair}
+ x(S)+x(C'\setminus S')\le1,\qquad
+ x(C\setminus S)+x(S')\le1 .
+\end{equation}
+These are the two consistency tests in the degree-two binary
+case of the variable construction of Lee, Svensson and
+Thiery~\cite[Theorem~3.1 and Claim~3.3]{pack:LST}. In their
+notation, treating each shared bit separately for each pair of
+blocks, the two points at first coordinate zero give the two
+selectors. The two points at first coordinate one give
+\eqref{pack:pair}. Any conflicting integral choices violate one
+of these rows. In YES
+the consistent choice in every block makes all rows tight.
+
+Each row contains \(2q\) variables. Use two copies of this system,
+each with the uniform solution \(1/(2q)\).
+For each choice in a block and its counterpart in the other copy,
+use~\eqref{pack:pair} between those blocks with \(S,S'\) the
+corresponding singletons. These rows also have \(2q\) entries,
+so the supplied solution remains tight on all rows and is strictly
+fractional. The new rows distinguish choices in a block, and the
+selector rows distinguish different blocks. In YES choose the
+same alternative in both copies
+to obtain \(2K\) sets. In NO every packing has size less than
+\(2K^\gamma\), by applying the conflict bound to each copy.
+
+We can make the system \(k\)-partite. Regard every pair of
+rows in~\eqref{pack:pair} as an edge between its blocks, allowing
+parallel edges. The maximum degree \(a\) is \(O_\gamma(KR+q)\),
+since each block reads \(O_\gamma(R)\) proof bits and has at most
+\(2q\) choices after splitting. Greedily color the edges so that
+incident edges receive different colors. At most \(2a\) colors
+suffice since each edge has at most \(2a-2\) other edges at its
+ends. For each color take one class containing the two rows of every
+edge of that color and a selector for each unmatched block. Include
+one further class of all selectors. Each class has
+\(B_{\rm p}=2K\) elements. Each column meets each class exactly
+once. Thus prices \(1/k\), where \(k\) counts the
+classes, give a tight dual and \(L_{\rm p}=2K\).
+There are \(n=4Kq\) columns and
+\(m=2Kk=O_\gamma(K^2 R+Kq)\) rows.
+\end{proof}
+
+\section{One fractional partition for two hard searches}
+\label{set:both}
+
+The two regular sources give separate hardness results at LP
+equality. We now combine them so that the same fractional partition
+and the same whole optimal face are given for both searches. We
+first record two useful choices of the parameters.
+
+\begin{theorem}\label{set:both-thm}
+For any fixed \(0<\varepsilon<1/2\) the following distinction is
+NP-hard. The input consists of \(n\) distinct sets in a regular \(k\)-partite
+system supplied with its uniform fractional partition.
+\begin{enumerate}
+\item There is a partition into \(B\) available sets.
+\item Every cover uses more than \((1-\varepsilon)B\ln k\) sets,
+and the maximum packing size is below
+\[
+          \frac{B}{\max\{n^{1-\varepsilon},
+                         m^{1/2-\varepsilon},
+                         k^{1-\varepsilon}\}} .
+\]
+\end{enumerate}
+Alternatively, the second case can require more than
+\((1-\varepsilon)B\ln m\) sets in every cover and fewer than
+\(B/n^{1-\varepsilon}\) in every packing.
+\end{theorem}
+
+The exponents of \(n,m\) and the leading coefficient of \(\ln k\)
+are sharp by Section~\ref{set:intro}. The power in \(k\) is
+also sharp, since a maximal packing meets every set of a maximum
+packing and a chosen set meets at most \(k\) of its members.
+
+\begin{proof}
+Use the constructions in Corollaries~\ref{set:eq}
+and~\ref{pack:exact} on the same SAT instance. An empty packing
+block certifies NO. We first describe the combination
+assuming both systems were produced. Write \(C\) for a covering
+block and \(P\) for a packing block. The blocks partition the
+respective column sets. Denote the two supplied fractional
+partitions by \(p,q\). Each has total one on every block by its
+selector row. Let \(k_{\rm c},k_{\rm p}\) count the two systems'
+classes.
+
+Use one column \((i,j)\) per pair of old columns, grouped by
+\((C,P)\) with \(i\in C,j\in P\). For each fixed packing block
+\(P\) take a copy of every covering row \(S\), using columns
+\(S\times P\). For each fixed covering block \(C\) take a copy
+of every packing row \(T\), using \(C\times T\).
+Combining all copies of a given class into one class shows that
+the product is \(k\)-partite with
+\[
+             k=k_{\rm c}+k_{\rm p},\qquad
+             B=B_{\rm c}B_{\rm p},\qquad m=kB .
+\]
+Each new column belongs to exactly one block of each system, so
+it meets each new class once. Old selector rows and distinctness
+ensure distinct columns in the product. The vector \(p_iq_j\)
+is a uniform strictly fractional partition, since every old block and
+every old row have total one on their system's partition.
+In particular every row has the same number of entries.
+An exact cover in both factors gives an exact cover in the product
+by the same multiplication.
+
+In NO, fix a packing block \(P\) and consider the columns of a
+cover with \(j\in P\). Their projection to \(i\) covers the first
+system. Hence summing over \(P\) gives at least
+\((1-\alpha)B\ln u\) columns, where \(\alpha\) is the source
+error of the first construction. For a packing, fix \(C\)
+and project the columns with \(i\in C\) to \(j\).
+They have disjoint, nonempty supports in the second system, so
+no index is repeated in that projection. Summing over \(C\)
+bounds the packing size strictly below
+\(2B_{\rm c}K^\gamma=B K^{\gamma-1}\), where
+\(K=2^R\) and \(B_{\rm p}=2K\) are from
+Corollary~\ref{pack:exact}.
+
+Choose rational \(0<\alpha,\gamma<\varepsilon/10\).
+Lemma~\ref{pack:blocks} allows any sufficiently large constant
+multiple of \(\lceil\log_2(r+1)\rceil\) for \(R\) with
+\(\gamma R\) integral.
+Take \(R=A_0\lceil\log_2(r+1)\rceil\) for a sufficiently large fixed integer
+\(A_0\) divisible by the denominator of \(\gamma\), so \(K=\Theta(r^{A_0})\).
+In the covering proof choose \(u=r^{A_0}\).
+The exponent \(C_0\) there is independent of \(A_0\).
+Take \(A_0\) so large that \(r^{C_0}\le K^\gamma\).
+Then, up to constants depending only on the fixed parameters,
+\[
+ n=O(K^{1+2\gamma}),\quad
+ B=O(K^{1+\gamma}),\quad
+ k=O(K^{1+\gamma}),\quad m=O(K^{2+2\gamma}).
+\]
+Indeed \(k_{\rm p}=O_\gamma(KR+q_0)\) where \(q_0\) is the
+original packing block size before the extra bit, at most \(2 K^\gamma\).
+Also \(k_{\rm c}\le ur^{C_0}\).
+These bounds imply that the maximum in the statement is
+\(o(K^{1-\gamma})\), and
+\((1-\alpha)\ln u>(1-\varepsilon)\ln k\) for large \(r\).
+
+For the second version keep \(R\) fixed as a function of \(r\)
+and increase only the exponent \(A\) in \(u=r^A\).
+The bound on \(n\) is unchanged and \(m\le ur^{C_1}\) with
+\(C_1\) independent of \(A\), giving the two stated inequalities.
+These are polynomial-time reductions with possible direct
+rejection of a NO input. We give a way to supply an actual
+NO instance in that event below.
+\end{proof}
+
+\subsection{A sharp choice between the two tasks}
+\label{set:frontier}
+
+For the search problem we allow a fixed finite list of packing
+guarantees. A solver may choose either the covering task or any
+one of these guarantees. For example, taking the largest of powers
+of \(n,m,k\) as the approximation factor allows three choices.
+
+\begin{theorem}\label{set:choice-unified}
+Fix a positive rational \(\alpha\) and a nonempty finite list of
+triples \((a_j,\beta_j,c_j)\) of nonnegative rational constants.
+Put
+\[
+ D=\max_j n^{a_j}m^{\beta_j}k^{c_j},\qquad
+ \lambda_j=a_j+\beta_j,\qquad \rho_j=c_j+\beta_j .
+\]
+Consider systems as in Theorem~\ref{set:both-thm}, promised to have
+a partition and supplied with a uniform strictly fractional partition.
+For all sufficiently large \(m\) the solver may return either a
+cover of size at most \(\alpha B\ln m\) or a packing of size at
+least \(B/D\).
+
+If every \(j\) satisfies
+\begin{equation}\label{set:choice-conditions}
+ \lambda_j+\rho_j<1,\qquad
+ \alpha(1-\lambda_j+\rho_j)<1-\lambda_j ,
+\end{equation}
+no polynomial-time algorithm can guarantee success unless
+\(\mathrm P=\mathrm{NP}\). Otherwise a polynomial-time algorithm
+exists. The hardness holds even with both optimal faces given by
+\(x\ge0,\ Ax=\mathbf1\). A randomized algorithm with constant
+success probability in the hard regime implies
+\(\mathrm{NP}=\mathrm{RP}\).
+\end{theorem}
+
+\begin{proof}
+For every term, \(n\ge B\) and \(m=kB\) give
+\(D\ge B^{\lambda_j}k^{\rho_j}\).
+Suppose some \(j\) fails the first inequality. Then
+\(D\ge\min(B,k)\), so a maximal packing suffices. Its size is at
+least \(\max(1,B/k)\) since it meets every member of the promised
+partition and each chosen set meets at most \(k\) of them.
+
+Suppose instead \(\lambda_j+\rho_j<1\) and the second inequality
+fails. Write \(d=\rho_j/(1-\lambda_j)\), so \(0\le d<1\) and
+\(\alpha(1+d)\ge1\). If \(B\le8k^d\), then
+\[
+                B/D\le (B/k^d)^{1-\lambda_j}\le8.
+\]
+Enumerate families of \(\min(B,8)\) sets until finding disjoint
+ones, which exist by the promise. If \(B>8k^d\), then
+\[
+       \alpha\ln m\ \ge\ \frac{\ln B+\ln k}{1+d}
+             \ >\ \ln k+\frac{\ln 8}{1+d}\ >\ \ln k+1 .
+\]
+The greedy bound in Section~\ref{set:intro} suffices.
+The test on \(B\) uses only fixed integer powers.
+
+Now assume~\eqref{set:choice-conditions} for every term. Choose a
+rational \(b\) with
+\begin{equation}\label{set:choice-b}
+ \max_j\frac{\rho_j}{1-\lambda_j+\rho_j}
+                      < b < \min\{1/2,1-\alpha\}.
+\end{equation}
+Indeed the denominators are positive, and the two inequalities
+in~\eqref{set:choice-conditions} put each fraction strictly below
+the respective upper bounds. Write \(t=(1-b)/b>1\).
+Then \(\alpha(1+t)<t\) and
+\(\lambda_j+t\rho_j<1\) for all \(j\).
+Choose the covering error \(\alpha_0>0\) and the packing parameter
+\(0<\gamma<1/4\) rational and sufficiently small that
+\begin{align}
+ (1-\alpha_0)t &> \alpha(1+t+2\gamma),\label{set:choice-c}\\
+ \lambda_j+t\rho_j+(2a_j+2\beta_j+c_j)\gamma
+             &<1-\gamma\qquad\text{for every }j.\label{set:choice-p}
+\end{align}
+
+Use the product in Theorem~\ref{set:both-thm} on a SAT input of
+length \(r\). Set \(R=A_0\lceil\log_2(r+1)\rceil,\ K=2^R\)
+and \(u=r^{tA_0}\). Take \(A_0\) a sufficiently large fixed integer
+multiple of the denominators of \(t,\gamma\). Thus
+\(K=\Theta(r^{A_0})\), and the covering exponent \(C_0\) independent
+of \(tA_0\) satisfies \(r^{C_0}\le K^\gamma\). The product has
+\(B\ge2K\) blocks of equal size with their selector rows. The bounds
+on the two factors give
+\begin{align*}
+ n&=O(K^{1+2\gamma}),& B&=O(K^{1+\gamma}),\\
+ k&=O(K^{t+\gamma}),& m&=O(K^{1+t+2\gamma}).
+\end{align*}
+Here \(k_{\rm c}\le ur^{C_0}\) and
+\(k_{\rm p}=O_\gamma(KR+K^\gamma)\).
+Each term in \(D\) is therefore
+\(O(K^{\lambda_j+t\rho_j+(2a_j+2\beta_j+c_j)\gamma})\),
+so \(D=o(K^{1-\gamma})\) by~\eqref{set:choice-p}.
+
+In NO every packing has size below \(BK^{\gamma-1}\), while every
+cover has size at least \((1-\alpha_0)B\ln u\).
+Since \(\ln u=t\ln K+O(1)\), inequality~\eqref{set:choice-c}
+excludes the covering target as well. In YES there is a partition.
+Run the proposed solver with its polynomial clock and verify its
+answer. For covers we may compare the count to \(sBR\) for a
+rational \(s\) strictly between
+\(\alpha(1+t+2\gamma)\ln2\) and \((1-\alpha_0)t\ln2\).
+For packings we may compare to \(BK^{\gamma-1}\).
+These tests accept all guaranteed answers in YES for sufficiently
+large \(r\) and reject every answer in NO. A constant success
+probability thus suffices for one-sided randomized decision.
+\end{proof}
+
+\paragraph{The single power of the universe size.}
+This proves the regular part of Theorem~\ref{set:choice}.
+Indeed take the single term \((0,\beta,0)\) in
+Theorem~\ref{set:choice-unified}. Then
+\(\lambda=\rho=\beta\), so the hardness conditions are
+\(2\beta<1\) and \(\alpha+\beta<1\).
+For later use the product source in this case allows every rational
+\(\beta<b<\min\{1/2,1-\alpha\}\). With the parameter choices of
+the proof above it satisfies
+\[
+  \ln\max(m,n)\le(1/b+2\gamma+o(1))\ln K,\qquad
+  \ln u=((1-b)/b+o(1))\ln K .
+\]
+The margins in~\eqref{set:choice-c}--\eqref{set:choice-p} become
+\[
+  (1-\alpha_0)(1-b)>\alpha(1+2b\gamma),\qquad
+  1-\gamma>\beta(1/b+2\gamma).
+\]
+
+\paragraph{Direct NO inputs.}
+If a packing block in Lemma~\ref{pack:blocks} is empty, the SAT input
+is NO. Keep its covering system and use the following packing
+system in the product. Take \(2K\) blocks of two choices each.
+The \(4K\) choices are the vertices of a complete graph. Make one
+element per edge, incident to its endpoints. Split the edges into
+\(4K-1\) perfect matchings. On
+\(\{\infty\}\cup\mathbb Z/(4K-1)\), matching \(a\) pairs
+\(\infty\) with \(a\) and \(a+j\) with \(a-j\) for
+\(1\le j<2K\). Each finite pair has a unique midpoint since
+\(4K-1\) is odd. Relabel the vertices so one matching consists of
+the prescribed block pairs. The matchings give the classes and
+the block pairs give the selectors. The columns are distinct, the
+all-half vector is a fractional partition and no two choices are
+disjoint. This respects the size and regularity bounds above and
+gives an actual NO instance for both product reductions.
+
+\section{Two sets that determine the gap}\label{set:device}
+
+In this section \(k\) denotes the order of a sign matrix.
+We use the following result of Hansen, Ibsen-Jensen, Podolskii and
+Tsigaridas~\cite[Sections~5 and~5.8]{set:H}.
+For a sufficiently large power of two \(k\) one can
+construct in polynomial time a nonsingular \(k\times k\) matrix
+\(B\) of signs such that \(B^{-1}\) is entrywise nonnegative and
+\begin{equation}
+ \sigma=\mathbf1^\top B^{-1}\mathbf1
+ \ \ge\ k^{k/2}/2^{k+o(k)} .
+ \label{set:inverse}
+\end{equation}
+Their proof chooses row and column signs in a construction of
+Alon and V\~u~\cite{set:AV}. Nonnegativity of the inverse ensures
+that both \(u=B^{-1}\mathbf1\) and \(v=B^{-\top}\mathbf1\)
+are strictly positive, since the inverse has no zero row or column.
+
+We use two more facts about this construction. First,
+\(|\det B|=2^{k-1}\). In the factorization of Alon and
+V\~u~\cite[proof of Theorem~2.1.1]{set:AV} the diagonal entries
+of the triangular factor after the initial one are
+\(2^{1-|S|}\) over nonempty subsets of a \(\log_2 k\)-set.
+Their product is \(2^{k-1-(k/2)\log_2 k}\). The other factor is a
+Walsh matrix of absolute determinant \(k^{k/2}\), and the signs
+chosen in~\cite{set:H} preserve the magnitude. Second, \(u,v\)
+have integer entries. Replacing a column of a sign matrix by ones
+still gives a determinant divisible by \(2^{k-1}\), by subtracting
+the first row from the others. Apply Cramer's rule to both systems.
+
+Write \(J=\mathbf1\mathbf1^\top,\ G=(J+B)/2,\ F=(J-B)/2\)
+and \(\delta=1/(1+\sigma)\).
+The determinant lemma gives
+\[
+         |\det G|=(1+\sigma)/2,\qquad
+         |\det F|=(\sigma-1)/2 .
+\]
+In particular \(\sigma\) is odd. The matrix \(G\) alone already
+gives the LP value \(2-2\delta\), by the primal and dual vectors
+\(2\delta u,2\delta v\). Thus the large denominator and the
+near-integer fractional value follow from the game construction.
+
+For the indicated matrices even attaining a cover of size two
+requires a change. In the notation of~\cite[Sections~5 and~5.3]{set:H},
+\(v_1=\log_2 k-1\), and all entries of every other inverse column
+are strictly positive after signing. Indeed, for these columns
+their final Walsh coefficient has magnitude greater than the sum
+of the absolute values of the others. By divisibility of the
+signed minors of order \(k-1\), each positive inverse entry is at
+least \(1/2\). Thus every \(v_i>1\) for large \(k\). If columns
+\(a,b\) covered \(G\), then
+\(B(\mathbf e_a+\mathbf e_b)=2\mathbf1_S\) for the rows \(S\)
+covered twice. Multiplying by \(\mathbf1^\top B^{-1}\) gives
+\(\sum_{i\in S}v_i=1\), a contradiction.
+
+\subsection{Making the neighboring integer attainable}
+
+Use \(k\) ordinary columns \(z\) and
+two further columns \(D,E\), called masks. The rows are
+\begin{equation}
+ D+E\ge1,\qquad
+ Gz+D\mathbf1\ge\mathbf1,\qquad
+ Gz+E\mathbf1\ge\mathbf1.
+ \label{set:core}
+\end{equation}
+Each display of a scalar sum denotes the incidence vector of a
+single covering row. All variables have unit cost.
+
+\begin{lemma}\label{set:two}
+The integral optimum of \eqref{set:core} is two, obtained by choosing
+\(D,E\). The LP optimum is \(2-\delta\), attained uniquely at
+\[
+                D=E=\tfrac12,\qquad z=\delta u .
+\]
+Every coordinate is strictly between zero and one. An optimal dual
+charges \(\delta\) on the first row and \(\delta v\) on each of
+the two groups of \(k\) rows.
+\end{lemma}
+\begin{proof}
+We have \(G u=(1+\sigma)\mathbf1/2\) and
+\(G^\top v=(1+\sigma)\mathbf1/2\), so all primal rows and all dual
+column constraints are tight. The objective is \(1+\delta\sigma\).
+The sum of the positive entries of \(z\) is less than one.
+Every row price is positive, hence every optimal primal solution
+has all rows tight. This gives \(D=E=1/2\) and determines \(z\)
+since \(G\) is invertible. Indeed \(Gx=0\) implies
+\(x=-u\mathbf1^\top x\), so \((1+\sigma)\mathbf1^\top x=0\).
+Finally \(1<2-\delta<2\) and \(D,E\) cover all the rows.
+\end{proof}
+
+The first row matters. In a cover choosing \(D,E\) it is the only
+row covered twice. The price of that row is exactly the gap.
+In the larger instance the same columns are used to specify the
+solution of another LP.
+
+\begin{lemma}[Complementary packing]\label{pack:two}
+The following packing instance has integral optimum two at
+\(D=E=1,\ z=0\).
+\begin{equation}\label{pack:core}
+ \mathbf1^\top z\le1,\qquad
+ Fz+D\mathbf1\le\mathbf1,\qquad Fz+E\mathbf1\le\mathbf1 .
+\end{equation}
+Its unique LP optimum and value are
+\[
+ z=u/\sigma,\qquad D=E=(1+1/\sigma)/2,\qquad
+                         L_{\rm p}=2+1/\sigma .
+\]
+All variables are strictly between zero and one. Positive dual
+prices are \(1/\sigma,v/\sigma,v/\sigma\) on the three groups,
+and all rows and columns are tight.
+\end{lemma}
+
+\begin{proof}
+Up to exchange of the masks \(D,E\), this is the binary
+complement of~\eqref{set:core}. We use the LP complementation
+theorem of Gadouleau, Mertzios and Zamaraev~\cite[Theorem~2.1]{set:GMZ}.
+For clarity, if \(A x\ge\mathbf1\) and
+\(s=\mathbf1^\top x>1\), then
+\[
+               (J-A)x/(s-1)\le\mathbf1 .
+\]
+The reverse scaling works from packing back to covering.
+The map \(s\mapsto s/(s-1)\) is strictly decreasing and its own
+inverse. Thus the optimal vectors scale by \(1/(s-1)\) from a
+covering optimum of value \(s>1\), provided the packing optimum
+is finite. The columns here are nonempty, and applying the same
+calculation on the dual side gives the stated prices.
+A pair covers a matrix precisely when it is disjoint in the
+complement. Here \(2+1/\sigma<3\), proving the integral claim.
+\end{proof}
+
+\subsection{Square matrices with integer optimum two}\label{set:square}
+
+For the small instances we can keep \(k+2\) rows and make both
+LP optima unique. Divide the list \(v_1,\ldots,v_k\) at
+cumulative mass \(\sigma/2\). Exactly one entry splits into two
+positive pieces by integrality and oddness. For each entry in
+the first half retain the row using \(D\), and in the second half
+retain the row using \(E\). Retain both rows at the split and
+keep \(D+E\ge1\). Giving the retained ordinary rows twice their
+assigned mass times \(\delta\) preserves every column equality.
+The split row difference isolates \(D-E\). Together with \(D+E\)
+it gives absolute determinant \(2|\det G|=1+\sigma\).
+Strict positivity and nonsingularity prove uniqueness on both sides.
+
+Complement this square matrix \(A_0\) to get the packing example.
+By the determinant lemma,
+\[
+       |\det(J-A_0)|=(L-1)|\det A_0|=\sigma ,
+       \qquad L=2-\delta .
+\]
+In both examples the reciprocal of the positive additive error
+is exactly the absolute determinant.
+
+\section{Hardness on square matrices with both optima unique}
+\label{set:square-hard}
+
+We now keep the matrix square through the hardness reduction.
+The same matrix gives two searches with a common fractional answer.
+On the promised inputs the rounding errors on the two sides add
+to one. The covering error attains the determinant scale. We will
+give each ordinary row a private column to be able to impose all
+its equations in a square system. A shared row prevents a packing
+from collecting many private columns. Repeating the ordinary rows
+makes the use of a private column expensive in an integral cover.
+
+\subsection{A square extension of a regular instance}
+
+Start with a set system whose columns are partitioned into \(b\)
+blocks of size \(q\ge2\), with a selector row for each block.
+Every row has size \(q\) and the columns all have the same degree.
+Use at least two disjoint copies of the same system, counting
+\(b\) across the copies. Denote their combined integral cover and
+packing numbers by \(P_0,Q_0\).
+Repeat every source row twice, including the selectors.
+Call these the ordinary rows and let \(M\) be their matrix.
+If \(d\) is the new column degree, then \(d\ge2\) and the
+number of ordinary rows is \(bd\), by counting incidences.
+In each block \(j\) choose a distinguished column \(p_j\).
+In one pair of corresponding blocks in two copies choose different
+positions. This will permit a large packing in the case of an
+exact cover.
+
+Set
+\begin{equation}
+        N=b(d+1)+1,\qquad S=bq+b+2N+q+16 .
+        \label{set:sh-size}
+\end{equation}
+Use the sign matrix \(B\) of Section~\ref{set:device} of order
+\(k\), a sufficiently large power of two with \(k\ge S\).
+Keep the notation \(G,u,v,\sigma\) of that section. Write
+\[
+       \delta_*=\frac1{1+\sigma+Nu_1},\qquad
+       \theta=\frac{\delta_*}{b+1}.
+\]
+The extended matrix will have order \(n=k+S\).
+
+\paragraph{The rows.}
+We list the sums of variables in the rows. Each right hand side
+is one. Use \(\ge\) for covering and \(\le\) for packing.
+Every variable has unit cost.
+
+Use columns \(z_1,\ldots,z_k,D,E,X,Y\).
+On row \(i\) of \(G\) use \(G_{i\bullet}z+D\) or
+\(G_{i\bullet}z+E\), using both versions on exactly one row.
+The choice of masks is specified below.
+Introduce \(N\) private columns \(w\), one \(w_\ell\) per ordinary
+row, one \(w'_j\) per block and one \(w_*\). Add
+\begin{equation}
+               D+X,\qquad E+Y,\qquad X+Y+\sum w .
+               \label{set:sh-core}
+\end{equation}
+The common row on the private columns keeps their total small.
+Six auxiliary groups have one selector row each. Their columns
+are as follows, with the last entry in each group called its dummy.
+\[
+ \begin{array}{lll}
+  (c,\bar c),& (e,\bar e), & (a,\bar a),\\
+  \mathcal W=(c_1,c_2,e_1,\ldots,e_{N-1},\zeta),&
+  (s_1,\ldots,s_q,\rho), & (a',e',\omega).
+ \end{array}
+\]
+To specify \(c,e\), add
+\begin{equation}
+      c+D,\qquad e+F_*+\sum_{\substack{h\ne1\\G_{i_*h}=1}}z_h,
+      \label{set:sh-input}
+\end{equation}
+where \(G_{i_*1}=1\) and \(F_*\) is a mask used on that row.
+Thus the second row replaces \(z_1\) by \(e\) in an existing
+row. Add the comparisons
+\begin{equation}
+\begin{gathered}
+   c_i+\bar c\quad(i=1,2),\qquad
+   e_i+\bar e\quad(1\le i<N),\qquad
+   \sum_{h=1}^q s_h+\zeta,\\
+   a+\rho+\sum_{h\ne i}s_h\quad(1\le i\le q),\qquad
+   a'+\bar a,\qquad e'+\bar e .
+\end{gathered}
+\label{set:sh-compare}
+\end{equation}
+At equality, the copies have their named values and
+\(s_i=a\) for all \(i\), giving \(qa=2c+(N-1)e\).
+
+Write \(x_i\) for an original column. Add one column \(g_j\)
+to each block \(j\), with no incidence in the ordinary rows.
+The remaining rows are
+\begin{equation}
+\begin{gathered}
+  \sum_{i\in j}x_i+g_j,\qquad g_j+\bar e,\qquad
+  x_i+\bar a\quad(i\in j,\ i\ne p_j),\qquad
+  x_{p_j}+\omega+w'_j,\\
+  M_{\ell\bullet}x+w_\ell,\qquad
+  \sum_{j=1}^b g_j+
+    \sum_{h\in\mathcal W\setminus\{e_1,\ldots,e_{b+1}\}} h+w_* .
+\end{gathered}
+\label{set:sh-source}
+\end{equation}
+The last row is available since \(N-1\ge b+1\). It permits
+at most one of the \(g_j\)'s in a packing.
+The masked rows and~\eqref{set:sh-core} account for \(k+4\) rows
+and as many columns before counting the private columns.
+The six selectors together with~\eqref{set:sh-input}
+and~\eqref{set:sh-compare} give \(N+q+12\) rows and columns. Finally~\eqref{set:sh-source}
+has \(bq+b+N\) rows, equal to the number of original, additional
+block and private columns. This proves~\eqref{set:sh-size}.
+
+\paragraph{Solving the equations.}
+At equality the split row gives \(D=E\), and
+\[
+  D=E=1-c,\qquad X=Y=c,\qquad
+  z=\frac{2c}{1+\sigma}u,\qquad e=z_1 .
+\]
+Put \(\xi=1-e-qa=1-2c-Ne\). In each block \(g_j=e\),
+the ordinary choices other than \(p_j\) have value \(a\), and
+\(x_{p_j}=a+\xi\). Since \(\omega=1-a-e\),
+\(w'_j=e-\xi\). If row \(\ell\) contains \(h_\ell\)
+distinguished columns, \(w_\ell=e+(1-h_\ell)\xi\).
+The last row of~\eqref{set:sh-source} gives \(w_*=e\).
+Now \(\sum_\ell h_\ell=bd\), so
+\[
+          \sum w=Ne-b\xi .
+\]
+The last row of~\eqref{set:sh-core} instead gives
+\(\sum w=1-2c=Ne+\xi\). Thus \(\xi=0\), determining all entries
+uniquely. In particular
+\[
+ z=\delta_*u,\qquad e=u_1\delta_*,\qquad
+ c=(1+\sigma)\delta_*/2,\qquad
+ a=(1-e)/q,\qquad \rho=\zeta=e .
+\]
+Every private entry equals \(e\). All coordinates lie in
+\((0,1)\), since \(Ne<1\), \(\sum_h z_h<1\), and \(a+e<1\).
+The equality system has a unique real solution, so the square
+matrix is nonsingular. The \(b\) block selectors and six
+auxiliary selectors contribute \(b+6\) to the total. The
+remaining columns contribute \(2+(\sigma+Nu_1)\delta_*\).
+Thus the common fractional value will be
+\begin{equation}
+                    L=b+9-\delta_* .
+                    \label{set:sh-value}
+\end{equation}
+
+\paragraph{Positive row prices.}
+Give the three rows of~\eqref{set:sh-core} prices
+\(\theta,\theta,1-\theta\). In~\eqref{set:sh-source} give
+the block selectors \(1-(d+1)\theta\), the rows \(g_j+\bar e\)
+price \(d\theta\), and every other row price \(\theta\).
+This pays exactly for every original, additional block and
+private column, and also for \(X,Y\).
+
+The two rows of~\eqref{set:sh-input} receive
+\[
+              \mu=2b\theta,\qquad \nu=N\delta_* .
+\]
+Give every row of~\eqref{set:sh-compare} price \(b\theta\),
+except that \(e_i+\bar e\) for \(1\le i\le b+1\) gets
+\((b+1)\theta\). The total load before adding the six selector
+prices is constant within each group. In the order displayed
+above the six loads are
+\[
+   2b\theta,\quad N\delta_*,\quad qb\theta,\quad
+   (b+1)\theta,\quad qb\theta,\quad b\theta .
+\]
+For example the load on \(\bar e\) in units of \(\theta\) is
+\((N-1)b+(b+1)+b+bd=N(b+1)\).
+The last row of~\eqref{set:sh-source} adds one unit to exactly
+those columns of \(\mathcal W\) missing the extra unit from
+the comparisons. Give each selector one minus its group's load.
+These prices are positive since \(b,d,q,N\le k\) and
+\(\delta_*\le1/(1+\sigma)\) is smaller than every fixed inverse
+power of \(k\).
+
+To finish the construction, put \(r=B^{-\top}\mathbf e_1\)
+for the first coordinate vector \(\mathbf e_1\).
+Give row \(i\) of \(G\) provisional total price
+\(\lambda_i=2\delta_*(v_i+Nr_i)>0\). Then
+\[
+      G^\top\lambda=\mathbf1+\nu\mathbf e_1,\qquad
+      \sum_i\lambda_i=2-2\delta_* ,
+\]
+since \(G^\top r=(u_1\mathbf1+\mathbf e_1)/2\).
+Split the list of prices at total \(1-\theta-\mu\), using
+mask \(D\) before the split and \(E\) after it. This leaves
+\(1-\theta\) for \(E\). Exactly one row has both versions,
+each with positive price. Indeed \(2B^{-1}\) is integral by
+the cofactor formula, since each signed minor of order \(k-1\)
+has determinant divisible by \(2^{k-2}\) and
+\(|\det B|=2^{k-1}\). As \(u,v\) are integral, every
+\(\lambda_i/\delta_*\) is an integer. The scaled split point is
+\[
+       \frac{1-\theta-\mu}{\delta_*}
+                =\sigma+Nu_1-1+\frac1{b+1}\notin\mathbb Z .
+\]
+
+Take \(i_*\) maximizing \(\lambda_i\) among rows with
+\(G_{i1}=1\). Their provisional total is \(1+\nu\), so at
+least one piece of row \(i_*\) has price at least \(1/(2k)>\nu\).
+Use its mask \(F_*\) in~\eqref{set:sh-input} and reduce its
+provisional price by \(\nu\). The substitution of \(e\) for
+\(z_1\) restores this charge on the mask and on all entries of
+that row except \(z_1\), precisely correcting the excess in
+\(G^\top\lambda\). All column equalities now hold.
+Both vectors are optimal for covering and packing. Strict
+positivity forces the opposite equalities at any optimum, and
+nonsingularity proves uniqueness on both sides. Every price is
+strictly below one. Indeed a row of price one would force all
+its incident columns to be supported only on that row. There
+are at least two such columns since the primal vector lies in
+\((0,1)^n\), contradicting nonsingularity. All prices are positive
+integer multiples of \(\theta\), with minimum \(\theta\).
+
+\paragraph{Determinant.}
+The construction also gives
+\[
+       \mathrm{den}(L)=1/\delta_*,
+       \qquad |\det A|=q(b+1)/\delta_* .
+\]
+The first claim follows from~\eqref{set:sh-value} and integrality
+of \(\sigma,u_1\). For the second, the elimination above uses
+unit pivots to isolate \(D-E\), then \(X,Y,D,E,e\) in terms of
+\(c,z\). The auxiliary selector equations eliminate their
+dummies and the comparisons eliminate copies with unit pivots,
+leaving \(qa=2c+(N-1)e\). Eliminate \(a\) with pivot \(q\).
+The block and private variables again have unit pivots.
+The remaining equations are \(Gz-c\mathbf1=0\) and
+\((b+1)(2c+Nz_1-1)=0\), by the calculation with \(\xi\).
+They contribute
+\[
+     |\det G|\,(b+1)\bigl(2+N(G^{-1}\mathbf1)_1\bigr)
+          =(b+1)(1+\sigma+Nu_1).
+\]
+
+\subsection{Integral solutions of the extension}
+
+Every cover of the source extends by choosing \(D,E,Y\)
+and all six dummies. Conversely a cover uses at least six
+auxiliary columns. Replace each chosen \(g_j\) by any original
+column in its block. If an ordinary requirement is still missed,
+its two copies require two private columns, which can be replaced
+by a single incident original column. Thus at least \(P_0\)
+original, additional block and private columns are needed, and at
+least \(P_0+1\) if any private column is used. In the latter case
+one saves a column in a paired replacement, or can discard all
+private columns if no replacement is needed.
+
+At least two of \(D,E,X,Y\) are necessary. Without private
+columns \(X\) or \(Y\) is needed as well as one member of each
+pair \(D,X\) and \(E,Y\). Choosing just \(X,Y\) leaves the
+masked rows uncovered. Choosing just \(X,E\) or \(D,Y\)
+misses one version of the split row. Thus at least three core
+columns, including the \(z\)'s in this count, are necessary
+without private columns. This proves
+\begin{equation}
+                          P=P_0+9 .
+                          \label{set:sh-cover}
+\end{equation}
+
+In a packing, the original columns form a source packing.
+The last row of~\eqref{set:sh-source} allows at most one \(g_j\),
+and the six selectors allow at most six auxiliary columns.
+We have \(X+Y+\sum w\le1\). Also \(Gz\le\mathbf1\) implies
+\(\sum z_h\le2\sigma/(1+\sigma)<2\) by the positive prices
+\(2v/(1+\sigma)\). A selected \(z_h\) excludes at least one
+mask. This gives
+\begin{equation}
+                          P_{\rm p}\le Q_0+10 .
+                          \label{set:sh-pack}
+\end{equation}
+If there is an exact cover in the source, repeat the same
+exact cover in all copies. By the choice of distinguished
+positions, in some block \(j\) the chosen column is not \(p_j\).
+Keep these \(b\) original columns and add
+\[
+               D,\ E,\ w'_j,\ \bar c,\ \bar e,\ a,\ \zeta,\ a' .
+\]
+This is a packing. The group containing the \(s_i\)'s is empty,
+the last row of~\eqref{set:sh-source} sees only \(\zeta\), and
+\(w'_j\) occupies the row of an absent distinguished column.
+All other rows contain at most one selected column directly.
+Its size \(b+8\) is \(\lfloor L\rfloor\), hence optimal.
+
+\subsection{The logarithmic and polynomial factors}
+
+\begin{proof}[Proof of the square part of Theorem~\ref{set:choice}]
+Take \(k\) the least power of two at least
+\(S\lceil\log_2(2S)\rceil^2\). Then \(S\ln k=o(k)\),
+\(\ln n=\ln S+O(\ln\ln S)\), and
+\(n\ln n-k\ln k=o(n)\). In the exact-cover case
+\(P_0=b\), so~\eqref{set:sh-value} and~\eqref{set:sh-cover}
+give \(P-L=\delta_*\). The lower bound~\eqref{set:floor}
+and upper bound \(\delta_*\le1/(1+\sigma)\) from
+\eqref{set:inverse} give the claimed precision. All matrices,
+solutions and prices are computable in polynomial time by the
+explicit sign construction and rational linear algebra.
+
+We use two copies of the product source from
+Section~\ref{set:frontier}. Choose a rational \(\tau\) strictly
+between \(\beta\) and \(\min\{1/2,1-\alpha\}\). Use
+\(\tau\) in place of the parameter called \(b\) in the proof of
+Theorem~\ref{set:choice-unified}. Let \(u_{\rm c}\) denote the
+universe parameter \(u\) of the covering source. The product is
+regular and has a class of selectors. In particular it has the
+equal column degrees and equal block and row sizes needed here.
+In the notation of that proof \(K\) tends to infinity and
+\(b\ge2K\). Since \(S\) in \eqref{set:sh-size} is linear in the
+combined number of source rows and columns, the estimates of
+Section~\ref{set:frontier} give
+\[
+     \ln n\le(1/\tau+2\gamma+o(1))\ln K,\qquad
+     \ln u_{\rm c}=((1-\tau)/\tau+o(1))\ln K .
+\]
+In NO, equations~\eqref{set:sh-cover} and~\eqref{set:sh-pack} force
+cover size at least \((1-\alpha_0)b\ln u_{\rm c}\) and
+packing size at most \(bK^{\gamma-1}+10\). Choose the two
+source errors small enough that
+\[
+ (1-\alpha_0)(1-\tau)>\alpha(1+2\tau\gamma),\qquad
+                 1-\gamma>\beta(1/\tau+2\gamma).
+\]
+Then no cover of size at most \(\alpha(b+9)\ln n\) and no
+packing of size at least \((b+8)/n^\beta\) exists in NO.
+In particular the second strict margin and
+\(b\ge2K\) imply \(b/n^\beta\to\infty\), so the additive ten
+in~\eqref{set:sh-pack} does not affect the comparison.
+
+Supply both fractional vectors and the target integers \(b+9,b+8\)
+in either case. Verify the returned solution, allowing rational
+thresholds strictly inside the separation margins. In YES all
+promises hold. In NO no output can pass verification. The same
+argument with a constant number of independent trials gives
+the randomized statement.
+\end{proof}
+
+\section{A small positive packing error}\label{pack:precision}
+
+The square instances have \(L_{\rm p}-P_{\rm p}\) close to one.
+For Theorem~\ref{pack:main} we need this difference close to zero.
+We use the complementary matrix~\eqref{pack:core} and a single
+additional block whose variables enforce every conflict at
+equality in the LP.
+
+\subsection{A common term for all conflicts}
+
+Let \(q\ge8\) be the number of choices per block. At the optimum
+of Lemma~\ref{pack:two}, \(\mathbf1^\top z=1\) and every \(z_j<1/2\).
+Indeed \(F\) is nonsingular, so each column occurs in a row of
+\(Fz=(1-1/\sigma)\mathbf1/2\). Divide the \(z\)-columns into two
+parts whose sums \(U,V\) lie in \([1/4,3/4]\) at this optimum.
+One can accumulate the first part until its sum reaches \(1/4\).
+
+Introduce a block \(W=A_1\sqcup A_2\) of \(2q\) new variables
+\(w\) with \(|A_1|=|A_2|=q\) and the row \(w(W)\le1\). For
+every \(a\in A_1,b\in A_2\), let
+\(S=(A_1\setminus\{a\})\cup\{b\}\) and impose
+\begin{equation}\label{pack:complementary-sums}
+             w(S)+U\le1,\qquad w(W\setminus S)+V\le1 .
+\end{equation}
+When the core is optimal and \(w(W)=1\), these two inequalities
+are tight, so \(w(S)=V\) for every pair. Varying \(a\) and \(b\)
+separately forces constant coordinates \(h_1,h_2\) within the
+two parts, determined uniquely by
+\[
+       h_1+h_2=1/q,\qquad (q-1)h_1+h_2=V .
+\]
+They are strictly positive since \(1/q<V<1-1/q\).
+Fix a set of four indices \(J_0\) with two in each part.
+The sum
+\[
+                        Z=w(W\setminus J_0)
+\]
+then equals \(1-2/q\). In an integral packing with \(D=E=1\)
+and \(z=0\), selecting just one variable of \(J_0\) satisfies
+\eqref{pack:complementary-sums} and gives \(Z=0\).
+
+\subsection{Enforcing a uniform solution}
+
+\begin{proof}[Proof of Theorem~\ref{pack:main}]
+Fix a rational \(0<\gamma<\varepsilon/8\). Take the \(K=2^R\)
+blocks from Lemma~\ref{pack:blocks}, rejecting if an empty block
+certifies NO. Set \(k\) to the least power of two at least
+\(R^2Kq\) for the sign matrix. Here \(q\ge8\) for all sufficiently
+large inputs.
+
+Make one variable \(x_i\) per choice. For each block \(C\) and
+each pair of distinct choices in the same block or in conflict,
+respectively, add the rows
+\[
+                 x(C)\le1,\qquad x_i+x_j+Z\le1 .
+\]
+At \(x_i=1/q\), with the preceding fractional choices, every
+row is tight. By the separate upper bounds from the core, \(W\)
+and the \(K\) blocks, this attains
+\[
+                 L_{\rm p}=M+1/\sigma,\qquad M=K+3 .
+\]
+Every optimum must attain all those upper bounds. This fixes
+the core and \(w\). Inside each block the pair sums are now
+at most \(2/q\), and their mean is \(2/q\) since the block sums
+to one. All pair sums must coincide, forcing \(x_i=1/q\) since
+\(q\ge3\). Thus the primal optimum is unique, and the strictly
+positive dual follows from Lemma~\ref{set:prices}.
+
+An integral packing restricts to a conflict-free choice from
+some blocks, at most one per block. Any such selection extends by
+taking \(D,E\) and one member of \(J_0\). Consequently
+\[
+   P_{\rm p}=I+3 ,
+\]
+where \(I\) is the largest number of compatible choices. In YES
+this is \(M\), and in NO it is below \(K^\gamma+3\).
+
+The column and row counts satisfy
+\[
+ n=k+2+2q+Kq=2^{(1+\gamma+o(1))R},\qquad
+ m=O\big(k+(Kq)^2\big)\le2^{(2+2\gamma+o(1))R}.
+\]
+Since \(n-k=O(k/R^2)\), we have \(n\ln n-k\ln k=o(n)\).
+In YES the estimates~\eqref{set:floor} and~\eqref{set:inverse}
+therefore give the stated precision. Supply \(M\) and the LP data
+on both sides. Accept only a verified packing of size at least
+\(2^{\lceil2\gamma R\rceil}\). This is impossible in NO for large
+\(R\). In YES both possible lower bounds on the returned size
+exceed the threshold, since
+\[
+ 1-(1-\varepsilon)(1+\gamma)>2\gamma,\qquad
+ 1-(1/2-\varepsilon)(2+2\gamma)>2\gamma .
+\]
+This completes the reduction.
+\end{proof}
+
+\section{Prescribed coordinates and positive row prices}\label{set:pin}
+
+\subsection{Extending an arbitrary admissible cover vector}
+
+Pr\r{u}\v{s}a and Werner~\cite[Theorem~4.2]{set:PW} represent
+equations by optimal solutions of unweighted set cover, using
+three columns per variable. We also use triples. Here all their
+fractional values are fixed uniquely and a particular integral
+choice makes all the added constraints compatible with any
+original integral cover.
+
+A block of variables with a row requiring their sum to be at least
+one will be called a block with a selector row. Let an unweighted
+set cover have \(d\) columns partitioned into \(K\ge1\) such blocks,
+one selector row per block, together with arbitrary other rows.
+Suppose a known rational vector \(p\) satisfies \emph{all} rows
+at equality, with \(0<p_i<1/2\) for all \(i\). Its total is \(K\).
+Denote the integral optimum of this instance by \(P_0\).
+
+\begin{lemma}\label{set:prescribe}
+For any positive integer \(t\), one can join \(t\) disjoint copies of
+the instance to \eqref{set:core} and to \(W\) triples of additional
+columns, obtaining an unweighted set cover with
+\[
+ P'=tP_0+W+2,\qquad L'=tK+W+2-\delta,\qquad
+ n'=td+3W+k+2.
+\]
+Here \(W=O(d\log(2H))\), where \(H\) is any common denominator of
+the \(p_i\). The construction takes polynomial time in its output
+size and \(\log H\). The LP optimum is unique, has all coordinates
+strictly between zero and one, restricts to \(p\) on each copy
+and satisfies every row at equality. A strictly positive optimal
+dual can be found in polynomial time.
+\end{lemma}
+
+\begin{proof}
+Each new triple has variables \(X,Y,R\) and the three rows
+\begin{equation}
+ X+Y+R\ge1,\qquad R+D\ge1,\qquad X+Y+E\ge1 .
+ \label{set:triple}
+\end{equation}
+At the minimum total of one for the triple with \(D=E=1/2\),
+these force \(R=1/2\) and \(Y=1/2-X\).
+For several triples use subscripts. To require \(X_c=X_a+X_b\)
+at these values, add the two rows
+\begin{equation}
+ X_a+X_b+Y_c+R_c\ge1,\qquad Y_a+Y_b+X_c\ge1.
+ \label{set:add}
+\end{equation}
+To require \(X_a=X_b\), add \(X_a+Y_b+R_b\ge1\) and
+\(X_b+Y_a+R_a\ge1\). This allows separate operands when doubling.
+To require \(X_a+X_b=1/2\), add \(X_a+X_b+D\ge1\) and
+\(Y_a+Y_b+E\ge1\). In each case substituting the expressions for
+\(Y,R\) gives both inequalities of the required equality.
+
+Start with a triple representing a value \(X_1\). Form
+\((H-1)X_1\) by binary doubling and addition and set its sum
+with \(X_1\) equal to \(1/2\). Thus \(X_1=1/(2H)\).
+Form \(2Hp_i\) times \(X_1\) in the same way, with an output
+triple indexed by \(i\). Every index is an integer from one to
+\(H-1\), as are all intermediate multipliers if the binary
+expansions are read from most to least significant bit.
+Use fresh triples when operands must be distinct. These operations
+take \(O(d\log(2H))\) triples and all their coordinates are
+strictly between zero and one. Finally, for original column \(i\)
+in copy \(j\) add
+\begin{equation}
+             x_{ji}+Y_i+R_i\ge1 .\label{set:bind}
+\end{equation}
+
+The core, the first rows of the triples, and the selector rows give
+the lower bound \(2-\delta+W+tK\) by disjointness of their
+variables. It is attained by the stated core solution, the triple
+values just given, and \(p\) on every copy. Every optimal solution
+must attain each lower bound. Consequently \eqref{set:core} fixes
+\(D,E,z\), and the relations fix all triples. Equation~\eqref{set:bind}
+forces \(x_{ji}\ge p_i\). Since each block sums to one, all inequalities
+are equalities. All other original rows are tight by the hypothesis
+on \(p\).
+
+An integral solution uses \(D=E=1\), \(z=0\), and sets
+\(Y=1,\ X=R=0\) in every triple. These values satisfy every added
+row for any choices on the original instances. The independent
+lower bounds two, one per triple and \(P_0\) per copy prove
+the integral identity.
+
+The positive dual follows from Lemma~\ref{set:prices} below.
+\end{proof}
+
+\paragraph{An application without the square constraint.}
+This lemma gives another way to obtain the covering bound if
+only the primal optimum needs to be unique.
+In Theorem~\ref{set:source} take \(p_i=1/q_{\rm c}\),
+\(H=q_{\rm c}>2\) and source error
+\(0<\alpha_0<\varepsilon/10\). Take \(t=r(W+2)\) copies and
+let \(k\) be the least power of two at least \(r(td+3W+2)^2\).
+Then \(n'-k\le\sqrt k\), so~\eqref{set:inverse} and~\eqref{set:floor}
+give the claimed precision in YES. The row count is at most
+\(ur^{C'}\) for a constant \(C'\) independent of the exponent
+\(A\) in \(u=r^A\). Choose \(A>C'/\alpha_0\). For the target
+\(M=tK+W+2\), in NO every cover has size at least
+\[
+ (1-\alpha_0)tK\ln u
+ \ \ge\ \frac{1-\alpha_0}{(1+1/r)(1+\alpha_0)}\,M\ln m
+ \ >\ (1-\varepsilon)M\ln m
+\]
+for sufficiently large \(r\), where \(m\) is the final row count.
+In YES the target is attained. This argument permits the original
+columns to coincide, since their binding rows separate them.
+
+\subsection{How small must a price be?}
+
+\begin{lemma}\label{set:prices}
+Consider either the covering or packing LP on \(A\). Suppose it
+has a unique positive optimum \(x\) satisfying \(Ax=\mathbf1\).
+A strictly positive dual optimum can be found in polynomial time.
+If the absolute error \(\Delta\) is positive, then
+\[
+ \frac{2^n}{m(n+1)^{(n+1)/2}}
+ \ \le\
+ \max\{\min_i y_i:A^\top y=\mathbf1,\ y\ge0\}
+ \ \le\ \Delta .
+\]
+\end{lemma}
+\begin{proof}
+The vector \(\mathbf1\) lies in the interior of the cone generated
+by the rows of \(A\). Otherwise separation gives a nonzero \(w\)
+with \(Aw\ge0\) and \(\mathbf1^\top w\le0\). A sufficiently
+small step from \(x\) along \(w\) for covering, or along \(-w\)
+for packing, would contradict optimality or uniqueness. Thus one
+can subtract a small positive multiple of the sum of all rows
+from \(\mathbf1\) and remain in the cone. Equivalently, one can
+obtain a positive value by maximizing \(\tau\) in
+\[
+       A^\top z+\tau A^\top\mathbf1=\mathbf1,\qquad
+                         z\ge0,\quad\tau\ge0 .
+\]
+This rational LP is bounded since every row is nonempty. An
+optimal vertex has polynomial encoding length and gives an optimal
+dual \(y=z+\tau\mathbf1\) by tightness of the primal rows.
+
+The cone has full dimension, and an optimal basis must contain
+the column \(A^\top\mathbf1\). Expand its determinant in that
+column. The result is a sum of \(m\) Boolean determinants of
+order \(n\). Applying the bound from~\eqref{set:floor} and
+Cramer's rule to the positive basic variable \(\tau\) proves
+the lower bound. On the other hand the absolute difference
+between the integral and fractional values is exactly the sum
+of the integral row slacks weighted by \(y\). For positive error
+one such slack is at least one, proving the upper bound.
+\end{proof}
+
+On both families with small positive error, \(m\) is polynomial
+in \(n\). Thus the best minimum price has the same first two
+terms in its logarithm as the error.
+
+\paragraph{Verification.}
+The Lean development in \texttt{Precision.lean} proves the finite rational
+claims about \eqref{set:core} and \eqref{pack:core} for any
+sign matrix with an entrywise nonnegative inverse, assuming
+\(\sigma>1\) for packing on at least two indices. The theorems
+\texttt{Precision.near\_integral\_cover} and
+\texttt{Precision.near\_integral\_packing} include Boolean
+incidence, feasibility, the exact primal and dual values, uniqueness
+of the primal optimum and the integral optimum value. The external
+matrix construction, the reductions and the square variants
+are mathematical arguments outside those formal statements.
+
+\begin{thebibliography}{99}\small
+\bibitem{set:AV}
+N.~Alon and V.~H.~V\~u.
+\href{https://web.math.princeton.edu/~nalon/PDFS/av1.pdf}{Anti-Hadamard
+matrices, coin weighing, threshold gates, and indecomposable
+hypergraphs}. \emph{Journal of Combinatorial Theory, Series A}
+79 (1997), 133--160.
+
+\bibitem{set:Chvatal}
+V.~Chv\'atal.
+\href{https://doi.org/10.1287/moor.4.3.233}{A greedy heuristic for the
+set-covering problem}. \emph{Mathematics of Operations Research}
+4 (1979), 233--235.
+
+\bibitem{set:DS}
+I.~Dinur and D.~Steurer.
+\href{https://doi.org/10.1145/2591796.2591884}{Analytical approach to parallel
+repetition}.
+In \emph{46th Annual ACM Symposium on Theory of Computing}, 2014,
+624--633. Numbering follows the
+\href{https://www.dsteurer.org/paper/productgames.pdf}{June 2014
+manuscript}, p.~4.
+
+\bibitem{set:Feige}
+U.~Feige.
+\href{https://doi.org/10.1145/285055.285059}{A threshold of \(\ln n\)
+for approximating set cover}.
+\emph{Journal of the ACM} 45 (1998), 634--652.
+
+\bibitem{pack:FGLSS}
+U.~Feige, S.~Goldwasser, L.~Lov\'asz, S.~Safra, and M.~Szegedy.
+\href{https://doi.org/10.1145/226643.226652}{Interactive proofs and
+the hardness of approximating cliques}.
+\emph{Journal of the ACM} 43 (1996), 268--292.
+
+\bibitem{set:FLT}
+U.~Feige, L.~Lov\'asz and P.~Tetali.
+\href{https://doi.org/10.1007/s00453-004-1110-5}{Approximating min sum set cover}.
+\emph{Algorithmica} 40 (2004), 219--234.
+Numbering follows the
+\href{https://tetali.math.gatech.edu/PUBLIS/mssc_final.pdf}{author manuscript}.
+
+\bibitem{set:GMZ}
+M.~Gadouleau, G.~B.~Mertzios and V.~Zamaraev.
+\href{https://doi.org/10.1016/j.tcs.2025.115087}{Linear programming complementation}.
+\emph{Theoretical Computer Science} 1032 (2025), 115087.
+
+\bibitem{pack:HM}
+M.~Hajiaghayi and D.~Mittal.
+\href{https://arxiv.org/abs/2612.07662v2}{Settling the approximability of
+\(k\)-set packing, \(k\)-dimensional matching, and \(k\)-matroid intersection}.
+arXiv:2612.07662v2, 2026.
+
+\bibitem{set:H}
+K.~A.~Hansen, R.~Ibsen-Jensen, V.~V.~Podolskii, and E.~Tsigaridas.
+\href{https://arxiv.org/abs/1206.1751}{Patience of matrix games}.
+\emph{Discrete Applied Mathematics} 161 (2013), 2440--2459.
+
+\bibitem{pack:HK}
+J.~H\aa stad and S.~Khot.
+\href{https://theoryofcomputing.org/articles/v001a007/v001a007.pdf}{Query
+efficient PCPs with perfect completeness}.
+\emph{Theory of Computing} 1 (2005), 119--148.
+
+\bibitem{set:HR}
+I.~Haviv and O.~Regev.
+\href{https://theoryofcomputing.org/articles/v008a023/v008a023.pdf}{Tensor-based
+hardness of the shortest vector problem to within almost polynomial factors}.
+\emph{Theory of Computing} 8 (2012), 513--531.
+
+\bibitem{pack:Hu}
+M.~Hu, J.~Ma, J.~Wu, A.~Zhang and Y.~Chen.
+\href{https://arxiv.org/abs/2612.06893}{Almost tight bound for weighted
+\(k\)-set packing}. arXiv:2612.06893, 2026.
+
+\bibitem{pack:LST}
+E.~Lee, O.~Svensson and T.~Thiery.
+\href{https://doi.org/10.1137/25M1781206}{Asymptotically optimal hardness
+for \(k\)-set packing and \(k\)-matroid intersection}.
+\emph{SIAM Journal on Computing}, STOC 2025 special section.
+Numbering follows \href{https://arxiv.org/abs/2409.17831}{arXiv:2409.17831}.
+
+\bibitem{pack:LOS}
+D.~Lehmann, L.~I.~O'Callaghan and Y.~Shoham.
+\href{https://doi.org/10.1145/585265.585266}{Truth revelation in approximately
+efficient combinatorial auctions}.
+\emph{Journal of the ACM} 49 (2002), 577--602.
+
+\bibitem{pack:MZ}
+D.~Minzer and K.~Z.~Zheng.
+\href{https://arxiv.org/abs/2510.23991}{Near optimal hardness of approximating \(k\)-CSP}.
+\emph{STOC}, 2026.
+
+\bibitem{set:Mosh}
+D.~Moshkovitz.
+\href{https://theoryofcomputing.org/articles/v011a007/v011a007.pdf}{The
+projection games conjecture and the NP-hardness of \(\ln n\)-approximating
+set-cover}.
+\emph{Theory of Computing} 11 (2015), 221--235.
+
+\bibitem{set:MR}
+D.~Moshkovitz and R.~Raz.
+\href{https://doi.org/10.1145/1754399.1754402}{Two-query PCP with
+subconstant error}.
+\emph{Journal of the ACM} 57 (2010), Article~29.
+Numbering follows the
+\href{https://www.wisdom.weizmann.ac.il/~ranraz/publications/Ptwo-prover.pdf}{July
+2008 manuscript}, pp.~5--6.
+
+\bibitem{set:NSS}
+M.~Naor, L.~J.~Schulman and A.~Srinivasan.
+\href{https://www.wisdom.weizmann.ac.il/~naor/PAPERS/splitters.pdf}{Splitters
+and near-optimal derandomization}.
+In \emph{36th Annual Symposium on Foundations of Computer Science},
+1995, 182--191.
+
+\bibitem{set:PW}
+D.~Pr\r{u}\v{s}a and T.~Werner.
+\href{https://doi.org/10.1137/17M1142922}{Solving LP relaxations
+of some NP-hard problems is as hard as solving any linear program}.
+\emph{SIAM Journal on Optimization} 29 (2019), 1745--1771.
+
+\bibitem{pack:Z}
+D.~Zuckerman.
+\href{https://theoryofcomputing.org/articles/v003a006/v003a006.pdf}{Linear
+degree extractors and the inapproximability of max clique and
+chromatic number}.
+\emph{Theory of Computing} 3 (2007), 103--128.
+\end{thebibliography}
+\end{document}

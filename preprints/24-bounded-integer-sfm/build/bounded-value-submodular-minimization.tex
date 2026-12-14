@@ -1,0 +1,938 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Exact submodular minimization with small integer values},pdfsubject={A direct sum bound in the value oracle model}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\LP}{\operatorname{LP}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink} Exact submodular minimization\\[3pt]
+with small integer values\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+For every fixed \(0<\varepsilon<1\), minimizing an integer
+submodular function on \(n\) elements with values between zero
+and \(n\exp((\ln n)^\varepsilon)\) requires
+\(\Omega_\varepsilon(n\log\log n)\) expected value queries
+in the worst case. The bound holds for bounded-error randomized
+algorithms, even for testing whether a prescribed set is optimal
+under a uniqueness promise. More generally, every range
+\([0,nB]\) with \(B\to\infty\) forces a superlinear bound.
+
+The construction combines many independent small instances of
+Fox's layered family. Each query can inspect just one of them.
+A separate range lower bound shows why reducing the charges in
+a single nested construction is insufficient under precise
+information restrictions. Even for two service dates with a
+unique integral LP optimum, finding the optimal assignment can
+require this many queries given the exact value and a strictly
+positive optimal dual.
+\end{abstract}
+
+\section{Queries and integer magnitude}
+
+Let \(f:2^V\to\mathbb R\) satisfy
+\(f(A)+f(B)\ge f(A\cup B)+f(A\cap B)\) for all subsets.
+Equivalently, the gain from adding an element never increases
+when the current set grows. One query specifies any subset
+of \(V\) and returns its exact value. We count only these
+queries. The algorithm may be adaptive, may randomize and
+may use unlimited intervening computation. We require success
+probability at least \(2/3\) on each input and measure expected
+queries on the worst input.
+
+Chakrabarty, Graur, Jiang and Sidford~\cite{CGJS} proved a
+deterministic \(\Omega(n\log n)\) lower bound for minimization.
+Fox~\cite[Theorem~1.2 and Corollaries~1.3--1.4]{Fox} proved a
+randomized lower bound of this order even for deciding whether
+the empty set minimizes \(f\). The values in that construction
+can be integers with \(O(\sqrt n\log n)\) bits.
+Here we study the dependence on their magnitude.
+Corollary~\ref{sel:nearlinear} gives the following consequences
+for nonnegative integer functions, applying a unit shift and,
+if necessary, replacing \(B\) by \(B/2\) to absorb it.
+\[
+\begin{array}{ll}
+\toprule
+\text{Upper bound on the values} &\text{Expected query lower bound}\\
+\midrule
+nB,\quad B\to\infty & \Omega(n\min\{\log\log B,\log n\})\\
+n\exp((\ln n)^\varepsilon),\quad 0<\varepsilon<1
+ & \Omega_\varepsilon(n\log\log n)\\
+n^{1+c},\quad c>0\text{ fixed}
+ & \Omega(n\log\log n)\\
+\bottomrule
+\end{array}
+\]
+The statements cover computing the minimum, finding a minimizer
+and testing empty-set optimality. They concern the total number
+of queries. A bound on the number of parallel rounds is a
+different matter. For general real-valued functions the known
+upper bounds use \(O(n^2\log n)\) evaluations
+\cite{Jiang,EN}. Neither the optimal exponent in this model
+nor the query complexity at range \(O(n)\) follows from the
+results here.
+
+\paragraph{Why the queries add.}
+Use \(m\) disjoint copies of a small problem with minimum zero
+or minus one. An ordinary sum would allow the value of a single
+union to depend on all \(m\) copies. Instead, add one element
+per internal vertex of a binary tree. The membership choices
+at these elements lead to one leaf. Only this leaf contributes
+a private value. All other contributions can be computed from
+the query and the public data. There is a way to reach any leaf
+while paying nothing for these other contributions.
+The central issue is submodularity under changes of the path.
+The four entries of the table in Theorem~\ref{sel:selector}
+keep all mixed differences nonpositive. In particular, a charge
+of one when a leaf is missed in both directions pays exactly
+for the possible negative minimum.
+
+For the lower bound we use a common distribution where every
+leaf has minimum zero. To rule out changing just one leaf, the
+algorithm must probe a hidden set at that leaf. The expected
+effort required at each leaf is measured under this same
+distribution, so the bounds add. Theorem~\ref{ga:range}
+shows the cost in numerical range of the alternative strategy
+of hiding all the later information behind a single sequence
+of exact tests. Section~\ref{rec:section} returns to the problem
+of recovering an integral solution when the optimal value is
+known.
+
+\section{A local lower bound on the zero-minimum inputs}
+\label{sel:seed}
+
+We use the layered construction of Fox~\cite[Definition~2.2 and
+Lemmas~2.1, 2.3, 3.1, 3.2]{Fox}. The relevant feature of its lower
+bound is the distribution on which the queries are costly. The
+empty set is a minimizer on \emph{every} input in this distribution.
+A change at one hidden set makes the minimum negative. We give the
+details to track the integer range and the quantifiers of the
+distributional estimate.
+
+\begin{lemma}[Local instances]\label{sel:local}
+Let \(k\) be a sufficiently large even integer and put
+\[
+                  s=2k^2,\qquad W=s^{2k}.
+\]
+On a ground set of size \(s\) there is a finite collection of pairs
+\(f_\pi^+,f_\pi^-\) of integer submodular functions with values in
+\([-1,W-1]\). Both functions vanish at the empty and full sets.
+The first is nonnegative. The second agrees with it except at one
+set \(T_\pi\), where the value changes from zero to \(-1\).
+
+Fix any \(\rho>0\). A randomized algorithm that queries \(T_\pi\)
+with probability at least \(\rho\) on each \(f_\pi^+\) makes
+\(\Omega_\rho(s\log s)\) queries in expectation on \(f_\pi^+\)
+for uniform \(\pi\). The expectation includes the algorithm's
+random choices.
+\end{lemma}
+
+\paragraph{Construction.}
+Let \(\pi=(P_1,R_1,\ldots,P_k,R_k)\) range over ordered partitions
+into sets of size \(k\). Write
+\[
+ V_i=\bigcup_{j\le i}(P_j\cup R_j),\qquad
+ N_i=|V_i|=2ki,\qquad w_i=\prod_{j<i}N_j^2 .
+\]
+Start on \(V_0=\varnothing\) with \(g_0^+(\varnothing)=0\)
+and \(g_0^-(\varnothing)=-1\). At level \(i\ge1\) define, for
+either sign,
+\begin{equation}\label{sel:layer}
+ g_i(S)=
+ \begin{cases}
+ w_iN_i(N_i-|S|) & S\cap R_i\ne\varnothing,\\
+ w_i|S| & S\cap R_i=\varnothing,\ P_i\not\subseteq S,\\
+ g_{i-1}(S\setminus P_i)& S\cap R_i=\varnothing,\ P_i\subseteq S .
+ \end{cases}
+\end{equation}
+Take \(f_\pi^\pm=g_k^\pm\). Only \(T_\pi=\bigcup_iP_i\) reaches
+the initial value, and all other values are nonnegative.
+The endpoints give zero by the first two cases.
+
+For completeness, consider one step with
+\(w=w_i,\ N=N_i,\ P=P_i,\ R=R_i\) and inner function \(g=g_{i-1}\)
+of range in \([-1,w-1]\). The new function \(h=g_i\) takes values
+in \([-1,wN^2-1]\), since the first case requires a nonempty set
+and the second requires a proper subset. This proves the claimed
+integer bound by induction.
+
+To check submodularity write
+\(\partial_e h(S)=h(S\cup\{e\})-h(S)\) for \(e\notin S\).
+Once \(S\) intersects \(R\), every marginal is \(-wN\). Before
+that happens every marginal is at least \(-wN\), since
+\(h(S)\le w(N-1)\) and every new value is at least \(-1\).
+For \(e\in R\) the marginal on sets avoiding \(R\) is
+\(wN(N-|S|-1)-h(S)\). It is nonincreasing under inclusion,
+since a strict enlargement decreases the first term by at least
+\(wN\), and \(h\) ranges over an interval of width at most \(wN\)
+there. For \(e\in P\) the marginal on these sets is \(w\) until
+adding \(e\) completes \(P\), when it becomes
+\(g(S\setminus P)-w|S|\). This is at most \(w\) and is
+nonincreasing since \(g\) has range of width at most \(w\).
+For any other \(e\) the marginal equals \(w\) until \(P\) is
+present, after which it is the corresponding marginal of \(g\).
+Induction proves all the diminishing-returns inequalities.
+
+\paragraph{Passing a level.}
+On a known set \(V\) of size \(N\ge k^2\), draw disjoint
+\(P,R\) uniformly with \(|P|=|R|=k\). Consider an oracle reporting
+which case of~\eqref{sel:layer} holds. Call the last case a pass.
+In its first
+\[
+                    q=\lfloor k\ln k/4\rfloor
+\]
+queries, a deterministic algorithm passes with probability at most
+\begin{equation}\label{sel:small}
+                 q e^{-\sqrt k/2}+2^q k^{-k/2}=o(1).
+\end{equation}
+Indeed, run the algorithm with a binary reply indicating only
+intersection with \(R\), always reporting the second case if there
+is no intersection. Up to the first pass the query lists agree.
+For fixed \(R\) the binary list is fixed. A query missing at least
+\(N/\sqrt k\) elements misses at least \(N/\sqrt k-k\) outside \(R\).
+This is at least a \(1/(2\sqrt k)\) fraction of \(V\setminus R\)
+for large \(k\), so its conditional probability of containing
+\(P\) is at most \(e^{-\sqrt k/2}\). This gives the first term.
+For a fixed query missing fewer elements, the unconditional
+probability that all of \(R\) is missing is at most \(k^{-k/2}\).
+The entire binary decision tree down to depth \(q\) contains fewer
+than \(2^q\) query nodes. This gives the second term and proves
+\eqref{sel:small}.
+
+\begin{proof}[Proof of the query bound in Lemma~\ref{sel:local}]
+A value query stops at the first level in the order \(k,\ldots,1\)
+where it does not pass. Write \(Q_i\) for the total number of
+queries stopping at level \(i\). For each fixed
+\(i\ge k/2\), condition on the algorithm's coins and on
+\(P_j,R_j\) for \(j>i\). Then \(V_i\) is fixed, \(N_i\ge k^2\),
+and \(P_i,R_i\) have the law just considered. Until the first
+pass at \(i\), all queries stopping higher can be answered for
+free from the fixed data. A query reaching \(i\) can be answered
+by its case on \(S\cap V_i\), stopping the simulation at a pass.
+In particular the simulation never needs any lower level.
+
+Querying \(T_\pi\) requires passing \(i\). If \(Q_i<q\) and the
+algorithm queries \(T_\pi\), the first pass occurs among the
+first \(q\) case queries of this simulation. By~\eqref{sel:small}
+this event has probability \(o(1)\), uniformly in the fixed data.
+Averaging and using the hypothesis gives
+\(\Pr[Q_i\ge q]\ge\rho-o(1)\). The \(Q_i\) count disjoint
+queries, even though a single query can pass many levels.
+Summing over \(i\ge k/2\) gives the claimed
+\(\Omega_\rho(k^2\log k)\) bound.
+\end{proof}
+
+\section{At most one local evaluation per query}\label{sel:tree}
+
+We combine \(m\) local functions using \(m-1\) additional ground
+elements. These selectors describe a path in a binary tree.
+Every query chooses one local function, even when the selectors
+outside the path take arbitrary values. The charges for the
+unchosen blocks require only a public upper bound on the singleton
+and complementary singleton values of the local functions.
+
+\begin{theorem}[Selector construction]\label{sel:selector}
+Let \(f_i\) be integer submodular functions on disjoint nonempty
+ground sets \(U_i\), \(i\in[m]\). Assume for an integer \(M\ge1\)
+that
+\begin{equation}\label{sel:endpoints}
+ \begin{gathered}
+  f_i(\varnothing)=f_i(U_i)=0,\qquad f_i(S)\ge-1\quad(S\subseteq U_i),\\
+  f_i(\{e\}),\ f_i(U_i\setminus\{e\})\le M
+                          \qquad(e\in U_i).
+ \end{gathered}
+\end{equation}
+There is an integer submodular function \(F\) on
+\(N=m-1+\sum_i |U_i|\) elements with
+\[
+ \begin{gathered}
+      -1\le F(S)\le M\sum_i |U_i|+m-1\le MN,\qquad
+      F(\varnothing)=F([N])=0,\\
+      \min_S F(S)=\min_{i\in[m]}\min_{X\subseteq U_i} f_i(X).
+ \end{gathered}
+\]
+Every query to \(F\) can be evaluated using one query to a local
+function. Its index and argument are determined by the global
+query and the public tree. There are public bounds \(D_e\) on
+the absolute single-element marginals of \(F\) satisfying
+\[
+       \sum_e D_e\le(1+2\lceil\log_2 m\rceil)M\sum_i|U_i|.
+\]
+\end{theorem}
+
+\begin{proof}
+For \(S\subseteq U_i\) and \(e\in U_i\setminus S\), diminishing
+returns and~\eqref{sel:endpoints} give
+\[
+       -M\le\partial_e f_i(S)\le M,\qquad
+       f_i(S)\le\min\{M|S|,M|U_i\setminus S|\}.
+\]
+The value bounds follow by adding elements from the empty set,
+or removing them from the full set.
+
+Take a full binary tree with \(m\) leaves and height at most
+\(\lceil\log_2 m\rceil\), for example by recursively dividing
+each list of leaves as evenly as possible. Put block \(i\) at
+leaf \(i\). Add a selector \(y_v\) at each internal vertex \(v\).
+A selected \(y_v\) prescribes a right turn, and an unselected
+\(y_v\) prescribes a left turn. For a global query write \(S_i\)
+for its intersection with \(U_i\), and \(Y\) for its selected
+selectors.
+
+Let \(\mathcal R_i\) and \(\mathcal L_i\) consist of the selectors
+where the path to leaf \(i\) requires a right turn and a left
+turn, respectively. Define
+\[
+       a_i=\mathbf 1\{\mathcal R_i\not\subseteq Y\},\qquad
+       b_i=\mathbf 1\{\mathcal L_i\cap Y\ne\varnothing\}.
+\]
+Set
+\begin{equation}\label{sel:actual}
+ \begin{split}
+ F&=\sum_{i=1}^m H_i,\\
+ H_i&=M\big(a_i |S_i|+b_i|U_i\setminus S_i|\big)+a_ib_i
+                     +(1-a_i)(1-b_i)f_i(S_i).
+ \end{split}
+\end{equation}
+The pair \(a_i=b_i=0\) occurs precisely at the leaf reached by
+the prescribed turns. All other blocks have nonnegative charges.
+Any chosen leaf can be used with arbitrary \(S_i\) at zero cost
+on the other blocks. Prescribe its path. At each right turn make
+the unused left subtree full, including all its selectors. Its
+leaves have \(a=0,b=1\), since all right turns inside that
+subtree are prescribed and the first divergence is a left turn
+where the selector prescribes right. At each left turn make the
+unused right subtree empty, including its selectors. Its leaves
+have \(a=1,b=0\). These choices charge zero throughout the unused
+subtrees. This proves equality of the minima. Taking every element
+absent or every element present gives the endpoint claims by the
+same argument. The term \(a_ib_i\) is zero at the chosen leaf,
+so summing the bounds \(M|U_i|+a_ib_i\) gives the displayed range.
+
+To check submodularity it suffices to check each \(H_i\).
+Write \(X=S_i\), \(A=M|X|\), \(B=M|U_i\setminus X|\),
+\(f=f_i(X)\). The four values of \(H_i\) are
+\[
+ \begin{array}{c|cc}
+       &b_i=0 & b_i=1\\ \hline
+   a_i=1&A&A+B+1\\
+   a_i=0&f&B
+ \end{array}
+\]
+Adding selectors can only move down or to the right.
+For fixed selectors every cell is a submodular function of \(X\).
+A marginal in \(X\) is \(M,0,\partial_e f_i,-M\), respectively
+in row order. These do not increase on moving down or right.
+
+For two selectors in \(\mathcal R_i\), only the last missing one
+can change \(a_i\). Its effect is \(f-A\le0\) or \(-A-1\le0\).
+For two selectors in \(\mathcal L_i\), only the first added
+one can change \(b_i\). Its effect is \(B+1\ge0\) or
+\(B-f\ge0\). In either case the marginal cannot increase.
+For one selector in each class the only potentially nonzero mixed second
+difference is
+\[
+                  B-f-(A+B+1)+A=-1-f\le0 .
+\]
+Selectors outside the path do not affect \(H_i\). This proves
+submodularity.
+
+The same four cells show that a single selector change alters
+\(H_i\) by at most \(M|U_i|+1\). Thus we can take
+\begin{equation}\label{sel:payments}
+ D_e=M\quad(e\in U_i),\qquad
+ D_{y_v}=\sum_{i:\,y_v\in\mathcal R_i\cup\mathcal L_i}
+                         (M|U_i|+1).
+\end{equation}
+Each block appears in at most \(\lceil\log_2 m\rceil\) such
+selector bounds and \(M|U_i|+1\le2M|U_i|\). Summing proves
+the assertion.
+\end{proof}
+
+\section{The lower bound at small integer range}\label{sel:poly}
+
+\begin{theorem}\label{sel:range}
+Let \(k\) be a sufficiently large even integer with \(2k^2\le n\),
+and put \(W=(2k^2)^{2k}\). On a ground set of size \(n\), deciding
+whether the empty set minimizes an integer submodular function
+requires \(\Omega(n\log k)\) worst-case expected value queries
+for randomized algorithms with error at most \(1/3\). This holds
+with the promises
+\[
+ \begin{gathered}
+       F(\varnothing)=F([n])=0,\qquad
+       \min_S F(S)\in\{-1,0\},\\
+       -1\le F(S)\le nW.
+ \end{gathered}
+\]
+The same lower bound holds for computing a minimizer or the
+minimum value. Adding one to the resulting function gives the
+same lower bounds with values in \([0,nW+1]\), endpoint values
+one and minimum in \(\{0,1\}\).
+\end{theorem}
+
+\begin{proof}
+Take \(s=2k^2\) and
+\(m=\lfloor(n+1)/(s+1)\rfloor\), so \(ms=\Omega(n)\).
+Apply Theorem~\ref{sel:selector} with \(M=W\) to \(m\) instances
+of Lemma~\ref{sel:local}, adding unused ground elements if needed.
+Choose the \(m\) partitions independently and uniformly. On the
+baseline input use the plus function at every block. For any fixed
+list of partitions and any fixed block \(j\), switching that block
+alone to its minus function changes the minimum from zero to
+\(-1\) and leaves the empty-set value zero.
+
+Run the algorithm on these two inputs with identical random
+coins. Until it makes a query selecting \(j\) with local set
+\(T_{\pi_j}\), both transcripts agree. On the event that no
+such query occurs on the baseline, at least one answer is wrong.
+Thus the probability of this query on the baseline is at least
+\(1/3\), for each fixed list of partitions.
+
+Fix all partitions except the one at \(j\). Simulate the algorithm
+with the fixed baseline functions at every other block and an
+oracle at \(j\). By Theorem~\ref{sel:selector} this simulation
+queries that oracle exactly when the global query selects \(j\).
+On each possible plus input to \(j\) it reaches \(T_{\pi_j}\)
+with probability at least \(1/3\). Lemma~\ref{sel:local} therefore
+charges \(\Omega(s\log s)\) expected queries selecting \(j\)
+on a uniform local partition. Average over the fixed partitions.
+These expectations for all \(j\) now refer to the same baseline
+distribution. Each global query selects exactly one block, so
+summing gives \(\Omega(ms\log s)=\Omega(n\log k)\) expected
+queries. Some fixed baseline input incurs at least this expectation.
+
+A minimum value answers the decision question directly. A returned
+minimizer requires only one additional evaluation. These reductions
+preserve the stated error guarantee. A public additive shift of
+the final function preserves all minimizers and requires no
+further oracle queries.
+\end{proof}
+
+\begin{corollary}\label{sel:nearlinear}
+For every \(B=B(n)\to\infty\), the three tasks in
+Theorem~\ref{sel:range} on integer functions with values in
+\([-1,nB]\) require
+\[
+           \Omega\big(n\min\{\log\log B,\log n\}\big)
+\]
+expected queries. In particular, for each fixed \(0<\varepsilon<1\)
+the bound is \(\Omega_\varepsilon(n\log\log n)\) for
+\(B=\exp((\ln n)^\varepsilon)\). This gives integer range
+\(n^{1+o(1)}\).
+\end{corollary}
+\begin{proof}
+Take the largest even integer
+\(k\le\min\{\sqrt{\ln B},\sqrt{n/2}\}\).
+Then \(\ln W=O(k\log k)=o(\ln B)\) and
+\(\log k=\Theta(\min\{\log\log B,\log n\})\).
+Apply Theorem~\ref{sel:range}.
+\end{proof}
+
+\section{A prescribed candidate and a unique minimum}\label{sel:unique}
+
+The lower bound still holds if the algorithm knows that the
+minimum is attained at only one set. A public perturbation
+selects the candidate uniquely in the baseline without
+revealing the hidden set in the other case.
+
+\begin{corollary}\label{sel:fixed}
+For any prescribed \(T\subseteq[n]\) and any \(B=B(n)\to\infty\),
+testing whether \(T\) is the unique minimizer of a submodular
+function promised to have a unique minimum requires
+\(\Omega(n\min\{\log\log B,\log n\})\) expected queries.
+The function can take nonnegative integer values at most \(nB\).
+\end{corollary}
+\begin{proof}
+Use the tree of Theorem~\ref{sel:range} on a subset \(A\)
+of the larger of \(T,[n]\setminus T\), of size
+\(m(s+1)-1=\Theta(n)\) with no unused elements. Here one chooses
+\(k\) as in Corollary~\ref{sel:nearlinear} with ground-set
+budget \(\lceil n/2\rceil\) and range parameter \(B/8\).
+Let \(D(S)=S\cap A\) if \(A\subseteq [n]\setminus T\)
+and \(D(S)=A\setminus S\) otherwise. For \(R=[n]\setminus A\),
+use the price
+\[
+ \begin{split}
+  1+2F(D(S))+\I_{\{D(S)\ne\varnothing\}}
+    &+\I_{\{(S\setminus T)\cap R\ne\varnothing\}}\\
+    &+\I_{\{(T\setminus S)\cap R\ne\varnothing\}} .
+ \end{split}
+\]
+Restriction and complementation on the whole of \(A\) preserve
+submodularity. Each extra term is a coverage indicator or its
+composition with complementation. The stated range follows
+from the bounds in Theorem~\ref{sel:range}.
+
+When all leaves use the plus function, the unique minimum is
+one, at \(T\). If just one leaf uses the minus function, there
+is a unique way to achieve \(F=-1\). That leaf must be selected
+at its distinguishing set. Every unused left subtree must be
+full and every unused right subtree empty, including the
+selectors within them. Indeed one of the two flags of any such
+leaf is already one, and zero price forces the other flag to
+vanish as well as forcing its local set. Each internal selector
+is required by some path in its subtree. Thus the unique minimum
+of the displayed price is zero, with \(S\cap R=T\cap R\).
+Each query uses one evaluation of \(F\), so the same baseline
+argument proves the bound.
+\end{proof}
+
+\section{The range required by nested tests}\label{ga:sec}
+
+Why use a selector to combine small instances? One might try
+to keep a single long sequence of tests as in Fox~\cite{Fox}
+and reduce the numerical growth by changing the charges at a
+failed test. We show that the information hidden by such a failure
+already forces large values. Even allowing the charge to reveal
+the two current blocks in full still forces growth. Hiding the
+required block when a forbidden element is present gives a
+second factor at each level.
+
+Fix positive sizes for \(2h\) blocks and consider all ordered
+partitions \(\pi=(P_1,R_1,\ldots,P_h,R_h)\) of a fixed ground
+set with those sizes. Write
+\[
+ Z_i=\bigcup_{j\le i}P_j,\qquad W_i=\bigcup_{j\le i}R_j,\qquad
+ p_i=|Z_i|,\quad r_i=|W_i|,\quad N_i=p_i+r_i,\quad T_\pi=Z_h .
+\]
+A query passes level \(i\) if it contains \(P_i\) and avoids
+\(R_i\). Test the levels in order \(h,\ldots,1\).
+For a family of submodular functions \(f_\pi\), consider two
+conditions on a query \(S\) whose first failure is at \(i\).
+\begin{enumerate}
+\item[(I)] The answer \(f_\pi(S)\) is unchanged by any
+repartition of the blocks strictly below \(i\), keeping their
+sizes.
+\item[(II)] In addition, if \(S\) meets \(R_i\), the answer
+is unchanged even when \(P_i\) is included in this repartition.
+\end{enumerate}
+In (II) we keep \(R_i\) and all higher blocks fixed. The tests
+in~\eqref{sel:layer} have both properties. Neither condition
+requires a particular formula for a failed test.
+
+\begin{theorem}\label{ga:range}
+Suppose \(T_\pi\) is a minimizer of \(f_\pi\) and changing its
+membership at any one element raises the value by at least
+\(\delta>0\), for every \(\pi\). Put
+\[
+          B=\max_{\pi,S}\big(f_\pi(S)-f_\pi(T_\pi)\big).
+\]
+Under (I) alone and under both conditions, respectively,
+\[
+ \begin{array}{ll}
+ \textnormal{(I)}    &\displaystyle B\ge
+                \delta\prod_{i<h}\min(p_i,r_i),\\[4pt]
+ \textnormal{(I), (II)} &\displaystyle B\ge
+                \delta\prod_{i<h} p_i r_i .
+ \end{array}
+\]
+In particular the second bound applies with \(\delta=1\) to
+the negative members of the pairs in Lemma~\ref{sel:local}.
+\end{theorem}
+
+\begin{proof}
+We may average over relabelings, replacing each \(f_\pi(S)\)
+by the mean of \(f_{\sigma\pi}(\sigma S)\) over all permutations
+\(\sigma\) of the ground set. Each condition is preserved term
+by term, as are submodularity, minimality and the lower bound on
+the one-element increases. The new minimum is common to all
+partitions since their block sizes are fixed. Subtract it, so
+that the averaged functions take values in \([0,B]\) and
+vanish at \(T_\pi\).
+
+Fix one partition and write \(f,T\) for its averaged function
+and target. By symmetry we may put
+\[
+ D_i=f(T\setminus\{a\})\quad(a\in P_i),\qquad
+ U_i=f(T\cup\{b\})\quad(b\in R_i).
+\]
+All these numbers are at least \(\delta\).
+For each \(i\ge2\) we claim
+\begin{equation}\label{ga:alternate}
+             D_i\ge p_{i-1}U_{i-1},\qquad
+             U_i\ge r_{i-1}D_{i-1}.
+\end{equation}
+The reason is that a marginal visible after a pass can also
+be used on the failed side, where it can be repeated many times.
+
+Take \(a\in P_i\), \(b\in R_{i-1}\) and put \(V=Z_{i-1}\cup W_{i-1}\).
+Start with \(T\setminus(\{a\}\cup Z_{i-1})\) and insert the
+\(p_{i-1}\) elements of \(Z_{i-1}\) one by one. All these sets
+fail at \(i\). With the portion outside \(V\) fixed, the value
+depends on the portion in \(V\) only through its size. Indeed
+a permutation of \(V\) can be applied to the query and partition
+together by symmetry, and its effect on the partition undone
+by (I). Thus at each step the increment equals the marginal of
+adding \(b\) instead. The current set is contained in \(T\),
+so diminishing returns bounds this marginal below by
+\(f(T\cup\{b\})-f(T)=U_{i-1}\). The starting value is nonnegative.
+This proves the first inequality.
+
+Next take \(b\in R_i\) and start at \(T\cup\{b\}\). Insert
+the \(r_{i-1}\) elements of \(W_{i-1}\) one by one. Fix
+\(a\in P_{i-1}\). Just before inserting \(x\) into a current
+set \(S\), interchange \(x\) and \(a\) by the same symmetry
+on \(V\). Thus \(S'=(S\cup\{x\})\setminus\{a\}\) has
+\(f(S')=f(S)\), and \(S'\) contains \(T\setminus\{a\}\).
+Consequently
+\[
+ f(S\cup\{x\})-f(S)=f(S'\cup\{a\})-f(S')
+       \le f(T)-f(T\setminus\{a\})=-D_{i-1}.
+\]
+The final value is nonnegative, giving the second inequality
+in~\eqref{ga:alternate}.
+
+Under (II) every query of this second path meets \(R_i\).
+We can now interchange elements throughout \(V\cup P_i\).
+Taking \(a\in P_i\) in the same comparison gives
+\[
+                    U_i\ge r_{i-1}D_i
+                        \ge r_{i-1}p_{i-1}U_{i-1}.
+\]
+Iterating this bound proves the second assertion. Iterating
+\eqref{ga:alternate} on \(\min(D_i,U_i)\) proves the first.
+\end{proof}
+
+\paragraph{Sharpness for equal block sizes.}
+When every block has size \(b\), put \(A=b^{h-1}(h-1)!\).
+For a unit gap the lower bounds are \(A\) and \(A^2\).
+They are attained up to factors \(2^{O(h)}\) even by integer
+pairs with the endpoint and single-change properties of
+Lemma~\ref{sel:local}.
+
+For the first level, use value zero when the query misses
+some element of \(P_1\) and avoids \(R_1\), or when it
+contains \(P_1\) and meets \(R_1\). Use one when it misses
+some element of \(P_1\) and meets \(R_1\). At \(P_1\) use
+zero or \(-1\) for the two members. These are the four cells
+in the proof of Theorem~\ref{sel:selector} with empty local
+ground set and constant local value zero or \(-1\). The same
+marginal check applies.
+
+For (I), at each later level use one term of~\eqref{sel:actual}
+with the preceding function on the inner ground set. The two
+indicators record whether the query misses any of \(P_i\) and
+whether it meets \(R_i\). If the preceding values are in
+\([-1,M_{i-1}-1]\), use \(M=M_{i-1}\). This satisfies
+\eqref{sel:endpoints}, and the new values belong to
+\([-1,M_i-1]\) with
+\[
+            M_1=2,\qquad M_i=N_{i-1}M_{i-1}+2 .
+\]
+Both endpoints remain zero and only a pass uses the inner
+function. As \(N_j\ge2\), we have
+\(M_h\le4\prod_{j<h}N_j=4\cdot2^{h-1}A\).
+
+For (I) and (II), keep the same first level and thereafter
+use~\eqref{sel:layer} with \(w_i=M_{i-1}\). The bound there
+gives \(M_i=N_i^2M_{i-1}\), hence
+\(M_h=2\cdot4^{h-1}h^2 A^2\).
+These upper bounds concern the range and the specified hiding
+conditions alone. In particular the first construction can
+reveal more at a failed test than the local instances used
+for the query lower bound.
+
+For the choice \(b=h\) in Lemma~\ref{sel:local}, the necessary
+binary logarithm of the range under both conditions is
+\(4h\log_2 h+O(h)\). The selector construction avoids this
+cost on the full instance by applying the long sequence of
+tests only inside a local ground set.
+
+\begin{corollary}\label{ga:linear}
+Assume (I), (II) and the hypotheses of Theorem~\ref{ga:range}.
+Suppose the block sizes are public and the following information
+is available from one value query. Given all blocks above \(i\),
+on a query passing those blocks we can tell whether it meets
+\(R_i\), avoids \(R_i\) but misses part of \(P_i\), or passes
+\(i\). Then the entire partition on \(n=N_h\) elements can be
+recovered deterministically in
+\[
+         O\left(n\left(1+\log\left(1+
+                      \frac{\log(B/\delta)}{\log n}\right)\right)\right)
+\]
+queries. In particular, a polynomial bound on \(B/\delta\)
+gives a linear bound on queries. This includes arbitrarily
+unequal block sizes.
+\end{corollary}
+
+\begin{proof}
+Recover the levels in order \(h,\ldots,1\). With
+\(V_i=Z_i\cup W_i\) known, any subset of \(V_i\) can be
+tested for intersection with \(R_i\) by adjoining the required
+blocks of the higher levels. After recovering \(R_i\), test
+\(X\subseteq V_i\setminus R_i\) for intersection with \(P_i\)
+by querying \(V_i\setminus(R_i\cup X)\) with the same higher
+blocks. This passes exactly when the intersection is empty.
+
+A hidden set of size \(a\ge1\) in a universe of size \(m\)
+can be found by these tests in \(O(a(1+\log(m/a)))\)
+queries. Repeatedly bisect every part meeting the hidden
+set until singletons remain. At depth \(j\) there are at most
+\(\min(2^j,a)\) parts to bisect, and there are at most
+\(\lceil\log_2 m\rceil\) depths before stopping.
+
+The levels with \(N_i<\sqrt n\) together contain at most
+\(\sqrt n\) elements, so cost \(O(\sqrt n(1+\log n))\).
+For each other level except \(h\),
+\(p_i r_i\ge N_i-1\ge\sqrt n-1\), even if one side contains
+only one element. Theorem~\ref{ga:range} therefore bounds the
+number \(t\) of these larger levels, including \(h\), by
+\(O(1+\log(B/\delta)/\log n)\) for large \(n\).
+Summing the bisection estimates over their \(2t\) blocks
+costs \(O(n(1+\log(2t)))\), by concavity of
+\(a\mapsto a(1+\ln(n/a))\) and total size at most \(n\).
+\end{proof}
+
+The decoding hypothesis holds for~\eqref{sel:layer}. On a
+nonempty proper subset of \(V_i\) the three cases give values
+at least \(w_i N_i\), in \([w_i,w_i N_i)\), or below \(w_i\),
+respectively. The empty and full subsets have known cases.
+Thus the corollary also applies to any other charges preserving
+the same information and hiding properties. The range lower
+bound itself requires no decoding hypothesis.
+
+\section{Recovering a two-date schedule at a known exact LP value}
+\label{rec:section}
+
+The range bound and the conditional query estimate have a consequence
+for joint replenishment. Each client must use one date from its menu.
+Both dates use the same normalized monotone submodular fee \(g\), and
+the cost of a schedule is the sum of the fees of the two batches. There
+are no other charges. We count evaluations of \(g\), allowing arbitrary
+queries, even on sets that are ineligible at either date.
+
+Write \(E_d\) for the clients eligible on date \(d\). The configuration
+LP has a nonnegative variable \(z_{d,C}\) for each
+\(\varnothing\ne C\subseteq E_d\), with cost \(g(C)\). It requires
+\(\sum_{d,C:\,i\in C}z_{d,C}\ge1\) for every client \(i\).
+The dual maximizes the sum of nonnegative client prices subject to
+their sum on \(C\) being at most \(g(C)\) for every such column.
+
+\begin{theorem}\label{rec:main}
+Fix \(\varepsilon>0\). For all sufficiently large \(n\), recovering
+an optimal schedule with probability at least \(2/3\) on every input
+requires \(\Omega_\varepsilon(n\log\log n)\) worst-case expected
+queries even under the following promises. Exactly one client is
+forced to each date, and the remaining \(n-2\) clients can use either
+date. The common fee is integer-valued between zero and
+\(n\exp((\ln n)^\varepsilon)\). The configuration LP has a unique
+optimum, which is integral. The optimal value and one strictly
+positive optimal dual vector are supplied.
+\end{theorem}
+
+\begin{proof}
+Choose a fixed \(0<\alpha<\min\{1,\varepsilon\}\), take the largest
+even \(k\le(\ln n)^\alpha\), and set
+\[
+ s=2k^2,\qquad W=s^{2k},\qquad
+ m=\left\lfloor\frac{n-2}{s+1}\right\rfloor,\qquad
+ N=ms+m-1 .
+\]
+Use the tree of Theorem~\ref{sel:selector} on \(m\) instances of
+Lemma~\ref{sel:local}, with \(M=W\). Write \(F\) for its function
+on the \(N\)-element set \(U\). Make exactly one leaf a minus
+instance, leaving all the others plus instances.
+
+\paragraph{The minimum is known and unique.}
+The value \(-1\) requires selecting the minus leaf \(j\) at its
+distinguishing set \(T_{\pi_j}\), with every unused leaf contributing
+zero. This determines the entire set uniquely. At a right turn on
+the selected path, every leaf \(i\) of the unused left subtree has
+\(b_i=1\). Hence each must have \(a_i=0\), since having both flags
+equal to one costs \(Ms+1\). All internal elements of that subtree
+must be present, as each is a required right turn for some descendant.
+All leaf sets there must be full. At a left turn the unused right
+subtree must analogously be empty. These choices attain \(-1\).
+Denote the unique minimizer by \(S^*\). It is nonempty since
+\(F(\varnothing)=0\).
+
+\paragraph{Search under the promise.}
+Even when \(-1\) is supplied, finding \(S^*\) with probability at
+least \(2/3\) requires \(\Omega(ms\log s)\) worst-case expected
+queries. To see this, let \(q\) be a finite bound on the expected
+queries of such an algorithm on each promised input. Truncate it
+after \(\max\{1,\lceil 6q\rceil\}\) queries and query its output
+if it returns one. The resulting query tree hits \(S^*\) with
+probability at least \(1/2\) on each promised input, by Markov's
+inequality. Complete the bounded-depth tree arbitrarily on histories
+inconsistent with all promised inputs. This requires no guarantee
+on how the original algorithm behaved outside its promise.
+
+Fix all partitions and run this tree with every leaf plus.
+For any choice of \(j\), couple this run to the one in which only
+leaf \(j\) is minus. They agree up to a query selecting \(j\)
+at \(T_{\pi_j}\). Such a query is necessary to hit \(S^*\) in the
+second run, so it occurs with probability at least \(1/2\) also
+in the first. Holding the other partitions fixed,
+Lemma~\ref{sel:local} charges \(\Omega(s\log s)\) expected queries
+selecting \(j\) on a uniform partition at \(j\). Averaging all
+other partitions independently gives the same all-plus distribution
+for every \(j\). Each global query selects one leaf. Summing gives
+\(6q+2=\Omega(ms\log s)\), as claimed.
+
+\paragraph{A common monotone fee.}
+Use the public absolute marginal bounds \(D_e\)
+of~\eqref{sel:payments} on \(U\). For clarity, an original leaf
+element needs bound \(M\). A selector at a vertex can affect only
+leaves below it and needs at most \(Ms+1\) per such leaf.
+Thus the sum of the bounds is \(O(NM(1+\log m))\) by counting
+ancestors of each leaf.
+
+Add a nonempty set \(P\) of \(n-2-N\) markers and designate a public
+\(p\in P\). The flexible clients are \(V=U\cup P\). On \(V\) put
+\[
+ h(S)=F(S\cap U)+
+      \mathbf 1\{S\cap U\ne\varnothing,\ P\not\subseteq S\}.
+\]
+The indicator is submodular. On either part separately it is
+submodular, and its mixed second differences are nonpositive since
+the two factors change in opposite directions.
+The function \(h\) vanishes at both endpoints, is bounded below by
+\(-\mathbf 1\{p\in S\}\), and has unique minimum \(-1\) at
+\(S^\dagger=S^*\cup P\).
+
+Give each \(e\in U\) weight \(D_e\) and each marker weight two.
+Write \(w(S)\) for the resulting modular function and \(Q=w(V)\).
+Then \(H=h+w\) is monotone and submodular. The marker penalty is
+nondecreasing in the original elements and has marginals at least
+\(-1\) on the markers. In particular \(H(\varnothing)=0\) and
+\(H(V)=Q\).
+
+Let \(a,b\) be the clients forced to dates one and two respectively.
+For \(x\in\{a,b\}\) put \(L_x(C)=V\) if \(x\in C\) and
+\(L_x(C)=C\cap V\) otherwise. Define the single fee
+\[
+                        g(C)=H(L_b(C))+w(L_a(C)).
+\]
+Each map \(L_x\) preserves unions and sends intersections into
+intersections. This proves that \(g\) is normalized, monotone and
+submodular. Any evaluation uses at most one query to \(F\).
+Its values are integers in \([0,2Q]\), where
+\(Q=O(nW\log n)\). Since
+\(\ln W=O(k\ln k)=o((\ln n)^\varepsilon)\) and
+\(\ln W=o(\ln n)\), the asserted bound follows, and in fact
+\(2Q=n^{1+o(1)}\).
+
+\paragraph{The optimal face.}
+Sending \(S\subseteq V\) to the first date gives total cost
+\(3Q+h(S)\). Supply the optimal value \(3Q-1\), price both forced
+clients at \(Q\) each, and price the flexible clients at their
+weights except for a discount of one on \(p\).
+These public prices are strictly positive and sum to \(3Q-1\).
+For a column containing \(a\), the bound on \(h\) proves dual
+feasibility. A column containing \(b\) costs \(Q+w(C\cap V)\),
+and a column with neither forced client costs \(H(C)+w(C)\).
+Thus the dual certifies the schedule using \(S^\dagger\).
+
+At any LP optimum, every client is covered exactly once by dual
+positivity, and every used column is tight. A nonempty column
+without a forced client has positive slack since \(H(C)>0\).
+No tight column containing \(b\) contains \(p\). Thus all mass
+covering \(p\) lies on columns containing \(a\), whose total mass
+is exactly one. Tightness of such a column containing \(p\) requires
+\(h(C\cap V)=-1\), forcing \(C=\{a\}\cup S^\dagger\).
+Exact coverage then forces the complementary batch on date two.
+This proves uniqueness even for the stated covering LP.
+
+The advice is independent of every hidden choice. Any optimal
+schedule recovers \(S^*\) by restriction to \(U\). Since
+\(ms=\Theta(n)\) and \(\log s=\Theta_\varepsilon(\log\log n)\),
+the promised search bound proves the theorem.
+\end{proof}
+
+
+\begin{corollary}\label{rec:symmetric}
+The same query lower bound holds for finding the unique minimum
+\(a\)-\(b\) separating set of a normalized nonnegative symmetric
+submodular function \(r\), oriented to contain \(a\) and exclude
+\(b\). This holds for integer values at most
+\(n\exp((\ln n)^\varepsilon)\), even when supplied with the minimum
+value and a maximum \(a\)-\(b\) flow in the base polytope of \(r\).
+\end{corollary}
+
+\begin{proof}
+On the full client set \(I=V\cup\{a,b\}\) of
+Theorem~\ref{rec:main} put
+\[
+              r(C)=g(C)+g(I\setminus C)-g(I).
+\]
+Complementation preserves submodularity and subadditivity gives
+nonnegativity. The function is symmetric and vanishes at both
+endpoints. Since \(g(I)=2Q\), every value is at most \(2Q\).
+On an oriented separating set \(C\) we have
+\(r(C)=Q+h(C\cap V)\), with unique minimum \(Q-1\).
+
+Here an \(a\)-\(b\) flow of value \(\lambda\ge0\) means that
+\(x=\lambda(\mathbf 1_a-\mathbf 1_b)\) belongs to
+\[
+ B(r)=\{x\in\mathbb R^I:x(I)=0,\ x(C)\le r(C)\ \ (C\subseteq I)\},
+\]
+where \(\mathbf 1_a,\mathbf 1_b\) are coordinate vectors.
+Taking \(\lambda=Q-1\) satisfies all inequalities by the separating
+minimum and nonnegativity, and a minimum separating set rules out
+a larger value. Both supplied data are public. Each query to \(r\)
+takes at most two evaluations of \(g\), and the minimum separating
+set gives the optimal schedule.
+\end{proof}
+
+\begin{thebibliography}{99}
+\small
+\bibitem{CGJS}
+D.~Chakrabarty, A.~Graur, H.~Jiang and A.~Sidford.
+\href{https://arxiv.org/abs/2207.04342}{Improved lower bounds for
+submodular function minimization}. FOCS, 2022.
+
+\bibitem{EN}
+A.~Ene and H.~L.~Nguyen.
+\href{https://arxiv.org/abs/2610.25403v2}{A faster strongly polynomial
+time algorithm for submodular function minimization}. Preprint,
+November 2026.
+
+\bibitem{Fox}
+J.~Fox.
+\href{https://github.com/sigact-stoc/stoc2027/releases/download/papers-1/292.pdf}
+{Randomized query lower bounds for submodular function minimization}.
+Public preprint, November 2, 2026. Listed as submission 292
+in the \href{https://sigact-stoc.github.io/stoc2027/}{STOC 2027
+submission catalogue}.
+
+\bibitem{Jiang}
+H.~Jiang.
+\href{https://arxiv.org/abs/2007.01445}{Minimizing convex functions
+with rational minimizers}. \emph{Journal of the ACM}, 2023.
+\end{thebibliography}
+\end{document}

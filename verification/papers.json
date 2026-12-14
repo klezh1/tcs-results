@@ -1,0 +1,1296 @@
+[
+  {
+    "id": 1,
+    "title": "Subquadratic value queries for exact submodular minimization",
+    "pages": 79,
+    "pdf": "preprints/01-exact-sfm/subquadratic-submodular-minimization.pdf",
+    "tex": "preprints/01-exact-sfm/build/subquadratic-submodular-minimization.tex",
+    "files": [
+      "check-references.py"
+    ],
+    "folder": "preprints/01-exact-sfm",
+    "lean_guide": "lean/docs/1.md",
+    "pdf_sha256": "808d969fdca57b8084d179dbddb66d138ee867bace326162b3aa3d5284afbce5",
+    "tex_sha256": "9ec133275e3e7568c03c3d20e0866c0c5051644b3c932552013925628123f2ca",
+    "formalization": "conditional",
+    "sections": [
+      {
+        "page": 1,
+        "title": "The problem and the model"
+      },
+      {
+        "page": 3,
+        "title": "Guide to the proof"
+      },
+      {
+        "page": 7,
+        "title": "Prices, mixtures and four-corner queries"
+      },
+      {
+        "page": 10,
+        "title": "From a posterior argument to finite query trees"
+      },
+      {
+        "page": 13,
+        "title": "What a short list of width measurements controls"
+      },
+      {
+        "page": 15,
+        "title": "Sampling signed prices"
+      },
+      {
+        "page": 18,
+        "title": "What a query has to reveal"
+      },
+      {
+        "page": 21,
+        "title": "A calendar of probability changes"
+      },
+      {
+        "page": 25,
+        "title": "Information under a decreasing hidden event"
+      },
+      {
+        "page": 29,
+        "title": "Prices inside atoms and a single test for split slabs"
+      },
+      {
+        "page": 31,
+        "title": "Updating the center"
+      },
+      {
+        "page": 36,
+        "title": "From order slacks to measured mixed masses"
+      },
+      {
+        "page": 42,
+        "title": "The metrics used to pay for samples"
+      },
+      {
+        "page": 44,
+        "title": "Price records for changing centers"
+      },
+      {
+        "page": 48,
+        "title": "Measuring the base directions"
+      },
+      {
+        "page": 56,
+        "title": "Measurements for a sparse direction"
+      },
+      {
+        "page": 63,
+        "title": "What a sampled price reveals"
+      },
+      {
+        "page": 64,
+        "title": "Individual positions and the common slab centers"
+      },
+      {
+        "page": 69,
+        "title": "A common scale and the internal prices"
+      },
+      {
+        "page": 72,
+        "title": "Progress, stopping and the number of queries"
+      },
+      {
+        "page": 77,
+        "title": "Construction time and cost per run"
+      },
+      {
+        "page": 79,
+        "title": "References"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Submodular joint replenishment and facility location on lines and trees",
+    "pages": 42,
+    "pdf": "preprints/02-ordered-assignment/ordered-submodular-assignment.pdf",
+    "tex": "preprints/02-ordered-assignment/build/ordered-submodular-assignment.tex",
+    "files": [
+      "calendar-coefficients.py",
+      "rounding.py",
+      "test_rounding.py"
+    ],
+    "folder": "preprints/02-ordered-assignment",
+    "lean_guide": "lean/docs/2.md",
+    "pdf_sha256": "58086e885602394b9a8dc698b90ae0e8e7c7a9795bfaafc9e72e84757227147a",
+    "tex_sha256": "854a63a04302ae47922d5c2dd8025551bc3c9799842095a16927946756c74248",
+    "formalization": "partial",
+    "sections": [
+      {
+        "page": 1,
+        "title": "Results and proof outline"
+      },
+      {
+        "page": 4,
+        "title": "The fractional schedule and its calendar"
+      },
+      {
+        "page": 5,
+        "title": "Two reductions on the ordered calendar"
+      },
+      {
+        "page": 7,
+        "title": "Rounding on the two residual calendars"
+      },
+      {
+        "page": 9,
+        "title": "Repeated item types and timing costs"
+      },
+      {
+        "page": 11,
+        "title": "Rounding affine opening costs"
+      },
+      {
+        "page": 13,
+        "title": "Rounding on lines, trees and general metrics"
+      },
+      {
+        "page": 18,
+        "title": "Counting outputs before a random endpoint"
+      },
+      {
+        "page": 20,
+        "title": "From shared prefixes to ordinary intervals"
+      },
+      {
+        "page": 22,
+        "title": "A rank oracle hiding a cheap integral schedule"
+      },
+      {
+        "page": 25,
+        "title": "Sizes, query budgets and the exactness promise"
+      },
+      {
+        "page": 27,
+        "title": "Laminar lists and tests with consistent marginals"
+      },
+      {
+        "page": 31,
+        "title": "A transversal rank on a line or a tree"
+      },
+      {
+        "page": 34,
+        "title": "Value queries without a bit bound"
+      },
+      {
+        "page": 34,
+        "title": "Bounded doubling and excluded minors"
+      },
+      {
+        "page": 36,
+        "title": "Scope of the machine-checked results"
+      },
+      {
+        "page": 37,
+        "title": "A leading coefficient for interval rounding"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Explicit costs and sparse coverage in submodular assignment",
+    "pages": 45,
+    "pdf": "preprints/03-explicit-assignment/explicit-submodular-assignment.pdf",
+    "tex": "preprints/03-explicit-assignment/build/explicit-submodular-assignment.tex",
+    "files": [],
+    "folder": "preprints/03-explicit-assignment",
+    "lean_guide": null,
+    "pdf_sha256": "703a91277278d2b111c9326294c274e0890b912646e0077114fd31dd94aa55b1",
+    "tex_sha256": "b517f050be6f0dcc19774fb28b3159c36cf47d7f0b76ee70bddea81649ac477a",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "Shared features and common assignments"
+      },
+      {
+        "page": 6,
+        "title": "Rounding by counting new dates"
+      },
+      {
+        "page": 8,
+        "title": "Tests on ordered tickets"
+      },
+      {
+        "page": 15,
+        "title": "Controlling both incidence parameters"
+      },
+      {
+        "page": 16,
+        "title": "Sampling symbols on a short interval of tickets"
+      },
+      {
+        "page": 18,
+        "title": "Comparing many samples with a common assignment"
+      },
+      {
+        "page": 20,
+        "title": "From projection games to unit features"
+      },
+      {
+        "page": 24,
+        "title": "From menus to timing and distance charges"
+      },
+      {
+        "page": 25,
+        "title": "Explicit rank representations"
+      },
+      {
+        "page": 26,
+        "title": "Correlated activations and the size of the reductions"
+      },
+      {
+        "page": 27,
+        "title": "Sparse tests with a common probe"
+      },
+      {
+        "page": 34,
+        "title": "Hardness for growing calendars"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Integral recovery with submodular costs and a small LP gap",
+    "pages": 38,
+    "pdf": "preprints/04-rank-cost-recovery/rank-cost-recovery.pdf",
+    "tex": "preprints/04-rank-cost-recovery/build/rank-cost-recovery.tex",
+    "files": [],
+    "folder": "preprints/04-rank-cost-recovery",
+    "lean_guide": null,
+    "pdf_sha256": "ba36a304e6f3f42ee7b86a00fe590fcce1247a6450d5ad78c289cc123e1f0cf8",
+    "tex_sha256": "b8a3cc12ccbe730c67b43c21e09d5d1d9157aad6c8e5da264e4cbac1af70a0f8",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "Recovering a solution from an accurate relaxation"
+      },
+      {
+        "page": 3,
+        "title": "What a small objective gap can certify"
+      },
+      {
+        "page": 4,
+        "title": "Any known feasible region with submodular costs"
+      },
+      {
+        "page": 6,
+        "title": "Allowing additive error for rank costs"
+      },
+      {
+        "page": 9,
+        "title": "A sharp example on spanning trees"
+      },
+      {
+        "page": 11,
+        "title": "A query lower bound on three dates"
+      },
+      {
+        "page": 17,
+        "title": "Query complexity at a prescribed accuracy"
+      },
+      {
+        "page": 21,
+        "title": "What changes when the LP tracks joint assignments"
+      },
+      {
+        "page": 25,
+        "title": "Computational hardness at equality"
+      },
+      {
+        "page": 27,
+        "title": "A growing loss when the values almost agree"
+      },
+      {
+        "page": 34,
+        "title": "Rounding on a shorter calendar"
+      },
+      {
+        "page": 36,
+        "title": "Sharpness of the restriction count"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Estimating nonnegative submodular functions everywhere",
+    "pages": 25,
+    "pdf": "preprints/05-nonnegative-estimates/nonnegative-submodular-estimates.pdf",
+    "tex": "preprints/05-nonnegative-estimates/build/nonnegative-submodular-estimates.tex",
+    "files": [],
+    "folder": "preprints/05-nonnegative-estimates",
+    "lean_guide": null,
+    "pdf_sha256": "eab820a993200f85dd48bd63003b3fb018310250a04e1cde3688668d79b32a63",
+    "tex_sha256": "30971c8598a05ae028cb29ca482e24f424be2eb9dbc76fbcaa8a12598f52e5ae",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "Two questions about small values"
+      },
+      {
+        "page": 2,
+        "title": "Estimating orders by principal partitions"
+      },
+      {
+        "page": 7,
+        "title": "A low value hidden on two sets"
+      },
+      {
+        "page": 12,
+        "title": "Approximating a submodular function everywhere"
+      },
+      {
+        "page": 15,
+        "title": "A matching loss on three dates"
+      },
+      {
+        "page": 20,
+        "title": "Any known feasible region with submodular costs"
+      },
+      {
+        "page": 24,
+        "title": "Dropping monotonicity changes the rate"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "title": "Optimal pointwise sketches for monotone submodular functions",
+    "pages": 24,
+    "pdf": "preprints/06-monotone-sketches/monotone-submodular-sketches.pdf",
+    "tex": "preprints/06-monotone-sketches/build/monotone-submodular-sketches.tex",
+    "files": [
+      "sketch.py",
+      "test_sketch.py"
+    ],
+    "folder": "preprints/06-monotone-sketches",
+    "lean_guide": "lean/docs/6.md",
+    "pdf_sha256": "83b675514438bae0026d04e27a6ff8825bfaddc954913154ee820000bccbf295",
+    "tex_sha256": "4e13c92f6001e4906c36d1c303e9966fb6bda56f05e6892bac02073edb464377",
+    "formalization": "partial",
+    "sections": [
+      {
+        "page": 1,
+        "title": "The result"
+      },
+      {
+        "page": 2,
+        "title": "How to sample greedy increments"
+      },
+      {
+        "page": 4,
+        "title": "From greedy gains to additive prices"
+      },
+      {
+        "page": 5,
+        "title": "Why the order is sharp"
+      },
+      {
+        "page": 6,
+        "title": "Nearly linear query bounds"
+      },
+      {
+        "page": 11,
+        "title": "A linear number of queries at square-root distortion"
+      },
+      {
+        "page": 13,
+        "title": "Parallel rounds of value queries"
+      },
+      {
+        "page": 14,
+        "title": "The tradeoff between rounds and distortion"
+      },
+      {
+        "page": 23,
+        "title": "Finite variants and verification"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "title": "Vertex cover recovery from exponentially accurate relaxations",
+    "pages": 39,
+    "pdf": "preprints/07-vertex-cover-hierarchies/vertex-cover-hierarchies.pdf",
+    "tex": "preprints/07-vertex-cover-hierarchies/build/vertex-cover-hierarchies.tex",
+    "files": [],
+    "folder": "preprints/07-vertex-cover-hierarchies",
+    "lean_guide": null,
+    "pdf_sha256": "c96f7a264aab38e3069e4249d2bd794320eb0d2eef07d004be1d7cbb4d633df9",
+    "tex_sha256": "8fba2e6a83d69aef07e851c9c15139b84299fd948265ea8351a49d143627ba8c",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "Recovering a cover when the minimum size is known"
+      },
+      {
+        "page": 2,
+        "title": "A common optimum for linear lifts and cuts"
+      },
+      {
+        "page": 14,
+        "title": "The sharp determinant exponent for growing cliques"
+      },
+      {
+        "page": 23,
+        "title": "Recovery from an optimal semidefinite lift"
+      },
+      {
+        "page": 28,
+        "title": "Rigidity for graph moments"
+      },
+      {
+        "page": 30,
+        "title": "Rigidity for the semidefinite Lovász–Schrijver lift"
+      },
+      {
+        "page": 32,
+        "title": "Constructing the optimal lift"
+      },
+      {
+        "page": 35,
+        "title": "Information in optimal solutions"
+      },
+      {
+        "page": 36,
+        "title": "Logarithmically growing levels"
+      },
+      {
+        "page": 37,
+        "title": "A limitation at graph order one"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "title": "Precision and recovery for set cover and set packing",
+    "pages": 23,
+    "pdf": "preprints/08-cover-or-pack/cover-or-pack.pdf",
+    "tex": "preprints/08-cover-or-pack/build/cover-or-pack.tex",
+    "files": [],
+    "folder": "preprints/08-cover-or-pack",
+    "lean_guide": "lean/docs/8.md",
+    "pdf_sha256": "a8de94f28fb15823a9ac7437913dcfd85e2c3f844048f385f538b135ef1fdfc0",
+    "tex_sha256": "554af3ada1d48aae81e151d3e1571b2c42922b386e211c4447deadcc4f287ee2",
+    "formalization": "partial",
+    "sections": [
+      {
+        "page": 1,
+        "title": "Two searches on one set system"
+      },
+      {
+        "page": 4,
+        "title": "Set cover with a prescribed partition of the variables"
+      },
+      {
+        "page": 8,
+        "title": "A regular packing source"
+      },
+      {
+        "page": 10,
+        "title": "One fractional partition for two hard searches"
+      },
+      {
+        "page": 13,
+        "title": "Two sets that determine the gap"
+      },
+      {
+        "page": 15,
+        "title": "Hardness on square matrices with both optima unique"
+      },
+      {
+        "page": 19,
+        "title": "A small positive packing error"
+      },
+      {
+        "page": 20,
+        "title": "Prescribed coordinates and positive row prices"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "title": "How close can a fractional coloring come to the chromatic number?",
+    "pages": 23,
+    "pdf": "preprints/09-fractional-coloring/fractional-coloring.pdf",
+    "tex": "preprints/09-fractional-coloring/build/fractional-coloring.tex",
+    "files": [
+      "attaining-folds.py"
+    ],
+    "folder": "preprints/09-fractional-coloring",
+    "lean_guide": null,
+    "pdf_sha256": "d106d85e63f31ec980273848df2ceee0d8eed004cda37333faaae359cd374a04",
+    "tex_sha256": "d4810b76f1fe8b9f863a639721b5d608d9eae06c41dbe4837a8474def57676cd",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "Results"
+      },
+      {
+        "page": 3,
+        "title": "A determinant bound from maximality"
+      },
+      {
+        "page": 6,
+        "title": "A dense matrix with short row descriptions"
+      },
+      {
+        "page": 9,
+        "title": "Multiplying the changes in one linear system"
+      },
+      {
+        "page": 10,
+        "title": "The graph and its controls"
+      },
+      {
+        "page": 13,
+        "title": "Why the prescribed point is optimal"
+      },
+      {
+        "page": 14,
+        "title": "All orders and estimates"
+      },
+      {
+        "page": 15,
+        "title": "A strict gap with five colors"
+      },
+      {
+        "page": 18,
+        "title": "Attaining folds at an integral value"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "title": "Recovery above the basic LP for valued constraint satisfaction",
+    "pages": 27,
+    "pdf": "preprints/10-valued-constraints/basic-lp-valued-constraints.pdf",
+    "tex": "preprints/10-valued-constraints/build/basic-lp-valued-constraints.tex",
+    "files": [
+      "valued-constraints.py"
+    ],
+    "folder": "preprints/10-valued-constraints",
+    "lean_guide": null,
+    "pdf_sha256": "ce7b58195b111637b8fbe4526e45fc1abfdec87cb7aa7adad34c2ebd4d2014b5",
+    "tex_sha256": "fe560ce466e3dfcf757a6c75acee36884d51a243fe25a4414fd6ea1a11278bf1",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "Which languages allow recovery?"
+      },
+      {
+        "page": 4,
+        "title": "Boolean tables and recovery by branching"
+      },
+      {
+        "page": 7,
+        "title": "What a priced table can transmit"
+      },
+      {
+        "page": 10,
+        "title": "Permutations and full marginals"
+      },
+      {
+        "page": 13,
+        "title": "Recovery from restricted LP values"
+      },
+      {
+        "page": 15,
+        "title": "The sharp grid of LP values"
+      },
+      {
+        "page": 19,
+        "title": "Examples and consequences"
+      },
+      {
+        "page": 20,
+        "title": "A local test with unique completions"
+      },
+      {
+        "page": 23,
+        "title": "Hardness at equality"
+      },
+      {
+        "page": 24,
+        "title": "Hardness with a unique fractional optimum"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "title": "Denominators of fractional covering numbers",
+    "pages": 20,
+    "pdf": "preprints/11-fractional-covers/fractional-cover-denominators.pdf",
+    "tex": "preprints/11-fractional-covers/build/fractional-cover-denominators.tex",
+    "files": [
+      "triple_cover.py",
+      "test_triple_cover.py"
+    ],
+    "folder": "preprints/11-fractional-covers",
+    "lean_guide": "lean/docs/11.md",
+    "pdf_sha256": "375d142e83637b3c6ee25bfbfbf48bd7b29b461f073085a4bf62a6da378c1a41",
+    "tex_sha256": "642b911ff4000437bf42ab68a88d68ee041ac48ccbd20048f3dbc31e5a510883",
+    "formalization": "partial",
+    "sections": [
+      {
+        "page": 1,
+        "title": "The parameter"
+      },
+      {
+        "page": 2,
+        "title": "A chain of triples"
+      },
+      {
+        "page": 3,
+        "title": "Existence of the exponential rate"
+      },
+      {
+        "page": 10,
+        "title": "A strict upper bound on the exponential base"
+      },
+      {
+        "page": 15,
+        "title": "A uniform bound for all edge sizes"
+      },
+      {
+        "page": 18,
+        "title": "A projective construction"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "title": "Prescribed denominators and universal faces of the metric polytope",
+    "pages": 21,
+    "pdf": "preprints/12-metric-polytope/metric-polytope.pdf",
+    "tex": "preprints/12-metric-polytope/build/metric-polytope.tex",
+    "files": [],
+    "folder": "preprints/12-metric-polytope",
+    "lean_guide": null,
+    "pdf_sha256": "5427a6756649d6e140517e3a3c8a478ce213bc2246645c032bf26acfd41cf360",
+    "tex_sha256": "dcc4a6756753c2236f2caf93eac2d13c2d6d665b7323b0dd475ae1087ebf2186",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "Denominators, objectives and faces"
+      },
+      {
+        "page": 2,
+        "title": "Graph metrics and scalar equations"
+      },
+      {
+        "page": 4,
+        "title": "A quadratic number of doublings"
+      },
+      {
+        "page": 8,
+        "title": "Every denominator at the optimal order"
+      },
+      {
+        "page": 13,
+        "title": "Faces representing rational polytopes"
+      },
+      {
+        "page": 16,
+        "title": "A small positive gap for unweighted Max-Cut"
+      },
+      {
+        "page": 18,
+        "title": "Fractional triangle packings and covers"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "title": "Determinants of sparse binary matrices",
+    "pages": 16,
+    "pdf": "preprints/13-sparse-determinants/sparse-binary-determinants.pdf",
+    "tex": "preprints/13-sparse-determinants/build/sparse-binary-determinants.tex",
+    "files": [
+      "verify_interpolation.py"
+    ],
+    "folder": "preprints/13-sparse-determinants",
+    "lean_guide": "lean/docs/13.md",
+    "pdf_sha256": "d394f617137c24ff4ac9563e63a8011bc98dc4b28b9e2c0d8a97db708265cfcc",
+    "tex_sha256": "680970403823d1ea08649bfa4b3b23bdd293cdd3f39aeea1c7ab63bd1e75b54a",
+    "formalization": "partial",
+    "sections": [
+      {
+        "page": 1,
+        "title": "The determinant per row"
+      },
+      {
+        "page": 2,
+        "title": "The interpolation bound"
+      },
+      {
+        "page": 9,
+        "title": "Stability for two consecutive degrees"
+      },
+      {
+        "page": 10,
+        "title": "An analytic bound at one density"
+      },
+      {
+        "page": 13,
+        "title": "A uniform count of rows outside plane blocks"
+      },
+      {
+        "page": 14,
+        "title": "Growth rates and exact recurrences"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "title": "Set cover with prescribed set size and frequency",
+    "pages": 18,
+    "pdf": "preprints/14-set-cover/set-cover-size-and-frequency.pdf",
+    "tex": "preprints/14-set-cover/build/set-cover-size-and-frequency.tex",
+    "files": [],
+    "folder": "preprints/14-set-cover",
+    "lean_guide": null,
+    "pdf_sha256": "e867f4371ae56984b3f9dd77f56bdd60d83518ef294f7169b36b45e07b663017",
+    "tex_sha256": "30b386c5eb525ba5ea41d856e83199805461833989c15d850f1312881963f0da",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "The two parameters"
+      },
+      {
+        "page": 3,
+        "title": "A deterministic upper bound"
+      },
+      {
+        "page": 4,
+        "title": "The product test and its game input"
+      },
+      {
+        "page": 6,
+        "title": "A random edge cover close to a matching"
+      },
+      {
+        "page": 8,
+        "title": "Sampling from an affine subspace of directions"
+      },
+      {
+        "page": 13,
+        "title": "Deterministic sampling at several scales"
+      },
+      {
+        "page": 15,
+        "title": "Exact frequency and distinct incidences"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "title": "Two-to-one games with a polynomial alphabet",
+    "pages": 11,
+    "pdf": "preprints/15-two-to-one-games/polynomial-alphabet-two-to-one-games.pdf",
+    "tex": "preprints/15-two-to-one-games/build/polynomial-alphabet-two-to-one-games.tex",
+    "files": [
+      "affine-games.py"
+    ],
+    "folder": "preprints/15-two-to-one-games",
+    "lean_guide": null,
+    "pdf_sha256": "1eee18fff39149aba33496acdc2a78473257289ff9a52072b6ca9c592283761f",
+    "tex_sha256": "0bbf098bd8d5caf55140191d9b2424cbc891c6cc98f8705b947387b6e607b246",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "Two-to-one constraints"
+      },
+      {
+        "page": 3,
+        "title": "A projected matrix test"
+      },
+      {
+        "page": 5,
+        "title": "From game value to three lines"
+      },
+      {
+        "page": 7,
+        "title": "Fourier decoding with two hidden rows"
+      },
+      {
+        "page": 9,
+        "title": "The source equations and the encoding"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "title": "Support degree, faces and tour recovery in the Held–Karp relaxation",
+    "pages": 18,
+    "pdf": "preprints/16-held-karp/subtour-polytope.pdf",
+    "tex": "preprints/16-held-karp/build/subtour-polytope.tex",
+    "files": [
+      "eleven.py",
+      "prism.py",
+      "subtour.py"
+    ],
+    "folder": "preprints/16-held-karp",
+    "lean_guide": null,
+    "pdf_sha256": "257081eb804262056d8baa37a4f7b853f71255b77d12a4214971f21052be70a7",
+    "tex_sha256": "441c3076bf3fd5ca47120e4fe6e35449d3c37dfd9d0bb57359b6e17ad0556762",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "The subtour polytope and its optimal faces"
+      },
+      {
+        "page": 3,
+        "title": "Deleting a city"
+      },
+      {
+        "page": 5,
+        "title": "Two distances and small optimal faces"
+      },
+      {
+        "page": 7,
+        "title": "Encoding equations on a sparse support"
+      },
+      {
+        "page": 10,
+        "title": "A tetrahedron of prescribed value"
+      },
+      {
+        "page": 13,
+        "title": "The endpoint and a square of optimal solutions"
+      },
+      {
+        "page": 16,
+        "title": "Hardness of recovering a tour"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "title": "Recovering a vertex cover from the Lovász theta bound",
+    "pages": 20,
+    "pdf": "preprints/17-theta/vertex-cover-theta.pdf",
+    "tex": "preprints/17-theta/build/vertex-cover-theta.tex",
+    "files": [
+      "theta.py"
+    ],
+    "folder": "preprints/17-theta",
+    "lean_guide": null,
+    "pdf_sha256": "99dff76457d32f83c29650e7557b1b1e0e4f52b645be9e057ba8301606408382",
+    "tex_sha256": "59dde4f397b633da15a4da507d28cb72920806b20f47873d1752c983913cc5a5",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "What does an accurate bound reveal?"
+      },
+      {
+        "page": 3,
+        "title": "A moving optimum on sixteen vertices"
+      },
+      {
+        "page": 5,
+        "title": "A pair of weighted parity graphs"
+      },
+      {
+        "page": 8,
+        "title": "A relative-interior optimum"
+      },
+      {
+        "page": 11,
+        "title": "Strict complementarity"
+      },
+      {
+        "page": 13,
+        "title": "Encoding and hardness"
+      },
+      {
+        "page": 15,
+        "title": "What happens at stronger relaxations?"
+      },
+      {
+        "page": 17,
+        "title": "How small can a positive error be?"
+      },
+      {
+        "page": 19,
+        "title": "Exact verification of the local matrices"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "title": "A graph sketch for symmetric submodular functions",
+    "pages": 18,
+    "pdf": "preprints/18-symmetric-sketches/symmetric-submodular-sketches.pdf",
+    "tex": "preprints/18-symmetric-sketches/build/symmetric-submodular-sketches.tex",
+    "files": [
+      "averaging.py",
+      "real-oracle.py"
+    ],
+    "folder": "preprints/18-symmetric-sketches",
+    "lean_guide": null,
+    "pdf_sha256": "a147f8cd2b98cf5b088390e0fcf554ca9e43cf639dad4722e8434ebf399c4012",
+    "tex_sha256": "a30179b0b6fededd0c9478478caa165ba4ff3ad2406420b99a2898d11b2f946b",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "Introduction"
+      },
+      {
+        "page": 3,
+        "title": "A constructive comparison of Euclidean labels"
+      },
+      {
+        "page": 9,
+        "title": "A finite matrix averaging procedure"
+      },
+      {
+        "page": 10,
+        "title": "Testing an upper bound given by a graph"
+      },
+      {
+        "page": 12,
+        "title": "Building a graph for a bounded range"
+      },
+      {
+        "page": 14,
+        "title": "Combining scales without a range assumption"
+      },
+      {
+        "page": 17,
+        "title": "Lower bounds and the choice of ellipsoid"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "title": "Decompositions at low threshold rank and faster approximation of games",
+    "pages": 55,
+    "pdf": "preprints/19-threshold-rank/threshold-rank-and-games.pdf",
+    "tex": "preprints/19-threshold-rank/build/threshold-rank-and-games.tex",
+    "files": [
+      "threshold-rank.py"
+    ],
+    "folder": "preprints/19-threshold-rank",
+    "lean_guide": null,
+    "pdf_sha256": "193a85d121944ac68474ee8d1d7a51accea0b0a6690c6c82bfe5139fa42f2bb3",
+    "tex_sha256": "19f253e74471542110b095370009888d094a7d8a10e75d97741cd559880a3996",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "Threshold rank, edge loss and approximation"
+      },
+      {
+        "page": 4,
+        "title": "Hard decompositions by local sweeps"
+      },
+      {
+        "page": 7,
+        "title": "Exact-distance graphs and the small-cutoff lower bound"
+      },
+      {
+        "page": 9,
+        "title": "A cubic obstruction near the top of the spectrum"
+      },
+      {
+        "page": 12,
+        "title": "Overlapping pieces near the top of the spectrum"
+      },
+      {
+        "page": 21,
+        "title": "A positive semidefinite bound for lifted games"
+      },
+      {
+        "page": 26,
+        "title": "Sharpness of the rank comparison at positive cutoffs"
+      },
+      {
+        "page": 28,
+        "title": "Games of arbitrary completeness"
+      },
+      {
+        "page": 29,
+        "title": "Near-satisfiable Unique Games"
+      },
+      {
+        "page": 31,
+        "title": "Near-linear dependence on graph size"
+      },
+      {
+        "page": 39,
+        "title": "Relative error for Unique Games in near-linear time"
+      },
+      {
+        "page": 46,
+        "title": "Vertex deletion in the presence of outliers"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "title": "Optimal oracle approximation for fixed menus",
+    "pages": 22,
+    "pdf": "preprints/20-fixed-menus/fixed-menu-assignment.pdf",
+    "tex": "preprints/20-fixed-menus/build/fixed-menu-assignment.tex",
+    "files": [
+      "verify-grid.py",
+      "verify-separation.py"
+    ],
+    "folder": "preprints/20-fixed-menus",
+    "lean_guide": null,
+    "pdf_sha256": "3c3845cac28c3c75aa1898662a3dafe419da4ef678db967f7f33ae14f8f6c92a",
+    "tex_sha256": "114dcfc47528e08d04fab8e7534965aeeb6412de0954c75a2450ab27913536f5",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "The approximation problem"
+      },
+      {
+        "page": 4,
+        "title": "Finding a small balanced refinement"
+      },
+      {
+        "page": 10,
+        "title": "Hiding a balanced refinement"
+      },
+      {
+        "page": 13,
+        "title": "Evaluation circuits and the role of isolation"
+      },
+      {
+        "page": 14,
+        "title": "Four different costs for one common fee"
+      },
+      {
+        "page": 18,
+        "title": "Three sharp gaps on the same two-choice menus"
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "title": "Deterministic hardness for submodular allocation and facility location",
+    "pages": 54,
+    "pdf": "preprints/21-deterministic-transfer/deterministic-submodular-hardness.pdf",
+    "tex": "preprints/21-deterministic-transfer/build/deterministic-submodular-hardness.tex",
+    "files": [
+      "verify-finite.py",
+      "verify-vamos.py"
+    ],
+    "folder": "preprints/21-deterministic-transfer",
+    "lean_guide": null,
+    "pdf_sha256": "ffeae92bcc1941895bdc0427815a9c786e949c91d4ea8723672758d841dd2ea2",
+    "tex_sha256": "d6649fdf56fce3bce90608e255e4a11b592accd8d1af4126e15b7a4fe9bde23e",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "Introduction"
+      },
+      {
+        "page": 3,
+        "title": "Entropy interpolation on products of stars"
+      },
+      {
+        "page": 7,
+        "title": "Prices on a product of label sets"
+      },
+      {
+        "page": 9,
+        "title": "Recovering the effective axes"
+      },
+      {
+        "page": 12,
+        "title": "A deterministic lift of one price"
+      },
+      {
+        "page": 14,
+        "title": "From fractional assignments to hardness"
+      },
+      {
+        "page": 22,
+        "title": "A growing gap for metric facility location"
+      },
+      {
+        "page": 28,
+        "title": "Rank fees and symmetric assignment instances"
+      },
+      {
+        "page": 33,
+        "title": "Common prices and uniform matroid tensors"
+      },
+      {
+        "page": 38,
+        "title": "Finite symmetry and a second axis"
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "title": "Monotone submodular multiway partition",
+    "pages": 30,
+    "pdf": "preprints/22-multiway-partition/monotone-multiway-partition.pdf",
+    "tex": "preprints/22-multiway-partition/build/monotone-multiway-partition.tex",
+    "files": [
+      "verify-mixed.py",
+      "verify-round.py"
+    ],
+    "folder": "preprints/22-multiway-partition",
+    "lean_guide": null,
+    "pdf_sha256": "1c60fb2aadf78271d9fdc750e2eb01fff5818bc60ba0f2097629c01dc28026a6",
+    "tex_sha256": "3e67cf461537175983805cef15a11dae25656627fb6046b00477c2d4c82a3977",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "Introduction"
+      },
+      {
+        "page": 2,
+        "title": "Rounding profiles of common support size"
+      },
+      {
+        "page": 6,
+        "title": "Unequal shares with one weight per label"
+      },
+      {
+        "page": 9,
+        "title": "Rounding arbitrary fractional assignments"
+      },
+      {
+        "page": 15,
+        "title": "Rounding without fee queries"
+      },
+      {
+        "page": 17,
+        "title": "Sharp examples from symmetric powers"
+      },
+      {
+        "page": 20,
+        "title": "Oracle and circuit lower bounds"
+      },
+      {
+        "page": 23,
+        "title": "A larger gap from pairs and triples"
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "title": "Explicit costs in submodular facility location",
+    "pages": 24,
+    "pdf": "preprints/23-facility-location/explicit-facility-location.pdf",
+    "tex": "preprints/23-facility-location/build/explicit-facility-location.tex",
+    "files": [],
+    "folder": "preprints/23-facility-location",
+    "lean_guide": null,
+    "pdf_sha256": "5bfd30f6c985caef3b2548cd4c857403f619a904c7d1819deeeb55a822acd42c",
+    "tex_sha256": "7fdb7dda61f6ed807689295c65c2ad0a49337ae45cbb5c39c4c55b2a3c3e1970",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "Two forms of facility location"
+      },
+      {
+        "page": 3,
+        "title": "Nearby observations with few common outputs"
+      },
+      {
+        "page": 4,
+        "title": "The metric from a subdivided expander"
+      },
+      {
+        "page": 6,
+        "title": "A low-error projection game"
+      },
+      {
+        "page": 7,
+        "title": "From a star to an explicit scenario"
+      },
+      {
+        "page": 9,
+        "title": "Charging empty and singleton masks together"
+      },
+      {
+        "page": 13,
+        "title": "Explicit lists and the size of the reduction"
+      },
+      {
+        "page": 15,
+        "title": "A cycle metric in each coordinate"
+      },
+      {
+        "page": 16,
+        "title": "Euclidean metrics and explicit matroid ranks"
+      },
+      {
+        "page": 19,
+        "title": "The leading coefficient of the LP gap"
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "title": "Exact submodular minimization with small integer values",
+    "pages": 11,
+    "pdf": "preprints/24-bounded-integer-sfm/bounded-value-submodular-minimization.pdf",
+    "tex": "preprints/24-bounded-integer-sfm/build/bounded-value-submodular-minimization.tex",
+    "files": [
+      "selector.py"
+    ],
+    "folder": "preprints/24-bounded-integer-sfm",
+    "lean_guide": null,
+    "pdf_sha256": "6aa4364b97e84068932c9a8d4b1bba3cdcb9851b4f60dbae72b6f05ee6249abe",
+    "tex_sha256": "257fedc4efc536143b6744e6afb4864dfd740fe526abc860fa36a3fe6eef99ec",
+    "formalization": "none",
+    "sections": [
+      {
+        "page": 1,
+        "title": "Queries and integer magnitude"
+      },
+      {
+        "page": 2,
+        "title": "A local lower bound on the zero-minimum inputs"
+      },
+      {
+        "page": 3,
+        "title": "At most one local evaluation per query"
+      },
+      {
+        "page": 5,
+        "title": "The lower bound at small integer range"
+      },
+      {
+        "page": 6,
+        "title": "A prescribed candidate and a unique minimum"
+      },
+      {
+        "page": 6,
+        "title": "The range required by nested tests"
+      },
+      {
+        "page": 9,
+        "title": "Recovering a two-date schedule at a known exact LP value"
+      }
+    ]
+  }
+]

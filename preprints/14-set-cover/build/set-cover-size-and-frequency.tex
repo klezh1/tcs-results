@@ -1,0 +1,1417 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Set cover with prescribed set size and frequency},pdfsubject={Approximation algorithms, LP gaps and hardness}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\LP}{\operatorname{LP}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink} Set cover with prescribed set size and frequency\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+For set cover with maximum set size \(\Delta\) and maximum element
+frequency \(K\), write \(F=K(1-\Delta^{-1/K})\). We prove
+NP-hardness of approximation within \((1-o(1))F\), matching
+the leading term of the known LP rounding bound.
+The reduction is deterministic for every fixed pair of sufficiently
+large parameters. In particular, at \(K=\lceil\ln\Delta\rceil\)
+the threshold is \((1-e^{-1}+o(1))\ln\Delta\).
+The hard instances have unit costs, every set has size exactly
+\(\Delta\), every element belongs to exactly \(K\) sets, and all
+incidence rows and columns are distinct.
+
+We use the affine projections in the two-to-one theorem with
+imperfect completeness. A random affine subspace of directions
+organizes their fibers into complete bipartite graphs. On each graph
+we construct a random edge cover close to a perfect matching,
+with independent indicators in prescribed parallel classes and
+pairwise independence across classes. A deterministic sampling
+argument then gives the required incidence bounds. We also give
+a deterministic LP rounding algorithm for weighted set cover.
+\end{abstract}
+
+\section{The two parameters}
+
+A set system has an incidence matrix \(A\) with one row per element
+and one column per set. A cover selects columns meeting every row.
+With nonnegative rational costs \(w\), write \(\OPT\) for the minimum
+cost and \(\LP\) for the value of
+\[
+ \min\{w^\top x: Ax\ge\mathbf 1,\ x\ge0\}
+ =\max\{\mathbf 1^\top y:A^\top y\le w,\ y\ge0\}.
+\]
+We consider nonempty feasible systems. Write \(\Delta\) for the maximum column
+sum and \(K\) for the maximum row sum. Logarithms are natural unless
+a base is indicated.
+
+The dependence on the two bounds becomes particularly important at
+\(K\) of order \(\ln\Delta\). For example, when \(K=\lceil\ln\Delta\rceil\),
+the elementary guarantees \(K\) and \(\sum_{j=1}^{\Delta}1/j\) both have
+leading term \(\ln\Delta\). Saket and Sviridenko~\cite{SS} reduced its
+coefficient to \(1-e^{-1}\). They asked whether the order could also
+be reduced~\cite[slide~18]{SS}. Our answer is negative unless
+\(\mathrm P=\mathrm{NP}\).
+
+For the uniform estimates set
+\begin{equation}\label{eq:parameters}
+ s=\ln\Delta,\qquad u=\min\{K,s\},\qquad b=\min\{K,s^2\},\qquad
+ F=K(1-e^{-s/K}).
+\end{equation}
+In particular \((1-e^{-1})u\le F\le u\). The transition is smooth.
+If \(K/s\to a\in(0,\infty)\), then \(F/s\to a(1-e^{-1/a})\).
+
+\begin{theorem}[Prescribed size and frequency]\label{thm:main}
+For each fixed pair of positive integers \(K,\Delta\) with \(u\)
+sufficiently large, there is a deterministic polynomial-time reduction
+from SAT to unit-cost set cover with every row sum \(K\), every column
+sum \(\Delta\), and no repeated rows or repeated columns. For \(m\)
+rows and \(n\) columns, put \(L=n/K=m/\Delta=\LP\). The following
+bounds hold.
+\begin{align*}
+ \text{Satisfiable} &\quad\Longrightarrow\quad
+       \OPT\le (1+12b^{-1/3})L,\\
+ \text{Unsatisfiable} &\quad\Longrightarrow\quad
+       \OPT> (F-4-60e^{-s/K}\ln u)L.
+\end{align*}
+Systems satisfying the second bound also admit a construction
+independent of game hardness.
+\end{theorem}
+
+Both LP optima can be supplied with the instance.
+The primal solution assigns \(1/K\) to every column and the dual
+assigns \(1/\Delta\) to every row. Equivalently, the hard vertex cover
+instances are simple \(K\)-uniform, \(\Delta\)-regular hypergraphs in
+which distinct vertices have distinct sets of incident edges.
+
+\begin{corollary}\label{cor:gap}
+The NP-hardness factor on the class in Theorem~\ref{thm:main}
+is at least
+\[
+      F-O(1+\Delta^{-1/K}\ln u+F b^{-1/3})=(1-o(1))F
+\]
+as \(u\to\infty\). At \(K=\lceil\ln\Delta\rceil\) this gives
+\((1-e^{-1})\ln\Delta-O((\ln\Delta)^{2/3})\).
+The worst-case LP gap on this class is \((1+o(1))F\).
+\end{corollary}
+
+\begin{proof}
+Divide the two bounds, using \(F\le u\le b\). For the LP gap, combine
+the existence statement with the upper bound in
+Section~\ref{sec:rounding}.
+\end{proof}
+
+The reduction is polynomial in the SAT input length for each fixed
+pair. Constants can grow rapidly with both parameters. A uniform
+algorithm with an \(o(\ln\Delta)\) guarantee at logarithmic frequency
+would beat the gap for a single sufficiently large fixed pair.
+A randomized algorithm with expected cost guarantee strictly inside
+such a gap would imply \(\mathrm{RP}=\mathrm{NP}\). Test the returned
+cover against a threshold strictly between the expected YES bound and
+the NO bound. Markov's inequality gives a positive constant acceptance
+probability on YES instances, and direct verification excludes false
+positives. Constant repetition suffices. These statements impose no
+particular growth rate for \(\Delta\) as a function of input length.
+
+\paragraph{Related results.}
+Trevisan~\cite[Section~3]{Trevisan} proved hardness within
+\(\ln\Delta-O(\ln\ln\Delta)\) with a bound on set size.
+Dinur, Guruswami, Khot and Regev~\cite{DGKR} obtained
+\(K-1-\varepsilon\) for bounded frequency. Guruswami and
+Lee~\cite[Theorem~5 and Appendix~B.2]{GL} give a bounded-degree
+version with many edges in every sufficiently large vertex subset.
+There the degree may depend arbitrarily on the arity and error.
+Feige, Lov\'asz and Tetali~\cite[Theorem~12 and proof sketch]{FLT}
+used uniform regular systems and quantitative coverage bounds for
+min-sum set cover, fixing the desired coverage parameters before
+choosing the repetition count. In a different model, Fleming, Hopkins
+and Yoshida~\cite[Section~12]{FHY} give sensitivity lower bounds for
+set cover with a common cap on the two incidence parameters.
+
+Saket and Sviridenko~\cite{SS} identified the leading LP curve at the
+transition. Their slides report a computational lower bound there
+of order \(\ln\Delta/(\ln\ln\Delta)^2\).
+Gowda, Ma, Srinivasan and Valieva~\cite{GMSV} obtain a harmonic
+bound by analyzing exponential clocks and improve on the
+Saket--Sviridenko algorithm at \(K=\Theta(\ln\Delta)\) with a
+two-stage algorithm. Section~\ref{sec:rounding} gives a direct
+deterministic potential argument. Our comparison of hardness and
+rounding concerns the leading term.
+
+\paragraph{The reduction.}
+To force every cover to use more than a \(1-\delta\) fraction of the
+columns, one must place a row inside every \(\delta\) fraction of them.
+At frequency \(k\) a random row suggests the scale \(\delta^k\).
+Replacing it by \(\delta^{2k}\) changes the leading coefficient at
+logarithmic frequency. Our test gives a product lower bound valid
+for fractional densities, at cost close to \(1/k\) in the YES case.
+
+The main difficulty is that a two-to-one projection has two large
+labels above each small label. Treating them independently costs
+almost \(2/k\). Instead we draw a group of projections whose fibers
+form the parallel classes of a complete bipartite graph. A single
+random edge cover serves all large labels simultaneously. A
+low-influence comparison controls the dependence it introduces,
+including correlations among entire parallel classes.
+
+Finally we make one column per occurrence of a vertex in the test.
+Sampling at a different rate for each range of products keeps the
+degree within a polynomial in \(k\) of \(\delta^{-k}\), independently
+of the game size and alphabet. Related random sampling arguments
+for bounded-degree hardness include Austrin, Khot and
+Safra~\cite[Theorem~4.1]{AKS} for graphs and Lee, Svensson and
+Thiery~\cite{LST} for packing.
+
+\section{A deterministic upper bound}\label{sec:rounding}
+
+For \(0\le x<1\), define
+\[
+ p_r(x)=\prod_{j=1}^{r}\frac{j}{j+x/(1-x)},\qquad
+ f_r(x)=1-p_r(x).
+\]
+Use \(p_0\equiv1\) and \(p_r(1)=0\) for \(r\ge1\).
+For regular \(K\)-uniform hypergraphs the bound below is the
+complement of the Caro--Tuza independence bound~\cite{CT}.
+The same product admits a weighted LP argument at unequal degrees.
+
+\begin{theorem}\label{thm:round}
+For weighted set cover with incidence bounds \(K,\Delta\), a
+deterministic polynomial-time algorithm returns a cover of cost at most
+\[
+       K f_\Delta(1/K)\,\LP.
+\]
+\end{theorem}
+
+\begin{proof}
+Take optimal primal and dual solutions \(x,y\), truncating \(x\) at
+one. For the current set \(U\) of uncovered elements, write
+\(r_j=|S_j\cap U|\) for column \(j\), and use the potential
+\(\Phi(U)=\sum_j w_j f_{r_j}(x_j)\). At a nonempty \(U\) consider
+choosing a column \(\ell\) with probability proportional to
+\(x_\ell\) among columns with \(r_\ell>0\). The normalizing sum is
+positive by feasibility.
+
+Fix \(j\) with \(r_j=r>0\).
+The increments \(f_i(x)-f_{i-1}(x)\) decrease weakly with \(i\), since
+for \(x<1\) they equal \(p_i(x)x/[i(1-x)]\), and the endpoint \(x=1\)
+is immediate. Selection of \(j\) drops its entire contribution.
+Selection of \(\ell\ne j\) drops at least the last increment per
+common uncovered element. Since
+\[
+  \sum_{\ell\ne j}x_\ell|S_\ell\cap S_j\cap U|\ge r(1-x_j),
+\]
+the expected drop in the \(j\)th summand, multiplied by the
+normalizing sum, is at least
+\[
+  w_j\big[x_j f_r(x_j)+r(1-x_j)
+              (f_r(x_j)-f_{r-1}(x_j))\big]=w_j x_j .
+\]
+Summing over the active columns pays the expected cost of the choice.
+Thus some active column costs at most the drop it produces. Choose
+one by enumeration and delete the rows it covers. This terminates in
+at most the original number of rows and uses rational arithmetic of
+polynomial bit length.
+
+It remains to bound the starting potential. For \(r\ge1\),
+\(p_r(x)=(1-x)g(x/(1-x))\) with
+\(g(t)=\prod_{j=2}^r j/(j+t)\) convex on \(t\ge0\) by log convexity.
+The perspective of a convex function is convex, so \(f_r\) is concave,
+including at the endpoints by continuity. By complementary slackness
+a column with \(x_j>0\) has tight dual constraint, and a row with
+\(y_i>0\) has \(\sum_{j:i\in S_j}x_j=1\). As \(f_\Delta(0)=0\),
+padding each such row with zeros up to \(K\) entries and applying
+Jensen's inequality gives
+\[
+ \Phi(U_{\rm initial})\le \sum_j w_j f_\Delta(x_j)
+ =\sum_i y_i \sum_{j:i\in S_j} f_\Delta(x_j)
+ \le K f_\Delta(1/K)\,\LP .\qedhere
+\]
+\end{proof}
+
+For \(K,\Delta>1\) the guarantee of Saket and
+Sviridenko~\cite[slides~6 and 9--13]{SS} is
+\[
+ R_{\rm SS}=1+(K-1)(1-\Delta^{-1/(K-1)}).
+\]
+To compare, put \(a=1/(K-1)\). The first factor of
+\(p_\Delta(1/K)\) is \(1-1/K\), so
+\[
+ R_{\rm SS}-Kf_\Delta(1/K)
+  =(K-1)\left[\exp\left(-\sum_{j=2}^{\Delta}
+          \ln(1+a/j)\right)-e^{-as}\right]>0 .
+\]
+Indeed \(\sum_{j=2}^{\Delta}1/j<\ln\Delta\). The difference is
+\(e^{-as}(1-\gamma+O(K^{-1}+\Delta^{-1}))\) as both parameters
+grow, by the harmonic number estimate with Euler's constant
+\(\gamma\) and \(\sum_{j\ge2}j^{-2}<\infty\).
+Since \(x(1-e^{-s/x})\) has derivative in \([0,1]\) on \(x>0\),
+\(F\le R_{\rm SS}\le F+1\). In particular
+\(Kf_\Delta(1/K)=F+O(1)\).
+
+\section{The product test and its game input}\label{sec:game}
+
+Fix a sufficiently large integer \(k\), a rational
+\(\delta\in[1/k,1)\) and a positive integer \(d\), independent of
+the SAT length. Put
+\begin{equation}\label{eq:testparam}
+ \alpha=\delta^k,\qquad
+ c_k=1+\frac8{\lfloor k^{1/3}\rfloor},\qquad p_*=c_k/k .
+\end{equation}
+An ordered tuple list \(Q\) on a vertex set \(W\) is sampled uniformly
+with multiplicity. Its incidence distribution \(\mu\) is the law of
+a uniformly chosen position of a random tuple. Use \(D_w\) for the
+number of occurrences of \(w\), counting positions separately.
+
+\begin{lemma}[Product test]\label{lem:product}
+For the parameters above, there is a deterministic polynomial-time
+reduction from SAT to a nonempty list \(Q\) of \(k\)-tuples with
+\(\max_w D_w\) bounded in terms of the fixed parameters.
+\begin{enumerate}
+\item In YES a subset of \(\mu\)-mass at most \(p_*\) misses at most
+a fraction \(1/(kd)\) of the list.
+\item In NO every function \(f:W\to[0,1]\) satisfies
+\begin{equation}\label{eq:density}
+ \E_{(w_1,\ldots,w_k)\in Q}\prod_{i=1}^k f(w_i)
+       \ge(\E_\mu f)^k-\alpha/8 .
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+For intuition, a single repeated vertex gives equality
+in~\eqref{eq:density} before subtracting the error, for every \(f\).
+The difficulty is to obtain the same estimate in a reduction that
+also admits a small hitting set on satisfiable inputs. We first
+specify the game input, build a distribution of edge covers in
+Section~\ref{sec:mask}, then prove the product test in
+Section~\ref{sec:test}.
+
+\subsection{Nearly uniform projection directions}
+
+A two-to-one game has a bipartite graph \(U,V\), a nonempty multiset
+\(E\) of edge occurrences and alphabets \(\Lambda,\Gamma\) on the
+respective parts. On edge \(e=(u,v)\) the labels \(\lambda,\gamma\)
+satisfy the constraint if \(\pi_e(\lambda)=\gamma\), where
+\(\pi_e:\Lambda\to\Gamma\) has every fiber of size two.
+The value is the maximum fraction of satisfied occurrences.
+
+\begin{lemma}[Affine game input]\label{lem:game}
+For each sufficiently small fixed \(\zeta>0\), there is a
+deterministic polynomial-time reduction from SAT to a two-to-one
+game of value at least \(1-\zeta\) in YES and at most \(\zeta\)
+in NO. The degrees and alphabets are bounded in terms of \(\zeta\).
+Here \(\Lambda=\mathbb F_2^\ell\), \(1/|\Lambda|\le\zeta\), and the
+fibers on each edge \(e\) are pairs
+\(\{\lambda,\lambda+d_e\}\) along one nonzero vector \(d_e\).
+With \(u\) chosen proportional to degree and \(e\) a uniform incident
+occurrence,
+\begin{equation}\label{eq:direction}
+     \E_u\,\tv\big(\mathcal L(d_e\mid u),
+                          \operatorname{Unif}(\Lambda)\big)\le\zeta .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We use the two-to-one theorem with imperfect completeness of
+Dinur, Khot, Kindler, Minzer and
+Safra~\cite[Definition~1.2 and Theorem~1.8]{SRDKKMS}.
+Their theorem is an implication from an agreement hypothesis.
+The completion described on pp.~4--5 uses the implications in
+Barak, Kothari and Steurer~\cite[Theorems~9--11]{BKS}
+and the expansion theorem of Khot, Minzer and Safra~\cite{SRKMS}.
+We explain the extra properties needed here. Start with both game
+errors below \(\zeta/4\).
+
+\paragraph{Affine projections.}
+In the construction of~\cite[Sections~4.2 and 5.3]{SRDKKMS},
+before folding, a center is specified by a legitimate tuple \(U_0\)
+of \(k_{\rm out}\) equations and an \(\ell\)-dimensional space
+\(L\subseteq X_{U_0}\) disjoint from the equation span \(H_{U_0}\)
+except at zero. The ambient and equation spaces have dimensions
+\(3k_{\rm out}\) and \(k_{\rm out}\), respectively. A label is a
+linear function on \(L\), projected by restriction to a hyperplane
+\(L_0\) in \(L\).
+
+After folding the labels are linear functions on a representative
+\(R\) as in~\cite[Lemma~4.2]{SRDKKMS}. Their Definition~4.3
+extends such a label by fixed values on \(H_{U_0}\) and restricts
+it to \(L\). This is an affine bijection since
+\(R\oplus H_{U_0}=L\oplus H_{U_0}\). Restriction to \(L_0\)
+now has linear part with a one-dimensional kernel, as required.
+Their Claim~4.4 makes all maps on an aggregated edge agree.
+The representative can be found by enumerating subspaces of the
+fixed-dimensional \(L+H_{U_0}\) and checking the class.
+
+\paragraph{Distribution of directions.}
+Fix \(\ell\) sufficiently large and then take \(k_{\rm out}\)
+sufficiently large. This order is allowed by
+\cite[Lemma~3.7 and Sections~5.2--5.3]{SRDKKMS}, with the initial
+three-variable equation error chosen last.
+Given \(U_0\), their sampling procedure chooses a smaller question
+\(V_0\), then a uniform \((\ell-1)\)-space \(L_0\) in \(X_{V_0}\),
+then a uniform \(\ell\)-space \(L\) in \(X_{U_0}\) containing it.
+By~\cite[Definition~4.9 and Lemma~4.10]{SRDKKMS}, the law of
+\(L_0\) differs from uniform among all \((\ell-1)\)-spaces in
+\(X_{U_0}\) by total variation at most
+\[
+   \beta_{\rm out}\sqrt{k_{\rm out}}\,2^{\ell+3}=o(1),\qquad
+   \beta_{\rm out}=(\log\log k_{\rm out})/k_{\rm out}.
+\]
+Here \(2^{\ell-1}\beta_{\rm out}\le1/8\) eventually.
+Extending by the common kernel for \(L\) cannot increase this
+distance. In the comparison law \((L_0,L)\) is a uniform flag.
+The probability that \(L\) meets \(H_{U_0}\) nontrivially is at most
+\[
+       \frac{(2^\ell-1)(2^{k_{\rm out}}-1)}
+            {2^{3k_{\rm out}}-1}=o(1)
+\]
+by counting nonzero vectors in the intersection. Imposing the
+disjointness requirement therefore changes the estimate by \(o(1)\).
+In the comparison law \(L_0\) remains a uniform hyperplane given
+\(U_0,L\).
+
+Through the affine bijection above these hyperplanes correspond
+one-to-one to the nonzero kernel vectors in the coordinates of \(R\).
+Folding and forgetting \(U_0,L\) cannot increase total variation.
+Thus the joint law of the folded center and its direction is
+arbitrarily close to a product of a center distribution and the uniform
+nonzero vector. Replacing that center distribution by the actual
+marginal costs at most the same error again. Including the zero
+vector costs \(1/|\Lambda|\), arbitrarily small by the first choice
+of \(\ell\). This gives~\eqref{eq:direction} with slack.
+
+All sampling after the uniform initial tuple uses tables of sizes
+bounded in terms of fixed parameters. One may approximate their
+fixed probabilities by rationals within arbitrarily small total
+variation and clear denominators. Retain occurrences through folding
+and keep just the accepted list after any rejection. Its length is
+polynomial. Take all preceding errors sufficiently small to leave
+slack for the last step.
+
+\paragraph{Bounding degrees.}
+At a nonisolated vertex of degree \(d_v\) use
+\(n_v=\lceil\sqrt{d_v}\rceil^2\le4d_v\) copies, the states of a
+square torus. Assign distinct states to its incidences.
+Use the transitions
+\((x,y)\mapsto(x+2y+j,y)\), \((x,y)\mapsto(x,y+2x+j)\)
+for \(j=0,1\) and their inverses modulo \(\sqrt{n_v}\).
+Add eight identity transitions and choose uniformly among the sixteen.
+By the Margulis--Gabber--Galil bound
+\cite[Construction~8.1 and Theorem~8.2]{SRHLW}, this lazy matrix
+has norm at most \((1+5\sqrt2/8)/2<19/20\) on mean-zero functions.
+For \(n_v=1\) that subspace is zero.
+
+Choose a common length \(a\) with
+\(\lambda=(19/20)^a\le\zeta/(16\sqrt{|\Lambda|})\) and write \(P\)
+for the powered transition matrix. For each old occurrence include
+all \(16^{2a}\) pairs of endpoint walks starting at its assigned
+states, joining the terminal states with the old projection. Double
+stochasticity bounds each terminal degree by \(16^{2a}\).
+Constant labels on copies preserve completeness.
+
+For any new labeling let \(Q\) be its label distribution on the
+copies of an old vertex and \(Q_e\) the terminal distribution from
+the state of incidence \(e\). Applying \(P\) to centered label
+indicators, summing their squared norms and restricting to assigned
+states gives
+\[
+       \sum_{e\text{ incident}}\|Q_e-Q\|_2^2
+       \le\lambda^2 n_v\sum_i Q_i(1-Q_i)\le4\lambda^2d_v .
+\]
+The mean total variation is at most \(\lambda\sqrt{|\Lambda|}\).
+Independently labeling each old vertex from its uniform-copy law
+therefore loses at most \(2\lambda\sqrt{|\Lambda|}\) on average,
+proving soundness.
+
+For a center let \(s_z\) be the indicator of assigned states with
+direction \(z\), \(s=\sum_z s_z\), and \(a_z=\|s_z\|_1/d_v\).
+The terminal incidence masses by direction are \(P^\top s_z/d_v\).
+Since \(s_z-a_zs\) is centered,
+\[
+    \sum_z\|P^\top(s_z-a_zs)\|_2^2
+       \le\lambda^2\sum_z\|s_z-a_zs\|_2^2\le\lambda^2d_v .
+\]
+By Cauchy--Schwarz the sum of the corresponding \(\ell^1\) norms
+divided by \(2d_v\) is at most \(\lambda\sqrt{|\Lambda|}\).
+This bounds the incidence-averaged total variation change from the
+old direction law. It fits the slack in~\eqref{eq:direction}.
+Discard isolated copies.
+\end{proof}
+
+\section{A random edge cover close to a matching}\label{sec:mask}
+
+Let \(D=2^r\) and put \(H=\mathbb F_2^r\). Identify the two parts of
+the complete bipartite graph \(K_{D,D}\) with \(H\). For \(x\in H\)
+call the edges \((a,a+x)\), \(a\in H\), the \emph{class} \(x\).
+These \(D\) perfect matchings partition the edges.
+A selected edge lets us share a small label between its two
+endpoints. We need to cover every vertex, while retaining
+sufficient independence to estimate the test on a NO instance.
+
+\begin{lemma}[Edge-cover distribution]\label{lem:mask}
+For every sufficiently large power of four \(D=2^r\), there is a
+rational distribution on edge covers of \(K_{D,D}\) such that
+within each class the edge indicators are independent Bernoulli
+variables of a common parameter \(p\), and any two distinct edge
+indicators are independent. Moreover
+\[
+                -D\ln(1-p)=1+2D^{-1/2}+O(r^3/D).
+\]
+\end{lemma}
+
+The expected size of this cover is \(D^2p=(1+o(1))D\), close to the
+minimum \(D\). A perfect matching itself would forbid the simultaneous
+selection of two adjacent edges. We first enlarge a random matching
+to obtain the exact product law within each class. We then add a small
+random set of edges to adjust two moments.
+
+\begin{proof}
+For an edge set \(F'\), let \(N(F')\) count its edges and \(A(F')\)
+its unordered pairs of distinct edges sharing a vertex. Once we have
+coverage and the stated class laws, it suffices to arrange
+\begin{equation}\label{eq:moments}
+  \E A(F')=D^2(D-1)p^2,\qquad
+        \operatorname{Var}N(F')=D^2p(1-p).
+\end{equation}
+Indeed, apply a uniform common invertible linear map of \(H\),
+independent uniform translations of the two sides and a fair
+transpose. These operations preserve coverage and the class laws.
+On pairs in different classes there are two orbits, adjacent and
+disjoint. For disjoint pairs the two differences between corresponding
+endpoints are distinct nonzero vectors and hence linearly independent.
+For adjacent pairs one difference is zero and transpose interchanges
+the two possibilities. This proves transitivity within each orbit.
+The first moment in~\eqref{eq:moments} fixes the adjacent pair
+probability. The variance and the mean \(D^2p\) fix the expected
+total number of selected pairs. Since same-class pairs already have
+the correct probability, the disjoint orbit also has probability
+\(p^2\).
+
+\paragraph{Enlarging a perfect matching.}
+Write \(\pi_z\) for the product law of parameter \(z\) on subsets
+of the \(D\) rows of one class. Put
+\[
+        \eta=r^3/D,\qquad p_0=(1+\eta)/D,\qquad
+        q=2D^{-3/2},\qquad p=1-(1-p_0)(1-q).
+\]
+These parameters are rational since \(D\) is a power of four.
+Take a uniform perfect matching \(M\) conditioned on having at most
+\(r\) edges in every class. Before conditioning the expected number
+of selected \(r\)-subsets in one class is \(1/r!\), by counting
+permutations. The discarded probability is at most \(D/r!\).
+Here \(D^C2^r/r!\to0\) for every fixed \(C\).
+
+For a class \(x\) let \(S_x\) be its selected rows in \(M\) and
+\(\nu_x\) their law. Uniformly over all subsets \(R\),
+\begin{equation}\label{eq:pointwise}
+        \nu_x(R)\le (1+O(r^2/D))\pi_{1/D}(R).
+\end{equation}
+For \(j=|R|>r\) this is immediate. Otherwise the probability
+before conditioning is
+\[
+       \frac{(D-j)!}{D!}\sum_{a=0}^{D-j}\frac{(-1)^a}{a!}
+\]
+by inclusion-exclusion. On division by \(D^{-j}(1-1/D)^{D-j}\)
+the factorial factor contributes
+\(\prod_{i=0}^{j-1}(1-i/D)^{-1}=1+O(r^2/D)\), and the remaining
+ratio is \(1+O(r/D)\). Conditioning increases this upper bound by
+a factor at most \(1/(1-D/r!)\).
+
+We couple \(S_x\) to a superset of law \(\pi_{p_0}\).
+For a nonempty increasing family \(\mathcal U\) excluding the empty
+set, let \(f(z)=\pi_z(\mathcal U)\). The product variance inequality
+gives
+\begin{equation}\label{eq:poincare}
+               f(z)(1-f(z))\le z(1-z)f'(z).
+\end{equation}
+Indeed expand the indicator in the orthonormal product basis of
+constants and normalized centered bits. Sum over bits the expected
+variance conditional on all other bits. Each nonconstant squared
+coefficient is counted at least once. Each variance contribution
+equals \(z(1-z)\) times the probability the bit is pivotal.
+Differentiating the product expectation gives the sum of the pivotal
+probabilities as \(f'(z)\) by monotonicity.
+
+On \(1/D\le z\le p_0\) we have
+\(1-f(z)\ge(1-z)^D\ge1/4\) for large \(D\). Integrating
+\eqref{eq:poincare} gives \(f(p_0)/f(1/D)\ge(1+\eta)^{1/4}\).
+The increase dominates the relative error in~\eqref{eq:pointwise}
+since \(\eta/(r^2/D)=r\). Hence
+\(\nu_x(\mathcal U)\le\pi_{p_0}(\mathcal U)\) for every increasing
+family, including the two trivial cases.
+
+An inclusion coupling can retain mass
+\(\min\{\nu_x(R),\pi_{p_0}(R)\}\) on the diagonal at every \(R\).
+Subtract these masses from both measures. In the remaining
+transportation problem, a family of source subsets has all supersets
+of its members as neighbors. This upward closure has at least the
+family's remaining mass by the increasing-family inequalities,
+which survive the subtraction. Max-flow min-cut gives a rational
+transport. Since
+\[
+ \frac{\pi_{p_0}(R)}{\pi_{1/D}(R)}
+       =(1+\eta)^j\left(1-\frac{\eta}{D-1}\right)^{D-j}
+       \ge1-2\eta,
+\]
+\eqref{eq:pointwise} bounds the probability of a change by \(O(\eta)\)
+conditional on any supported \(S_x=R\).
+
+Use these couplings independently across classes given \(M\).
+The enlarged set \(B\supseteq M\) has the exact class laws
+\(\pi_{p_0}\). For \(X=|B\setminus M|\) we claim
+\begin{equation}\label{eq:excess}
+                            \E X^2=O(r^8).
+\end{equation}
+Conditional on \(M\), the second moment of the number of changed
+classes is \(O(D\eta+(D\eta)^2)=O(r^6)\).
+Except with probability at most \(D\,2^r/r!\), all enlarged class
+counts are at most \(r\), by the binomial factorial moment and
+\(Dp_0<2\). On this event \(X\) is at most \(r\) times the number
+of changes, and otherwise \(X^2\le D^4\) suffices. This proves
+\eqref{eq:excess}. Also
+\(\E A(B)\le\E(2X+X^2/2)=o(D)\), since each added edge meets
+at most two matching edges.
+
+\paragraph{Adjusting the two moments.}
+Independently of \(B,M\), draw a set \(W\) with class laws
+\(\pi_q\) and take \(F'=B\cup W\). Each class \(x\) receives a
+count \(C_x\) of law \(\operatorname{Bin}(D,q)\), then a uniform
+subset of \(C_x\) rows. We use three joint laws.
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Law & Counts & Row subsets given counts\\
+\midrule
+0 & Independent & Independent uniform subsets\\
+1 & One common count & Independent uniform subsets\\
+2 & Independent & Prefixes of one common uniform row order\\
+\bottomrule
+\end{tabular}
+\end{center}
+All give the class product laws \(\pi_p\) for \(F'\).
+
+First estimate the variance of the total. Put \(C_*=\max_x C_x\).
+Since \(Dq<1\), \(\Pr(C_*>r)\le D/r!\) and
+\(\E C_*^2=O(r^2)\). We have
+\[
+    \left|N(F')-\left(D+\sum_x C_x\right)\right|
+                      \le X+|M\cap W|.
+\]
+In law 2 the intersection has size at most \(C_*\) since the
+matching uses every row once. In laws 0 and 1, conditional on \(M\)
+and the counts, it is a sum of independent hypergeometric variables.
+Its conditional mean is \(\sum_x|S_x| C_x/D\le C_*\), and its
+conditional variance is at most that mean by negative correlation
+in sampling without replacement. Thus \(\E|M\cap W|^2=O(r^2)\).
+By~\eqref{eq:excess} the change in standard deviation relative to
+the count sum is \(O(r^4)=o(\sqrt D)\).
+In laws 0 and 2 the count sum has variance \(D^2q(1-q)=O(\sqrt D)\),
+so \(\operatorname{Var}N(F')=o(D)\).
+In law 1 the count sum has variance \(D^3q(1-q)\), giving
+\(\operatorname{Var}N(F')\sim2D^{3/2}\).
+
+For adjacent pairs in laws 0 and 1, both edges belong to \(W\)
+with probability at most \(\E C_x^2/D^2=O(D^{-5/2})\), since
+the classes are distinct. Mixed pairs from \(B,W\) contribute
+at most \(2D^2(D-1)p_0q\) in expectation by independence of the two
+sets. With the earlier bound on \(A(B)\) this gives
+\(\E A(F')=o(D)\). In law 2 the first row of the common order is selected
+in each class independently with probability \(1-(1-q)^D\), giving
+\[
+           \E A(F')\ge\binom D2(1-e^{-2/\sqrt D})^2=(2-o(1))D.
+\]
+
+Both targets in~\eqref{eq:moments} are \((1+o(1))D\).
+The mean \(D^2p\) is the same in all three laws, so both moments
+are affine under mixing. Mix laws 0 and 1 to reach the variance
+target, then separately mix laws 2 and 1 to reach it. Both mixtures
+use weight \(O(D^{-1/2})\) on law 1, so their adjacent pair counts
+remain on opposite sides of the target. A final mixture achieves
+both equalities. The probabilities are rational, and the initial
+symmetrization argument proves the independence claims. The expansion
+for \(-D\ln(1-p)\) follows from the formulas for \(p_0,q\).
+\end{proof}
+
+\section{Sampling from an affine subspace of directions}\label{sec:test}
+
+We now prove Lemma~\ref{lem:product}. Recall \(p_*=c_k/k\).
+Let \(D=2^r\) be the largest power of four at most \(k^{2/3}\).
+Partition the \(k\) positions into \(D\) groups of size
+\(m=\lfloor k/D\rfloor\) and \(m_0=k-Dm\) remaining positions.
+We index the groups by \(x\in H=\mathbb F_2^r\).
+
+\subsection{The local distribution}
+
+Use the edge cover of Lemma~\ref{lem:mask}. For large \(k\),
+\begin{equation}\label{eq:margin}
+                    p'=1-(1-p_*)^m>p .
+\end{equation}
+Indeed \(k^{2/3}/4<D\le k^{2/3}\), so
+\(-D\ln(1-p)\le1+(4+o(1))k^{-1/3}\), whereas
+\[
+  -Dm\ln(1-p_*)\ge Dmp_*>
+     c_k(1-D/k)\ge1+(7-o(1))k^{-1/3}.
+\]
+Add each unselected edge independently with probability
+\((p'-p)/(1-p)\). This raises each marginal to \(p'\) while
+preserving the two independence properties. Replace each selected
+edge by \(m\) independent Bernoulli \(p_*\) bits conditioned to give
+a nonzero word. Use independent words given the indicators and
+zero words on unselected edges. Call the resulting array one
+\emph{block}. All bits in a given class are independent Bernoulli
+\(p_*\), and words on any two different edges are independent.
+Each vertex of \(K_{D,D}\) meets a nonzero word.
+
+For each class the conditional expectation from functions of its
+bits to functions of all other classes has norm at most \(\rho<1\)
+on centered \(L^2\), using a common bound over the finitely many
+classes. Indeed every pattern in the given class has positive
+joint probability with all ones on the other classes, by the strict
+increase in~\eqref{eq:margin} and the independent words. Equality
+in the contraction would make a nonconstant function of the class
+determined by the others, impossible on this common event. Compactness
+gives the strict bound.
+
+\subsection{The tuple law}
+
+Use Lemma~\ref{lem:game} with \(\zeta\) sufficiently small, as
+specified below. At center \(u\) couple a uniform vector \(z\) of
+\(\Lambda\) to a uniform incident occurrence \(e\) so that
+\(\Pr(z\ne d_e\mid u)\) equals the total variation
+in~\eqref{eq:direction} at \(u\). To do this, match the lesser
+mass at each direction to itself and couple the residual measures
+independently after normalization, then choose a uniform occurrence
+of the resulting direction. Denote the conditional kernel by
+\(\chi_u(e\mid z)\).
+
+The tuple vertices are \(W=V\times\{0,1\}^{\Gamma}\).
+Choose \(u\in U\) proportional to its degree, and draw a uniform
+linear map
+\[
+          T:\mathbb F_2\times H\longrightarrow\Lambda ,
+       \qquad z_x=T(1,x)\quad(x\in H).
+\]
+Equivalently the \(r+1\) images of a basis are independent uniform
+vectors. Given \(u,T\), draw \(e_x=(u,v_x)\) independently with
+law \(\chi_u(\cdot\mid z_x)\). The \(m_0\) extra positions each
+use an independent uniform incident occurrence and an independent
+word of Bernoulli \(p_*\) bits indexed by \(\Gamma\), outputting
+the small endpoint and that word.
+
+Call a draw regular if \(T\) is injective and all \(z_x=d_{e_x}\).
+By a union bound over nonzero domain vectors and over the \(D\)
+couplings, the probability of an exception is at most
+\begin{equation}\label{eq:exception}
+                    (2D-1)/|\Lambda|+D\zeta .
+\end{equation}
+For an exception, output \(v_x\) with \(m\) independent words
+of Bernoulli \(p_*\) bits in each group \(x\), independently across
+groups.
+
+On a regular draw identify each coset of \(\operatorname{im}T\)
+with \(\mathbb F_2\times H\) by translation and \(T\). In that coset
+the pairs along \(z_x\) join \((0,a)\) and \((1,a+x)\). These
+are exactly class \(x\) of \(K_{D,D}\). All small labels on edge
+\(e_x\) are in bijection with the pairs in that class over all
+cosets. Draw independent blocks on the cosets. In group \(x\)
+output the \(m\) vertices
+\[
+                       (v_x,X_{x,j}),\qquad 1\le j\le m ,
+\]
+where the bit of \(X_{x,j}\) at a small label is bit \(j\) of
+the word on its pair.
+
+Given \(u,T,(e_x)\), each group's entire bit array has the product
+law for both regular and exceptional draws. Each game occurrence
+at a position is marginally uniform over \(E\) after averaging the
+center. The incidence law \(\mu\) thus chooses a small endpoint
+proportional to degree and an independent product word.
+
+\paragraph{Completeness.}
+For a YES labeling take the vertices whose bit at the assigned small
+label is one. This subset has \(\mu\)-mass \(p_*\). On a regular
+draw, if all \(D\) grouped occurrences are satisfied, the assigned
+large label is incident to a nonzero word. Some position of its
+group therefore hits the subset. Including~\eqref{eq:exception},
+the missed fraction is at most
+\((2D-1)/|\Lambda|+2D\zeta<1/(kd)\) for sufficiently small \(\zeta\).
+
+\paragraph{Independent comparison.}
+Fix \(f:W\to[0,1]\). Put
+\[
+  h_v=\E_X f(v,X),\qquad h_u=\E_{e=(u,v)\mid u}h_v,\qquad
+  g_u(z)=\E_{e=(u,v)\sim\chi_u(\cdot\mid z)} h_v^m ,
+\]
+where the first expectation uses a product word. Suppose for a
+moment that all groups used independent words, retaining the
+sampled edges. At center \(u\) the product expectation would be
+\begin{equation}\label{eq:jensen}
+        h_u^{m_0}\E_T\prod_{x\in H}g_u(T(1,x))
+     \ \ge\ h_u^{m_0}(\E_z g_u(z))^D
+     \ \ge\ h_u^k .
+\end{equation}
+For the first inequality take any nonnegative \(g\) on \(\Lambda\).
+Let \(A_j(g)\) be its expected product over the \(2^j\) points of
+a random affine \(j\)-cube, counting multiplicities even for
+degenerate maps. Condition on its first \(j-1\) increments. Its two
+parallel subcubes have independent uniform base points, so Jensen's
+inequality gives \(A_j(g)\ge A_{j-1}(g)^2\).
+Iterate from \(A_0(g)=\E g\). The second inequality
+in~\eqref{eq:jensen} follows from the uniform edge marginal and
+Jensen. Thus the full comparison has expectation at least
+\(\E_u h_u^k\ge(\E_\mu f)^k\). It is essential here that the
+comparison includes the degenerate maps.
+
+\subsection{Comparing the dependent groups in NO}\label{sec:compare}
+
+The independent comparison is exact on exceptional draws. We bound
+the loss on the regular draws by smoothing and replacing blocks,
+following low-influence comparison arguments such as
+\cite[Theorem~6.6]{Mossel}. One distinction is important. We only
+know pairwise independence of individual edge words across classes.
+An entire class may depend on another. We will control terms using
+more than one edge of the same class in a block by the randomness
+of the affine subspace.
+
+\paragraph{Smoothing.}
+Condition on a regular draw of \(u,T,(e_i)_{i\in H}\), before the
+word bits are generated. The extra \(m_0\) positions contribute
+an independent factor bounded by one. Write
+\[
+          G_i=\prod_{j=1}^m f(v_i,X_{i,j}),\qquad i\in H.
+\]
+Expand each \(G_i\) in the orthonormal product basis of constants
+and normalized centered Bernoulli \(p_*\) bits. Its coefficients
+on sets of positions and small labels depend only on \(i,v_i,f\).
+For a support \(S\) write \(b_i(S)\) for the number of blocks it
+touches under the sampled grouping. Each group uses \(M=Dm\) bits
+per block.
+
+Independently refreshing whole blocks with probability \(1-t\)
+and taking conditional means gives functions \(G_i^*\in[0,1]\)
+with coefficients multiplied by \(t^{b_i(S)}\). For one group,
+condition on all the others. The conditional expectation operator
+is a tensor product over blocks, of norm at most \(\rho^j\) on a
+given centered support of \(j\) blocks, with orthogonal images
+for distinct block supports. Thus the conditional image of
+\(G_i-G_i^*\) has norm at most
+\(\sup_{j\ge1}(1-t^j)\rho^j\le(1-t)/(1-\rho)\).
+Since the other factors are bounded by one, smoothing all groups
+costs at most \(D(1-t)/(1-\rho)\). Choose \(t\in(0,1)\) sufficiently
+close to one. Under independent groups smoothing preserves the
+product expectation.
+
+For block \(B\) write \(G_i^*=A_{iB}+R_{iB}\), with \(A_{iB}\)
+its average over the group's bits in that block. Both parts are
+bounded by one in absolute value. Put
+\[
+ I_{iB}=\|R_{iB}\|_2^2
+     =\sum_{S\text{ touches }B}t^{2b_i(S)}\widehat G_i(S)^2 .
+\]
+All one-group norms use the product law, which is preserved while
+replacing any subset of blocks. Use superscripts \(>L,\le L\) for
+the projections to terms touching more than \(L\) blocks and
+the complementary terms. We have
+\[
+ \sum_B I_{iB}\le C_t:=\sup_{j\ge1}jt^{2j},\qquad
+ \sum_B\|R_{iB}^{>L}\|_2^2\le c_L:=\sup_{j>L}jt^{2j}\to0 .
+\]
+Terms touching at most \(L\) blocks have bit degree at most \(b_1=ML\).
+
+We use \(\|P\|_4\le C_{b_1,p_*}\|P\|_2\) for bit degree at most \(b_1\).
+For a centered normalized bit \(\xi\), expansion and
+\(2|az|\le a^2+z^2\) give
+\(\E_\xi(a+\xi z)^4\le(a^2+C z^2)^2\) for some \(C\ge1\)
+depending only on \(p_*\).
+Thus \(\|P_0+\xi P_1\|_4^2\le\|P_0\|_4^2+C\|P_1\|_4^2\)
+by the triangle inequality in \(L^2\) on the remaining bits.
+Induction bounds the squared norm by
+\(\sum_S C^{|S|}\widehat P(S)^2\), as desired.
+
+\paragraph{One replacement.}
+Replace blocks successively by fully independent blocks.
+At block \(B\) expand the product of \(A_{iB}+R_{iB}\).
+Terms with zero or one residual agree under the two laws.
+The following bounds are uniform over the hybrid law on the
+remaining blocks.
+
+Let \(J_{iB}\) be the squared norm of the terms of \(R_{iB}\)
+using two or more distinct small labels inside \(B\).
+Terms on a single small label may involve any number of its bits.
+A two-residual term using one label in \(B\) in each factor agrees
+under the two laws by independence of the two edge words. This
+holds term by term conditional on the other blocks. Subtract the
+single-label projections one factor at a time and bound the other
+\(A\)'s by one. Cauchy--Schwarz bounds the absolute change of the
+whole two-residual term by
+\[
+            2\big(\sqrt{J_{iB}I_{jB}}+\sqrt{I_{iB}J_{jB}}\big).
+\]
+After summation over blocks this costs at most \(2\sqrt{C_t}\)
+times the sum of the square roots of the two total \(J\)'s.
+
+Pay the probability of all samples where some block \(B\) has
+\(I_{iB}>\eta\) for at least two groups \(i\). In a remaining term with
+three or more residuals, pick distinct \(i,j,l\) among them with
+\(I_{lB}\le\eta\). Bound all other factors by one. Truncate the
+first two factors one at a time, using \(|R_{lB}|\le1\) for the
+tails, and then H\"older with exponents \(4,4,2\) on the retained
+part. The absolute expectation under either law is at most
+\[
+ \|R_{iB}^{>L}\|_2\sqrt{I_{jB}}+
+  \sqrt{I_{iB}}\|R_{jB}^{>L}\|_2+
+  C_{b_1,p_*}^2\sqrt{I_{iB}I_{jB}I_{lB}} .
+\]
+For each fixed triple the sum over the relevant blocks is at most
+\(2\sqrt{C_t c_L}+C_{b_1,p_*}^2 C_t\sqrt\eta\).
+There are only finitely many subsets and triples, in terms of \(D\).
+Thus the error from these terms can be made arbitrarily small by
+taking \(L\) large and then \(\eta\) small.
+
+\paragraph{Collisions inside a group.}
+Return to the random sampling of \(u,T,(e_i)\). Let \(\mathcal R\)
+denote the event of a regular draw. Fix a group \(i\) and condition
+only on \(u,z_i,e_i\). Take two distinct small labels of \(e_i\)
+and choose one large representative of each. On \(\mathcal R\)
+their difference lies outside \(\{0,z_i\}\). They are in a common
+block only if it belongs to \(\operatorname{im} T\).
+For any domain vector \(w\) outside the span of \((1,i)\), the
+conditional law of \(T(w)\) is uniform, since the edge kernel
+depends only on \(u,z_i\). Hence the probability of a regular draw
+with such a collision is at most \(2D/|\Lambda|\). We use this
+bound without conditioning on regularity.
+
+For any fixed bit support of size at most \(b_1\), the corresponding
+probability of a collision of distinct labels is at most
+\(2Db^2/|\Lambda|\). Its coefficient is fixed under the conditioning.
+On \(\mathcal R\), a term touching at most \(L\) blocks contributes
+to at most \(L\) of the \(J\)'s. Summing squared coefficients and
+adding the tail gives
+\[
+      \E\left[\I_{\mathcal R}\sum_B J_{iB}\right]
+             \le c_L+2DL b_1^2/|\Lambda| .
+\]
+Jensen thus bounds the two-residual error for large \(L,|\Lambda|\).
+
+\paragraph{Two influential groups on one block.}
+Take a second cutoff \(L'\ge L\) with \(t^{2L'}<\eta/2\) and put
+\(b_2=ML'\). At each small vertex \(v\), list for group \(i\)
+every small label carrying squared mass at least \(\eta/(2D)\)
+from supports of bit size at most \(b_2\) touching that label.
+These lists use the original unsmoothed coefficients, and depend
+only on \(v,i,f\). Each has size at most \(L_0=\lceil 2Db_2/\eta\rceil\).
+If \(I_{iB}>\eta\), the block contains a listed label. Indeed exactly
+\(D\) labels of group \(i\) lie there, and the mass from
+higher block degree is less than \(\eta/2\).
+
+For groups \(i\ne j\), condition only on \(u,z_i,z_j,e_i,e_j\).
+Take representatives of their listed labels. On \(\mathcal R\)
+a difference belonging to the span of \(z_i,z_j\) means the two
+fibers intersect. For a difference outside that span use the
+conditional uniformity of \(T(w)\) for any \(w\) outside the span
+of \((1,i),(1,j)\). The probability of a regular draw with any such
+pair in a common block is at most \(2D L_0^2/|\Lambda|\).
+
+To bound the intersecting case put
+\[
+ P_{i,u}(\lambda)=
+ \Pr_{e=(u,v)\mid u}[\pi_e(\lambda)\text{ is on the group }i
+                                      \text{ list at }v].
+\]
+Then \(\sum_\lambda P_{i,u}(\lambda)\le2L_0\).
+Also \(\E_u\max_\lambda P_{j,u}(\lambda)\le L_0\zeta\) by choosing
+a maximizing center label and uniform labels from nonempty lists,
+filling the others arbitrarily. Since \((1,i),(1,j)\) are linearly
+independent, \(z_i,z_j\) are independent uniform vectors. Thus
+\(e_i,e_j\) are independent uniform occurrences given \(u\).
+The probability that any listed fibers intersect is at most
+\[
+  \E_u\sum_\lambda P_{i,u}(\lambda)P_{j,u}(\lambda)
+            \le2L_0^2\zeta .
+\]
+A union bound over pairs of groups controls the excluded samples.
+
+\begin{proof}[Conclusion of Lemma~\ref{lem:product}]
+After fixing the finite block law, take \(t\) close to one, \(L\)
+large, \(\eta\) small and \(L'\) large. Only then choose \(\zeta\)
+sufficiently small, using \(1/|\Lambda|\le\zeta\). These choices
+are uniform in \(f\) and the game. The total error in the comparison
+can be made smaller than \(\alpha/8\).
+Equation~\eqref{eq:jensen} proves~\eqref{eq:density}.
+
+All tables are rational and bounded for the fixed parameters, by
+the finite edge-cover construction and the game degree bound.
+A common denominator \(J_0\) conditional on the center gives a list
+of \(J_0|E|\) tuples. Each \((v,X)\) occurs at most \(kJ_0\deg(v)\)
+times by the marginal law.
+\end{proof}
+
+\section{Deterministic sampling at several scales}\label{sec:sparse}
+
+The next lemma is independent of the source of the tuples. A
+\emph{matching} here is a collection of rows with pairwise disjoint
+column supports. It is perfect if those supports partition the columns.
+
+\begin{lemma}[Prescribing the degree]\label{lem:sample}
+Assume \(k,\delta,d,\alpha\) are as in~\eqref{eq:testparam} and
+\begin{equation}\label{eq:threshold}
+                 d\ge 2^{14}k^{10}/\alpha .
+\end{equation}
+Given a nonempty list as in Lemma~\ref{lem:product}, one can
+deterministically construct a matrix with \(kN\) columns and \(dN\)
+rows for a positive integer \(N\), all row sums \(k\), all column
+sums \(d\), and a specified perfect matching. Its unit-cost cover
+number \(P\) satisfies
+\begin{align*}
+ P&\le N(c_k+1/k) &&\text{under property 1},\\
+ P&> kN(1-\delta) &&\text{under property 2}.
+\end{align*}
+Each conclusion needs only the indicated property. For fixed
+parameters and a fixed bound on the input occurrence counts, the
+construction takes polynomial time in the list length.
+\end{lemma}
+
+\begin{proof}
+The rows at an intermediate stage may have identical supports.
+We remove repetitions in Section~\ref{sec:prescribe}.
+
+\paragraph{Distinct tuple positions.}
+Give each vertex a tag in \([M]\) with
+\(M=\lceil16k^2/\alpha\rceil\). More precisely, replace every tuple
+by all ordered assignments of distinct tags to its \(k\) positions,
+replacing each \(w\) by the pair of \(w\) and its assigned tag.
+The YES subset ignores tags. With independent tags,
+\eqref{eq:density} holds for any function on tagged vertices by
+applying it to the tag averages. Conditioning on distinct tags
+preserves the individual marginals and costs at most
+\(\binom{k}{2}/M<\alpha/16\) in the product expectation, by total
+variation. Thus the tagged list satisfies~\eqref{eq:density} with
+error at most \(\alpha/4\) under property 2.
+
+From now on \(Q,W,\mu,D_w\) refer to the tagged list, of length
+\(N\). Its occurrence counts are still bounded for the fixed
+parameters. Each tuple has distinct vertices. Make \(D_w\) columns
+for every \(w\), one for each occurrence, and call these the copies
+of \(w\). Each of the \(d\) rows to be built above a tuple uses one
+copy at each position.
+
+\paragraph{Scales.}
+Set \(h=\lceil\log_2(8/\alpha)\rceil\le k^2\), using
+\(\delta\ge1/k\). At each scale \(z=2^{-j}\), \(0\le j<h\), define
+\begin{equation}\label{eq:scales}
+  \varepsilon_z=\frac{\alpha}{8khz},\qquad
+  L_z=\ceil{\frac{64k^4}{\varepsilon_z}},\qquad
+  t_z=\ceil{\frac{16k}{z}} .
+\end{equation}
+Since \(z>\alpha/8\), we have \(0<\varepsilon_z<1\).
+The length \(L_z\) of each local list grows proportionally to
+\(z/\alpha\) up to factors in \(k,h\). We will need
+\(t_z\) rounds of sampling these lists, proportional to \(1/z\)
+up to a factor in \(k\). Their product therefore has the desired
+dependence on \(\alpha\).
+
+\paragraph{A sampling estimate.}
+If \(X\) counts marked objects in \(m\) draws without replacement
+from a population with marked fraction \(a\), then
+\begin{equation}\label{eq:hyp}
+          \E y^X\le (1-a+ay)^m \qquad(0\le y\le1),
+\end{equation}
+where \(0^0=1\). The left side is the average of products of
+\(m\) distinct entries of a vector with entries \(y\) on marked
+objects and one elsewhere. Replacing a largest and a smallest
+entry by their average preserves terms with exactly one of them
+in aggregate and only increases their product. Iteration converges
+to a constant vector, since the decrease in the sum of squares is
+half the squared range at each step. This proves the estimate.
+
+\paragraph{Local lists.}
+Fix a scale and abbreviate \(L=L_z\). For each vertex of positive
+degree \(D\), choose \(L\) permutations from its \(D\) occurrences
+to its \(D\) copies. Each occurrence now has a list of \(L\) copies
+and each copy appears exactly \(L\) times across the lists, with
+multiplicities. We require that for every subset of copies of density
+\(a\ge1/(4k^2)\), at most \(\varepsilon_zD\) occurrences have
+list density below \((1-1/k)a\) in that subset.
+
+For existence take independent uniform permutations. Fix such a
+subset and \(D'=\lceil\varepsilon_zD\rceil\) occurrences. If they
+all fail, their total hits are below \((1-1/k)LD'a\).
+Apply~\eqref{eq:hyp} independently to the permutations with
+\(y=e^{-1/k}\). Markov's inequality and
+\(e^{-x}\le1-x+x^2/2\) for \(x\ge0\) give probability at most
+\[
+         \exp(-LD'a/(2k^2))\le\exp(-8D).
+\]
+There are at most \(4^D\) choices for the two subsets, proving
+existence, even when \(\varepsilon_zD<1\).
+
+\paragraph{Rows for the tuples.}
+At this same scale choose a common list of \(Lt_z\) words from
+\([L]^k\). Each symbol must occur exactly \(t_z\) times at each
+position. The words must hit every rectangle
+\(A_1\times\cdots\times A_k\) of uniform measure at least \(z/8\).
+
+In one round take \(k\) independent uniform permutations
+\(\sigma_i\) of \([L]\), and use the \(L\) words
+\((\sigma_i(b))_{i=1}^k\), \(b\in[L]\). For a fixed rectangle let
+\(S_j\) be the size of the intersection of the first \(j\) sets
+\(\sigma_i^{-1}(A_i)\), with \(S_0=L\), and set \(a_j=|A_j|/L\).
+By~\eqref{eq:hyp}, for \(0\le x\le1\),
+\[
+    \E[(1-x)^{S_j}\mid S_{j-1}]
+        \le (1-a_jx)^{S_{j-1}} .
+\]
+Iterating from \(x=1\) bounds the probability of no hit in one
+round by \((1-\prod_i a_i)^L\). In \(t_z\) independent rounds
+the probability of missing a rectangle of measure at least \(z/8\)
+is at most \(\exp(-Lt_zz/8)\le e^{-2kL}\).
+There are at most \(2^{kL}\) rectangles. The required list exists,
+and the permutations enforce its exact symbol counts.
+
+Use each word above every tuple, selecting the indicated copy in each
+of its \(k\) local lists. The selected copies are distinct by the
+tags. Each copy has degree \(Lt_z\) from this scale by the symbol
+counts and the local list multiplicities. Both permutation choices
+can be found by exhaustive search, once for each scale and each
+possible bounded degree in the local construction, and once per
+scale for the common words. The search sizes are independent of the
+input length.
+
+\paragraph{Filling the remaining degree.}
+We have \(L_z\le513k^5hz/\alpha\) and \(t_z\le17k/z\), giving
+\[
+       d_*=\sum_z L_z t_z\le8721 k^6h^2/\alpha\le d-1.
+\]
+For each of \(d-d_*\) additional layers, give every tuple a row
+using its own occurrence copies. Each such layer is a perfect matching.
+
+\paragraph{Completeness.}
+Select all copies of the YES subset, at cost at most \(kNp_*\).
+All rows over a tuple meeting this subset are covered.
+For each remaining uncovered row choose any one of its columns.
+At most \(dN/(kd)= N/k\) such repairs are needed.
+
+\paragraph{Soundness.}
+Suppose that at most \(kN(1-\delta)\) columns cover every row.
+Let \(a_w\) be the density of unselected copies of \(w\), so
+\(\E_\mu a_w\ge\delta\). Put \(f(w)=a_w\) when
+\(a_w\ge\delta/(4k)\), and zero otherwise. By the tagged product
+estimate,
+\[
+ \E_Q\prod_i f(w_i)
+ \ge\delta^k(1-1/(4k))^k-\alpha/4\ge\alpha/2 .
+\]
+Products at most \(2^{-h}\) contribute at most \(\alpha/8\).
+Consequently for some scale \(z\) at least a fraction
+\(\alpha/(4hz)\) of all tuples have product in \((z/2,z]\).
+
+On those tuples all copy densities are at least \(1/(4k^2)\).
+By the local guarantee there are at most
+\(\sum_w\varepsilon_z D_w=kN\varepsilon_z\) occurrences with
+density at least that threshold whose lists fail the guarantee.
+Thus at most a fraction \(k\varepsilon_z=\alpha/(8hz)\) of
+\emph{all} tuples contain a failing occurrence.
+Some tuple in the chosen range has no failures.
+Its unselected choices form a rectangle of measure at least
+\[
+             (1-1/k)^k z/2\ge z/8 .
+\]
+One of the common words hits the rectangle, producing an uncovered
+row. This contradiction proves the lower bound.
+\end{proof}
+
+\section{Exact frequency and distinct incidences}\label{sec:prescribe}
+
+For large \(K\) we will run the test at a smaller arity \(k\).
+The following conversion makes every frequency exact and separates
+coincident row and column patterns.
+
+\begin{lemma}\label{lem:lift}
+Let \(t,K,\Delta\) be positive integers, \(k=\lceil K/t\rceil\ge2\),
+\(r=tk-K\) and \(d=\lfloor\Delta/2\rfloor\ge1\).
+Start with a matrix of \(kN\) columns and \(dN\) rows with column
+sums \(d\), row sums \(k\), and a specified perfect matching.
+Assume \(K-1\) divides \(N\). Write \(P\) for its unit-cost
+cover number. Put
+\[
+             J=\frac{rN}{K-1},\qquad B=1+\max\{K,\Delta\}.
+\]
+One can construct a matrix of \(BK(N+J)\) columns and
+\(B\Delta(N+J)\) rows, all column sums \(\Delta\), all row sums
+\(K\), with no repeated rows or repeated columns, such that its
+cover number \(P'\) satisfies
+\[
+                    BP\le P'\le B(P+J).
+\]
+For fixed parameters this takes polynomial time.
+\end{lemma}
+
+\begin{proof}
+We first adjust the incidence counts, allowing repeated supports,
+then separate the rows in different layers.
+
+\paragraph{Enlarging the rows.}
+Make \(t\) copies of every column, with one distinguished representative.
+Above each old row use all \(tk\) copies of its columns except for
+\(r\) copies other than the representatives. Since \(0\le r<t\),
+all omissions can come from the first column in that row.
+Each expanded row has size \(K\). Choosing the representatives
+of an old cover hits these rows. Conversely every choice hitting
+them projects to an old cover.
+
+The total deficit of the copies from degree \(d\) is \(rdN\).
+Add \(J\) extra columns, each incident to its own \(d\) new rows.
+The \(K-1\) unfilled positions of each such row account for exactly
+the total deficit. When \(J>0\), cycle through the \(Jd\) new rows
+\(K-1\) times, assigning each old copy a consecutive block of
+positions of length equal to its deficit. This never assigns a
+copy twice to one row, since each block has length at most \(d\).
+When \(J=0\) there are no deficits. We now have
+\(tkN+J=K(N+J)\) columns of degree \(d\) and \(d(N+J)\) rows.
+The representatives of an old cover together with the \(J\) extra
+columns cover everything.
+
+\paragraph{Doubling and parity.}
+Double every row. If \(\Delta\) is odd, add a perfect matching as
+follows. Take the \(N\) expanded rows corresponding to the old
+matching. They are pairwise disjoint and leave exactly
+\(rN=J(K-1)\) omitted copies. Partition these copies into \(J\)
+groups of size \(K-1\) and include each group with its own extra
+column. The same cover by representatives and extra columns works.
+All columns now have degree \(\Delta\), and every column lies in
+a row whose support occurs at least twice.
+
+\paragraph{Removing coincidences.}
+For each distinct row support \(S\) of multiplicity \(m_S\le\Delta\)
+choose one ordering \(v_0,\ldots,v_{K-1}\). Make \(B\) copies of
+every column indexed by \(\mathbb Z/B\mathbb Z\). In place of the
+rows with support \(S\) use
+\begin{equation}\label{eq:lift}
+   \{(v_i,a+ij):0\le i<K\},\qquad
+       a\in\mathbb Z/B\mathbb Z,\quad 0\le j<m_S .
+\end{equation}
+Projection recovers \(S\), then positions zero and one recover
+\(a,j\), so the rows are distinct. Every new column retains degree
+\(\Delta\). Two columns with identical incidences must have the same
+layer index by the rows with \(j=0\), and their original columns
+must lie on exactly the same supports. If the original columns are
+different, choose a repeated support containing both. In its row
+with \(j=1\) through the first copy, the second position has a
+different layer index because their position difference is nonzero
+modulo \(B\). This contradicts equal incidences.
+
+A cover before~\eqref{eq:lift} lifts by taking every layer of
+each selected column. Conversely the \(j=0\) rows in every layer
+require a cover of all preexisting supports. Thus this last step
+multiplies the cover number by exactly \(B\), proving both bounds.
+\end{proof}
+
+The counts in the conversion are summarized below. The cover
+bounds after filling the deficits survive the parity adjustment,
+since the added matching rows are hit by the representatives
+and extra columns.
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Stage & Columns & Rows & Row sum & Cover number\\
+\midrule
+Input & \(kN\) & \(dN\) & \(k\) & \(P\)\\
+Copies with omissions & \(tkN\) & \(dN\) & \(K\) & \(P\)\\
+Filled deficits & \(K(N+J)\) & \(d(N+J)\) & \(K\) & \([P,P+J]\)\\
+Doubled with parity adjustment & \(K(N+J)\) & \(\Delta(N+J)\) & \(K\) & \([P,P+J]\)\\
+Distinct incidences & \(BK(N+J)\) & \(B\Delta(N+J)\) & \(K\) & \([BP,B(P+J)]\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\subsection{Choosing the parameters}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+With the notation in~\eqref{eq:parameters}, put
+\[
+ t=\ceil{K/s^2},\qquad k=\ceil{K/t},\qquad
+ d=\lfloor\Delta/2\rfloor,\qquad
+ \delta_*=\max\{1/k,\exp(-(s-30\ln u)/k)\}.
+\]
+If \(K\le s^2\) then \(k=K\). Otherwise
+\(s^2/2\le k\le s^2+1\).
+In particular \(b/2\le k\), and \(u\le k\le2u^2\) for sufficiently
+large \(u\). Fix a rational \(\delta\in[\delta_*,\delta_*+1/k^2]\)
+below one. This is possible since \(s>30\ln u\) for large \(u\).
+With \(\alpha=\delta^k\), the required degree satisfies
+\[
+        \frac{2^{14}k^{10}}{\alpha}
+        \le 2^{14}(2u^2)^{10}\frac{\Delta}{u^{30}}
+        \le\lfloor\Delta/2\rfloor .
+\]
+Apply Lemmas~\ref{lem:product} and~\ref{lem:sample}. Use \(K-1\)
+disjoint copies if necessary to ensure \((K-1)\mid N\), scaling
+\(P,N\) together. Apply Lemma~\ref{lem:lift}. Uniform primal and
+dual solutions give \(\LP=L=B(N+J)\).
+
+In YES,
+\[
+ \frac{\OPT}{L}
+ \le \frac{N(c_k+1/k)+J}{N+J}
+ \le c_k+1/k\le1+9 k^{-1/3}\le1+12b^{-1/3},
+\]
+for sufficiently large \(k\).
+In NO, \(J/N=r/(K-1)\le1/(k-1)\), using
+\(r\le t-1\) and \((t-1)(k-1)\le K-1\). Consequently
+\[
+ \frac{\OPT}{L}>\frac{k(1-\delta)}{1+J/N}
+                 \ge k(1-\delta)-\frac{k}{k-1}.
+\]
+It remains to compare with \(F\). If \(k<K\), the replacement of
+\(K\) by \(k\) in \(F\) costs at most one, since
+\[
+ F\le s,\qquad k(1-e^{-s/k})\ge s-\frac{s^2}{2k}\ge s-1.
+\]
+The shift by \(30\ln u\) in the exponent costs at most
+\[
+ k e^{-s/k}(e^{30(\ln u)/k}-1)
+       \le 60e^{-s/K}\ln u
+\]
+for sufficiently large \(u\), by \(k\ge u\) and \(k\le K\).
+The lower cutoff \(1/k\) and rational rounding together cost at
+most \(1+1/k\). With \(k\ge4\), the constant losses sum to less
+than four. This proves the stated NO bound.
+
+For the existence assertion, start instead with one vertex and one
+tuple repeating it \(k\) times. This satisfies~\eqref{eq:density}
+with equality before the error term, for every \(f\).
+The tagging and sampling of Lemma~\ref{lem:sample} and the subsequent
+conversion use only this property for the lower bound. This proves
+the LP example without any game input.
+\end{proof}
+
+\clearpage
+
+\begin{thebibliography}{99}\small
+\bibitem{AKS}
+P.~Austrin, S.~Khot, and M.~Safra.
+\href{https://theoryofcomputing.org/articles/v007a003/v007a003.pdf}
+{Inapproximability of vertex cover and independent set in bounded
+degree graphs}. \emph{Theory of Computing} 7 (2011), 27--43.
+
+\bibitem{BKS}
+B.~Barak, P.~K.~Kothari, and D.~Steurer.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2019.9}
+{Small-set expansion in shortcode graph and the \(2\)-to-\(2\)
+conjecture}. ITCS, 2019, 9:1--9:12.
+
+\bibitem{CT}
+Y.~Caro and Z.~Tuza.
+\href{https://doi.org/10.1002/jgt.3190150110}
+{Improved lower bounds on \(k\)-independence}.
+\emph{Journal of Graph Theory} 15 (1991), 99--107.
+
+\bibitem{DGKR}
+I.~Dinur, V.~Guruswami, S.~Khot, and O.~Regev.
+\href{https://arxiv.org/abs/cs/0304026}
+{A new multilayered PCP and the hardness of hypergraph vertex cover}.
+\emph{SIAM Journal on Computing} 34 (2005), 1129--1146.
+
+\bibitem{SRDKKMS}
+I.~Dinur, S.~Khot, G.~Kindler, D.~Minzer, and M.~Safra.
+\href{https://doi.org/10.4086/toc.2025.v021a011}
+{Towards a proof of the \(2\)-to-\(1\) Games Conjecture?}
+\emph{Theory of Computing} 21 (2025), article 11, 1--50.
+
+\bibitem{FLT}
+U.~Feige, L.~Lov\'asz, and P.~Tetali.
+\href{https://tetali.math.gatech.edu/PUBLIS/mssc_final.pdf}
+{Approximating min-sum set cover}.
+\emph{Algorithmica} 40 (2004), 219--234.
+
+\bibitem{FHY}
+N.~Fleming, M.~Hopkins, and Y.~Yoshida.
+\href{https://arxiv.org/abs/2604.02582v2}
+{Sensitivity and locality lower bounds via low-soundness label cover}.
+Preprint, 2026.
+
+\bibitem{GMSV}
+K.~N.~Gowda, W.~Ma, A.~Srinivasan, and R.~Valieva.
+\href{https://doi.org/10.1016/j.orl.2026.107553}
+{Improved rounding algorithms for set cover via exponential clocks}.
+\emph{Operations Research Letters} 71, article 107553, online 2026.
+
+\bibitem{GL}
+V.~Guruswami and E.~Lee.
+\href{https://arxiv.org/abs/1506.06302}
+{Inapproximability of \(H\)-transversal/packing}.
+\emph{SIAM Journal on Discrete Mathematics} 31 (2017).
+Numbering follows the linked version.
+
+\bibitem{SRHLW}
+S.~Hoory, N.~Linial, and A.~Wigderson.
+\href{https://doi.org/10.1090/S0273-0979-06-01126-8}
+{Expander graphs and their applications}.
+\emph{Bulletin of the American Mathematical Society} 43 (2006), 439--561.
+
+\bibitem{SRKMS}
+S.~Khot, D.~Minzer, and M.~Safra.
+\href{https://doi.org/10.4007/annals.2023.198.1.1}
+{Pseudorandom sets in Grassmann graph have near-perfect expansion}.
+\emph{Annals of Mathematics} 198 (2023), 1--92.
+
+\bibitem{LST}
+E.~Lee, O.~Svensson, and T.~Thiery.
+\href{https://arxiv.org/abs/2409.17831}
+{Asymptotically optimal hardness for \(k\)-set packing and
+\(k\)-matroid intersection}. Preprint, 2024.
+
+\bibitem{Mossel}
+E.~Mossel.
+\href{https://arxiv.org/abs/math/0703683v6}
+{Gaussian bounds for noise correlation of functions}.
+\emph{Geometric and Functional Analysis} 19 (2010), 1713--1756.
+Numbering follows the linked version.
+
+\bibitem{SS}
+R.~Saket and M.~Sviridenko.
+\href{https://doi.org/10.1007/978-3-642-32512-0_25}
+{New and improved bounds for the minimum set cover problem}.
+APPROX, 2012, 288--300.
+See also the
+\href{https://repository.gatech.edu/bitstreams/d8c036e9-6c82-4f49-bb09-8f8879840dde/download\#page=18}
+{authors' presentation}, slides~6 and 9--18.
+
+\bibitem{Trevisan}
+L.~Trevisan.
+\href{https://lucatrevisan.github.io/pubs/stoc01.pdf}
+{Non-approximability results for optimization problems on bounded
+degree instances}. STOC, 2001.
+\end{thebibliography}
+\end{document}

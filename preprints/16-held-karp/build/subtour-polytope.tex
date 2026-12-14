@@ -1,0 +1,1459 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usetikzlibrary{calc,positioning,arrows.meta}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Support degree, faces and tour recovery in the Held--Karp relaxation},pdfsubject={Subtour polytopes, universality, optimal faces and the precision of the traveling salesman LP}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlist[itemize]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parindent}{1.3em}
+\raggedbottom
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newcommand{\den}{\operatorname{den}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\opt}{\mathcal F}
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink} Support degree, faces and tour recovery\\[3pt]
+in the Held--Karp relaxation\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+The largest support degree of a vertex of the symmetric subtour
+polytope on \(n\ge6\) cities is \(\lceil n/2\rceil\), as conjectured
+by Pritchard. Deleting a city of support degree \(d\) also gives a
+common denominator bound of \(2^{n-1-d}\).
+
+For distances one and two the dimension of the optimal face
+determines a sharp threshold for recovering a tour under a small
+additive gap. In dimension at most two the fractional part of the LP
+value is at most one half, so a gap below one half allows
+polynomial-time exact recovery.
+At gap one half even a fixed approximation factor greater than
+one is NP-hard with a unique LP optimum.
+In dimension three this hardness holds under an exponentially
+small positive gap. The entire
+optimal face is a tetrahedron, and all four vertices and a dual
+certificate can be supplied. With distances two, three and four
+the same hardness holds at a unique LP optimum.
+
+The construction realizes every nonempty rational polytope as the
+whole subtour polytope of a bipartite subcubic graph. It also gives
+such a representation on a directed graph of bounded degree. Each
+integer \(D\ge2\) can occur as a prescribed denominator, and \(1/D\)
+as a prescribed additive tour gap, on \(O(\log D)\) cities.
+\end{abstract}
+
+\section{The subtour polytope and its optimal faces}
+
+For an undirected graph \(G=(V,E)\) write
+\[
+ \HH(G)=\{x\in\mathbb R^E_{\ge0}: x(\delta(v))=2\ (v\in V),\quad
+ x(\delta(S))\ge2\ (\varnothing\ne S\subsetneq V)\}.
+\]
+For \(n=|V|\ge3\) the edge caps \(x_e\le1\) follow from two-city cuts.
+We write \(\HH_n=\HH(K_n)\). Its integral points are tours.
+The support degree of a city counts incident edges with positive
+coordinates. For a rational vector \(x\), let \(\den(x)\) be the
+least positive integer \(D\) such that \(Dx\) is integral.
+
+\begin{theorem}[Support degree]\label{hk:degree}
+The largest support degree of any city at a vertex of \(\HH_n\)
+equals \(\lceil n/2\rceil\) for \(n\ge6\).
+For \(n=3,4,5\) it equals two. More precisely, if \(v\) has support
+degree \(d\) at a vertex \(x\), then the unit edges avoiding \(v\)
+form disjoint paths. If \(b\) of these paths are nontrivial and
+\(a\) of the remaining \(n-1\) cities are isolated in the unit forest,
+then
+\[
+       d\le b+1,\qquad
+       \den(x)\le 2^{2b+a-d}\le 2^{n-1-d}.
+\]
+\end{theorem}
+
+This proves Pritchard's conjecture~\cite[Conjecture~13]{hk:pritchard}
+in its nontrivial range. Pritchard gave the even-order examples
+and reported the prior upper bound \(n-3\). The same family shows
+that denominators can be exponential. The proof in
+Section~\ref{hk:tree} gives an exponential upper bound in place of
+the factorial estimate in Traub and Vygen~\cite[Section~4.3]{hk:tv}.
+The exact growth constant is left open. Support restrictions are
+also used in enumerations of vertices, for example by Cook, Hougardy
+and Petrich~\cite[Section~2]{hk:chp}.
+
+\paragraph{Recovering a tour.}
+For integral distances let \(P\) be the minimum tour cost, \(L\)
+the minimum over \(\HH_n\), and \(\opt\) the full optimal face
+of \(\HH_n\). If \(0\le P-L<1\), the value \(P=\lceil L\rceil\)
+is already known. Rardin, Tovey and Pilcher~\cite[Theorem~5.5]{hk:rtp}
+proved that finding a tour can still be hard when \(P=L\). In that
+case the search takes place within \(\opt\), and bounded dimension
+suffices for efficient recovery. At a strictly positive gap all
+tours lie outside \(\opt\). We determine where bounded dimension
+stops helping for the metric with distances one and two.
+
+\begin{theorem}[A dimension threshold for distances one and two]
+\label{hk:threshold}
+If \(\dim\opt\le2\), then \(L-\lfloor L\rfloor\le1/2\). Under the additional
+promise \(P-L<1/2\) an optimal tour can be found in polynomial time.
+
+There are constants \(\varepsilon,\gamma>0\) for which finding a
+tour of cost at most \((1+\varepsilon)P\) is NP-hard on instances with
+\[
+ \dim\opt=3,\qquad L=n+1-1/D,\qquad P=n+1,\qquad
+ D\ge 2^{\gamma n}.
+\]
+The face is a tetrahedron. All four vertices and an optimal dual
+certificate can be given. The graph of distance-one edges and the
+support of each optimal vertex are bipartite and subcubic.
+
+At the endpoint \(P-L=1/2\) the same hardness holds with a unique
+LP optimum, \(L=n+3/2\), \(P=n+2\), and a subcubic graph of
+distance-one edges.
+\end{theorem}
+
+\begin{theorem}[Three distances]\label{hk:three}
+With distances two, three and four the same hardness holds with
+a unique LP optimum, \(L=2n+1-1/D\), \(P=2n+1\), and
+\(D\ge2^{\gamma n}\). The graph of all edges of distance at most
+three is bipartite and subcubic.
+\end{theorem}
+
+In particular, for any fixed integer dimension bound \(d\ge0\)
+and gap bound \(\tau\ge0\), consider the simultaneous promises
+\(\dim\opt\le d\) and \(P-L\le\tau\) for distances one and two.
+The polynomial cases are exactly
+\[
+       \tau=0 \quad\text{or}\quad
+       (d\le2\ \text{and}\ \tau<1/2),
+\]
+unless \(\mathrm P=\mathrm{NP}\). In all remaining cases even
+the stated approximation is hard. For \(\tau=0\) one needs only to search a fixed-dimensional
+face. For \(d\ge3\) and \(\tau>0\) the exponential gap meets
+the promise for all sufficiently large inputs.
+
+The NP-hardness assertions are search reductions with the promises
+required on YES inputs. The LP descriptions and supplied optimal
+faces are correct on both sides. Our optimal dual certificates
+use only degrees, edge caps and cuts of pairwise disjoint
+eight-city sets. Karpinski and Schmied~\cite[Theorem~5.1]{hk:ks} give
+an explicit approximation lower bound of \(673/672\) for the
+subcubic problem without these LP promises. Here we ask how much
+an accurate objective and a very small optimal face can help. The customary
+worst-case ratio of a tour to its relaxation is a different
+question, studied for distances one and two for example
+in~\cite{hk:qian,hk:mnich}.
+
+\paragraph{Representing rational polytopes.}
+For a directed graph let \(\HH^{\to}(G)\) use indegree and
+outdegree one and the lower bound one on every proper nonempty
+outcut. We use simple graphs in both conventions.
+
+\begin{theorem}[Universality]\label{hk:universal}
+Every nonempty rational polytope is rationally affinely isomorphic
+to \(\HH(G)\) for a bipartite subcubic graph, and to
+\(\HH^{\to}(G')\) for a digraph with indegrees and outdegrees at
+most three. Both graphs and the maps can be constructed in
+polynomial time from a rational inequality description. Every
+edge or arc can be positive at one common feasible point.
+\end{theorem}
+
+The whole displayed polytope on the sparse graph is the desired
+face on a complete graph, obtained by fixing only zeros. It is
+therefore also an optimal face under distances one and two.
+Billera and Sarangarajan~\cite{hk:bs} proved that every zero-one
+polytope occurs as a face of an asymmetric \emph{tour} polytope.
+Here the rational points also have to satisfy all the subtour
+inequalities, and fractional vertices are essential. The input to
+the graph construction will be a system of exact sums of literals.
+On these systems the map preserves integer points and denominators
+in both directions.
+
+\begin{corollary}\label{hk:prescribed}
+For each integer \(D\ge2\) there are graphs of both kinds in
+Theorem~\ref{hk:universal} with just one feasible point, of
+denominator \(D\) and having a coordinate \(1/D\).
+There are also metrics of both kinds with additive gap \(1/D\),
+having the tetrahedron of Theorem~\ref{hk:threshold} and the
+unique optimum of Theorem~\ref{hk:three}, respectively.
+All four constructions use \(O(\log D)\) cities, of optimal order.
+\end{corollary}
+
+Section~\ref{hk:small} proves the positive half of
+Theorem~\ref{hk:threshold} by exchanging pairs of edges.
+Section~\ref{hk:univsec} gives the representation. Sections
+\ref{hk:price}--\ref{hk:hard} price the construction and prove
+the hardness theorems.
+
+\section{Deleting a city}\label{hk:tree}
+
+Fix \(v\) and put \(U=V\setminus\{v\}\). Restriction to \(U\)
+is an affine bijection from \(\HH_n\) onto the spanning tree
+polytope on \(U\) with degree caps two. Indeed the subtour
+inequality for a nonempty \(S\subseteq U\) is
+\(y(E(S))\le |S|-1\), with equality for \(U\).
+Conversely recover the star by
+\[
+               x_{vi}=2-y(\delta_U(i)).
+\]
+The total gives degree two at \(v\), the caps give nonnegativity,
+and every cut has a shore in \(U\). These maps preserve extremality
+and common denominators.
+
+\subsection{Counting independent equations}
+
+Let \(J\) consist of the unit edges of \(y\), and \(F\) of its
+positive fractional edges. Write \(f=|F|\). The unit edges form
+a forest of maximum degree two, with \(c=a+b\) components.
+After fixing zeros and ones the tree inequalities on the remaining
+coordinates can be written
+\[
+  y(A)\le r(J\cup A)-|J|=:r'(A)\quad (A\subseteq F),
+  \qquad y(F)=c-1,
+\]
+where \(r\) is graphic rank. The rank form follows by summing
+the vertex-set bounds on components of an edge set. Conversely,
+the rank of the edges on \(S\) is at most \(|S|-1\). Fixing
+the units gives the displayed system, since adding a unit edge
+increases rank by at most one. The right sides are integral and
+submodular.
+
+Take a maximal chain of tight subsets of \(F\), from the empty set
+to \(F\), and let \(B_1,\ldots,B_\ell\) be the successive
+differences. Tight sets are closed under intersection and union.
+If a tight set split \(B_j\), intersecting it with the \(j\)th
+chain set and adjoining the preceding chain set would strictly
+refine the chain. Thus the tight rows span exactly the block sums.
+Every block has positive integer sum at most its size minus one.
+The dimension \(s\) of the minimal tree face containing \(y\)
+therefore satisfies
+\[
+        s=f-\ell=\sum_j (|B_j|-1)\ge c-1.
+\]
+This includes the case \(F=\varnothing\).
+
+Only the \(t=2b+a\) path endpoints, counting each isolated city
+once, can supply additional independent cap rows. Internal cities
+have their two units already fixed. All \(d\) neighbors of \(v\)
+are endpoints with slack caps. Extremality after imposing the
+caps gives
+\[
+             c-1\le s\le t-d,\qquad d\le b+1\le\lceil n/2\rceil.
+\]
+For the denominator bound eliminate one edge per block using its
+integer sum. Take \(s\) independent tight cap rows in these
+coordinates. Every column is a difference of two unsigned edge
+incidence vectors restricted to the chosen rows, of Euclidean
+norm at most two. Hadamard's inequality bounds the absolute
+determinant by \(2^s\). Cramer's rule and the integral
+reconstruction give the claimed common denominator.
+
+If \(n=5\), degree three would require two disjoint unit edges off
+\(v\). Then \(c=2\), \(t=4\), \(s=1\). There must be one block of
+two fractional edges summing to one. At the sole tight endpoint
+the residual incidence sum is one, so both fractional edges are
+incident. Its cap row is dependent on the block sum, a contradiction.
+
+\subsection{Attaining the degree bound}
+
+Let \(c\ge3\) and first take \(n=2c+1\). Besides \(v\), take
+pairs \(A_i,B_i\) for \(1\le i\le c\). Put one unit edge in
+each pair. With \(F_1=F_2=1\) denoting the start of the Fibonacci
+sequence, the remaining positive edges off \(v\) are
+\[
+ \begin{aligned}
+ y(A_iA_{i-1})&=q_i=F_{i-1}/F_c &&(2\le i\le c),\\
+ y(B_iA_{i-2})&=1-q_i          &&(3\le i\le c),\\
+ y(B_2B_1)&=1-q_2.
+ \end{aligned}
+\]
+This vector mixes spanning trees. Attach each successive pair to
+an earlier pair by choosing one of the two indicated edges with
+the given probabilities. The caps at \(A_1,\ldots,A_{c-1}\) hold
+tightly, by the equations
+\[
+ q_2=q_3,\qquad q_{j+2}=q_j+q_{j+1}\ (2\le j\le c-2),\qquad
+ q_{c-1}+q_c=1.
+\]
+At \(B_1\) the slack is \(q_2\), at \(B_i\) for \(i\ge2\)
+it is \(q_i\), and at \(A_c\) it is \(1-q_c\). Thus the star
+has degree \(c+1\). For extremality fix zeros and units. Tight
+tree rows on the successive prefixes of pairs force each
+two-edge choice to sum to one. Then the displayed equations
+determine every coordinate, with common denominator exactly \(F_c\).
+
+For \(n=2c\) identify \(A_c,B_c\) as a single city, omitting the
+last unit edge. Its degree off \(v\) is one and its star edge is a
+unit. The same proof gives extremality and support degree \(c\)
+at \(v\). This is Pritchard's family~\cite[Section~4]{hk:pritchard}.
+Tours supply the lower bound for smaller orders. This proves
+Theorem~\ref{hk:degree}.
+
+\paragraph{Sizes of denominators.}
+Every nonintegral vertex has some city of support degree at least
+three. The largest common denominator \(D_n\) therefore satisfies
+\[
+     F_{\lfloor n/2\rfloor}\le D_n\le 2^{n-4}\qquad(n\ge6).
+\]
+Consequently a positive additive gap for integral costs is at
+least \(2^{4-n}\). At maximum degree the upper bound on the common
+denominator improves to \(2^{\lfloor n/2\rfloor-1}\).
+
+For the directed relaxation delete one city and recover the two
+directed stars by the corresponding degree deficits. The remaining
+arcs form the spanning tree polytope of the underlying multigraph
+with separate indegree and outdegree caps one. Indeed internal
+mass plus outgoing mass equals the size of the set, and the
+projection has total mass \(n-2\). The chain argument applies
+unchanged, with antiparallel arcs parallel in the graphic matroid.
+If the two support degrees of the deleted city are \(p,q\),
+at most \(2(n-1)-p-q\) caps bind. Each column after elimination
+is a difference of two bipartite incidence vectors. Thus
+\[
+                \den(x)\le 2^{2(n-1)-p-q}.
+\]
+This uses both directed degree equalities.
+
+\section{Two distances and small optimal faces}\label{hk:small}
+
+Call an edge cheap if its cost is one and expensive if its cost
+is two. The following exchanges are infinitesimal. We decrease
+two coordinates by the same sufficiently small positive amount
+and increase two others by that amount. The underlying graph is
+complete.
+
+\pagebreak[3]
+\begin{lemma}[Exchanges]\label{hk:exchange}
+For \(x\in\HH_n\) the following statements hold.
+\begin{enumerate}
+\item For disjoint positive edges \(uv,bc\), at least one of the
+two replacements \(ub,vc\) and \(uc,vb\) is feasible.
+\item Given \(x_{uv}>0\) and a third city \(b\) with
+\(x_{ub}<1\), some \(c\notin\{u,v,b\}\) with \(x_{bc}>0\)
+allows the replacement \(uv,bc\longrightarrow ub,vc\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+A replacement by \(ub,vc\) can be blocked only by a tight cut
+with \(u,b\) on one shore and \(v,c\) on the other. Indeed only
+such a cut decreases, and the degree equations are preserved.
+If both replacements are blocked, take the blocking shores
+containing \(u\). Their intersection contains \(u\) and their
+union omits \(v\). Submodularity of cut capacity implies both
+intersection and union are tight. The slack in submodularity
+equals twice the weight between the two set differences, which
+includes \(bc\), a contradiction.
+
+For the second assertion there is some candidate \(c\), since
+\(x_{ub}<1\) and \(x_{vb}\le1\). If all candidates are blocked,
+intersect their blocking shores containing \(u,b\) and omitting
+\(v\). The same uncrossing gives a tight shore \(S\).
+Then \(x(E(S))=|S|-1\), while removing \(b\) leaves at most
+\(|S|-2\) internal weight. The internal degree of \(b\) in
+\(S\) is only \(x_{ub}<1\), a contradiction.
+\end{proof}
+
+\begin{proposition}\label{hk:smallvalue}
+With distances one and two and \(\dim\opt\le2\), either
+\(2L\) is integral or \(n+1<L<n+3/2\).
+\end{proposition}
+\begin{proof}
+Work at a relative-interior optimum \(x\). A zero coordinate at
+\(x\) vanishes everywhere on \(\opt\), and a unit coordinate
+is fixed everywhere on \(\opt\). In particular every edge
+changed by a feasible cost-preserving exchange at \(x\) is
+fractional there.
+
+Call a city mixed if incident to fractional edges of both prices.
+Let \(M\) be the set of mixed cities, \(m=|M|\), and let
+\(z_i\) be the total expensive weight at city \(i\).
+For \(i\notin M\), \(z_i\) is integral by the degree equation.
+We have \(L=n+\frac12\sum_i z_i\), settling \(m=0\).
+
+\paragraph{Moving an expensive endpoint.}
+Whenever a positive expensive edge \(uv\) and a fractional cheap
+edge \(ub\) meet, Lemma~\ref{hk:exchange}(2) allows a replacement
+by \(ub,vc\) after removing weight from \(uv,bc\). Its cost
+cannot increase. Optimality forces \(bc\) to be cheap and \(vc\)
+expensive. All four edges are therefore fractional, including
+\(uv\). In particular \(u,c\in M\).
+
+For each \(u\in M\) choose such an exchange. Its movement projected
+onto expensive degrees is a positive multiple of \(e_c-e_u\).
+The chosen pairs \(u,c\) form a graph on \(M\) without isolated
+vertices. Hence \(m\ne1\) and the differences have rank at least
+\(\lceil m/2\rceil\), by taking a spanning forest. Any disjoint
+pair of positive expensive edges yields an additional independent
+direction by Lemma~\ref{hk:exchange}(1). Both new edges have to
+be expensive, so this nonzero direction projects to zero in the
+\(z\) coordinates.
+
+\paragraph{At least three mixed cities.}
+In this case the dimension bound excludes disjoint positive
+expensive edges. Pairwise intersecting edges form a star or a
+triangle. In a star a mixed center could shift an expensive
+endpoint away from the center, contradicting the star. Thus
+the total expensive weight of a star is integral.
+
+In the triangle case all three triangle cities are mixed, and
+there are no other mixed cities. Suppose \(ub\) is fractional
+and cheap, with \(u\) on the triangle and \(b\) outside it.
+Moving the endpoint \(u\) of either incident triangle edge
+using \(ub\) must shift it to the third triangle city. Thus
+\(b\) has cheap fractional edges to all three triangle cities.
+If \(bc\) were a positive edge to another exterior city, it
+would be cheap. Apply Lemma~\ref{hk:exchange}(1) to \(bc\) and
+a triangle edge. Both possible replacements have a cheap
+edge at \(b\), so either feasible replacement must preserve cost.
+It would introduce a positive expensive edge leaving the triangle,
+impossible at a relative-interior optimum. Hence each exterior city
+contributes an integer amount of cheap weight to the triangle,
+either by unit edges alone or by its entire degree. Summing
+degrees on the triangle proves twice the expensive weight integral.
+
+\paragraph{Exactly two mixed cities.}
+Write \(M=\{u,a\}\). Moving any expensive endpoint at \(u\)
+must shift it to \(a\), and conversely. Thus there is no positive
+expensive edge \(ua\). The two cities have the same nonempty set
+\(N\) of positive expensive neighbors and the same nonempty set
+\(B\) of fractional cheap neighbors. These sets are disjoint.
+For every \(v\in N,b\in B\) the exchange on
+\(uv,ba\longrightarrow ub,va\) gives a direction of \(\opt\).
+They have rank at least \(|N|+|B|-1\). On restricting to the
+edges at \(u\), they are the incidence differences of the
+complete bipartite graph between \(N\) and \(B\).
+Thus \(|N|\le2\).
+
+Every positive expensive edge \(pq\) disjoint from \(M\) must
+meet every \(v\in N\). Otherwise apply part~(1) of the exchange
+lemma first to \(uv,pq\) and then to \(av,pq\). Both directions
+preserve all expensive degrees. They are independent, since
+among the two mixed cities only \(u\) is touched by the first
+and only \(a\) by the second. Together with an endpoint shift this
+contradicts the dimension bound. If \(|N|=1\) all positive
+expensive edges form a star with unmixed center, settling this
+case.
+
+It remains to consider \(N=\{v_1,v_2\}\) and \(B=\{b\}\).
+The only possible additional expensive edge is \(v_1v_2\).
+If it has no positive expensive weight then \(L-n=z_{v_1}+z_{v_2}\)
+is integral. Otherwise put
+\[
+          p=x_{v_1v_2},\quad X=x_{ub}+x_{ab},\quad
+          Z=z_u+z_a.
+\]
+Then
+\[
+ z_{v_1}+z_{v_2}=Z+2p,\qquad
+ L-n=z_{v_1}+z_{v_2}-p.
+\]
+In these identities \(z_{v_i}\) is integral, and \(Z+X\)
+is integral because all other cheap edges at \(u,a\) are zero
+or one. Thus integral \(X\) implies integral \(2L\).
+
+\paragraph{A tight cut in the remaining case.}
+We show that nonintegral \(X\) forces \(p>1/2\) and
+\(z_{v_1}=z_{v_2}=1\). First, \(b\) has no positive expensive
+edge by the endpoint-shift argument, since \(b\notin M\).
+It has a positive neighbor outside \(M\), as \(X<2\).
+For each such neighbor \(c\) and each \(v\in N\setminus\{c\}\),
+the particular exchange
+\[
+                  uv,bc\longrightarrow ub,vc
+\]
+is blocked. If feasible it would preserve cost, forcing \(c\)
+mixed, a contradiction. Thus there is a tight shore containing
+\(u,b\) and excluding \(v,c\). The same holds with \(a\) in
+place of \(u\). Their union is tight, since both contain \(b\)
+and omit \(v,c\). For fixed \(c\) intersect these unions over
+the indicated \(v\). They all omit \(c\) and contain \(u,a,b\),
+so the result is tight and omits both cities of \(N\). Finally
+intersect over \(c\), retaining tightness since all these sets
+omit \(N\). We obtain a tight shore \(S\) containing \(u,a,b\),
+omitting \(N\) and all neighbors of \(b\) outside \(M\).
+
+Removing \(b\) from \(S\) shows \(X\ge1\), so nonintegrality
+gives \(1<X<2\). The set \(W=S\setminus\{u,a,b\}\) is nonempty,
+since otherwise \(X+x_{ua}=2\) with \(x_{ua}\) integral.
+The bound \(x(E(W))\le |W|-1\) gives
+\[
+           X+x_{ua}+x(\delta(W)\cap\delta(M))\ge3 .
+\]
+All terms after \(X\) count unit edges and each mixed city can
+have at most one such edge. Therefore each has a unit edge to
+\(W\) and \(Z=2-X<1\). Both \(z_{v_i}\) are positive integers,
+and \(z_{v_1}+z_{v_2}=Z+2p<3\) since \(p\le1\).
+They both equal one, and \(p=X/2\in(1/2,1)\).
+Consequently \(L=n+2-p\) is in the asserted interval.
+\end{proof}
+
+\paragraph{Recovery.}
+When \(\dim\opt\le2\) and \(P-L<1/2\),
+Proposition~\ref{hk:smallvalue} forces equality. If \(L\) were
+nonintegral, rounding up would already cost at least one half.
+To find an integral point of an optimal face of dimension \(d\),
+choose a nonconstant coordinate and branch on fixing it to zero
+or one. A nonempty child has strictly smaller dimension.
+At a singleton test integrality. At most \(2^d\) leaves suffice.
+All tests use linear optimization over the subtour polytope
+with extra equalities, available in polynomial time by
+minimum-cut separation and the optimization--separation
+theorem~\cite[Theorem~6.4.9]{hk:gls}. This proves the positive half of
+Theorem~\ref{hk:threshold}. Section~\ref{hk:prism} shows
+why the strict inequality is needed, and why the exceptional
+interval in Proposition~\ref{hk:smallvalue} occurs.
+
+\section{Encoding equations on a sparse support}\label{hk:univsec}
+
+A literal is \(x_i\) or \(1-x_i\), with \(0\le x_i\le1\).
+We allow repeated occurrences in a row. Consider equations
+\begin{equation}\label{hk:literal}
+                \sum_{j=1}^{r} \ell_j=1,\qquad 2\le r\le4.
+\end{equation}
+For the next construction the size counts symbols plus occurrences.
+
+\begin{lemma}[Representation of literal equations]\label{hk:encoding}
+The solution polytope of~\eqref{hk:literal} is affinely isomorphic
+to both types of sparse subtour polytopes in
+Theorem~\ref{hk:universal}, with a linear number of cities.
+Both maps have integer coefficients, including their translations.
+The inverse reads individual edge coordinates.
+\end{lemma}
+
+A system with no symbols has a single empty solution, represented
+by a four-cycle in either convention. Otherwise a symbol becomes a
+choice between two alternatives of weights \(1-x_i,x_i\).
+For every row of~\eqref{hk:literal} add a choice with alternatives
+\(p_1,\ldots,p_r\), all nonnegative with sum one. Use these
+lower bounds on sums of alternatives as tests.
+\begin{equation}\label{hk:tests}
+        \sum_j\ell_j\ge1,\qquad
+        p_j+(1-\ell_j)\ge1\quad (1\le j\le r).
+\end{equation}
+These force \(p_j=\ell_j\) and equality in every test.
+One may add another independent copy of the choice \(p\)
+with its own comparison tests, leaving the first test in place.
+Each occurrence of a particular alternative in a test will be
+assigned one passage through a cycle for that test.
+
+\subsection{Choices on the directed graph}
+
+A position \(i\) consists of a tail \(T_i\) and head \(H_i\).
+A cyclic order of positions gives fixed arcs \(H_i\to T_{i+1}\)
+with cyclic indexing. These are the only arcs leaving those heads
+or entering those tails. Their value is one. The positions form
+the backbone of the construction. Give each choice a consecutive
+block of positions.
+
+For a choice with \(q\ge2\) alternatives take a rooted full binary
+tree with \(q\) leaves and its reversed copy. Identify their roots
+in a single position \(0\). The forward tree leads from \(0\) to
+the leaves. Each leaf links to its counterpart, and the reverse
+tree leads back to \(0\). The link between corresponding leaves
+is a private path for the alternative. Give it an even number
+of internal positions, enough for its test occurrences to use
+distinct steps of the path. Zero occurrences need only one step.
+Use a topological order from source to sink with the root first
+and its repeated terminal appearance suppressed. This means
+that every route from the root back to itself meets its positions
+in their cyclic order. The number of distinct positions on such
+a route is odd, since the two trees contribute equal depths and
+the private path adds an even number.
+
+A step \(i\to j\) means the arc \(T_i\to H_j\). Include these
+arcs, and also the diagonal \(T_i\to H_i\) at every nonroot
+position in the block. Before adding the tests, the degree
+equations are those of a unit flow from the source to the sink,
+with the diagonal filling the unused capacity at each nonroot.
+The route flow splits uniquely into the alternative weights.
+Indeed each private path carries one weight, and the tree flows
+are their subtree sums.
+
+Choosing one route per block integrally gives a directed
+Hamiltonian cycle on the backbone. To see this, in one block
+retain the positions of the selected route and suppress intervening
+positions, all of which use diagonals. Ordinarily the block would
+be traversed in order. With the route selected, each retained tail
+goes to the next retained head, and then on to the following tail.
+If the block is closed onto itself this advances by two modulo
+an odd number. Thus closing forms a single cycle, so opening at
+the block boundary gives a single spanning path. Concatenating
+the blocks proves the assertion. Fractional alternative weights
+therefore yield a convex combination of Hamiltonian cycles on the
+backbone, by making independent choices in the blocks.
+
+\subsection{Test cycles and all cuts}
+
+For a test with occurrences indexed cyclically by \(j\), make
+a disjoint cycle of positions \((C_j,D_j)\) with arcs
+\(C_j\to D_j\) and fixed arcs \(D_j\to C_{j+1}\). Replace the
+private step \(T_i\to H_h\) assigned to occurrence \(j\) by the
+two arcs
+\[
+                    T_i\to D_j,\qquad C_j\to H_h.
+\]
+The degree equations at \(C_j,D_j\) force the two arcs to carry
+the same amount \(w_j\), and \(C_j\to D_j\) to carry \(1-w_j\).
+The outcut of the entire test cycle requires exactly
+\(\sum_j w_j\ge1\). This proves the necessity of all
+tests~\eqref{hk:tests} and hence equality in each of them.
+
+The converse is the point at which arbitrary subtour cuts matter.
+For each replaced step, route \(w_j\) along the path entering
+at \(D_j\), following the whole cycle up to \(C_j\), and exiting
+to \(H_h\). The paths of one test use each fixed arc with total
+weight one and the arc \(C_j\to D_j\) with total weight
+\(1-w_j\). Thus they realize exactly the specified vector.
+A cut separating backbone vertices has outgoing weight at least
+that of the corresponding backbone cut, which is at least one.
+Otherwise take the nonempty shore containing no backbone vertices.
+The entering and leaving weights agree. Choose a test cycle met
+by that shore. Every path through this cycle meets the shore and
+has both ends outside. These paths alone supply outgoing weight
+at least one. This proves all cuts.
+
+We will use one variant. Two occurrences of the same alternative
+in \emph{distinct} tests may share a step, with the exit from the
+first cycle leading directly to the entry of the second. The
+two occurrences still have equal flow by the degree equations.
+The route traverses both cycles in succession, and the preceding
+cut proof remains valid since each cycle is visited at most once
+on one routed step. Repeated occurrences in a single test always
+use separate steps.
+
+All directed indegrees and outdegrees are at most three. The graph
+has linear size, since two new positions per extra occurrence
+suffice. The route amounts, diagonals and cycle arc values are
+integer affine functions of the original symbols. The flow
+on a private step, or its first replacement arc, reads each
+alternative directly.
+
+\subsection{Undirected conversion and maximum degree three}
+
+Forget directions and subdivide each fixed arc, both on the
+backbone and in test cycles, into a path of three edges. All three
+edges are forced to one by the degree-two internal cities and
+the edge caps. Every original tail and head retains one unit of
+remaining degree. Thus the directed degree equations can be
+read back, and cuts on original cities can be lifted without extra
+crossings by placing the internal cities on an endpoint's side.
+Conversely a cut splitting original cities has at least twice
+the directed outcut weight, and one separating only subdivision
+cities crosses a fixed path twice. The graph is bipartite, with
+tails and heads in opposite parts. Its only possible degree-four
+cities have one fixed incident edge and three other incident edges.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.02, every node/.style={font=\small},
+  city/.style={circle,draw=ink,fill=white,inner sep=2.0pt,minimum size=6mm},
+  req/.style={line width=1.35pt,accent}, flex/.style={line width=.83pt,ink}]
+\coordinate (input) at (-2.85,0);
+\coordinate (out1) at (3.6,1.25);
+\coordinate (out2) at (3.6,-1.25);
+\coordinate (out3) at (-3.28,-1.91);
+\node[city] (X) at (-2,0) {\(X\)};
+\node[city] (O) at (0,0) {\(O\)};
+\node[city] (Y) at (-2,1.25) {\(Y\)};
+\node[city] (U) at (2,1.25) {\(U\)};
+\node[city] (V) at (2,-1.25) {\(V\)};
+\node[city] (W) at (-2,-1.25) {\(W\)};
+\draw[req] (input) -- (X);
+\node[anchor=south] at (input) {fixed};
+\draw[flex] (X) -- node[below] {\(1-p_3\)} (O)
+ (O) -- node[above left=-1pt] {\(1-p_1\)} (U)
+ (O) -- node[below left=-1pt] {\(1-p_2\)} (V)
+ (X) -- node[right] {\(p_3\)} (Y)
+ (Y) .. controls (-4.3,1.25) and (-4.3,-1.25) .. node[left] {\(1-p_3\)} (W);
+\draw[req] (U) -- (Y) (V) -- (W);
+\foreach \a in {-.67,.67} \fill[accent] (\a,1.25) circle (2pt);
+\fill[accent] (0,-1.25) circle (2pt);
+\draw[flex] (U)--node[above]{\(p_1\)}(out1)
+  (V)--node[above]{\(p_2\)}(out2)
+  (W)--node[below]{\(p_3\)}(out3);
+\end{tikzpicture}
+\caption{Replacing a degree-four city. The green paths include
+their degree-two internal cities. Their edge weights are one.
+The three output values sum to one.}
+\label{hk:branchfig}
+\end{figure}
+
+At such a city attach the fixed edge to \(X\) in
+Figure~\ref{hk:branchfig}. Attach the three other edges to
+\(U,V,W\), with amounts \(p_1,p_2,p_3\). Add a three-edge fixed
+path from \(U\) to \(Y\), a two-edge fixed path from \(V\) to
+\(W\), and the five edges
+\[
+                       OU,\ OV,\ OX,\ XY,\ YW .
+\]
+The degree equations determine the five remaining edges.
+\(OU,OV,YW\) carry \(1-p_1,1-p_2,1-p_3\), respectively,
+\(XY\) carries \(p_3\) and \(OX\) carries \(1-p_3\).
+At \(O\) this requires \(\sum_i p_i=1\).
+The four cities \(X,U,V,W\) have the original color.
+All new degrees are at most three.
+
+For each choice of a unit output this gives a spanning path
+from \(X\) to the chosen output. Suppressing degree-two cities,
+the paths ending at \(U,V,W\) are respectively
+\[
+       XOVWYU,\qquad XOUYWV,\qquad XYUOVW.
+\]
+The fractional vector is their mixture with probabilities \(p_i\).
+To check a cut, assign the contracted city the side of \(X\).
+For each output the path from \(X\) through the replacement
+and on to the external endpoint crosses at least as often as
+the single contracted edge. The fixed input is unchanged.
+This proves the bound for any nontrivial contracted cut.
+If the contracted cut is trivial, every spanning path with its
+external connections visits the opposite side and returns.
+This gives at least two crossings again. Conversely, cuts keeping
+the replacement together recover the old cut inequalities.
+Apply the replacement one city at a time. This proves
+Lemma~\ref{hk:encoding}.
+
+\subsection{Rational polytopes and prescribed coordinates}
+
+By Yu's normalization~\cite[Lemma~4.1]{hk:yu}, every nonempty
+rational polytope has a rational affine representation by literal
+equations of size polynomial in its inequality description.
+Briefly, translate the bounded polytope into the nonnegative
+orthant, introduce the unique nonnegative slacks and move negative
+terms to the other sides. Clear denominators and scale all
+quantities including the constant one by a common power of one
+half small enough that all sums are at most one. Bounds from
+Cramer's rule give a polynomial number of halvings. Start with
+\(z+z=1\), use \(u+v+(1-w)=1\) for addition, and generate
+integer multiples by binary doubling and addition. Equality is
+\(u+(1-v)=1\). All introduced coordinates are determined.
+The initial translation and scaling can change integer points.
+Lemma~\ref{hk:encoding} preserves them from the literal system on.
+Deleting edges that are identically zero, found by linear
+optimization, preserves the graph polytopes and gives a common
+positive point by averaging. This proves
+Theorem~\ref{hk:universal}.
+
+To prescribe \(D\), start with an unknown \(z\) and use the
+binary method to form \(Dz\) by \(O(\log D)\) additions.
+Require the final addition to sum to one. All partial sums lie
+in \([0,1]\) at the unique solution \(z=1/D\). The integral affine
+maps prove the denominator and size assertions for sparse
+polytopes in Corollary~\ref{hk:prescribed}. The lower bounds
+on size follow from Section~\ref{hk:tree}.
+
+\section{A tetrahedron of prescribed value}\label{hk:price}
+
+We now place costs on the complete undirected graph. The main issue
+is that every edge outside the intended support can be used at
+price two. A dual certificate will leave exactly three extra
+possibilities. With the third distance available those three
+possibilities can be excluded.
+
+\subsection{An addition chain}
+
+Fix \(D\ge2\). Take an addition chain
+\[
+ d_0=1,\qquad d_i=d_{j(i)}+d_{h(i)}\quad (1\le i\le k),
+ \qquad d_k=D,
+\]
+with \(j(i),h(i)<i\), allowing them to agree. Use the binary
+method, so \(k=O(\log D)\) and every earlier entry is used on
+the way to the last. Put \(g=y_k\). The equations
+\begin{equation}\label{hk:chain}
+           y_{j(i)}+y_{h(i)}+(1-y_i)=1
+               \quad(1\le i\le k)
+\end{equation}
+give \(y_i=d_i g/D\). One may append a system of literal
+equations sharing only \(g\) with this system. Assume for now
+that it has a unique extension at \(g=1\). It may be empty.
+
+For each row~\eqref{hk:chain} take the first test
+of~\eqref{hk:tests} once, and take two independent choices of
+\(p\) with their respective three comparison tests. In the
+appended system take one copy of each test. Call only the
+comparison tests of the chain \emph{priced}. Each has two
+occurrences, so its cycle after the fixed paths are subdivided
+has eight cities. These cycles are pairwise disjoint.
+
+Consider the alternative \(1-y_0\). Its passages are all in
+priced cycles. Order those from the first copies before those
+from the second copies. Put the last passage of the first group
+and the first passage of the second group on a single private
+step, as allowed in Section~\ref{hk:univsec}. All other
+occurrences receive separate steps. For the two consecutive
+passages write their cycle positions as
+\((C_1,D_1)\) and \((C_2,D_2)\), using local indices.
+The edge
+\[
+                         e=C_1D_2
+\]
+leads directly between their cycles. Call the constructed
+sparse undirected graph after degree reduction \(G\).
+On \(G\) the weight of \(e\) is \(1-y_0=1-g/D\).
+
+\paragraph{Costs.}
+Our two metrics on the complete graph are
+\[
+\begin{array}{c|ccc}
+        & E(G)\setminus\{e\}& e & \text{edges outside }G\\ \hline
+       \text{two distances}    & 1 & 2 & 2\\
+       \text{three distances}  & 2 & 3 & 4
+\end{array}
+\]
+Both satisfy the triangle inequality. Subtract the common
+base price from each edge, leaving increments \(c_f\) of
+\(0,1,1\) or \(0,1,2\). Every feasible point has total mass
+\(n\). Our candidate optimum on \(G\) has \(g=1\) and total
+increment
+\begin{equation}\label{hk:target}
+                          T=1-1/D.
+\end{equation}
+
+\subsection{A certificate on the complete graph}
+
+Expand the final sum in the addition chain into a binary tree.
+Let \(w_i\) count the copies of entry \(i\) in this tree.
+These integers may be computed by propagating multiplicities
+backward from \(w_k=1\). We have \(w_0=D\). For \(i\ge1\)
+the copies have disjoint leaf sets of size \(d_i\ge2\), so
+\(w_i\le D/2\). Assign to each priced cycle \(R\) for row \(i\)
+the multiplier
+\begin{equation}\label{hk:alpha}
+                   \alpha_R=\alpha_i=\frac{w_i}{4D}.
+\end{equation}
+All these multipliers are positive and at most \(1/8\).
+For other cycles take multiplier zero.
+
+We give each city a number \(z_u\), and define for an edge \(uv\)
+\[
+  p_{uv}=z_u+z_v-
+  \begin{cases}
+     2\alpha_R & u,v\text{ both belong to a priced cycle }R,\\
+     0         & \text{otherwise}.
+  \end{cases}
+\]
+Let \(J\) be the edges of the fixed paths, including those
+inside Figure~\ref{hk:branchfig}. We construct prices such that
+\[
+             p_f\ge0\quad(f\in J),\qquad
+             p_f\le c_f\quad(f\notin J).
+\]
+Every feasible point then satisfies
+\begin{equation}\label{hk:dual}
+ \sum_f c_fx_f\ge
+ 2\sum_u z_u-2\sum_R\alpha_R(|R|-1)-\sum_{f\in J}p_f .
+\end{equation}
+Indeed \(x(E(R))\le |R|-1\) and \(x_f\le1\) on \(J\).
+Equality requires all priced cuts tight, every strictly priced
+fixed edge used to one, and every nonfixed edge with
+\(p_f<c_f\) absent.
+
+\paragraph{Prices on choices.}
+Assign a number \(\lambda\) to each choice. For the symbol
+\(y_i\) with \(i\ge1\) put \(\lambda=2\alpha_i\).
+For each copy of \(p\) at row \(i\) put \(\lambda=\alpha_i\).
+Use zero for \(y_0\) and all other choices.
+For \(1\le i<k\), the priced occurrences of either alternative
+of \(y_i\) have total multiplier \(2\alpha_i\).
+For the positive alternative these are the two comparisons
+for literal \(1-y_i\). For the negative alternative sum the
+comparisons for all later uses of \(y_i\). The multiplicity
+recursion for \(w_i\) gives the same total, counting repeated
+uses. The positive alternative of \(g\) has total \(2\alpha_k\)
+and its negative alternative has none. Each alternative in a
+priced choice of \(p\) has one occurrence of multiplier
+\(\alpha_i\). For \(1-y_0\), each of the two groups has total
+multiplier \(w_0/(4D)=1/4\).
+
+First assign prices before reducing degree four. Give both root
+cities of a choice price \(-\lambda\). Give the tail and head
+of a forward tree position prices \((-\lambda,\lambda)\), and of
+a reversed tree position \((\lambda,-\lambda)\).
+All tree edges and their nonroot diagonals have price sum zero.
+
+A private path therefore starts at a tail of price \(-\lambda\)
+and ends at a head of price \(-\lambda\). Propagate a number
+\(s\), initially \(-\lambda\), along the path. At an ordinary
+internal position set its head price to \(-s\) and its tail price
+to \(s\). When passing through a test position \((C,D')\)
+of multiplier \(\alpha\), set
+\[
+           z_{D'}=-s,\qquad z_C=s+2\alpha,\qquad
+           s\gets s+2\alpha.
+\]
+At the one edge \(e\) subtract one from \(s\) just before
+entering the second cycle. This gives price sum zero on every
+ordinary connection just propagated, while the internal edge
+\(CD'\) has sum \(2\alpha\). The edge \(e\) has endpoint sum one.
+It remains to check the final connection back to a tree head.
+
+On an ordinary private path \(s\) increases from
+\(-\lambda\) to \(\lambda\), remaining in
+\([-1/4,1/4]\). On the negative alternative of \(g\) it stays
+at \(-\lambda\), giving strict slack \(2\lambda\) on the last
+connection to its terminal head. This edge must be absent at
+equality. On \(1-y_0\) the number starts at zero, reaches
+\(1/2\) just before \(e\), drops to \(-1/2\) there, and returns
+to zero. All occurrences on this path have strictly positive
+multipliers. Hence the only prices \(1/2\) so far are at
+\(C_1,D_2\). Every endpoint \(u\) of a fixed link of multiplier
+\(\alpha\) satisfies
+\begin{equation}\label{hk:linkrange}
+                        z_u\ge 2\alpha-1/2.
+\end{equation}
+Here the multiplier is zero on the backbone. Equality occurs
+exactly at \(D_1,C_2\). Indeed on a test position the two prices
+sum to \(2\alpha\), with each at most \(1/2\), and no intermediate
+backbone position sits between the two special passages.
+
+\paragraph{Prices on fixed paths and at branches.}
+For each three-edge path replacing a fixed link, give its
+internal city next to endpoint \(u\) price
+\[
+     \max\left\{\frac38,\,
+        \frac{1/2+2\alpha-z_u}{2}\right\}.
+\]
+This lies in \([3/8,1/2]\), with equality at the upper end only
+next to \(D_1,C_2\). Every fixed edge has \(p_f>0\) except for
+the two edges from these endpoints to their adjacent internal
+cities, which have \(p_f=0\). Denote the two internal cities by
+\(I_1,I_2\), respectively.
+
+In Figure~\ref{hk:branchfig} give \(X,U,V,W\) the old city
+price \(z\) and \(O,Y\) its negative. Such a replacement occurs
+only at a branching tree position of absolute price at most
+\(1/4\). Assign \(3/8\) to all internal cities of its new fixed
+paths. Thus every new fixed edge has strictly positive price
+and all five remaining internal edges have price zero.
+The external prices are unchanged.
+
+\paragraph{All edges outside the graph.}
+All city prices are at most \(1/2\), with equality exactly on
+\[
+                    A=\{C_1,I_1\},\qquad B=\{D_2,I_2\}.
+\]
+Each pair lies inside one positively priced cycle. On edges
+outside \(G\), therefore, \(p_f\le1\), with equality precisely
+on the three edges of \(A\times B\) other than \(e\).
+This verifies every inequality of~\eqref{hk:dual}.
+The candidate at \(g=1\) attains equality by construction.
+The right side thus equals \(T\).
+
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1, every node/.style={font=\small},
+  city/.style={circle,draw=ink,fill=white,inner sep=1.5pt,minimum size=7mm},
+  req/.style={line width=1.4pt,accent}, flex/.style={line width=.85pt,ink},
+  opt/.style={line width=.9pt,ember,dashed}]
+\node[city] (C1) at (-1.65,1) {\(C_1\)};
+\node[city] (D1) at (-2.6,0) {\(D_1\)};
+\node[city] (I1) at (-1.65,-1) {\(I_1\)};
+\node[city] (D2) at (1.65,1) {\(D_2\)};
+\node[city] (C2) at (2.6,0) {\(C_2\)};
+\node[city] (I2) at (1.65,-1) {\(I_2\)};
+\draw[flex] (D1)--(C1) (D2)--(C2) (C1)--node[above]{\(e\)}(D2);
+\draw[req] (D1)--(I1) (C2)--(I2);
+\draw[opt] (I1)--(I2) (I1)--(D2) (C1)--(I2);
+\foreach \s/\a/\b in {-1/C1/I1,1/D2/I2} {
+  \coordinate (m1) at (\s*3.15,1.25);
+  \coordinate (m2) at (\s*4.15,0.83);
+  \coordinate (m3) at (\s*4.15,-0.1);
+  \coordinate (m4) at (\s*3.65,-0.95);
+  \coordinate (m5) at (\s*2.7,-1.35);
+  \draw[flex] (\a)--(m1)--(m2)--(m3)--(m4)--(m5)--(\b);
+  \foreach \k in {1,2,3,4,5} \fill[ink] (m\k) circle (2.1pt);
+}
+\end{tikzpicture}
+\caption{The two consecutive priced cycles. Only their ring
+edges and the four connections between the indicated pairs
+are shown. The green edges have zero cap multiplier. With
+distances one and two the three dashed edges also have zero
+reduced cost. Moving all crossing weight to any one of the
+four connections gives a vertex of the optimal face.}
+\label{hk:tetrafig}
+\end{figure}
+
+\subsection{Why the optimal face has dimension exactly three}
+
+Figure~\ref{hk:tetrafig} shows the possible crossings.
+With three distances all edges outside \(G\) are strictly
+excluded. Lemma~\ref{hk:encoding} and \(x_e=1-g/D\) give the
+unique optimum, by the assumed unique extension at \(g=1\).
+
+For two distances every optimum is supported on
+\(G\cup(A\times B)\). Write \(t\) for the total weight between
+\(A\) and \(B\), and \(a_i\) for the part at \(I_i\).
+Then \(t=T\) by the cost. The other fixed edges being one,
+the degree equations force
+\begin{equation}\label{hk:movements}
+ \begin{aligned}
+ x_{D_1I_1}&=1-a_1,  & x_{C_1D_1}&=1-t+a_1,\\
+ x_{C_2I_2}&=1-a_2,  & x_{C_2D_2}&=1-t+a_2.
+ \end{aligned}
+\end{equation}
+The ordinary connection into \(D_1\) and out of \(C_2\)
+therefore each carries \(t\).
+
+Move all weight between the pairs onto \(e\), and replace the
+four coordinates in~\eqref{hk:movements} by their values for
+\(a_1=a_2=0\). This restores the degree equations on \(G\)
+and leaves every test cut unchanged. Reading back the choices
+in Lemma~\ref{hk:encoding} requires only these cuts, the
+degree equations and the fixed paths. Consequently the restored
+point comes from the literal system and has \(1-y_0=T\).
+Thus \(g=1\). The unique extension implies that every other
+coordinate is fixed. This proves containment in a simplex.
+
+To prove equality put the entire amount \(T\) on any one edge
+of \(A\times B\). Use the same paths as in the cut proof of
+Lemma~\ref{hk:encoding}, with the following possible reversals
+inside the special cycles. Choosing \(I_1\) in place of
+\(C_1\) means entering at \(D_1\), traversing the first
+cycle in the opposite direction and leaving at \(I_1\).
+The omitted edge changes from \(D_1C_1\) to \(D_1I_1\).
+Choosing \(I_2\) in place of \(D_2\) means entering the second
+cycle at \(I_2\), traversing it in the opposite direction and
+leaving at \(C_2\). The omitted edge changes from \(C_2D_2\)
+to \(C_2I_2\). Both paths still visit all cities of their cycles.
+These reversals give exactly~\eqref{hk:movements}.
+
+For clarity, in the undirected graph the fixed links on the
+backbone already include their subdivision cities. A cut splitting
+this backbone has weight at least two by the mixture of backbone
+cycles and routing between the same endpoints. If one nonempty
+shore misses the backbone, choose a test cycle it meets.
+Each path for that test visits the shore and returns, so its
+paths of total weight one give at least two crossings.
+Degree-four replacements still lift by the spanning paths in
+Figure~\ref{hk:branchfig}. Thus all four choices are feasible.
+Their projections onto the four crossing edges are distinct
+coordinate vectors scaled by \(T>0\), proving affine independence.
+
+The degree bound on each corner follows as well. The cities
+\(I_i\) originally have degree two and gain at most one positive
+edge. The cities \(C_1,D_2\) either keep or lose their original
+crossing. The replacement endpoints in each pair are of the same
+color, so bipartiteness is preserved.
+
+Taking the appended system empty gives the remaining constructions
+of Corollary~\ref{hk:prescribed}. The choice \(g=0\) is integral
+and pays increment one, which is best possible by integrality
+and~\eqref{hk:target}. The size is \(O(\log D)\), and the
+reduced denominator of the LP cost is \(D\), giving the lower
+bound from Theorem~\ref{hk:degree}.
+
+\section{The endpoint and a square of optimal solutions}\label{hk:prism}
+
+We give two variations for distances one and two. The first
+has a unique LP optimum with gap exactly one half. The second
+realizes values strictly inside the exceptional interval in
+Proposition~\ref{hk:smallvalue}. Both use the same six-city
+fractional point in part of a larger instance.
+
+\subsection{Replacing a backbone connection}
+
+Work in the construction of Lemma~\ref{hk:encoding} before
+reducing degree four. As usual the undirected graph has fixed
+paths of length three in place of fixed arcs. On a private path
+choose a step \(U\to H\), with \(U\) a tail and \(H\) a head.
+We use the final step to the reversed leaf. We may add an even
+number of private positions to arrange the desired test placement.
+Let \(q\) be the flow on this step. In the following description
+we first ignore test detours, which will be restored below.
+
+Remove the step. Replace a fixed backbone link \(Y\to Z\)
+at a block boundary by three disjoint fixed paths of length three
+\[
+                         Yb,\qquad ai,\qquad jZ
+\]
+with new endpoint cities \(a,b,i,j\). Add the edges
+\(ij,iH,jH\). All these edges are cheap. The two variants
+will prescribe how to connect \(U\) to \(a,b\). The degree-four
+city \(H\) is replaced by Figure~\ref{hk:branchfig} at the end,
+with its outgoing fixed link as the fixed input of that figure.
+This terminology only designates the port, since the graph
+is now undirected.
+
+To check the cuts, condition on a choice of one route per block
+in the virtual backbone. When \(U\to H\) is used, removing
+it and \(Y\to Z\) from the virtual cycle leaves paths from
+\(H\) to \(Y\) and from \(Z\) to \(U\). After the fixed links
+are restored, three disjoint paths together cover all the cities,
+joining
+\(H\) to \(b\), \(j\) to \(U\), and \(a\) to \(i\).
+Give every edge of triangles \(Uab\) and \(Hij\) weight \(1/2\).
+This gives a feasible subtour vector. Suppressing the interiors
+of the three paths gives the triangular prism with unit spokes
+in Figure~\ref{hk:prismfig}.
+A cut crossing exactly one spoke must split a triangle, while
+a nontrivial cut crossing none splits both triangles. Subdivision
+of the unit spokes preserves the cut bounds, as in
+Section~\ref{hk:univsec}. We can also extend the path from
+\(j\) to \(U\) by one additional unit edge \(Uc\),
+using the triangle \(cab\) in place of \(Uab\).
+
+When \(U\to H\) is unused we will instead have a single spanning
+cycle. The conditional constructions can be averaged over the
+choices as before. Every test detour then replaces an edge of
+the average by paths joining the same ends with the prescribed
+total weight. As in Section~\ref{hk:univsec}, cuts splitting
+the underlying vertices can only gain crossings. A nonempty
+shore confined to test cycles gets at least two crossings from
+the paths through any one test it meets.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=.98,every node/.style={font=\small},
+  city/.style={circle,draw=ink,fill=white,inner sep=2pt,minimum size=7mm},
+  thickpath/.style={line width=1.4pt,accent},
+  half/.style={line width=.9pt,ink,dashed}]
+\node[city] (b) at (-3.5,-1.4) {\(b\)};
+\node[city] (a) at (3.5,-1.4) {\(a\)};
+\node[city] (P) at (0,2.05) {\(R\)};
+\node[city] (H) at (-1.33,-.75) {\(H\)};
+\node[city] (i) at (1.33,-.75) {\(i\)};
+\node[city] (j) at (0,.61) {\(j\)};
+\draw[half] (b)--(a)--(P)--(b) (H)--(i)--(j)--(H);
+\draw[thickpath] (b)--(H) (a)--(i) (P)--(j);
+\node[anchor=west,text=accent] at (0.13,1.30) {\(1\)};
+\node[anchor=north,text=ink] at (0,-1.43) {\(1/2\)};
+\end{tikzpicture}
+\caption{The conditional construction when the removed step is
+used. Each green segment represents a path of unit edges. All
+dashed edges have weight \(1/2\). For the unique endpoint
+construction \(R=c\), and for the square \(R=U\) before routing
+the two connections out of \(U\) through the final test cycle.}
+\label{hk:prismfig}
+\end{figure}
+
+\subsection{Gap one half with a unique optimum}
+
+Use a system of literal equations with a distinguished symbol
+\(g\) admitting a unique extension at \(g=1\). Omit the addition
+chain. A redundant equation \(g+(1-g)=1\) may be included to
+ensure there are at least two blocks. Take \(q=g\) and assign no test to the
+removed step. Add a new city \(c\) with a single cheap edge
+\(Uc\). This is one edge, without subdivisions. All ordinary
+construction edges remain cheap. Every other edge is expensive.
+In particular \(a,b,c\) each have only one cheap neighbor.
+The degree reduction at \(H\) is on the cheap graph alone.
+
+Each of these three cities needs at least one unit of expensive
+degree. Summing the three degree equations and using the caps
+on the three cheap spokes proves \(L\ge n+3/2\). Equality forces all three cheap
+spokes to one and all positive expensive edges to lie on their
+triangle. Its three weights must be halves. Thus \(Uc\) carries
+one. At \(a,b\) the fixed paths are used in full. The degrees
+at \(i,j\) require equal weights on \(iH,jH\) and the
+complementary weight on \(ij\).
+
+Collapse all degree-four replacements and read back the ordinary
+choices. The flow missing at \(U\)
+equals the total missing at \(H\), since the remaining
+nonfixed degree equations in this choice balance across tails
+and heads. More explicitly, the choice consists of an equal
+number of tails and heads including its test positions, and
+every other variable edge within it joins a tail to a head.
+Thus the restored step has value \(q=1\), with
+\(iH,jH,ij\) all half. All original test cuts are unchanged.
+The equation system therefore forces its unique extension
+at \(g=1\). The prism construction with the extra spoke \(Uc\)
+proves feasibility, so this optimum is unique.
+
+An integral extension at \(g=0\) instead omits \(Uc\), uses
+\(ij\) to one, and uses the two expensive edges \(bc,ca\).
+The replacement link is the path
+\[
+                         Y-b-c-a-i-j-Z
+\]
+with the indicated fixed segments subdivided. All original
+integral detours lift as before. This is a tour of cost \(n+2\),
+optimal by rounding the LP value up. The graph of cheap edges
+is subcubic. For comparison, the bare prism with a cheap
+bottom triangle and cheap spokes has values \(8\) and \(7.5\).
+The same ratio occurs in the six-city row of the computational
+table of Qian et al.~\cite[Table~1 of the preprint]{hk:qian}.
+
+\subsection{Non-half-integral values in dimension two}
+
+We next describe the exceptional values. The construction
+also works with the system of Section~\ref{hk:hard} appended.
+
+\begin{proposition}\label{hk:square}
+For every integer \(D\ge2\), on \(O(\log D)\) cities there is
+a distance-one-and-two instance whose entire optimal face is
+affinely isomorphic to a square and whose values are
+\[
+               L=n+\frac32-\frac1{2D},\qquad P=n+2.
+\]
+\end{proposition}
+\begin{proof}
+Use the addition chain of Section~\ref{hk:price} with just one
+choice of \(p\) and one copy of the comparisons per row. Take
+the alternative \(q=1-y_0\). Its last step \(U\to H\) carries
+one priced test passage at position \((C,D')\). The backbone
+modification now removes the connection from \(C\) to \(H\),
+keeping the usual entry from \(U\) to \(D'\). Write \(I\) for
+the neighbor of \(D'\) on its fixed path. There is no new
+city \(c\). All retained graph edges and the new fixed paths,
+\(ij,iH,jH\), are cheap. Every other edge, including \(ab\)
+and all edges from \(\{C,I\}\) to \(\{a,b\}\), is expensive.
+
+At \(g=1\) put \(q=1-1/D\). Use weights
+\[
+            x_{ab}=x_{ij}=1-q/2,\qquad x_{iH}=x_{jH}=q/2.
+\]
+Send weight \(q/2\) to each of \(a,b\), divided arbitrarily
+and independently between \(C,I\). As in~\eqref{hk:movements},
+if total \(r\) leaves via \(I\), set \(x_{D'I}=1-r\) and
+\(x_{CD'}=1-q+r\).
+
+For feasibility, when the selected route uses the removed step,
+take the conditional prism with triangles \(Uab,Hij\). When
+it does not, use the link \(Y-b-a-i-j-Z\). After averaging,
+replace each of the virtual connections \(Ua,Ub\) by paths
+through the test cycle. Start at \(D'\) and exit at \(C\) or
+\(I\) as prescribed, using the reversal of
+Section~\ref{hk:price} for the second exit. The paths give the
+two stated internal coordinates, and the all-cuts argument
+applies. The total expensive weight is \(1+q/2\).
+
+For optimality use~\eqref{hk:dual} with the same multipliers
+\(\alpha_i=w_i/(4D)\), now only once per comparison. Change
+\(\lambda\) for \(y_i\), \(i\ge1\), to \(\alpha_i\).
+The ordinary propagation still holds. On \(1-y_0\) the value
+increases from zero to \(1/2\) at \(C\), where it stops.
+The head \(H\) has price zero. Give \(a,b\) price \(1/2\)
+and \(i,j\) price zero. Use the previous rule for all fixed
+paths and degree reductions. The only fixed edge of zero
+price is \(D'I\), and the only city prices \(1/2\) are at
+\(C,I,a,b\). Since \(C,I\) are in the same priced cycle,
+the only tight expensive edges are \(ab\) and the four indicated
+crossings. The candidate attains equality in~\eqref{hk:dual}.
+
+Conversely let \(t\) be the total crossing weight in any optimum.
+The fixed links and degrees at \(a,b\) force equal incoming
+amounts \(t/2\) and \(x_{ab}=1-t/2\). Thus cost gives \(t=q\).
+Restore the ordinary exit \(CH\) with this weight, restoring
+the internal cycle coordinates as in~\eqref{hk:movements}.
+Balance of total tail and head degrees in the choice forces
+the missing flow at \(H\) to be exactly \(t\), so
+\(x_{iH}=x_{jH}=t/2\). Reading back the tests forces \(g=1\).
+All other coordinates are fixed by the unique extension at
+\(g=1\). This proves that the two independent splits give
+the entire optimal face.
+
+With the appended system empty, take \(g=0\) for an integral
+solution. The removed step is then selected. Use the three
+connections \(Ua,bi,jH\), routing \(Ua\) through the test
+cycle via \(C\). They join the three paths in the order
+\(H,b,i,a,U,j,H\), forming one tour. The only expensive edges
+are \(Ca,bi\). The degree reduction at \(H\) leaves the endpoints
+of \(bi\) unchanged. This gives \(P=n+2\),
+and the size is linear in the chain length.
+\end{proof}
+
+\section{Hardness of recovering a tour}\label{hk:hard}
+
+We use a bounded-occurrence gap for 3SAT. For some constants
+\(\eta>0\) and \(B\) it is NP-hard to distinguish satisfiable
+formulas from formulas in which every assignment violates at
+least an \(\eta\) fraction of the clauses, with each variable
+in at most \(B\) clauses. This follows, for example, from
+Paradise~\cite[Definition~1.6 and Corollary~1.7]{hk:paradise}.
+We can assume there is at least one clause and none is empty.
+For a formula with an empty clause use all eight signed triples
+on three fresh variables. For a formula with no clauses use one
+satisfiable triple. Decrease the gap constant to at most \(1/8\)
+and increase the occurrence bound to at least eight if needed.
+Take \(m\) clauses of length three, repeating literals to pad
+shorter clauses if necessary, and remove unused variables.
+
+\subsection{The appended equations}
+
+Use one symbol \(x\) per Boolean variable. For a clause
+\((\ell_1\vee\ell_2\vee\ell_3)\) add six private symbols
+\(s_i,h_i\) and the four source equations
+\begin{equation}\label{hk:sat}
+            s_1+s_2+s_3=1,\qquad
+            s_i+h_i+(1-\ell_i)=1\quad(1\le i\le3).
+\end{equation}
+Integrally one can meet them exactly when the clause is satisfied,
+by selecting one true literal. To pin a unique fractional
+assignment when \(g=1\), add two symbols \(r_2,r_3\) with
+\[
+              q r_q+(1-g)=1\qquad(q=2,3),
+\]
+writing \(q r_q\) as \(q\) occurrences. For every original
+variable \(z=x\) take \(q=2\), and for every \(z=s_i\) take
+\(q=3\). Introduce private \(b_z,d_z\) with
+\[
+         b_z+r_q+(1-z)=1,\qquad b_z+g+d_z=1.
+\]
+At \(g=1\) these force \(b_z=d_z=0\), \(x=1/2\), \(s_i=1/3\)
+and hence \(h_i=1/6\). The extension is unique and works
+on both sides of the reduction. At \(g=0\), take \(r_q=0\),
+\(b_z=z\) and \(d_z=1-z\). Every satisfying assignment lifts
+integrally. No global truth assignment is needed to construct
+the supplied fractional solutions.
+
+For the exponential gap use \(D=2^m\) and \(m\) doublings in~\eqref{hk:chain}. The
+number of cities satisfies \(m\le n\le C m\) for an absolute
+constant \(C\). The LP values and faces are those of
+Section~\ref{hk:price}. On a YES input \(g=0\) gives a tour of
+increment one, optimal by the strict fractional lower bound.
+This proves the required positive gap and its exponential scale.
+For the gap of one half use the same source equations in
+Section~\ref{hk:prism} without the addition chain. The YES tour
+costs \(n+2\). The square version likewise admits the same
+reduction with a YES gap of \(1/2+1/(2D)\).
+
+\subsection{Decoding a tour with few edges outside the support}
+
+For Section~\ref{hk:price} let \(G\) denote the original sparse
+graph, excluding the three additional crossings. In the prism
+variants let \(G\) denote the graph of cheap edges. We can place
+the modified fixed link between two auxiliary blocks outside
+the source equations~\eqref{hk:sat}, for instance those for
+\(r_2,r_3\).
+Consider a tour with \(k'\) edges outside \(G\).
+Assign the original cities of the construction to choice blocks. A test position \(C_j,D_j\) belongs to the block
+whose private path uses that occurrence, and every city in a
+degree-four replacement belongs to the block of the replaced
+city. A fixed path between original positions has at most two
+blocks at its endpoints.
+
+Mark the blocks of endpoints of edges outside \(G\). For an
+endpoint interior to an original fixed path mark both endpoint
+blocks of that path. The added prism cities can be assigned to the
+distinguished choice block. Thus at most \(4k'\) blocks are marked.
+In an unmarked source block every incident fixed path is used in full.
+Indeed its internal degree-two cities see no outside edge and
+must use both incident edges. The internal fixed paths of the
+branch replacements obey the same argument. Here source blocks
+are the symbol and row choices for~\eqref{hk:sat}. Their private
+steps are untouched by the backbone modifications. The degree equations
+therefore recover a unit integral choice in each unmarked source block.
+This conclusion uses only degrees and the edge caps in the
+block and on its incident fixed paths. A passage uses the two
+cities assigned to its block and fixed links to adjacent positions.
+The connection joining two consecutive passages also stays
+within one block.
+
+If all blocks involved in a source test are unmarked, then no edge
+outside \(G\) has an endpoint in its cycle. The cut of that cycle
+requires its test inequality. Thus each source equation whose
+symbol blocks and row choice are unmarked holds exactly, by
+\eqref{hk:tests}. Assign arbitrary bits to the marked original
+variables. Each clause with all four source equations intact
+is satisfied by~\eqref{hk:sat}. A marked original symbol
+affects at most \(B\) clauses, and a marked private symbol or
+choice of a source equation affects only one. No other marked
+block affects a source equation. In particular the high number
+of occurrences of \(g,r_2,r_3\) is harmless. At most
+\(4\max(B,1)k'\) clauses can fail.
+
+On a NO input this forces \(k'\ge\eta m/(4\max(B,1))\).
+Each such edge contributes increment at least one, so the
+tour cost is at least the base cost plus \(\Omega(n)\).
+Choosing a sufficiently small fixed \(\varepsilon>0\)
+separates this from \((1+\varepsilon)\) times the YES cost for
+all large inputs. The bounded remaining cases can be solved
+directly. All prices and all supplied optimal vertices have
+polynomial bit length. A polynomial-time promise solver could
+be run with its time bound and its tour checked on all inputs,
+deciding the gap problem. This completes the proofs of
+Theorems~\ref{hk:threshold} and~\ref{hk:three}.
+
+\clearpage
+\begin{thebibliography}{20}
+\small
+\bibitem{hk:bs}
+L.~J. Billera and A.~Sarangarajan.
+\href{https://doi.org/10.1007/BF01844844}{All 0--1 polytopes are
+traveling salesman polytopes}.
+\emph{Combinatorica} 16 (1996), 175--188.
+
+\bibitem{hk:chp}
+W.~Cook, S.~Hougardy and M.~Petrich.
+\href{https://arxiv.org/abs/2603.12995}{Extending exact integrality
+gap computations for the metric TSP}. Preprint, 2026.
+
+\bibitem{hk:gls}
+M.~Gr\"otschel, L.~Lov\'asz and A.~Schrijver.
+\href{https://doi.org/10.1007/978-3-642-78240-4}{\emph{Geometric
+Algorithms and Combinatorial Optimization}}.
+Second corrected edition, Springer, 1993.
+
+\bibitem{hk:ks}
+M.~Karpinski and R.~Schmied.
+\href{https://www.numdam.org/item/RO_2015__49_4_651_0.pdf\#page=3}{Approximation
+hardness of graphic TSP on cubic graphs}.
+\emph{RAIRO Operations Research} 49 (2015), 651--668.
+
+\bibitem{hk:mnich}
+M.~Mnich and T.~M\"omke.
+\href{https://doi.org/10.1016/j.ejor.2017.09.036}{Improved integrality gap
+upper bounds for traveling salesperson problems with distances one and two}.
+\emph{European Journal of Operational Research} 266 (2018), 436--457.
+
+\bibitem{hk:paradise}
+O.~Paradise.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2020.2}{Smooth and
+strong PCPs}. \emph{ITCS 2020}, LIPIcs 151, 2:1--2:41.
+
+\bibitem{hk:pritchard}
+D.~Pritchard.
+\href{https://arxiv.org/pdf/1004.1917\#page=11}{\(k\)-Edge-connectivity:
+Approximation and LP relaxation}.
+\emph{WAOA 2010}, LNCS 6534, 225--236. Conjecture~13 in the linked
+full version.
+
+\bibitem{hk:qian}
+J.~Qian, F.~Schalekamp, D.~P. Williamson and A.~van Zuylen.
+\href{https://arxiv.org/abs/1107.1630}{On the integrality gap of
+the subtour LP for the 1,2-TSP}.
+\emph{Mathematical Programming} 150 (2015), 131--151.
+
+\bibitem{hk:rtp}
+R.~L. Rardin, C.~A. Tovey and M.~G. Pilcher.
+\href{https://www2.isye.gatech.edu/~ctovey/publications/papers/pilchapter.pdf\#page=14}{Analysis
+of a random cut test instance generator for the TSP}.
+In P.~Pardalos (ed.), \emph{Complexity in Numerical Optimization},
+World Scientific, 1993. Theorem~5.5 in the linked version.
+
+\bibitem{hk:tv}
+V.~Traub and J.~Vygen.
+\href{https://doi.org/10.1017/9781009445436}{Approximation algorithms
+for traveling salesman problems}.
+Cambridge University Press, 2024.
+\href{https://www.dm.uni-bonn.de/tspbook/book.pdf\#page=92}{Section~4.3, p.~80}.
+
+\bibitem{hk:yu}
+X.~Yu.
+\href{https://optimization-online.org/wp-content/uploads/2026/10/local_threshold_preprint.pdf\#page=11}{A sharp local threshold for integer feasibility in three-way
+transportation polytopes}. \emph{Optimization Online}, October 2026.
+\end{thebibliography}
+\end{document}

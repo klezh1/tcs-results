@@ -1,0 +1,3587 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Explicit costs and sparse coverage in submodular assignment},pdfsubject={Approximation algorithms, LP gaps and hardness}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\LP}{\operatorname{LP}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink} Explicit costs and sparse coverage\\[3pt]
+in submodular assignment\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+We prove that approximating offline submodular joint replenishment
+within \(c\log_2\log_2\log_2 S\) is NP-hard for every fixed
+\(0<c<(\ln 2)/2\), where \(S\) can be the total input length
+or the number of clients. This holds for laminar windows and for a common linear
+holding rate. It also holds for facility location on a line or
+an ultrametric. The fee can be given by unit coverage features, a
+bipartite matching graph or a binary matrix. We obtain the same
+hardness for universal stochastic facility location with explicitly
+listed scenarios. A projection game supplies the constraints. By
+testing omissions of labels at two groups of dates we avoid any
+dependence on the largest number of preimages of a label.
+
+For features of at most \(d\) members we give deterministic rounding
+with ratio \(\ln d-\ln\ln d+\ln 2+o(1)\). The configuration LP
+and a stronger relaxation using local joint distributions both have
+worst-case gap \(\ln d-\Theta(\ln\ln d)\). At most \(Q\) positive
+entries per client give leading term \(Q(1-d^{-1/Q})\). We also
+determine the order of the growing deficit from that term. The
+examples use laminar windows and at most \(d\) features per client.
+For fixed caps, the corresponding hardness proof uses a two-to-one
+game for half the leading coefficient and a fixed-error Unique
+Games theorem for the full coefficient.
+\end{abstract}
+
+\section{Shared features and common assignments}\label{sr:section}
+
+Consider three clients with eligible dates \(\{1,2\},\{2,3\},\{1,3\}\).
+Suppose each pair shares a different feature. Each pair could choose
+a common date, yet no single assignment can realize two such agreements.
+This conflict persists with consistent fractional information.
+With uniform marginals on each pair of eligible dates, every feature
+can use its common date half the time. The local laws have total cost
+\(9/2\), whereas the cheapest assignment costs five.
+
+We study how much such conflicts can cost, even when all eligibility
+sets are intervals and any two are disjoint or nested. For an explicit
+description of the costs, we control both the number of clients in
+one feature and the number of features using one client.
+
+\subsection{Prices and fractional assignments}
+
+Write \([T]=\{1,\ldots,T\}\). Each client, also called a row
+\(i\), must be assigned to one destination or date in a nonempty
+legal set \(I_i\subseteq[T]\). Write \(n\) for the number of rows.
+We call \(I_i\) the menu of the row. A tree version places clients
+at vertices of a rooted tree and permits assignment to every
+descendant leaf of the client's vertex. For a legal assignment \(z_i\in I_i\), the cost and its minimum
+are
+\[
+ \operatorname{cost}(z)=\sum_E w_E\,|\{z_i:i\in E\}|,\qquad
+                     \OPT=\min_z\operatorname{cost}(z).
+\]
+Each feature \(E\) pays its weight \(w_E\) times the number of
+distinct dates used by its members. We count
+each occurrence in an explicit list of features separately. The
+two incidence parameters are the maximum size of a feature and
+the maximum number of features containing one row.
+All weights are nonnegative. For the sparse lower bounds both incidence parameters
+are at most \(d\) and all weights are one.
+
+A configuration \((t,S)\) consists of a date and a batch of rows
+eligible there. It costs \(\sum_{E:E\cap S\ne\varnothing}w_E\).
+The configuration LP buys nonnegative amounts of configurations
+to cover every row to total weight at least one. Excess can be
+trimmed to give row sums one by deleting individual rows from
+fractions of configurations. Write \(x_{it}\) for the total
+remaining mass of row \(i\) on date \(t\). At each nonempty feature define
+\[
+                  b_E=\sum_t\max_{i\in E}x_{it}.
+\]
+The configuration price of these marginals is \(\sum_E w_E b_E\).
+Indeed, the configuration mass touching \(E\) at date \(t\) must
+cover the largest individual probability. To attain equality for
+all features, at each date take the nested sets
+\(\{i:x_{it}\ge a\}\) with weights given by the lengths of the
+intervals of thresholds \(a>0\) producing them, omitting empty sets.
+The minimum of this price is an ordinary polynomial-size LP
+for explicitly listed menus and features, using one upper bound
+per maximum. The local distribution relaxation
+uses a joint law for each feature, assigning its rows to legal dates with the given marginals.
+Each joint law must induce the same probabilities \(x_{it}\)
+on a shared row. The weighted sum of expected numbers of distinct
+dates is at least the configuration price, since the probability
+of any use of a date is at least each individual use probability.
+
+A \emph{witness} is a supplied fractional solution of either kind
+with unit row sums. The witness ratio is the integral optimum
+divided by the price of a positive-cost witness.
+A ticket of a row is a date of positive marginal probability.
+A bound \(Q\) on tickets restricts the witness. The integral solution
+may use the whole legal set, even when this is a much longer
+interval. In particular, comparing with a witness of small support
+does not assume that an unrestricted LP optimum has small support.
+
+For integers \(Q,d\ge2\) put
+\[
+       s=\ln d,\qquad u=\min(Q,s),\qquad F(Q,d)=Q(1-e^{-s/Q}).
+\]
+We use natural logarithms \(\ln\) and base-two logarithms
+\(\log_2\). Write \(\log^{(3)}\) for three iterations of the latter,
+truncated at one for bounded arguments. At \(Q\sim\ln d\), for
+instance, the leading term is \((1-1/e)\ln d\).
+
+\subsection{Rounding and sparse lower bounds}
+
+\begin{theorem}[Upper bounds]\label{sr:upper}
+Suppose only that each feature has at most \(d\) members.
+For arbitrary legal sets and explicitly listed rational weights, a rational
+witness rounds in deterministic polynomial time with ratio at most
+\begin{equation}\label{sr:sharp}
+                 s-\ln s+\ln 2+o(1)
+\end{equation}
+to its price as \(d\to\infty\).
+If also \(\sum_t x_{it}^2\ge1/Q\) on every row, a deterministic
+polynomial-time bound, uniform in \(Q\), is
+\begin{equation}\label{sr:collision}
+         Q(1-e^{-(s-\ln s)/Q})+O(1)
+                    \ \le\ F(Q,d)-e^{-s/Q}\ln s+O(1).
+\end{equation}
+The collision condition holds for at most \(Q\) tickets per row,
+or for row entropy at most \(\ln Q\).
+\end{theorem}
+
+\begin{theorem}[Simultaneous lower bounds]\label{sr:lower}
+For \(u\) sufficiently large and every integer
+\(10^6\le v\le u\), put \(q=\min(Q,\lceil uv\rceil)\) and
+\[
+              H=F(Q,d)-O(u/v+d^{-1/Q}\ln\ln d),
+\]
+with absolute constants. The following conclusions hold with laminar
+intervals, and also for assignment to descendant leaves of a rooted
+tree. Both incidence parameters are at most \(d\), and
+\[
+                    n\ge T,\qquad
+              \log^{(3)}T=O(qv\ln v).
+\]
+\begin{enumerate}
+\item There are instances with integral optimum at least \(H\) times
+the price of a witness uniform on \(q\) tickets per row, for
+both relaxations. The complete instance and witness admit an
+explicit encoding of \(T^{1+o(1)}\) bits as \(u\to\infty\).
+\item For each fixed choice of \(Q,d,v\), distinguishing two bounds
+on the integral optimum of ratio at least \(H/2\) is NP-hard. The
+ratio is at least \(H\) assuming the fixed-error permutation-game
+input in Section~\ref{sr:game}, as asserted in~\cite[Theorem~1.1]{SRUG}. Both reductions supply the same kind of witness as
+in part~1. Here \(T\) is fixed before the SAT input, and the output
+length is polynomial in the SAT length for those fixed choices.
+\end{enumerate}
+\end{theorem}
+
+Since \(F(Q,d)\ge(1-1/e)u\), fixed \(v\) sufficiently large gives
+any fixed relative accuracy with \(\log^{(3)}T=O_v(u)\).
+Taking \(v=\lfloor u/\ln u\rfloor\) gives additive \(O(\ln u)\)
+at \(\log^{(3)}T=O(u^3/\ln u)\).
+Taking \(Q\ge s^2\) gives the unrestricted gap
+\(\ln d-\Theta(\ln\ln d)\), also relative to the true LP optima.
+This identifies the order of the deficit. The upper and lower estimates can differ in the coefficient
+of \(\ln\ln d\).
+
+\begin{corollary}[Uniform second-order bound]\label{sr:uniform}
+For \(u\) sufficiently large, both parts of Theorem~\ref{sr:lower}
+hold with
+\[
+       H=F(Q,d)-O(1+d^{-1/Q}\ln\ln d),\qquad
+       \log^{(3)}T=O(u^3/\ln u).
+\]
+More precisely, writing \(D_*=1+d^{-1/Q}\ln\ln d\), the calendar
+bound is \(O(Q^2\ln Q/D_*)\) if \(Q\le\ln d\) and
+\(O(u\min\{Q,u^2/\ln u\})\) otherwise.
+The upper and lower estimates for the worst witness ratio
+differ by \(O(D_*)\). Whenever \(d^{-1/Q}\ln\ln d\) tends to
+infinity, the deficit from \(F(Q,d)\) is
+\(\Theta(d^{-1/Q}\ln\ln d)\). This holds under the support,
+entropy or collision condition.
+\end{corollary}
+\begin{proof}
+Take \(v=\lfloor u/D_*\rfloor\). For \(Q>s\) one has
+\(D_*=\Theta(\ln u)\). For \(Q\le s\) write
+\(d^{-1/Q}\ln s=e^{-s/Q}(\ln u+\ln(s/Q))=O(\ln u)\).
+Thus \(v\) is admissible for large \(u\). Substituting in
+Theorem~\ref{sr:lower} gives the calendar estimates and
+the lower bounds. Compare with~\eqref{sr:collision}.
+\end{proof}
+
+
+\subsection{Consequences for explicitly represented costs}
+
+For a batch \(S\) of clients sent to one destination, write \(f(S)\)
+for its fee. Unit coverage has \(f(S)=|\{E:E\cap S\ne\varnothing\}|\),
+counting occurrences. Two other normalized monotone submodular fees
+will be the rank of the columns indexed by \(S\) in a given binary
+matrix, or the maximum number of clients of \(S\) matchable to
+distinct slots of a given bipartite graph (transversal rank).
+The same fee is used at every destination.
+
+In joint replenishment with linear holding costs, each unit request
+must be served no later than its due date. Serving it \(r\) days
+early costs \(\gamma r\) in addition to the batch fees.
+The delay version reverses time. In metric facility location the
+additive charge for a client is its distance to the assigned facility.
+In universal stochastic facility location a single assignment is
+chosen before the active set is drawn. One pays the distances of
+the active clients and one unit for every facility they use.
+The objective is expected cost, compared with the best such fixed
+assignment.
+
+\begin{theorem}[Explicit costs]\label{explicit:hardness}
+Let \(n\) be the number of clients, \(L\) the number of destinations
+and \(N=\min(n,L)\). For every sufficiently large fixed integer \(q\)
+there are NP-hard gaps of ratio at least \(q/11\) with
+\(n\ge L\) and \(\log^{(3)} L=4q+O(\ln q)\) for the following problems.
+\begin{enumerate}
+\item Joint replenishment with laminar interval windows and
+assignment to descendant leaves of a rooted tree.
+\item Joint replenishment on integer dates with a common positive
+rational linear holding or delay rate.
+\item Facility location on a line or on an ultrametric given by
+a hierarchically well-separated tree.
+\item Universal stochastic facility location on the same two
+metric classes with unit opening charges and a uniform distribution
+on an explicitly listed family of distinct active sets.
+\end{enumerate}
+Each of the first three parts holds with any of the three explicit
+fees above. For unit coverage the holding or delay rate, or the
+bottom edge length of the facility tree in part~3, can equal one.
+For rank fees these scales are part of the input. In part~1 the
+unit features have both incidence parameters at most \(2^{2q+O(\ln q)}\).
+\end{theorem}
+
+Here \(L\) is fixed as a function of the requested gap before the
+SAT input. Consequently a polynomial-time approximation within any
+fixed factor, or within \(o(\log^{(3)} N)\), would give
+\(\mathrm P=\mathrm{NP}\). The randomized counterpart in expectation
+would give \(\mathrm{RP}=\mathrm{NP}\). These conclusions use only
+the established imperfect-completeness two-to-one theorem.
+Only the coefficient-one computational bounds in
+Theorem~\ref{sr:lower} and Corollary~\ref{sr:uniform}
+use the newer permutation-game input. All LP statements
+are unconditional.
+
+The number of destinations can be tiny compared with the number
+of clients. The next result gives a bound in the full input size.
+Its proof in Section~\ref{grow:section} uses a projection game
+whose error shrinks with the input.
+\begin{theorem}[Hardness in the input length]\label{bal:main}
+For every fixed \(0<c<(\ln2)/2\) it is NP-hard to
+approximate any of the problems in Theorem~\ref{explicit:hardness}
+within \(c\log^{(3)} S\). Here \(S\) can be the total binary input
+length or the number of clients. The result includes all the
+explicit fee representations and unit normalizations in that
+theorem, with no restriction on the two incidence parameters.
+\end{theorem}
+
+This gives the same order as the approximation guarantee in
+\cite{SRLine} for the respective ordered problems. The reduction
+uses only the published projection theorem of Moshkovitz and
+Raz~\cite{BalMR} as a hardness input. The proof permits large
+features. Theorem~\ref{grow:main} also gives this coefficient
+for arbitrarily large fixed numbers of destinations. The leading
+constant in the approximation threshold remains open.
+
+\subsection{Context and proof outline}
+
+\paragraph{Inventory and facility costs.}
+Cheung, Elmachtoub, Levi and Shmoys~\cite[Section~6]{CELS} asked
+about a constant approximation for submodular joint replenishment.
+Nagarajan and Shi~\cite[Section~5]{NS} included linear holding charges
+in this question. Levi, Perakis and Zhang~\cite[Theorem~1]{LPZ}
+give a constant for a fixed number of categories in a structured
+fee decomposition. Hard windows also have an interval clique
+partition interpretation~\cite{GJQ}. Bosman and Olver~\cite{BO}
+give a double-logarithmic guarantee for general submodular inventory
+costs and explain the equivalence of threshold and configuration
+prices.
+
+On a line, Olver~\cite[Problem~1]{Olver} asked about a constant
+approximation and the gap of the Lov\'asz relaxation. Abbasi et
+al.~\cite[Sections~1.1--1.2]{AFAbbasi} discuss trees and give a
+double-logarithmic approximation on general metrics. Elmachtoub,
+Natura and Neuwohner~\cite[Theorem~2, Corollary~30 and Appendix~A]{ENN}
+settle the common-fee rate on general metrics, including a hardness
+result for a rank evaluation circuit under \(\mathrm{NP}\ne\mathrm{RP}\).
+The companion paper~\cite{SRLine} gives the ordered triple-logarithmic
+rate for algorithms, LP gaps and value queries. Its single-probe
+argument and branching construction underlie our lower bounds.
+Indistinguishable observations among ordered values also feature
+in~\cite{Jakobsen,GST}.
+We give the quantitative construction here, including its proof,
+to control both incidences and the length of the calendar.
+
+The stochastic objective in part~4 is studied in
+\cite{AGLW,AFAbbasi}. Even the list problem has a stochastic
+interpretation. Give each date the set of eligible clients and
+choose one such set for each client in advance. When a feature
+activates, pay for the distinct sets chosen by its members.
+Sampling a feature proportionally to its weight recovers our price
+up to a common factor. This is unit-cost universal stochastic set
+cover~\cite[Section~3]{AGLW}. The cap \(d\) here bounds the size of
+an activation scenario. A date may have many more than \(d\)
+eligible clients.
+
+\paragraph{Why the leading term has this form.}
+With a single feature containing all clients, arbitrary legal lists give
+ordinary set cover, with dates as sets. For maximum set size \(d\)
+and maximum element frequency \(Q\), Saket and
+Sviridenko~\cite{SS} give the bound
+\(1+(Q-1)(1-d^{-1/(Q-1)})\) and a related first-order LP lower
+bound when \(Q=\Theta(\ln d)\). In our problem \(Q\) controls
+a fractional profile and the legal lists may be far longer. Gowda et al.~\cite{GMSV} refine
+ordinary set-cover rounding in that regime. Slav\'ik~\cite{SRSlavik}
+gives the second-order term for greedy set cover by universe size.
+Threshold rounding for submodular allocation appears in
+Chekuri and Ene~\cite[Theorems~2.1--2.2 and 2.6]{CE}.
+
+For prescribed item marginals, Ma~\cite[Theorem~1]{Ma} gives
+a correlated choice with expected use of each destination bounded
+by \(1+\ln d\) times its maximum probability among \(d\) items.
+One can use the same independent mean-one exponential clocks at all
+features. Each row chooses the smallest clock divided by its
+positive marginal, so restriction to any feature gives precisely
+the law in that theorem. Summing therefore gives a
+\(1+\ln d\) expected bound for our objective while preserving the
+row marginals. Theorem~\ref{sr:upper} allows the final row
+frequencies to change and saves a second-order term.
+
+A short version of the independent-rounding argument already
+recovers the leading term here. Use one independent uniform threshold
+per date, accepting row \(i\) there with probability
+\(\min(1,cx_{it})\). Keep one accepted date per row and repair each
+unassigned row arbitrarily. For \(0<c<Q\), a row satisfying the
+collision bound fails with probability at most \((1-c/Q)^Q\).
+Unless acceptance is certain, apply Jensen with weights \(x_{it}\)
+to the increasing convex function \(-\ln(1-cz)/z\) at \(z=x_{it}\).
+Thus the expected charge per feature is at most
+\(c b_E+d(1-c/Q)^Q\). Substituting
+\(c=Q(1-d^{-1/(Q-1)})\) and \(b_E\ge1\) gives the
+Saket--Sviridenko bound. To save the next term we instead keep
+track of the dates already used by each feature, while choosing
+one sequence of threshold columns for all features.
+
+\paragraph{Local constraints.}
+Local joint laws are the basic LP of a list-constrained minimization
+problem. Ene, Vondr\'ak and Wu~\cite[Theorems~4.3 and 6.1]{EVW}
+relate such LPs to hardness and symmetry gaps. A two-row feature
+costs one even on agreement, so adding it to enforce equality
+can change an approximation ratio through its constant charge.
+
+There is a useful alternative formulation in the language of
+strict constraint satisfaction~\cite{KMTV,EGR}. Give each feature
+a subset \(S_E\) of dates, of cost \(w_E|S_E|\). Every nonisolated
+row requires \(I_i\cap\bigcap_{E\ni i} S_E\ne\varnothing\).
+Taking the dates used by a feature, or choosing witnesses to these
+intersections, proves equality of integral optima. The same holds
+for the basic LP. Given local assignment laws, sample a row date
+and then the incident feature images conditional on that date.
+Conversely, choose an intersection witness in each sampled
+satisfying tuple. For each feature sample its set, then each
+member's witness conditional on that set. The row laws agree and
+the number of dates used is at most the sampled set size.
+
+Elbassioni, Gajjala and Ray~\cite[Theorem~9 and Lemma~11]{EGR}
+use connected supports and replication for geometric stabbing.
+Replacing any coordinate of a feasible intersection tuple by
+the full set preserves its witness. Applying this independently at
+positive probability connects the support via the all-full tuple.
+The stronger assumption of their Theorem~9, that one full coordinate
+alone guarantees feasibility, need not hold. Its completeness
+argument in Appendix~A.3 can still use the common witness of the
+selected column when some entries are replaced by the full set.
+Thus this approach suggests a hardness transfer for a fixed local
+gap under a permutation-game hypothesis. Listing every combination
+of copies, however, can give one feature very many clients. We
+prove a direct transfer controlling both incidences.
+
+\paragraph{Our construction.}
+Section~\ref{sr:rounding} proves the deterministic upper bounds.
+Sections~\ref{sr:ordered}--\ref{sr:incidence} use small random
+families of rows and tables of possible continuations of a sequence
+of marks. The same observed prefix must account for choices under
+many possible later probes. A deletion argument counts distinct
+outputs, and a tree converts the calculation to laminar menus.
+Sampling incidences then bounds both degrees. For hardness we
+sample only a few clients per tested row. Sections~\ref{sr:symbols}--\ref{sr:game}
+couple these choices so that a joint Gaussian comparison decodes
+one global assignment while keeping a small feature size.
+Sections~\ref{explicit:geometry}--\ref{explicit:stochasticsec}
+convert illegal choices into distance charges and give explicit
+rank representations and stochastic instances.
+Section~\ref{sp:sec} compares many continuations of one
+prefix by means of a common probe. Section~\ref{grow:section}
+uses clients carrying sets of labels. Two blocks of ranks,
+of different lengths, let a single sampled vertex test both
+roles on the incident projections. Short lists of labels then
+certify that many dates are exposed in NO.
+
+\section{Rounding by counting new dates}\label{sr:rounding}
+
+Discard empty features. We may use the actual maximum feature size
+in polynomial-time computations if the input cap exceeds it.
+The asymptotic bounds are increasing in \(d\) in the indicated
+range, up to the stated errors. Bounded sizes admit the elementary
+ratio \(d\), since \(b_E\ge1\).
+
+\paragraph{A scalar potential.}
+Keep the threshold columns defined above, with their original
+weights, throughout the algorithm. Choosing a column assigns all
+its remaining rows to its date. For a feature of envelope price
+\(b=b_E\), with \(z\) unassigned rows, use
+\[
+     \Phi_b(z)=\min_{j\in\mathbb Z_{\ge0}}
+                 \{j+z(1-1/b)^j\}.
+\]
+Use \(0^0=1\). For \(0\le z\le d\) one can stop at \(j=d\).
+This concave, nondecreasing function equals \(z\) on \([0,b]\)
+and equals \(1+\Phi_b((1-1/b)z)\) for \(z\ge b\), by comparing
+successive terms.
+
+For analysis choose a column proportionally to its weight.
+Conditional on touching the original feature, each remaining row
+in it is assigned with probability \(1/b\), hence
+\(\E z'=(1-1/b)z\) under this conditioning. For \(z\ge b\)
+concavity and the recurrence give a mean drop of at least one.
+For \(z\le b\) the drop equals the number of newly assigned rows.
+Either way the mean drop pays the expected increase in distinct
+dates. Untouched features contribute zero change. Summing with
+feature weights shows that one can choose a progressing column
+whose price increase is at most the total potential drop.
+Nonprogressing columns change neither quantity. Enumerate the
+columns to make the choice, with polynomially many rational
+operations on numbers of polynomial bit length. There are at most
+\(n\) steps.
+
+To estimate the ratio, put \(x=1/b\in[1/d,1]\). When \(x=1\)
+the ratio is one. Otherwise take
+\(j=\lceil\ln(dx)/(-\ln(1-x))\rceil\). Since
+\(-\ln(1-x)\ge2x/(2-x)\) by differentiation,
+\[
+       \frac{\Phi_b(z)}b\le 1+x+
+             \frac{x(s+\ln x)}{-\ln(1-x)}
+             \le 1+x+(1-x/2)(s+\ln x).
+\]
+Set \(w=s-\ln s+\ln2\) and \(y=sx/2\). The last expression equals
+\[
+    w+1+\ln y-\frac{w-2}{s}y-\frac{y\ln y}{s}
+           \le w-\ln((w-2)/s)+1/(es)
+           =w+O((\ln s)/s).
+\]
+We maximized \(\ln y-((w-2)/s)y\) and used \(-y\ln y\le1/e\).
+This proves~\eqref{sr:sharp}. The same second-order term occurs
+in Slav\'ik's analysis of ordinary greedy set cover by universe
+size~\cite{SRSlavik}. Here each feature has its own price and all
+features must use the same sequence of columns.
+
+\paragraph{A change of masses under a collision bound.}
+The entropy implication follows from
+\(\sum_t x_{it}\ln x_{it}\le\ln\sum_t x_{it}^2\) by Jensen,
+ignoring zero entries. For a support bound it also follows by
+Cauchy--Schwarz. Choose a rational \(S=s-\ln s+O(1)>1\)
+with \(S\le s\). For example, let \(a=\lfloor\log_2 d\rfloor\),
+\(b=\lceil\log_2 a\rceil\) and take
+\(S=(a-b)\sum_{i=1}^b 1/(i2^i)\). The omitted tail of the
+series for \(\ln2\) is at most \(2^{-b}\le1/a\), and
+\((a-b)\ln2=s-\ln s+O(1)\). Write
+\[
+      c_0=Q(1-e^{-S/Q}),\qquad M_0=Q(e^{S/Q}-1).
+\]
+The increasing convex function
+\(g(x)=-\ln(1-c_0x)/x\) on \(0\le x<1/c_0\), defined at zero
+by continuity, has tangent at \(1/Q\) given by
+\[
+                S+Q(M_0-S)(x-1/Q).
+\]
+Convexity follows from its power series.
+
+For an entirely rational implementation set
+\(J=8\lceil\log_2 d\rceil\) and take
+\[
+      M=Q\sum_{j=1}^{J-1}\frac{(S/Q)^j}{j!},\qquad
+      c_1=\frac{Q(M+1)}{Q+M+1}.
+\]
+Taylor's formula and \(J!\ge(J/e)^J\) give \(M\ge S\) and
+\[
+     0\le M_0-M\le Qe^{S/Q}(S/Q)^J/J!
+           \le d(eS/J)^J\le1.
+\]
+Thus \(c_0\le c_1\le c_0+1\).
+First assign any row with \(x_{it}\ge1/c_1\) at some date to
+one such date. On remaining rows use provisional masses
+\[
+              y_*(x)=x[S+Q(M-S)(x-1/Q)]_+ .
+\]
+Their sum in each row is at least
+\(S+Q(M-S)(\sum_t x_{it}^2-1/Q)\ge S\).
+Scale down proportionally to row sum \(S\), obtaining \(y_{it}\).
+For \(x=x_{it}\) these satisfy
+\begin{equation}\label{sr:mass}
+       1-e^{-y_{it}}\le(c_0+1)x,\qquad
+                 y_{it}\le(2S+1)x .
+\end{equation}
+Indeed lowering \(M_0\) to \(M\) can raise the tangent only for
+\(x<1/Q\), and there by at most one. Thus
+\(y_{it}\le-\ln(1-c_0x)+x\), giving the first inequality.
+On the whole interval the original tangent is bounded by
+\[
+ S+(M_0-S)(Q/c_0-1)
+         =S+Q\left(1-\frac{S/Q}{e^{S/Q}-1}\right)\le2S,
+\]
+using \(1-e^{-t}\le t\), which gives the second inequality.
+
+\paragraph{Tracking dates already used.}
+Use all threshold columns of \(y\), allowing thresholds above one.
+For each feature with surviving rows set \(a_t=\max_{i\in E} y_{it}\),
+taking zero for preliminarily assigned rows. Put
+\(B=\sum_t a_t\in[S,(2S+1)b_E]\).
+For the current used dates \(U\) of this feature and its \(z\)
+unassigned rows use
+\begin{equation}\label{sr:psi}
+ \Psi(U,z)=\min_{0\le j\le\lceil B\rceil,\ j\in\mathbb Z}
+  \left\{|U|+\sum_{t\notin U}(1-(1-a_t/B)^j)
+                         +z(1-S/B)^j\right\}.
+\end{equation}
+A feature with no surviving rows uses just \(|U|\).
+Condition a random column as before on hitting the original
+transformed feature. Its date is \(t\) with probability \(a_t/B\),
+and each remaining member is hit with probability \(S/B\).
+If a minimizer \(j\) is positive, use \(j-1\) after this step.
+Even counting the chosen date as used when no new row of the
+feature is assigned, the conditional mean of that expression
+equals the old value. This follows termwise by multiplying each
+nonuse probability by \(1-a_t/B\), and the expected remaining
+count by the factor \(1-S/B\). For \(j=0\) use \(j=0\) again,
+since \(|U|+z\) cannot increase. As before, choose a progressing
+column with nonincreasing weighted total potential. At termination
+the potential equals the cost. The implementation is polynomial
+because \(B\le(2S+1)d\) and all required powers and sums have
+polynomial bit length.
+
+Initially use \(j=\lceil B\rceil\) in~\eqref{sr:psi}. For
+\(0\le t\le1\),
+\[
+      1-(1-t)^{\lceil B\rceil}\le1-e^{-Bt}+2t.
+\]
+For \(t<1\) we have \(e^{-Bt}\le((1-t)^B)^{1-t}\) by
+\(-\ln(1-t)\le t/(1-t)\). Apply
+\(w^{1-t}\le(1-t)w+t\) and allow a further \(t\) for rounding
+the exponent up. The endpoint is immediate. Thus the first
+two terms of the potential total at most \((c_0+1)b_E+2\)
+by~\eqref{sr:mass}, since every preliminarily used date has
+\(c_1\max_{i\in E}x_{it}\ge1\). The last term is at most
+\[
+ d\exp(-S-S^2/(2B))\le O(s)\exp(-S/(6b_E)).
+\]
+This is \(O(b_E)\) by \(z e^{-z}\le1/e\) and \(S=\Theta(s)\).
+We obtain ratio \(c_0+O(1)\). The map \(t\mapsto Q(1-e^{-t/Q})\)
+is \(1\)-Lipschitz. Replacing \(S\) by \(s-\ln s\) and using
+\(e^{(\ln s)/Q}\ge1+(\ln s)/Q\) proves~\eqref{sr:collision}
+and completes Theorem~\ref{sr:upper}.
+
+\section{Tests on ordered tickets}\label{sr:ordered}
+
+We first build a finite system of rows with a rational distribution
+of features, called tests. A lower bound on the mean number of dates
+used by every global assignment will hold even when we truncate
+that number at a polynomial in \(u\). The truncation will let us
+bound the number of features per row at little extra cost.
+For hardness we will also need a particular order on the tickets
+of each row.
+
+\paragraph{Parameters for the incidence bound.}
+Fix the inputs of Theorem~\ref{sr:lower}. Use the following
+quantities with \(s=\ln d\), \(u=\min(Q,s)\) and
+\(q=\min(Q,\lceil uv\rceil)\).
+\begin{equation}\label{sr:params}
+\begin{aligned}
+ s_0&=\min(s,Q\ln v), & z_0&=e^{s_0/q},\\
+ \xi&=s_0-600\ln u,& s_1&=\xi-u z_0/v,\qquad \omega=e^{-s_1/q},\\
+ k&=\lceil\ln u/\ln v\rceil,& h&=\lceil16vq/k\rceil,\qquad m=hk,\\
+ r&=\lfloor(1-\omega)m\rfloor,& j&=\lceil s_0/\ln u\rceil,\\
+ n'&=m-r,& K&=m^2,\qquad a=10m^{10}.
+\end{aligned}
+\end{equation}
+Here \(q\) is the number of tickets, and \(m\) the number of
+marks in \(h\) consecutive blocks of \(k\) marks each.
+Short blocks limit the number of tickets tested together. Each
+block contributes only \(k/q\) to the mean slot cost before
+replication. The choice of \(k\) also controls the space needed
+for branches between successive blocks.
+Set \(N_1=1\), \(N_b=K\) for \(2\le b\le h\), and
+\(W_0=\sum_b 1/N_b\). The real expressions merely specify finitely
+many integers for each choice of parameters. All test probabilities
+below are rational.
+
+Uniformly for large \(u\),
+\begin{equation}\label{sr:sizes}
+\begin{gathered}
+ u\le s_0\le u\ln v,\quad 1<z_0\le v,\quad
+ 1/z_0\le\omega<1,\quad q(1-\omega)\le u,\\
+ j\le u+1,\qquad n'\ge16vq/z_0,\qquad
+ 16vq\le m\le17vq,\qquad \ln m\le4\ln u .
+\end{gathered}
+\end{equation}
+Indeed, for \(Q\le s\) we have \(q=Q=u\) and \(e\le z_0\le v\).
+Here \(s_0-u z_0/v=u(\ln z_0-z_0/v)\ge u(1-e/v)\)
+by monotonicity on this interval. For \(Q>s\) we have
+\(s_0=u\), \(z_0\le e\), and \(q(1-\omega)\le s_1\le u\).
+Thus \(s_1>0\) in both cases. Also
+\(k\le2+\ln(u/v)/\ln v\le2u/v\le2q/v\), giving the remaining
+size estimates.
+
+The reason for the subtraction \(u z_0/v\) in \(s_1\) is that
+sampling without replacement will cost this much in the logarithm
+of a count. It costs only \(O(u/v)\) in the price ratio, since
+the derivative of \(q(1-e^{-t/q})\) at \(s_0\) is \(1/z_0\).
+More precisely,
+\begin{equation}\label{sr:target}
+                  rq/m\ge F(Q,d)-O(u/v+e^{-s/Q}\ln s).
+\end{equation}
+Truncating \(s\) at \(Q\ln v\) costs at most \(u/v\), since
+it matters only for \(Q=u\). If \(q<Q\), then \(s_0=u\)
+and \(q\ge uv\), so replacing \(Q\) by \(q\) at \(s_0\) costs
+at most \(s_0^2/(2q)\le u/(2v)\), by the quadratic lower bound
+on \(1-e^{-t}\). The further loss from using \(s_1\) is
+\[
+    q(\omega-1/z_0)=
+         \frac q{z_0}\big(\exp((u z_0/v+600\ln u)/q)-1\big)
+            =O(u/v+(\ln u)/z_0),
+\]
+because the exponent is bounded. For \(Q\le s\),
+\(1/z_0=\max(1/v,e^{-s/Q})\), while for \(Q>s\) we have
+\(e^{-s/Q}\ge1/e\). Finally \(rq/m\ge q(1-\omega)-q/m\).
+This proves~\eqref{sr:target}.
+
+
+\paragraph{Parameters for a shorter calendar.}
+We also give a second choice, used only for
+Theorem~\ref{explicit:hardness}. Here \(q\) is a sufficiently large
+integer, and we set
+\[
+ \begin{gathered}
+ u=q,\qquad v=4,\qquad h=20000,\qquad
+ k=\lceil2q/h\rceil,\qquad m=hk,\qquad
+ j=\lceil m/\ln a\rceil,\\
+ n'=q+j-1,\qquad r=m-n',\qquad
+ K=m^2,\qquad a=10m^{10}.
+ \end{gathered}
+\]
+Keep \(N_1=1,\ N_b=K\) for \(2\le b\le h\) and
+\(W_0=\sum_b1/N_b\). Now \(m=2q+O(1)\), \(r=q-o(q)\),
+and \(k/q\le1/5000\). This choice trades the sharp incidence
+bound for a better constant in the number of dates. We call
+the choices in~\eqref{sr:params} and in this paragraph the
+\emph{incidence} and \emph{calendar} parameters, respectively.
+For either choice put
+\[
+ \delta=
+ \begin{cases}
+  200/v &\text{for the incidence parameters},\\
+  1/50 &\text{for the calendar parameters}.
+ \end{cases}
+ \qquad\text{Thus}\qquad
+             k/q\le\delta/100,\quad 0<\delta\le1/50.
+\]
+
+\begin{lemma}[Ordered tests]\label{sr:base}
+For either choice of parameters there is a finite row system
+with laminar menus on \(T\) dates
+and a rational test distribution. Each row \(X\) has \(q\) distinct
+ordered tickets in its menu \(I_X\), and each test specifies its
+rows \(\mathcal X\) and a set \(Y\) of dates. The following
+properties hold, with \(C=aKm^3\) and
+\(D_C(U)=\min(C,|U|)\).
+\begin{enumerate}
+\item Every tested row has its tickets in \(Y\) contained in a
+consecutive interval of \(k\) ticket positions. A test has at most
+\(\beta\) rows, where
+\(\ln\beta\le \xi+20\ln m+\ln500\) in the incidence case and
+\(\beta\le 2^{2q+O(\ln q)}\) in the calendar case.
+\item There are joint assignments in \(q\) equiprobable slots
+per test, uniform on the tickets of each member. Their expected
+cost, as well as
+\(\E[|Y|/q+|\bigcup_{X\in\mathcal X}(X\setminus Y)|]\), is at most
+\[
+                      A=\frac a{W_0}\left[\frac m q+
+                    \frac{k h(h-1)}{2K}+\frac{W_0}{m}\right].
+\]
+We identify \(X\) with its ticket set.
+\item For every global legal choice \(f_X\in I_X\),
+\[
+  \E D_C(\{f_X:X\in\mathcal X\})\ge G,\qquad
+  \frac GA
+    \begin{cases}
+      \ge F(Q,d)-O(u/v+e^{-s/Q}\ln s)&\text{(incidence)},\\
+      \sim 9q/46 &\text{(calendar)}.
+    \end{cases}
+\]
+\item There are at most \(T^{1+o(1)}\) rows and an equiprobable
+list of at most \(T^{1+o(1)}\) tests, allowing repetitions.
+For the incidence parameters \(\log^{(3)}T=O(qv\ln v)\).
+For the calendar parameters \(\log^{(3)}T=4q+O(\ln q)\).
+\end{enumerate}
+\end{lemma}
+
+\paragraph{Outline.}
+We prove Lemma~\ref{sr:base} in two steps. We first draw a
+sequence of increasing numerical marks. At a probe following an
+initial segment of the sequence, a table provides possible suffixes.
+The table at position \(i\) knows the current scale, which reduces
+the number of entries needed. We can install the true suffix in
+one entry for the proof. Moving the probe to a common reference
+then lets us charge the resulting deletions to distinct outputs.
+The estimate is for a single sequence. Each actual test branches
+only in the block being tested. Finally we realize the sequences
+on physical tree paths to enforce laminar windows.
+
+\subsection{The numerical sequence and its tables}
+
+Choose a family \(\mathcal A\) of \(q\)-subsets of \([m]\) as
+follows, independently of all other draws. In the incidence case put
+\begin{equation}\label{sr:samples}
+        b_*=\binom{n'-j}{q-1},\qquad
+        n_*=\left\lceil4(m+1)\binom m q/b_*\right\rceil .
+\end{equation}
+Take \(n_*\) independent uniform \(q\)-subsets of \([m]\),
+merging repetitions. For the calendar parameters use instead all
+\(n_*=\binom m q\) subsets of size \(q\). For now fix any realization.
+
+For \(1\le i<m\) set
+\[
+ H_i=v^{m-i}K^{\#\{l:i\le l<m,\ k\mid l\}},\quad
+ M=1+\sum_{i<m}H_i,\quad B=m^6,\quad D=2B^{2M+2}.
+\]
+Start at \(Z_1=M\), then set \(Z_{i+1}=Z_i-U_i\) with independent
+uniform \(U_i\in[H_i]\). Every exponent is positive. Choose \(R\)
+uniformly in \([D/2+1,D]\), independently. Given the exponents
+draw all the following integer gaps independently and uniformly
+in the displayed inclusive ranges, independently of \(R\).
+\[
+ \begin{array}{ll}
+   G_i\in[B^{2Z_i},2B^{2Z_i}-1], & y_i=R-G_i,\\
+   F_i\in[B^{2Z_i+1},2B^{2Z_i+1}-1],& c_{i-1}=R-F_i .
+ \end{array}
+\]
+Then \(1\le c_0<y_1<c_1<\cdots<c_{m-1}<y_m<R\).
+The \(y_i\) are the marks and \(C_l=(c_{l-1},c_l]\) the cells
+for \(l<m\). If block \(b\) starts at \(p=(b-1)k+1\), define
+\[
+ J_b=\big[R-2B^{2Z_p+1}+1,\,
+              R-B^{2(Z_p-\sum_{i=p}^{m-1}H_i)}\big].
+\]
+This interval is known from \(R,Z_p\). It contains all marks
+from \(p\) onward and all cells \(C_l\) with \(l\ge p\).
+
+\paragraph{Tables.}
+At \(i<m\) take \(n_i=\max(1,\lfloor H_i/m^4\rfloor)\).
+For each \(i\le l<m\), choose a uniform residue \(w_{i,l}\)
+modulo \(n_i\). Include one entry \((l,z)\) in table \(i\) for
+each integer
+\begin{equation}\label{sr:entry}
+    Z_i-\sum_{t=i}^l H_t\le z\le Z_i-(l-i+1),\qquad
+                 z\equiv w_{i,l}\pmod{n_i}.
+\end{equation}
+There are at most \(5m^4\) entries per pair \(i,l\), since
+\(\sum_{t=i}^l H_t\le2H_i\) and \(H_i/n_i\le2m^4\).
+For each entry simulate a suffix starting at \(Z_{l+1}=z\)
+using the usual later increments and mark gaps
+\(\widetilde G_{l+1},\ldots,\widetilde G_m\). Store the nonnegative
+offsets \(\widetilde G_{l+1}-\widetilde G_t\) for \(l<t\le m\).
+Use fresh independent randomness for all residues and simulations.
+Conditional on the exponents the law of each table uses only its
+own \(Z_i\).
+
+At a probe \(w>y_i\), use entry \((l,z)\) in table \(i\)
+for each \(A'\in\mathcal A\) with \(i=\max(A'\cap[l])\),
+requiring a nonempty intersection. It gives the numerical row
+\begin{equation}\label{sr:row}
+ \{y_t:t\in A'\cap[i]\}\ \cup\
+      \{w+\widetilde G_{l+1}-\widetilde G_t:t\in A',\ t>l\}.
+\end{equation}
+Discard rows extending beyond \(D\). Every remaining row has
+\(q\) distinct dates. The indices in \((i,l]\) are absent by the
+choice of \(i\). Figure~\ref{sr:probe-fig} illustrates the role
+of this gap.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \y in {0,1.56}{
+   \fill[ember!10] (4.9,\y-.18) rectangle (6.16,\y+.18);
+   \draw[->,ink!60] (2.08,\y) -- (13.44,\y);
+   \draw[ember] (4.9,\y-.18) -- (4.9,\y+.18);
+   \draw[ember] (6.16,\y-.18) -- (6.16,\y+.18);
+   \node[below,ember] at (5.53,\y-.12) {\(C_l\)};
+   \foreach \x in {2.6,3.12,3.66,4.2}{
+      \fill[ink] (\x,\y) circle (2.1pt);
+   }
+   \node[below] at (4.2,\y-.07) {\(y_i\)};
+   \node[above,ink] at (3.42,\y+.09) {fixed prefix};
+}
+\node[anchor=east,ink] at (1.98,1.56) {installed};
+\node[anchor=east,ink] at (1.98,0) {terminal};
+\draw[densely dashed,accent] (9.5,-.08) -- (9.5,2.18);
+\node[above,accent] at (9.5,2.12) {\(R\)};
+\foreach \x/\y in {6.98/1.56,9.5/0}{
+  \draw[accent,line width=1pt] (\x,\y) -- (\x+1.6,\y);
+  \foreach \dx in {0,.88,1.6}{
+    \fill[accent] (\x+\dx,\y) circle (2.4pt);
+  }
+  \draw[<->,accent] (\x,\y+.28) -- (\x+1.6,\y+.28);
+  \node[above,accent] at (\x+.8,\y+.29) {offset};
+}
+\node[below] at (6.98,1.44) {\(y_{l+1}\)};
+\node[below] at (8.58,1.44) {\(y_t\)};
+\node[below] at (9.5,-.12) {\(R\)};
+\node[below,accent] at (11.1,-.12) {\(R+y_t-y_{l+1}\)};
+\draw[->,accent!80!black] (9.86,1.39) -- (11.11,.49);
+\end{tikzpicture}
+\caption{A table entry stores offsets from the probe. Moving the
+probe to \(R\) moves the suffix onto the common part of the tree.
+The law comparison keeps the observed prefix and the cell fixed.
+The spacing is schematic.}
+\label{sr:probe-fig}
+\end{figure}
+
+Fix any partial function \(f\) on the \(q\)-sets of \([D]\)
+whose defined values lie in the interval hull of the input.
+Let \(L_i(w)\) be the set of defined outputs less than \(w\)
+from all tables through position \(i\), using no table at \(m\).
+Write \(L_0(w)=\varnothing\) and
+\(\Delta_i(w)=L_i(w)\setminus L_{i-1}(w)\).
+At a common probe and common tables the lists are nested.
+
+\paragraph{Deleting indices.}
+For each \(i\le l<m\), form a separate modified table \(i\).
+Force \(w_{i,l}=Z_{l+1}\bmod n_i\). In its entry \((l,Z_{l+1})\)
+use the actual offsets \(G_{l+1}-G_t\), \(t>l\), and redraw the
+other entries at this residue with their ordinary laws. Keep the
+earlier tables unchanged. Denote the resulting increment by
+\(\Delta_i^{[i,l]}\). Use the following deletions on a single
+sequence, allowing repetitions.
+\begin{enumerate}
+\item Delete \(m\).
+\item For \(i<l<m\), if \(\Delta_i(y_{l+1})\) meets \(C_l\)
+in the ordinary tables, delete \(i+1,\ldots,l\).
+\item For \(i\le l<m\), if \(\Delta_i^{[i,l]}(y_{l+1})\) meets
+\(C_l\), delete \(i\).
+\end{enumerate}
+No member of \(\mathcal A\) with defined output on the actual marks
+can survive. Otherwise its output lies in some \(C_l\), \(l<m\),
+by the interval constraint and deletion of \(m\). It has a last
+selected position \(i\le l\), since \(y_{l+1}>c_l\).
+Formula~\eqref{sr:row} at probe \(y_{l+1}\) in the modified table
+recreates the actual row. The forced entry is available
+by~\eqref{sr:entry}, since
+\(Z_{l+1}=Z_i-\sum_{t=i}^l U_t\). Its output is below the probe.
+If first introduced at \(i\), the last rule deletes \(i\).
+If introduced earlier at \(i'<i\), the ordinary tables through
+\(i'\) are unchanged and the second rule deletes \(i\).
+
+\paragraph{Moving the probe.}
+For each intersection probability separately replace \(y_{l+1}\)
+by \(R\), keeping the cell unchanged. Use ordinary tables. For the
+last rule weight the new indicator by
+\begin{equation}\label{sr:residue}
+             n_i\I_{\{Z_{l+1}\equiv w_{i,l}\pmod{n_i}\}}.
+\end{equation}
+The additive error in either probability is at most \(4m/B\).
+
+Indeed condition on the exponent prefix through \(l+1\).
+The actual later exponents and gaps have exactly the simulated
+suffix law. Thus the tables through \(i\), including their stored
+underlying gaps, have their ordinary conditional law with the
+indicated residue forced in the modified experiment. They are
+independent of \(R,G_1,\ldots,G_l,F_1,\ldots,F_{l+1}\).
+Condition on these augmented tables, and in the ordinary case also
+on \(G_{l+1}\). This fixes \(g=G_{l+1}\). Translating the independent
+uniforms \(R,G_1,\ldots,G_l,F_1,\ldots,F_{l+1}\) together by
+\(-g\) preserves earlier marks and the observed cuts, while moving
+the probe from \(R\) to \(y_{l+1}\). Each uniform has length at
+least \(B^{2Z_{l+1}+1}\), and \(g<2B^{2Z_{l+1}}\). The sum of their
+variation errors is at most \(4m/B\). This estimate already holds
+under the forced law. Removing the conditioning expresses the
+forced terminal expectation by~\eqref{sr:residue}, with no factor
+\(n_i\) on the error. Summing the errors with the deletion counts
+gives
+\[
+               e_m=\frac{4m}{B}\left(\binom m3+\binom m2\right)=o(1).
+\]
+
+\paragraph{Charging distinct outputs.}
+We can now add the expectations on the same ordinary terminal
+tables. At an index \(i\) of block \(b\), condition on \(R\), the
+exponents and marks through \(i\), and the tables through \(i\).
+They fix \(J_b\) and \(\Delta_i(R)\). Future increments retain
+their ordinary laws. Only outputs \(z\in\Delta_i(R)\cap J_b\)
+can contribute. For \(l>i\) also fix \(U_{i+1},\ldots,U_l\).
+For such a fixed output, membership in \(C_l\) implies
+\[
+       Z_{l+1}\le
+         \frac{\lfloor\log_B(R-z)\rfloor-1}{2}\le Z_l
+\]
+by \(F_{l+1}\le R-z<F_l\). This restricts \(U_i\) to an interval
+of length \(U_l\le H_l\), with probability at most
+\(2H_l/H_i\le2v^{-(l-i)}\). With weight~\eqref{sr:residue},
+only one residue class of \(U_i\) contributes. The weighted
+probability is at most
+\[
+          \frac{n_i}{H_i}(H_l/n_i+1)
+                       \le 2v^{-(l-i)}+m^{-4}.
+\]
+For \(n_i=1\) use \(H_l\ge1\). For \(l=i\) only the last
+deletion rule applies. Even ignoring the cell restriction the
+mean weight is at most \(1+m^{-4}\), exactly one if \(n_i=1\).
+This last bound without the cell restriction holds also for \(l>i\).
+
+Union bounding over the fixed new dates and summing the two
+geometric series with coefficients \(l-i\) and one bounds the
+conditional expected charge at \(i\) by
+\[
+          \kappa|\Delta_i(R)\cap J_b|,\qquad
+      \kappa=1+\frac{2v}{(v-1)^2}+\frac{2}{v-1}+m^{-3}.
+\]
+Ignoring all cell restrictions bounds the same charge by \(m^2\),
+using at most \(\binom m2\) for the second rule and
+\(m(1+m^{-4})\) for the last. Within a block the increments are
+disjoint and lie in \(L_{bk}(R)\). Therefore the expected number
+of deletions is at most
+\begin{equation}\label{sr:charge}
+       1+e_m+\kappa\sum_{b=1}^h
+                     \E\min\{|L_{bk}(R)\cap J_b|,m^3\}.
+\end{equation}
+All these comparisons held for any fixed ordinal family
+\(\mathcal A\).
+
+\subsection{From numerical marks to laminar intervals}
+
+Take the full \(a\)-ary tree of \(D\) levels with one date at
+each vertex. A vertex has level \(D\) minus its depth. The dates
+in a subtree form an interval in preorder. A row is any set of
+\(q\) vertices on one path, ordered by increasing numerical level.
+Its menu is the subtree of its highest vertex, including that
+vertex. These menus are laminar. Adding one dedicated leaf to each
+vertex for its date realizes the descendant-leaf version.
+
+Fix a global assignment and a full physical path. Each numerical
+\(q\)-set specifies a row of that path. Project its assigned
+vertex to its lowest common ancestor with the path leaf. The
+projected level is at most the maximum level of the row by the
+menu constraint. If it is below the minimum, leave the numerical
+output undefined. This gives the partial function \(f\) used
+in~\eqref{sr:charge}.
+
+\paragraph{Many simultaneous predictions.}
+Fix the actual numerical marks on one sequence and take an
+independent uniform physical path. For any fixed collection of
+\(j\) numerical rows with distinct minima, the probability that
+all their outputs are undefined is at most \(a^{-j}\).
+Expose the path from the root down. At each minimum level its row
+and the assigned vertex are known. Undefinedness requires the
+next child to point toward that vertex, which has probability at
+most \(1/a\), and the distinct minima give separate steps.
+
+We show that with probability at least \(1-1/u\), every set of
+\(n'=m-r\) surviving positions contains a defined member of
+\(\mathcal A\), including the randomness of the family.
+For the calendar parameters fix any such \(n'\)-set.
+Take its \(q-1\) last indices and adjoin each of its first \(j\)
+indices in turn. These \(j\) rows have distinct minima.
+The probability that all are undefined is at most \(a^{-j}\).
+A union bound over at most \(2^m\) sets gives failure probability
+at most \(2^m a^{-j}\le(2/e)^m<1/u\).
+
+For the incidence parameters the family is much smaller.
+Since \(n'\ge\omega m\ge16vq/z_0\),
+\[
+\begin{aligned}
+ \ln\frac{\binom m q}{\binom{n'}q}
+ &\le q\ln(1/\omega)+\sum_{t=0}^{q-1}
+          \ln\left(1+\frac{t(1-\omega)}{\omega m-t}\right)\\
+ &\le s_1+\frac{q^2(1-\omega)}{2(\omega m-q)}
+       \le s_1+\frac{uz_0}{30v},\\
+ \ln\frac{\binom{n'}{q-1}}{b_*}
+ &\le \frac{(q-1)j}{n'-j-q+2}
+       \le \frac{jz_0}{14v}\le\frac{uz_0}{7v}.
+\end{aligned}
+\]
+Shortening the first product to \(q-1\) factors can only decrease
+it. Thus
+\begin{equation}\label{sr:ratios}
+       \frac{\binom m{q-1}}{b_*}\le e^\xi,\qquad
+       \frac{\binom m q}{b_*}\le m e^\xi .
+\end{equation}
+
+Call an \(n'\)-set \(U\) bad if at most \(b_*/2\) of all its
+\(q\)-sets have defined outputs on the actual marks.
+If such a set exists choose one deterministically given the path
+and marks. Let \(I\) consist of its first \(j\) indices.
+Among the \(b_*\) possible \((q-1)\)-sets in \(U\setminus I\),
+at least half have the property that adjoining any one element
+of \(I\) gives an undefined row. Indeed a defined row obtained
+this way determines both its minimum and the remaining set.
+
+Draw an independent uniform \((q-1)\)-set \(S'\) of all of \([m]\).
+Conditional on a path having a bad \(U\), the probability that
+some \(j\)-set \(I\) precedes \(S'\) with all these outputs
+undefined is at least \(b_*/(2\binom m{q-1})\). Conditional on
+\(S'\) instead, a union bound over possible \(I\) and the
+distinct-minima estimate give
+\[
+ \Pr(\text{some bad }U)\le
+     2\binom mj a^{-j}\binom m{q-1}/b_*
+       \le 2m^{-9j}e^{\xi}\le e^{-\Omega(s_0)},
+\]
+since \(j\ln m\ge s_0\). This uses just one common set \(S'\)
+of later positions for all \(j\) predictions.
+
+On a path without a bad \(U\), each \(U\) contains at least
+\(b_*/2\) defined choices. By~\eqref{sr:samples} the failure
+to obtain any such choice for a fixed \(U\) over
+the independent draws has probability at most \(e^{-(m+1)}\).
+Now take a union bound over at most \(2^m\) choices of \(U\).
+Together the failure probabilities are at most \(1/u\).
+
+For either choice of parameters it follows from the deletion rules
+that at least \(r\) positions
+must be deleted on the successful event. Averaging
+\eqref{sr:charge} over the family, numerical sequence and uniform
+physical path gives
+\begin{equation}\label{sr:onepath}
+   \sum_{b=1}^h\E\min\{|L_{bk}(R)\cap J_b|,m^3\}
+                 \ge \frac{r(1-1/u)-1-e_m}{\kappa}.
+\end{equation}
+
+\paragraph{The tests.}
+Choose stage \(b\) with probability \(1/(W_0N_b)\).
+For stage one draw a sequence through its first block.
+For \(b\ge2\) draw a common sequence through position \(i=(b-1)k\).
+At the split use the \(K\) cyclic shifts of a uniform \(U_i\)
+by multiples of \(H_i/K\) modulo \(H_i\), represented in
+\([H_i]\). Continue each alternative independently through the
+end of block \(b\). All alternatives use the same \(R\),
+\(\mathcal A\) and prefix tables, and fresh tables in the current
+block. The simulated suffixes in all tables still extend through
+position \(m\). Each alternative has the ordinary marginal law.
+The \(J_b\)'s of the alternatives are disjoint since the starting
+exponents differ by at least
+\(H_i/K>\sum_{t=i+1}^{m-1}H_t\).
+
+For this stage take every numerical row~\eqref{sr:row} at probe
+\(R\) from tables through \(bk\) in any alternative, before
+any conditions on \(f\). Independently draw a uniform physical
+path to level \(R\), use all \(a\) children there, and follow
+one common independent uniform sequence of further path digits.
+Include the same numerical test on each of these \(a\) paths,
+merging repeated rows. A uniformly chosen branch gives a uniform
+full path even conditional on the numerical experiment.
+
+For one branch, distinct projected levels in a given \(J_b\)
+come from distinct assigned vertices. The intervals are disjoint
+across alternatives. Each such level is below \(R\), so its
+assigned vertex is in the corresponding child subtree and the
+vertices counted on different branches are distinct. The sum of
+the terms truncated at \(m^3\) over branches and alternatives
+is at most \(C=aKm^3\). By linearity and~\eqref{sr:onepath},
+the expected truncated cost is therefore at least
+\begin{equation}\label{sr:G}
+                  G=\frac a{W_0}\frac{r(1-1/u)-1-e_m}{\kappa}.
+\end{equation}
+This only uses the single-sequence marginal at each stage.
+For the incidence parameters \(k h(h-1)/K\le1\),
+\(W_0\le2\), \(m/q\ge16v\),
+\(\kappa=1+O(1/v)\) and \(rq/m\le u\),
+so~\eqref{sr:target} gives the claimed \(G/A\).
+For the calendar parameters \(W_0\to1\), \(A/a\to2\),
+\(\kappa\to23/9\) and \(r/q\to1\), giving \(G/A\sim9q/46\).
+
+\paragraph{Tickets and size.}
+Let \(Y\) consist of the actual marks of the current blocks on
+all branches, so \(|Y|\le akN_b\). All earlier marks lie outside
+\(Y\), and all simulated suffix dates lie on the common trunk
+at levels at least \(R\). A row uses current marks from at most
+one alternative of one branch. In its increasing level order
+these form a consecutive part of the row at the end of its
+actual prefix, occupying at most \(k\) positions by block size.
+In each current block give the \(k\) marks distinct slots from
+\([q]\). Complete each row bijectively on its unrestricted
+tickets. A uniform slot gives the required common row marginals
+and the mean number of used dates is bounded by \(|Y|/q\)
+plus the number of unrestricted dates.
+
+There are at most \(5Km^7\le a/m\) trunk dates by counting
+\(Km\) possible table positions, at most \(m\) probe indices,
+\(5m^4\) entries per index and at most \(m\) offsets per entry.
+At most \(a(b-1)k\) earlier marks occur. Averaging with probabilities
+\(1/(W_0N_b)\) gives the bound \(A\). Counting rows instead gives
+\(\beta=5aKm^6 n_*\).
+For the incidence parameters this is at most \(500m^{20}e^{\xi}\)
+by~\eqref{sr:ratios}. For the calendar parameters
+\(n_*\le2^m\), giving \(\beta\le 2^{2q+O(\ln q)}\).
+
+Finally \(T=\sum_{i=0}^{D-1}a^i\).
+With the incidence parameters we have
+\[
+ \log^{(3)}T=O(m\ln v+h\ln K)=O(qv\ln v)
+\]
+since \(h=m/k\), \(k\ge\ln u/\ln v\) and
+\(\ln K\le8\ln u\) by~\eqref{sr:sizes}.
+With the calendar parameters,
+\(\log_2 M=m\log_2 v+O(h\ln K+\ln m)=4q+O(\ln q)\).
+By \(D=2B^{2M+2}\) and \(\log_2 T=\Theta(D\ln m)\),
+both \(\log_2\log_2 D\) and \(\log^{(3)}T\) equal
+\(4q+O(\ln q)\).
+There are at most \(TD^{q-1}=T^{1+o(1)}\) rows by choosing the
+lowest vertex and the other levels. A uniform list of tests has
+length at most
+\begin{equation}\label{sr:size}
+        a^{D-2}\binom m q^{n_*}\,D^{m^{O(1)}}=T^{1+o(1)} .
+\end{equation}
+The physical draw uses \(D-2\) uniform digits. The middle factor
+realizes all independent ordinal draws in the incidence case.
+It can be omitted for the calendar parameters. All other draws can use
+a polynomial in \(m\) fixed integer ranges of size at most \(D\).
+Indeed all gap lengths divide \(B^{2M+1}\). For the increments
+and residues one can allocate a draw for each possible position
+in each simulation, padding unused draws, and the stage law has
+denominator \(K+h-1\). The number of simulated suffixes is
+polynomial in \(m\). Since \(\ln n_*=O(u\ln v+\ln m)=O(m)\)
+and \(D\) grows at least doubly exponentially in \(m\), the
+extra logarithm of the list length beyond \((D-2)\ln a\)
+is \(o(D\ln a)\). This proves Lemma~\ref{sr:base}.
+
+\section{Controlling both incidence parameters}\label{sr:incidence}
+
+The following elementary construction uses the truncation in
+Lemma~\ref{sr:base}. It costs only a polynomial factor in \(m\)
+even when \(\beta\) is exponentially large.
+
+\begin{lemma}\label{sr:sampler}
+Consider a list of \(m_0\) nonempty unit features of size at most
+\(L_0\), and a positive integer \(C\) with
+\(\ln(2eL_0 C^2)\le C^2\). One may replace rows by copies with
+the same menus and replace each old incidence by a nonempty set
+of copies. Both resulting incidence parameters are at most
+\(16L_0 C^3\). Consistent copies preserve costs and local laws.
+For every assignment of the copies there is an assignment to
+the old rows whose total cost, truncating each feature cost at
+\(C\), is at most the new untruncated cost plus \(m_0\).
+The construction can be found deterministically in polynomial
+time when \(C,L_0\) and all original row degrees are bounded by
+fixed constants.
+\end{lemma}
+\begin{proof}
+For a row of positive degree \(d_i\) make \(N_i=\lceil d_i/L_0\rceil\)
+copies, and pad the incident list with dummy positions to length
+\(D_i=N_i L_0\). Use \(R_0=16C^3\) permutations of a list containing
+each copy exactly \(L_0\) times. At a position use all copies
+appearing there, merging repetitions, then discard dummy positions.
+Keep each isolated row once. The two degree bounds follow by counting.
+
+Put \(p_0=1/(2C)\), \(\epsilon_0=1/(2L_0 C^2)\). Choose the
+permutations so that each subset of at least \(p_0N_i\) copies
+appears at all but at most \(\epsilon_0 D_i\) positions. For
+\(N_i=1\) this holds automatically. For independent uniform
+permutations and \(j_0=\lceil\epsilon_0 D_i\rceil\), a union
+bound over subsets and omitted positions gives failure probability
+at most
+\[
+    2^{N_i}(e/\epsilon_0)^{j_0}e^{-p_0R_0 j_0}<1.
+\]
+Indeed avoidance of the specified subset at all those positions
+in one permutation costs at most \((1-p_0)^{j_0}\) by sampling
+without replacement. Also \(N_i\le 2C^2 j_0\), and
+\(\ln(e/\epsilon_0)\le C^2\). A finite search for each possible
+degree is constant work at fixed bounds.
+
+Given a copy assignment, take for each row the distribution of
+the date of a uniform copy. If some atom has mass at least \(p_0\),
+use that date for the old row and designate its corresponding
+subset of copies. Otherwise use any legal date and designate
+\(C\) disjoint subsets of copies with disjoint date sets, each
+of mass at least \(p_0\). To do so, collect whole date atoms
+until reaching \(p_0\) in each bin. Every bin consumes less than
+\(2p_0=1/C\).
+
+For \(N_i>1\), at most \(C\epsilon_0D_i\le2C\epsilon_0d_i\)
+incidences miss a designated subset. For \(N_i=1\) none does.
+Since \(\sum_i d_i\le L_0m_0\), at most \(2C\epsilon_0L_0m_0\)
+features have any misses. In every other feature either the new
+dates include all old choices, or one row already contributes
+\(C\) distinct dates. Loss on the exceptional features is at
+most \(2C^2\epsilon_0L_0m_0=m_0\). The forward assertion uses
+the same choice on all participating copies of a row, also in each
+local joint law.
+\end{proof}
+
+\paragraph{The LP examples.}
+Use the list in~\eqref{sr:size}, of length \(J\), discarding
+empty features but retaining \(J\) as normalization. Apply
+Lemma~\ref{sr:sampler} with \(L_0=\beta\). In units of \(J\)
+the integral optimum is at least \(G-1\), and the supplied local
+law costs at most \(A\). Its common ticket marginals give a
+configuration witness of no higher price.
+
+For this application and also for the later choice
+\(L_0=\beta\lceil\log_2 u\rceil\), we have \(C=10m^{15}\)
+and \(\ln(2eL_0 C^2)\le C^2\) for large \(u\) by the bounds
+on \(\beta\). With calendar parameters both incidence maxima
+are at most \(2^{2q+O(\ln q)}\). With incidence parameters
+both fit the cap, since
+\begin{equation}\label{sr:degree}
+     \ln(16L_0 C^3)
+       \le \xi+65\ln m+O(\ln\ln u)
+       \le \xi+270\ln u\le s_0\le\ln d.
+\end{equation}
+There are at most the original number of rows plus \(m_0\)
+copies, since \(N_i\le1+d_i/L_0\). Add isolated root-menu rows
+if needed to ensure \(n\ge T\), with any \(q\) tickets each.
+Both \(q\) and the actual bound \(16L_0 C^3\) are \(T^{o(1)}\).
+Listing each menu by its interval endpoints or tree vertex,
+all incidence lists, and all \(q\) slot assignments per feature
+therefore takes \(T^{1+o(1)}\) bits. The caps are bounds on
+this instance. If supplied separately in binary, they add
+\(O(\log Q+\log d)\) bits. The uniform row probabilities
+give a particularly short configuration list, one column per
+used date with weight \(1/q\). This proves part~1 of
+Theorem~\ref{sr:lower}. The search for the permutations here
+is an existence argument. The encoding bound does not count
+time spent finding them.
+
+\section{Sampling symbols on a short interval of tickets}\label{sr:symbols}
+
+For the computational lower bound we need shared randomness in
+a test. For each of several word coordinates, each date of \(Y\)
+will be activated independently with probability \(p=(1+\delta)/q\).
+Recall that \(0<\delta\le1/50\). A row may use a restricted ticket
+in \(Y\) only when active. It should still see a uniform symbol
+of \([q]\) before conditioning on the activations. More subtly,
+its conditional expectations in all tests must come from a single
+contractive linear operator by retaining the coordinates visible
+in that test. We construct such a law here.
+
+Identify each row with its ticket positions \([q]\) when working
+within the row. Write \(S=X\cap Y\). By Lemma~\ref{sr:base},
+\(S\) is contained in an interval of \(k\) positions, and
+\(k/q\le\delta/100\). Let \(J_t\) be independent Bernoulli
+variables of mean \(p\) indexed by physical dates, using the
+same variable in all rows containing that date. Put
+\(\lambda_0=1/(qp)\) and \(\alpha=p/(1-p)\).
+Let \(W\) be the symmetric matrix with entry \(W_{tu'}=0\)
+if the cyclic distance between positions \(t,u'\) is below \(k\),
+and \(W_{tu'}=w=q/(q-2k+1)\) otherwise. Its row sums are
+\(q\), and it vanishes on \(S\times S\). For \(u'\in S\) put
+\[
+    b_{u'}=(p-J_{u'})/(1-p),\qquad
+    P(x)=\prod_{u'\in S}(1+xb_{u'}),\qquad B_0=\int_0^1P(x)\,dx.
+\]
+Write \(P_{-u'}\) for the product omitting \(u'\). Define the
+probability \(R_t\) of selecting position \(t\) by
+\begin{equation}\label{sr:law}
+\begin{aligned}
+  qR_t={}&B_0-\I_{\{t\in S\}} b_t
+            \int_0^1(\alpha^{-1}+x)P_{-t}(x)\,dx\\
+     &+\sum_{u'\in S}W_{tu'}b_{u'}
+             \int_0^1\big(\lambda_0-(1+1/q)(1-x)\big)
+                          P_{-u'}(x)\,dx .
+\end{aligned}
+\end{equation}
+Omit the middle term outside \(S\). This is rational. For \(t\in S\)
+we have \(qR_t=(J_t/p)\int_0^1P_{-t}(x)\,dx\), as required.
+Summing the right sides gives \(qB_0-q\int_0^1(1-x)P'(x)\,dx=q\)
+by the column sums and
+\(-(\alpha^{-1}+x)+q\lambda_0-(q+1)(1-x)=-q(1-x)\).
+Each right side is multilinear in the independent centered \(b_{u'}\)
+with constant term one, so \(\E R_t=1/q\).
+
+\paragraph{Nonnegativity.}
+If there are \(j_1\) active and \(j_2\) inactive variables in \(S\),
+then \(P(x)=(1-x)^{j_1}(1+\alpha x)^{j_2}\).
+For an unrestricted \(t\), each inactive term is bounded below by
+\(-2w\alpha B_0\). For \(j_1\ge1\), the active terms equal
+\(-W_{tu'}D_0\) where
+\[
+ D_0=\lambda_0\int_0^1 P(x)/(1-x)\,dx-(1+1/q)B_0 .
+\]
+Integrating \(P'\) gives
+\(j_1\int_0^1P(x)/(1-x)\,dx\le1+j_2\alpha B_0\).
+Since \(B_0\ge1/(j_1+1)\), we get
+\(j_1\max(D_0,0)\le\lambda_0(1+j_2\alpha)B_0\).
+With no active variables there is no such term. Thus
+\[
+        qR_t\ge B_0[1-w(\lambda_0(1+k\alpha)+2k\alpha)]>0.
+\]
+Indeed \(w\le1+4k/q,\ k\alpha\le2k/q,\ \lambda_0\le1-0.9\delta\),
+and \(\delta\le1/50\).
+
+\paragraph{One operator for a row.}
+Let \(\mathcal U_X\) be the nonempty subsets of the physical
+tickets of \(X\) whose positions are contained in an interval of
+\(k\) positions. Put \(\mathcal U=\bigcup_X\mathcal U_X\).
+For a function \(x\) on the positions with \(\sum_t x_t=0\),
+define a vector \(\mathcal B_X x\) on \(\mathcal U\), zero off
+\(\mathcal U_X\), by the following formula on \(U\in\mathcal U_X\),
+\(j_1=|U|\), with \(W x\) denoting matrix multiplication.
+\begin{equation}\label{sr:operator}
+ (\mathcal B_X x)_U=
+ \frac{(-\sqrt{\alpha})^{j_1}}{qj_1}
+ \sum_{t\in U}
+ \left[-\left(\alpha^{-1}+\frac{j_1}{j_1+1}\right)x_t
+      +\left(\lambda_0-\frac{1+1/q}{j_1+1}\right)(W x)_t\right].
+\end{equation}
+Write \(\zeta_t=(J_t-p)/\sqrt{p(1-p)}\) and
+\(\Psi_U(J)=\prod_{t\in U}\zeta_t\). These products are centered
+and orthonormal. In any test containing \(X\),
+\begin{equation}\label{sr:restriction}
+         \sum_t x_t R_t
+               =\sum_{U\in\mathcal U,\ U\subseteq Y}
+                           (\mathcal B_Xx)_U\Psi_U(J).
+\end{equation}
+Indeed \(b_t=-\sqrt{\alpha}\,\zeta_t\), the \(B_0\) term cancels
+by centering, and extracting a monomial of size \(j_1\) in
+\eqref{sr:law} uses just the integrals of \(x^{j_1-1}\)
+against \(1,x,1-x\) on \([0,1]\). Every nonempty subset of \(S\)
+belongs to \(\mathcal U_X\), and a coefficient on \(U\) is
+independent of the other positions in \(S\).
+
+Normalize \(\sum_t x_t^2=q\), so \(x\) has norm one for the
+uniform alphabet. As the matrix \(W\) is \(w\) times the
+all-ones matrix minus \(w\) times a symmetric zero-one matrix
+of row sum \(2k-1\), the ordinary Euclidean norm of \(W x\)
+is at most \(3k\sqrt q\). For each size \(j_1\) the vector
+in square brackets in~\eqref{sr:operator} has norm at most
+\((1/p+3k)\sqrt q\). At most
+\(\binom{2k-2}{j_1-1}\) eligible sets of that size contain any
+given position. By Cauchy--Schwarz on each sum,
+\[
+\begin{aligned}
+ \|\mathcal B_X x\|_2^2
+   &\le\frac{(1/p+3k)^2}{q}
+       \sum_{j_1=1}^k\frac{\alpha^{j_1}}{j_1}
+                                  \binom{2k-2}{j_1-1}\\
+   &\le\frac{(1+3kp)^2}{1+\delta}(1-p)^{-(2k-1)}
+     \le1-\delta/2 .
+\end{aligned}
+\]
+For the last step take logarithms. The logarithm is at most
+\(6kp+2kp/(1-p)-\ln(1+\delta)\le10k/q-0.9\delta\le-0.8\delta\).
+This strict contraction holds before any restriction to \(Y\).
+
+\section{Comparing many samples with a common assignment}\label{sr:gaussian}
+
+Fix an orthonormal basis of functions on the uniform alphabet
+\([q]\), consisting of the constant one and \(q-1\) centered
+functions. Expand functions on words in the product basis.
+The degree of a term is the number of nonconstant coordinates.
+The influence through degree \(d_0\) at coordinate \(i\) is the
+sum of squared coefficients of degree at most \(d_0\) involving
+\(i\). The sum over coordinates is at most \(d_0\) times the
+variance, by counting terms.
+
+Set \(k_0=\lceil\log_2 u\rceil\). Use independent copies \(J_i\)
+of the date indicators for the word coordinates \(i=1,\ldots,l\).
+For a test and row \(X\), conditionally on all indicators,
+generate a word \(z\) independently across coordinates with
+the symbol law~\eqref{sr:law}. Each word is marginally uniform.
+
+\begin{lemma}\label{sr:comparison}
+There are \(d_0\ge1\) and \(\nu>0\) independent of \(l\) with
+the following property. For each global row let
+\(g_X:[q]^l\to\Delta(I_X)\) take values in the probability
+simplex on its legal dates, each component having influence through degree
+\(d_0\) at most \(\nu\) at every coordinate.
+Draw a test, then the indicators. For each tested row draw
+\(k_0\) words and for each word \(z\) sample a date from \(g_X(z)\).
+All draws are independent given the test and indicators.
+The expected truncated number of distinct dates is at least
+\((1-2^{-k_0})G-1\).
+\end{lemma}
+
+\begin{proof}
+We give the needed low-influence replacement estimate explicitly,
+following the method of~\cite{SRMOO}. It will be important to
+replace shared variables jointly for all rows of the test.
+
+\paragraph{Replacement estimate.}
+Take independent blocks, each a centered random vector with identity
+covariance, and a common fourth moment bound \(J_4\) on unit linear
+forms. Here the blocks are the nonconstant alphabet basis, the
+vector \(\Psi(J_i)\), or independent standard Gaussian entries
+of the respective dimension. Their dimensions are fixed by the
+base, and \(J_4\) is finite. Polynomials below are multilinear
+in blocks, using at most one entry per block in each monomial.
+Their squared \(L^2\) norm is the sum of squared coefficients.
+For degree at most \(d_0\),
+\[
+                  \|P\|_4^2\le B_4^{d_0}\|P\|_2^2,\qquad
+                     B_4=\max(4,\sqrt{3J_4}).
+\]
+In fact expose all but one block \(Z\) and write
+\(P=P_0+\sum_j Z_j P_j=P_0+V\), \(b=\sum_jP_j^2\).
+Conditionally \(\E V^2=b\), \(\E V^4\le J_4 b^2\) and
+\(|\E V^3|\le\sqrt{J_4}b^{3/2}\), so
+\[
+ \E_Z P^4\le P_0^4+8P_0^2b+3J_4b^2\le(P_0^2+B_4 b)^2.
+\]
+Taking the remaining \(L^2\) norm of the last square root
+and using the triangle inequality gives the assertion by induction
+on blocks, since each \(P_j\) has degree at most \(d_0-1\).
+
+For a vector of \(D_*\) such polynomials of individual coefficient
+norm at most one, let \(I_i\) be the sum of their influences at
+block \(i\). Then \(\sum_i I_i\le d_0D_*\), and
+\(I_i\le D_*\nu\) under the individual influence bound.
+For a smooth function with third derivative bounded in operator
+norm by \(M_3\), replacing block \(i\) by a standard Gaussian
+changes its expectation by at most
+\[
+                        M_3 B_4^{3d_0/2} I_i^{3/2}.
+\]
+Expand about the terms omitting the block. The conditional first
+and second moments agree. The third absolute moment of the
+Euclidean norm of the remaining vector is bounded under either
+law by the sum of its components' squared \(L^4\) norms raised to
+power \(3/2\), giving this bound by Taylor's formula.
+Thus the total error tends to zero with \(\nu\) independently
+of \(l\). This holds to arbitrary prescribed accuracy for any
+fixed Lipschitz function by convolution with a small isotropic
+Gaussian. The uniform error is bounded by the Lipschitz constant
+times the expected norm of the perturbation. The third derivatives
+are bounded for fixed positive smoothing scale by differentiating
+the kernel after subtracting the function value at the evaluation
+point, using the finite Gaussian moments.
+
+\paragraph{Smoothing the rows.}
+Write \(\eta=1/(100 k_0\beta T)\), \(\sigma=\sqrt{1-\delta/2}\).
+First choose \(0<\rho<1\) so close to one that
+\(\sup_{j\ge1}(1-\rho^j)\sigma^j\le\eta\), using
+\(1-\rho^j\le j(1-\rho)\). Choose \(d_0\) large enough that
+\(\rho^{d_0}\le\eta\). Finally take \(\nu\) so small that the
+replacement errors for the Lipschitz functions below are at most
+\(\eta\) each. There are only finitely many such functions,
+on at most \(\beta T\) entries, fixed independently of \(l\).
+
+Multiply degree-\(j\) coefficients of \(g_X\) by \(\rho^j\)
+and truncate to degree \(d_0\), obtaining \(P_X\).
+Before truncation the smoothed function is simplex valued since
+it averages over independent resampling of each symbol with
+probability \(1-\rho\). The vector \(L^2\) norm of the discarded
+tail is at most \(\eta\), because
+\(\E\|g_X\|_2^2\le1\). Apply the replacement estimate to the
+distance from the legal simplex. On independent standard Gaussian
+blocks \(V\) of dimension \(q-1\), the mean distance of
+\(P_X(V)\) to the simplex is at most \(2\eta\). Let
+\(f_X^\circ(V)\) be its Euclidean projection onto that simplex.
+These functions are fixed independently of the test.
+
+For a tested row write
+\(h_X(J)=\E[g_X(z)\mid J]\) and
+\(Q_X(J)=\E[P_X(z)\mid J]\), keeping the test fixed.
+In the chosen basis let \(B_X\) be the matrix of
+\(\mathcal B_X\) with the row indexed by \(U\) set to zero
+whenever \(U\not\subseteq Y\).
+By~\eqref{sr:restriction}, terms using a set of \(j\) coordinates
+are transformed by the tensor product of \(j\) copies of \(B_X\)
+on their coefficient vectors. This has norm at most \(\sigma^j\),
+and distinct coordinate sets remain orthogonal. The definition
+of \(\rho\) and the tail estimate therefore give
+\[
+                      \|h_X-Q_X\|_{L^2}\le2\eta.
+\]
+Each component of \(Q_X\) is multilinear in the blocks \(\Psi(J_i)\)
+with coefficient norm at most one and influence at each block
+at most \(\nu\), again by contraction.
+
+\paragraph{A joint Gaussian experiment.}
+For a tuple of proposed row probabilities first project each vector
+onto its legal simplex. Then evaluate the expected \(D_C\) of
+\(k_0\) independent draws per row, independently across rows.
+This function of the tuple has change bounded by
+\[
+                       k_0\sqrt T\sum_X\|v_X-v'_X\|_2.
+\]
+Indeed projection onto a closed convex set is nonexpansive. Couple
+the individual draws by total variation and observe that changing
+one draw affects the count by at most one. Replacing \(h_X\)
+by \(Q_X\) in this function costs at most
+\(2\eta k_0\beta\sqrt T\) in expectation. Next replace all blocks
+\(\Psi(J_i)\) by standard Gaussians \(Z_i=(Z_{i,U})_{U\in\mathcal U}\),
+using the same Gaussian vector for every row of the test.
+This costs at most \(\eta\) by the replacement estimate.
+
+To interpret the new experiment, use those same independent Gaussian
+variables for a single random global assignment. For every row
+and coordinate take
+\[
+ V_{X,i}=\mathcal B_X^{\mathsf T} Z_i+
+       (I-\mathcal B_X^{\mathsf T}\mathcal B_X)^{1/2}E_{X,i},
+\]
+with independent standard Gaussian \(E_{X,i}\) independent of
+all \(Z\), and with the operator in the chosen orthonormal basis.
+The square root exists by the strict contraction. Each row sees
+independent standard Gaussian blocks marginally. Choose its date
+\(t_X\) from \(f_X^\circ(V_X)\). This legal global assignment is
+independent of the test.
+
+For a fixed test reveal only
+\(\mathcal M=(Z_{i,U}:U\subseteq Y,\ U\in\mathcal U,\ i\in[l])\).
+The conditional mean of \(V_{X,i}\) is \(B_X^{\mathsf T}Z_i\)
+and the blocks for a fixed row remain conditionally independent.
+Hence multilinearity gives
+\[
+       Q_X(Z)=\E[P_X(V_X)\mid\mathcal M].
+\]
+The conditional marginal of \(t_X\) is
+\(\E[f_X^\circ(V_X)\mid\mathcal M]\). Substituting these marginals
+in the independent-draw function costs a further
+\(2\eta k_0\beta\sqrt T\) in expectation, by the mean projection
+distance and conditional Jensen. The total comparison error is
+less than one.
+
+\paragraph{Independent rounds.}
+Conditional on the revealed variables and test, the global dates
+may still be dependent. Let \(v_0\) be the conditional mean of
+\(D_C\) on their set over the tested rows. From an initial set
+\(U_0\), add one independent draw from each of these row marginals
+in any order, producing \(U_1\). Write \(m_X(U)\) for the mean
+increment from adding one fresh draw of row \(X\) to \(U\).
+The function \(D_C\) is monotone submodular, since a date contributes
+one exactly when new and the current count is below \(C\). Thus
+\[
+   \E[D_C(U_1)-D_C(U_0)]\ge\E\sum_X m_X(U_1)
+                                      \ge v_0-\E D_C(U_1).
+\]
+The first bound compares each increment with the expected increment
+at the final larger set by diminishing returns. The second uses
+\(\sum_X m_X(U)\ge v_0-D_C(U)\) for each fixed \(U\), by adjoining
+the original joint draw. Iterating with fresh independent draws
+for \(k_0\) rounds from the empty set gives at least
+\((1-2^{-k_0})v_0\). Averaging \(v_0\) gives at least \(G\)
+by independence of the global assignment and the test.
+The comparison error proves the lemma.
+\end{proof}
+
+\section{From projection games to unit features}\label{sr:game}
+
+\paragraph{External game inputs.}
+For \(c=1,2\) use the following game statement. For any sufficiently small fixed
+\(\theta>0\), a deterministic polynomial reduction from 3SAT
+gives an explicit nonempty bipartite game with value at least
+\(1-\theta\) in YES and at most \(\theta\) in NO. Value means
+maximum fraction of satisfied edge occurrences. The alphabets
+\(\Lambda,[r_0]\) are fixed at that error, and each edge \(e\) projects
+\(\Lambda\) onto \([r_0]\) with exactly \(c\) preimages per label.
+A labeling assigns a label from \(\Lambda\) to every left vertex
+and one from \([r_0]\) to every right vertex. An occurrence is
+satisfied if its projection maps the first label to the second.
+
+For \(c=2\) this is the imperfect-completeness two-to-one result.
+The fiber condition and the implication from the agreement
+hypothesis appear in~\cite[Definition~1.2 and Theorem~1.8]{SRDKKMS}.
+The roadmap there on pp.~4--5 records the completion of the
+hypothesis in the subsequent work. See the implications in
+\cite[Theorems~1.9--1.11]{BKS} and the expansion theorem
+in~\cite{SRKMS}.
+For \(c=1\) we use the fixed-error reduction in the September 2026
+preprint~\cite[Theorem~1.1]{SRUG}. It gives explicit unweighted
+simple bipartite instances with translation constraints on a
+binary vector space, hence bijections. An explicit formal statement and a kernel check
+are available for this fixed-error result~\cite{SRUG}. The
+coefficient \(1/2\), the LP bounds and Theorem~\ref{bal:main}
+are independent of it. Neither fixed-error reduction requires a
+perfect labeling in YES.
+
+\paragraph{Bounding the initial game degrees.}
+We need degrees bounded by a constant at each fixed error to permit
+the finite search in Lemma~\ref{sr:sampler}. Start with game error
+\(\theta/2\) and discard isolated vertices. At a vertex of degree
+\(D_0\) take \(N_0=\lceil\sqrt{D_0}\rceil^2\le4D_0\) copies indexed
+by the two-dimensional torus modulo \(\sqrt{N_0}\). Assign distinct
+indices to its incident edge occurrences. Use the eight maps
+\[
+      (x,y)\mapsto(x+2y+j,y),\quad
+      (x,y)\mapsto(x,y+2x+j)\qquad(j=0,1)
+\]
+and their inverses, counting each of the four displayed choices
+and each inverse once, together with eight identity transitions.
+By~\cite[Construction~8.1 and Theorem~8.2]{SRHLW} the original
+eight-regular graph has second eigenvalue at most \(5\sqrt2\).
+The lazy normalized transition has eigenvalues in \([0,1]\)
+and norm at most \((1+5\sqrt2/8)/2<19/20\) on mean-zero vectors.
+For a singleton use the identity. Choose a common walk length
+\(j_0\) so that \(\lambda=(19/20)^{j_0}\le\theta/(8\sqrt{|\Lambda|})\).
+
+Replace each edge by all \(16^{2j_0}\) pairs of walks from its two
+incidence indices, placing the same constraint on their terminal
+copies with multiplicity. No copy has larger degree than that number,
+by symmetry and the distinct starting indices.
+Using one label on all copies preserves the completeness lower bound.
+For soundness, fix a labeling of the copies and write \(p\) at
+a vertex for its uniform-copy label law and \(p_e\) for its law
+after the walk from occurrence \(e\). Applying the powered walk
+to the centered indicator of each label, summing squared norms
+and restricting to the incidence positions gives
+\[
+       \sum_{e\ni v'}\|p_e-p\|_2^2
+        \le\lambda^2N_0\sum_j p(j)(1-p(j))
+        \le4\lambda^2D_0 .
+\]
+The mean total variation distance at this vertex is at most
+\(\lambda\sqrt{|\Lambda|}\) by Cauchy--Schwarz.
+Choosing labels independently at original vertices from their
+uniform-copy laws therefore loses at most
+\(2\lambda\sqrt{|\Lambda|}\) in mean edge satisfaction, since
+the endpoint walks are independent. This proves soundness at
+most \(\theta\). Again discard isolated vertices.
+
+\paragraph{The reduction.}
+Write \(b_0\) for the number of base rows and set \(L_0=\beta k_0\).
+First fix the entire base, symbol law and comparison parameters
+\(d_0,\nu\) from Lemma~\ref{sr:comparison}, taking \(\nu<1\).
+Only then choose a rational game error
+\begin{equation}\label{sr:theta}
+    0<\theta<\min\left(\frac12,\frac1{L_0^2},
+                       \frac{\delta\nu^2}{4b_0T d_0}\right).
+\end{equation}
+Obtain the bounded-degree game with this error. Index the word
+coordinates by \([r_0]\times[c]\). For each edge \(e\) number
+the elements in every fiber, giving a bijection
+\(\pi_e:[r_0]\times[c]\to\Lambda\). This also permutes words,
+with \((\pi_e z)_{\pi_e(i)}=z_i\).
+
+Make a client \((a',X,x)\) for each left vertex \(a'\), base
+row \(X\) and word \(x\in[q]^\Lambda\), with menu \(I_X\).
+Draw a feature as follows.
+\begin{enumerate}
+\item Choose a right vertex \(v'\) with probability proportional
+to its degree. Draw an independent base test.
+\item For each word coordinate independently activate the dates
+of \(Y\) as in~\eqref{sr:law}. Share these activations among rows.
+\item For each tested row \(X\) take \(k_0\) samples. A sample
+chooses a uniform incident edge occurrence \(e=(a',v')\) and
+independently a word \(z\) using~\eqref{sr:law} at the respective
+coordinates. Include client \((a',X,\pi_e z)\). Use independent
+samples given the right vertex, test and activations. Merge
+repeated clients.
+\end{enumerate}
+The feature has size at most \(L_0\). It also inherits the
+\(q\)-slot assignment from the base test by using the same
+slot choice for all clients from each base row. Their common
+marginals are uniform on that row's tickets.
+
+\paragraph{Completeness.}
+For a labeling \(\ell\) satisfying fraction at least \(1-\theta\),
+assign \((a',X,x)\) to ticket \(x_{\ell(a')}\) of \(X\).
+On satisfied sampled edges a used restricted date must be active
+in one of the \(c\) coordinates above \(\ell(v')\). Thus the
+expected cost of the satisfied samples is bounded by
+\[
+       \E\left[\left|\bigcup_{X\in\mathcal X}(X\setminus Y)\right|
+                          +cp|Y|\right]\le c(1+\delta)A .
+\]
+Each sampled edge is marginally uniform over edge occurrences
+after averaging the center. The chance of any failed sample is
+at most \(L_0\theta\), and the entire cost never exceeds \(L_0\).
+This gives the YES bound \(c(1+\delta)A+1\).
+
+\paragraph{Soundness.}
+Fix any legal assignment written \(f_{a',X}(x)\).
+For each center \(v'\) define probability vectors, without
+conditioning on a test, by
+\[
+     g_{v',X,t}(z)=\E_{e=(a',v')\mid v'}
+                    \I_{\{f_{a',X}(\pi_e z)=t\}} .
+\]
+Call the center bad if a component for any row has influence
+above \(\nu\) through degree \(d_0\) at any coordinate. At each
+left vertex list all coordinates having influence at least
+\(\nu/2\) through that degree in any of the \(b_0 T\)
+corresponding date indicators. The list has size at most
+\(2b_0 T d_0/\nu\).
+
+Label a bad center by the first index of a witnessing coordinate.
+By convexity of squared coefficient norms, the mean mapped
+influence on incident occurrences exceeds \(\nu\). Each is
+at most one, so a fraction at least \(\nu/2\) have the mapped
+coordinate on the neighbor's list. Uniform labels from nonempty
+left lists, with arbitrary remaining choices, would therefore
+satisfy fraction at least \(\delta\nu^2/(4b_0 T d_0)\) in
+expectation if the mass of bad centers were at least \(\delta\).
+This contradicts~\eqref{sr:theta} in NO.
+
+At a good center, after averaging the independent edge draws,
+the sampled dates are exactly the experiment in
+Lemma~\ref{sr:comparison}, before merging repetitions. A repeated
+client uses the same date every time, so merging does not change
+the count. The expected truncated cost in NO is at least
+\((1-\delta)((1-1/u)G-1)\).
+
+\paragraph{Explicit lists and quantifiers.}
+For the fixed choices, the alphabet, degrees and number of
+conditional outcomes at each center are bounded by constants.
+Their probabilities are rational with a common denominator
+bounded in terms of these choices only, since there are only
+finitely many possible incidence degrees and conditional laws.
+Writing \(\mathcal E\) for the bounded-degree edge multiset,
+one can multiply the full law by \(J_0|\mathcal E|\) for a
+fixed integer \(J_0\) and list the resulting integer multiplicities.
+This includes the degree-proportional center law. Discard empty
+features, retaining \(J_0|\mathcal E|\) for normalization.
+Each client occurs only at centers adjacent to its left vertex,
+hence in a bounded number of occurrences. Now the finite search in
+Lemma~\ref{sr:sampler} takes constant time per client for the fixed
+parameters. Supply the lifted witness with its slot data, add
+isolated root-menu clients as needed, and use the incidence
+bounds at~\eqref{sr:degree}.
+
+
+\paragraph{Implications for the two choices of parameters.}
+In the incidence case our NO to YES ratio is at least
+\[
+       \frac{(1-\delta)((1-1/u)G-1)-1}{c(1+\delta)A+1}
+          \ \ge\ \frac1c\big(F(Q,d)-O(u/v+e^{-s/Q}\ln s)\big),
+\]
+since \(A\ge u\), \(F(Q,d)\le u\), and \(\delta=200/v\).
+One can use rational bounds on the fixed real constants.
+For instance, replace \(1/u\) by a rational upper bound with
+error at most \(1/(10C)\) throughout~\eqref{sr:G} and the last
+calculation. This costs at most one in normalized units since
+\(G\le C\) and \(ar/W_0\le C\). This proves
+Theorem~\ref{sr:lower}.
+
+All incidences and the fractional witness have polynomial binary
+description length in the SAT input for each fixed \(Q,d,v\). The game
+alphabet and enumeration costs can depend on these choices.
+Thus, for example, taking \(Q\ge s^2\) and \(v\) a sufficiently
+large fixed constant gives hardness of every approximation
+factor \(o(\ln d)\). The next padding argument also gives this
+conclusion with either incidence maximum as the sole parameter.
+
+If desired, both maxima can be made exactly \(d\). Use disjoint
+copies of the original system on the same calendar and add
+\(d\) new root-menu rows occurring together in \(d\) identical
+unit features. Their extra integral and witness cost is \(d\),
+using the same \(q\) tickets and the same slot order on all rows.
+Taking \(d^2\) copies of the old system costs at most an additional
+\(O(1)\) in the ratio estimate. This padding may add a factor
+polynomial in \(d\) to the encoding size. When \(s\le Q\ln v\),
+one has \(d=T^{o(1)}\) and the \(T^{1+o(1)}\) encoding bound
+still holds for the LP examples. For arbitrarily large \(d\)
+at fixed \(Q\), the stated small encoding uses upper bounds on
+both degrees.
+
+In the calendar case use \(c=2\). Write \(P_0\) for the optimum
+opening cost on the laminar lists in the resulting unit instance.
+There are \(R\) nonempty features, \(1\le R\le J_0|\mathcal E|\).
+The two cases satisfy
+\begin{equation}\label{explicit:gap}
+\begin{aligned}
+ \mathrm{YES}:\quad P_0 &\le U_0=J_0|\mathcal E|\,[2(1+\delta)A+1],\\
+ \mathrm{NO}:\quad P_0 &\ge V_0=J_0|\mathcal E|
+              [(1-\delta)((1-1/q)G-1)-1].
+\end{aligned}
+\end{equation}
+We will use that \(R/U_0=o(1)\), since \(A\to\infty\), and
+\begin{equation}\label{explicit:ratio}
+     \frac{V_0}{qU_0}\longrightarrow
+              \frac{49}{51}\frac{9}{92}>\frac1{11}.
+\end{equation}
+The test family has positive mean global cost, so a positive
+mass of its tests is nonempty. Every sampled row gives at least
+one client, and the incidence replacement preserves nonemptiness.
+We may discard isolated clients here.
+
+\section{From menus to timing and distance charges}
+\label{explicit:geometry}
+
+We now prove Theorem~\ref{explicit:hardness} using
+\eqref{explicit:gap}. The following conversion only needs the
+tree geometry of the menus and a bound on the size of a feature.
+It works for any of our unit instances, irrespective of the
+game that produced it.
+
+Let \(h_i\) be the number of features incident to client \(i\).
+Use an integer \(d\ge1\) bounding both incidence maxima, fixed in
+terms of \(q\) alone. Thus \(\sum_i h_i\le dR\).
+For a client whose menu is the subtree of a vertex \(u_i\), put
+\(j_i=D-\operatorname{depth}(u_i)\). The root has level \(D\)
+and the original leaves have level one. Define
+\[
+ B_* =2^{\lceil\log_2(16Td)\rceil},\qquad
+ m_i=h_i B_*^{D-j_i}.
+\]
+Replace \(i\) by \(m_i\) copies with identical feature memberships.
+Each feature is still counted just once per destination it meets.
+
+\paragraph{Paying to repair violations.}
+We use additional charges with three properties. First, each
+group of copies can be consolidated at one of \(T\) marked
+destinations without increasing the objective. Second, all
+consolidated groups together pay at most \(R/16\) in additional
+charges when assigned legally. Third, assigning group \(i\)
+outside its original menu incurs an additional charge of at least
+\(h_i\). These properties place the new optimum in
+\begin{equation}\label{explicit:repair}
+                    [P_0,\ P_0+R/16].
+\end{equation}
+Indeed, a legal assignment lifts to the copies. Conversely,
+consolidate and send each offending group to any legal destination.
+The increase in the opening cost is at most one per feature
+containing that client, covered in full by its additional charge.
+In the constructions below one can consolidate to a cheapest
+used destination because moving identical copies there adds no
+new feature.
+
+\paragraph{The stretched calendar.}
+Place the \(T\) tree vertices at integer marks in preorder
+starting at one. For consecutive vertices take as gap the
+maximum of \(B_*^{j-1}\) over vertices of level \(j\) whose
+subtree contains exactly one of the two. This set includes
+the second vertex. Within a subtree of level \(j\) every such
+boundary is that of a strict descendant. An exit on either
+side crosses the boundary of the subtree itself. Consequently
+\[
+ \text{span of the marks in the subtree}\le T B_*^{j-2},
+ \qquad
+ \text{distance to any outside mark}\ge B_*^{j-1}.
+\]
+At a leaf the span is zero. Write \(H\) for the last mark.
+
+Give all copies of client \(i\) the last mark of its subtree as
+due date. Any integer date up to that mark is allowed, with common
+holding rate \(\gamma=B_*^{1-D}\). Move each order forward to
+the next mark. Feasibility is preserved and merging orders never
+increases the opening cost. Consolidate each group at its latest
+used mark. Since \(m_i\gamma=h_i B_*^{1-j_i}\), a legal group
+pays at most \(Th_i/B_*\) and an earlier group outside its menu
+pays at least \(h_i\). The legal total is at most
+\(TdR/B_*\le R/16\). This gives~\eqref{explicit:repair}.
+Reverse time to obtain delay costs.
+
+\paragraph{The line.}
+Use the same \(T\) marks as facilities and scale all coordinates
+by \(\gamma\). Put all copies of \(i\) at the first mark of its
+subtree. The span and separation on both sides give exactly the
+two required bounds. We separate the client locations after the
+last rescaling below.
+
+\paragraph{An ultrametric.}
+Place every original vertex of level \(j\) at height
+\(j\log_2 B_*\) above the leaves, counting edges. Subdivide the
+edges of the original tree accordingly. At each original vertex
+attach a private descending path to height zero for its facility,
+and at \(u_i\) attach such a path for each copy of client \(i\).
+An edge from height \(s\) to height \(s-1\) has length
+\(2^{s-1}B_*^{-D-1}\). This gives a \(2\)-hierarchically
+well-separated tree whose leaves carry the clients and facilities.
+In particular each copy of \(i\) has distance
+\[
+           2(B_*^{j_i}-1)B_*^{-D-1}
+\]
+to every legal facility. For an outside facility replace \(j_i\)
+by at least \(j_i+1\). Multiplication by \(m_i\) gives an upper
+bound \(2h_i/B_*\) on a legal charge and a lower bound \(h_i\)
+on an outside charge. The legal total is at most \(R/16\).
+
+\paragraph{Unit scales.}
+For unit coverage in the timing instance, multiply the entire
+objective by \(B_*^{D-1}\), repeating each feature that many
+times and setting the rate to one. For the ultrametric, multiplying
+by \(B_*^{D+1}\) makes the bottom edge length one. The scaling
+factors are constants for fixed \(q\). We use the unscaled
+instances for the next two sections.
+
+\section{Explicit rank representations}\label{explicit:rank}
+
+The following two conversions apply to any unit coverage instance
+with eligibility constraints and nonnegative additive prices.
+In timing instances every order may be shifted to a mark before
+decoding, using subadditivity of rank when orders merge. Thus a
+group can use at most \(T\) destinations after this shift. Write
+\(\Delta\ge1\) for an upper bound on the number of features per
+current client, after any copying.
+
+\paragraph{A bipartite graph.}
+Replace each client by \(\Delta\) copies with the same eligibility
+and divide the additive prices by \(\Delta\). On the left of a
+bipartite graph use these copies and on the right use one slot
+for each unit feature. A copy is adjacent to the slots of its
+client. If every group stays together, the maximum matching
+size at a destination equals its original coverage price.
+A matching can use only touched slots. Conversely, assign each
+touched slot to a group present there that is incident to it.
+A group is assigned at most \(\Delta\) slots and can match them
+to distinct copies.
+
+For completeness, matchable left sets form a matroid. For
+matchings saturating exactly two such sets of different sizes,
+their symmetric difference contains an alternating path with
+one more edge of the larger matching. Flipping this path
+augments the smaller left set by a vertex of the larger.
+This gives exchange and hence diminishing rank increments.
+
+Fix the other clients at a destination and let \(r(s)\) be
+the rank with \(s\) copies of one client present. The
+interchangeability of these copies and diminishing returns give
+\[
+       r(s)\ge(1-s/\Delta)r(0)+(s/\Delta)r(\Delta).
+\]
+Consolidate the group on one of its used destinations, choosing
+each with probability equal to the fraction of copies there.
+The right side is the expected new rank at the given destination,
+and expected additive cost is unchanged in total. Some choice
+preserves or reduces the total objective. Processing the groups
+successively proves equality of optima.
+
+\paragraph{A binary matrix.}
+Fix \(\epsilon=1/100\) and set
+\[
+ p_*=\lceil\log_2(4T/\epsilon)\rceil,\qquad
+ \ell=\lceil p_*/\epsilon\rceil .
+\]
+Let \(Q_*\) be the least power of two at least
+\(4T\ell\Delta/\epsilon\). Give each feature a separate block
+of \(\ell\) binary coordinates. For each client \(i\) let \(d_i\)
+be the dimension of the union of the incident blocks, so that
+\(d_i\le\ell\Delta\). In a fixed ordering of these coordinates
+use \(Q_*^2\) columns indexed by \(x,y\in\mathbb F_{Q_*}\),
+with entries
+\[
+         \operatorname{Tr}_{\mathbb F_{Q_*}/\mathbb F_2}(yx^j),
+                    \qquad 0\le j<d_i,
+\]
+and zero elsewhere. Every column, with multiplicity, becomes a
+client with the same eligibility and additive prices multiplied
+by \(\ell/Q_*^2\).
+
+This is the trace pairing form of the small-bias construction of
+Alon, Goldreich, H{\aa}stad and Peralta~\cite[Construction~3 and
+Proposition~3]{EXAGHP}. A nonzero parity on the support is
+\(\operatorname{Tr}(yP(x))\) with \(P\) a nonzero polynomial
+of degree below \(d_i\). The trace is a nonzero binary linear
+functional since its polynomial
+\(\sum_{j=0}^{\log_2 Q_*-1}Y^{2^j}\) is nonzero of degree less
+than \(Q_*\). Thus the parity is balanced over \(y\) unless
+\(P(x)=0\). The absolute mean of its sign is at most
+\(d_i/Q_*\le\epsilon/(4T)\). In particular, a full group spans
+its support. A subspace of codimension \(p_*\) there contains
+at most a fraction
+\[
+              2^{-p_*}+\epsilon/(4T)\le\epsilon/(2T)
+\]
+of the columns. Its indicator is the average of the parity signs
+of its annihilator, exactly one of which is constant.
+The field representation can be found by enumeration of monic
+binary polynomials of degree \(\log_2 Q_*\) and trial division
+through half that degree, in time polynomial in \(Q_*\).
+
+Keeping the groups together costs precisely \(\ell\) times
+the original cost. Conversely, call a destination heavy for a
+group if it receives at least \(\epsilon Q_*^2/T\) columns
+from that group. At least a fraction \(1-\epsilon\) of every
+group lies at its heavy destinations. Send the original client
+to a cheapest such destination. Its decoded additive cost is
+at most \(1/((1-\epsilon)\ell)\) times the sum of the group's
+additive prices. At each heavy destination the partial span
+has codimension less than \(p_*\) in its support. For a feature
+touched after decoding there, take a witnessing group.
+The intersection of the group's partial span with this feature's
+coordinate block has dimension at least
+\(\ell-p_*\ge(1-\epsilon)\ell\) by the dimension formula.
+These intersections are in direct sum across features, inside
+the span of all columns assigned to that destination. This proves
+\begin{equation}\label{explicit:binary}
+        (1-\epsilon)\ell\OPT_{\rm cov}
+                  \le\OPT_{\rm bin}\le\ell\OPT_{\rm cov},
+\end{equation}
+including the additive charges.
+
+\paragraph{Metric realization.}
+For each new tree client give its leaf a separate descending
+path from the same original vertex and multiply all edge lengths
+by the required additive price factor. On the line perform all
+copying and scaling first. With final client count \(n\) and
+minimum facility spacing \(s_0\), move client \(i\) to the right
+by \(i\min(1,s_0)/(10n^2)\). This makes the locations distinct,
+since the initial client locations are facilities. Every
+assignment changes in cost by at most \(1/10\) in total.
+All consolidations refer to the instance before this perturbation.
+
+The flexibility of the additive scale for unscaled rank is
+essential. At fixed positive rate \(\gamma\), serving every
+request at its due date has ratio at most \(\max(1,1/\gamma)\).
+Moving \(r\) early requests back adds at most \(r\) to the fees
+and saves at least \(\gamma r\) on an integer calendar.
+On distinct tree leaves with unit bottom edges every connection
+costs at least two. The rank is at most the number of assigned
+clients, so nearest-facility assignment has ratio at most \(3/2\).
+
+\section{Correlated activations and the size of the reductions}
+\label{explicit:stochasticsec}
+
+\paragraph{A uniform list of distinct scenarios.}
+For the unit instance in~\eqref{explicit:gap} make one scenario
+per nonempty feature occurrence, equiprobable over the \(R\)
+scenarios. Use the line or tree distances of
+Section~\ref{explicit:geometry}, now with just \(B_*^{D-j_i}\)
+copies of client \(i\). A scenario activates all copies of
+each member of its feature. Multiply expected cost by \(R\).
+Then every feature pays one unit per distinct assigned facility
+among its members. Each copy of \(i\) pays its distance in
+exactly \(h_i\) scenarios. Before perturbing the line, consolidate
+each group on its closest used facility. Identical activation
+events ensure that no opening charge increases. The additional
+price of the consolidated group in these units is exactly that
+in Section~\ref{explicit:geometry}. Thus~\eqref{explicit:repair}
+applies.
+
+Make the scenarios distinct by giving each one a private client,
+active only in that scenario. Locate it at the position of a
+chosen member on the line or give it a separate descending path
+from the same vertex on the tree. In a legal lifted solution send
+it to the same facility as that member. There is no extra opening
+charge, and the total additional distance in the scaled objective
+is at most \(RT/B_*\le R/16\). Dropping the extra clients
+gives the lower bound. To separate all locations on the line,
+divide the perturbations above by \(R\), keeping the change in
+scaled cost below \(1/10\).
+
+\begin{proof}[Completion of Theorem~\ref{explicit:hardness}]
+Use the calendar parameters. For every construction measure cost
+in the units of~\eqref{explicit:gap}, undoing the common
+rescalings, dividing binary costs by \(\ell\), and multiplying
+stochastic costs by \(R\). Equations~\eqref{explicit:repair}
+and~\eqref{explicit:binary} and the preceding estimates give
+\[
+         \text{YES cost}\ \le U_0+R/8+1/10,\qquad
+         \text{NO cost}\ \ge (99/100)V_0-1/10 .
+\]
+By~\eqref{explicit:ratio} and \(R/U_0=o(1)\), the ratio of these
+bounds divided by \(q\) tends to
+\((99/100)(49/51)(9/92)>1/11\).
+The limits as \(q\to\infty\) are uniform over the SAT inputs.
+
+All quantities depending solely on \(q\) are fixed in the
+reduction. In particular \(T,d,B_*,D\) and
+\(H\le T B_*^{D-1}\) are constants. To ensure \(n\ge L\)
+one can start with \(H\) disjoint copies of the nonempty unit
+instance on the same tree. The bounds \(U_0,V_0,R\) scale
+together, and each copy has a participating client. The number
+of clients, feature incidences, tree vertices and even entries
+of the full binary matrix remains polynomial in the SAT input.
+All numerical prices have polynomial encoding length.
+
+In the timing cases \(L=H\), and otherwise \(L=T\). Since
+\(T\le H\), \(\log_2 B_*=O(\log_2 T)\) and
+\(\log_2 T=\Theta(D\ln m)\), the triple logarithms of \(H\)
+and \(T\) differ by \(O(1)\). The supplied tree depths in the
+descendant-leaf and ultrametric constructions are \(D\) and
+\(D\log_2 B_*\), respectively. The double logarithms of both
+depths are \(4q+O(\ln q)\). This also rules out a factor
+\(o(\log\log h')\) in the supplied depth \(h'\) for these
+tree problems under the same assumptions.
+
+For either computational theorem a strictly smaller polynomial-time
+approximation factor would distinguish the cases by evaluating the
+returned solution. With a randomized guarantee in expectation and
+fixed strict separation, Markov's inequality gives positive constant
+probability of passing the same test in YES. No valid solution passes
+in NO. Repetition gives the stated RP implication. For a guarantee
+\(o(\log^{(3)}N)\), fix \(q\) sufficiently large that the guarantee
+is below half the gap. Throughout that reduction \(N=L\).
+In this argument the SAT input can grow while \(L\) stays fixed.
+\end{proof}
+
+\section{Sparse tests with a common probe}\label{sp:sec}
+
+We give an alternative family of ordered tests for use when the
+number of dates, or the total encoding length, is the parameter
+of interest. The main step is a sampling argument. We replace every
+possible continuation of a prefix by a table of simulated continuations.
+Each table includes two independent copies with randomly shifted
+probes. Averaging over the depth of this construction makes the
+first successful test almost insensitive to the change of probe.
+
+\begin{lemma}[Sparse ordered tests]\label{sp:main}
+Fix \(0<\varepsilon<1/10\) and \(0<\tau<1\). There are a positive
+integer \(J\) and a constant \(\kappa>0\) such that for every
+sufficiently large multiple \(q\) of \(J\) there is a finite system
+of rows on \(T\) dates satisfying
+\[
+       \log_2^{(3)} T=\kappa q+O(q^{2/3}).
+\]
+The menus form a laminar family. Each row \(X\) has as its menu
+\(I_X\) the subtree of its highest ticket in an ordered rooted
+tree. Its \(q\) tickets are
+ordered from lowest to highest. A random test gives a set of rows
+\(\mathcal X\), a set of dates \(Y\), and a partition of its rows
+into groups \(\mathcal X_r\) with disjoint private subtrees
+\(P_r\). There are numbers \(A,G\), with \(A\to\infty\), such that
+\[
+                G/A\ \ge\
+          ((\ln 2)/2-\varepsilon)\log_2^{(3)} T .
+\]
+The following properties hold.
+\begin{enumerate}
+\item The tickets of each tested row in \(Y\) form a consecutive
+portion of at most \(\tau q\) tickets. There are joint assignments
+in \(q\) equally likely slots per test, uniform on the tickets of
+each tested row. Their mean cost and the quantity
+\[
+   \mathbb E\left[ |Y|/q+
+       \left|\bigcup_{X\in\mathcal X}(X\setminus Y)\right|\right]
+\]
+are at most \(A\).
+\item For every global choice \(f_X\in I_X\),
+\begin{equation}\label{sp:private}
+   \mathbb E\sum_r\min\bigl\{C_0,\
+      |\{f_X:X\in\mathcal X_r,\ f_X\in P_r\}|\bigr\}
+                                              \ge G
+\end{equation}
+for an integer \(C_0=q^{O(1)}\). In particular the full image
+has mean size at least \(G\).
+\item The test size and \(|Y|\) are bounded by \(\beta=\exp(O(q))\).
+There are at most \(T^{1+o(1)}\) rows and an equiprobable list
+of at most \(T^{1+o(1)}\) tests, constructible in time polynomial
+in \(T\). Constants may depend on \(\tau,\varepsilon\).
+\end{enumerate}
+\end{lemma}
+
+\subsection{A sequence with a hidden terminal point}
+
+Fix a large integer \(k\ge4\), put \(p=\alpha=1/k\), and take
+\(J\ge1/\tau\). The choice of \(k\) depends only on the desired
+accuracy. We let \(q\) grow with \(k,J\) fixed. Set
+\[
+       s=2kJ,\qquad m=2kq,\qquad K=m^2,\qquad N_b=K^{b-1}.
+\]
+A numerical tree has \(s\) stages with \(N_b\) nodes at stage
+\(b\). Each node has \(q/J\) positions and each nonterminal node
+has \(K\) children. A full path visits \(m\) positions.
+
+Use independent labels \(I\) at all positions, with probability
+\(p/k\) at each \(j\in[k]\) and \(1-p\) at zero. On \([0,1]\) put
+\[
+  a_j=\alpha j/k,\qquad F_j(x)=\frac{(x-a_j)_+}{1-a_j}\ (j>0),
+  \qquad F_0(x)=\frac{x-(p/k)\sum_{j=1}^k F_j(x)}{1-p}.
+\]
+The last map is concave and strictly increasing. Write \(Q_j\)
+for the inverse on the increasing part, extended continuously to
+zero. All \(Q_j\) are convex and piecewise affine.
+For independent uniform \(U\), the point \(Q_I(U)\) is uniform
+since \(\mathbb EF_I(x)=x\). The positive grid dominates a
+uniform point on \([0,\alpha]\), so
+\begin{equation}\label{sp:cross}
+         1-x\le1-\alpha+
+            \frac\alpha p\Pr[Q_I(0)\ge x]\qquad(0<x\le1).
+\end{equation}
+Writing \(f_j=F_j'\) almost everywhere with \(0\ln0=0\), define
+\[
+       \lambda=\mathbb E\int_0^1 f_I\ln f_I,\qquad
+       \kappa=\frac{2k\lambda}{\ln2}.
+\]
+The positive labels contribute \(p\) times the mean of
+\(-\ln(1-a_j)\). The contribution of label zero is
+\(O(p^2\alpha)\). Indeed
+\(\int f_0\ln f_0\le\int(f_0-1)^2\) and convexity gives
+\(\int(k^{-1}\sum_{j>0} f_j-1)^2\le1/(1-\alpha)-1\).
+Consequently
+\begin{equation}\label{sp:rate}
+             \lambda=(1+O(1/k))/(2k^2).
+\end{equation}
+
+On a uniform path start with \(Q\) the identity. At a position
+record \(X_i=Q(0)\) and replace \(Q\) by \(Q\circ Q_I\). At
+the choice of child \(j\) compose on the right with
+\(u\mapsto(j-1+u)/K\). All paths through a position share its
+data. For analysis, apply the final map to a fresh uniform point
+and call the result \(Y_*\). At any prefix with map \(Q\) the
+conditional law of \(Y_*\) is \(Q(U)\). This follows by backward
+induction since labels and uniform child choices both preserve
+uniformity in mixture. We have \(X_i\le X_{i+1}\le Y_*\).
+
+\begin{lemma}\label{sp:slope}
+Put \(H=m\lambda+\lceil m^{2/3}\rceil\ln 2\). Uniformly over
+deterministic prefixes of a uniform path,
+\[
+                    \Pr[Q'(0+)<e^{-H}]=o(1).
+\]
+\end{lemma}
+\begin{proof}
+Put \(E(Q)=-\int_0^1\ln Q'\),
+\(d_Q(u)=\ln Q'(u+)-\ln Q'(0+)\) for \(u<1\).
+Convexity gives \(d_Q\ge0\), and
+\(-\ln Q'(0+)=E(Q)+\int_0^1d_Q\).
+We first show \(\mathbb E\int_0^1d_Q^2=O_k(1)\).
+
+Fix \(0<u<1\) and an interior knot \(r\) of \(Q_0\).
+The jump in \(\ln Q_0'\) there can contribute to \(d_Q(u)\)
+at an occurrence only if its suffix map \(V\) satisfies
+\(V(0)<r\le V(u)\). Let \(N(r,u)\) count all label positions
+satisfying this condition, without requiring the label itself
+to be zero.
+
+Consider the auxiliary chain starting at \(r\) and repeatedly
+applying \(F_I\) with fresh independent labels. Its expected
+number of visits to \((0,u]\), including time zero, is
+\(O_k(1+\ln(1/(1-u)))\). To see this put
+\(c=1+\ln(1/(1-u))\), use \(h(x)=cx+\ln(1-x)\) up to \(u\)
+and continue by its tangent through \(x=1\). This concave function
+lies between 0 and \(c\). For \(a_1\le x\le u\) label 1 has
+\(y=F_1(x)\) with \(x-y\ge a_1(1-x)\) and \(1-y\le2(1-x)\).
+The tangent gap \(h(x)+h'(x)(y-x)-h(y)\) is at least \(a_1^2/8\)
+by the second derivative. The probability of this label is \(p/k\).
+For \(0<x<a_1\) every positive label instead reaches zero.
+Thus \(h(x)+\mathbf1_{\{x>0\}}\) has conditional expected drop
+at least a positive constant depending on \(k\) at a counted step
+and nonnegative drop elsewhere. This proves the expectation bound.
+
+For a fixed suffix consisting of \(j\) labels alone, the
+straddling probability equals the probability that this chain
+is in \((0,u]\) at time \(j\). Indeed invert the composition,
+applying the distribution functions from the outermost map
+inward. A suffix containing a split straddles with probability
+at most \(1/K\). Fixing all maps except that child choice
+leaves intervals with disjoint interiors in order and the
+test is open at the lower end. Summing over possible positions
+gives \(\mathbb E N(r,u)=O_k(c)+m/K\).
+
+For the second moment condition at a counted position on its
+suffix \(V\). Earlier straddles use this suffix preceded by
+fresh maps, including the label at that position. Replacing
+\(V(0)\) by zero can only increase their count, and convexity gives
+\[
+      1-V(u)\ge(1-u)(1-V(0))\ge(1-u)(1-r).
+\]
+Apply the preceding first-moment bound with upper point \(V(u)\).
+Since every knot \(r\le\alpha/(1-p)\le1/2\), this increases
+the logarithm by at most \(\ln2\). The conditional expected
+number of earlier straddles is therefore \(O_k(c)\). Counting
+ordered pairs proves \(\mathbb E N(r,u)^2=O_k(c^2)\). There are
+only \(k\) possible knots and their log-slope jumps are bounded
+in terms of \(k\). The chain rule and integration over \(u\)
+now give the claimed bound on \(\mathbb E\int d_Q^2\).
+
+Appending a label with density \(f\) changes \(E(Q)\) by
+\[
+              \int f\ln f+\int d_Q-\int f d_Q .
+\]
+This follows by substitution. Its conditional mean is \(\lambda\).
+At a split the change has mean \(\ln K\), with centered part
+\(\int d_Q\) minus the average of \(d_Q\) on the selected child
+interval. In both cases the centered increment has bounded
+second moment by the preceding estimate. Summing orthogonal
+martingale differences gives variance \(O_{k,J}(m)\) for \(E(Q)\)
+and mean at most \(m\lambda+(s-1)\ln K\). Since
+\((s-1)\ln K=O_{k,J}(\ln m)\), Chebyshev's inequality and
+\(\mathbb E\int d_Q=O_k(1)\) prove the lemma.
+\end{proof}
+
+\subsection{Integer marks and suffix tables}
+
+Use integer parameters
+\[
+ A_0=\ceil{m^{4s+20}e^H},\qquad
+ M=A_0+4m K^{s-1},\qquad B=m^6,\qquad D=2B^{2M+2}.
+\]
+For a stage-\(b\) node \(v\) reached by child indices
+\(j_1,\ldots,j_{b-1}\) put
+\[
+ \sigma_v=4m\sum_{d=1}^{b-1}(j_d-1)K^{s-1-d},\qquad
+ Z_i=M-\lfloor A_0X_i\rfloor-\sigma_v-2i
+\]
+at its positions, using the path index \(i\). The exponents
+strictly decrease along a path. If \([\gamma,\delta]\) is the
+image of \([0,1]\) at entry to \(v\), all exponents of its
+subtree are between
+\[
+ l_v=M-\lfloor A_0\delta\rfloor-\sigma_v-4mK^{s-b}+1,\qquad
+ h_v=M-\lfloor A_0\gamma\rfloor-\sigma_v .
+\]
+Indeed descendant offsets exceed \(\sigma_v\) by at most
+\(4m(K^{s-b}-1)\). The root bounds are \(1,M\). At a common
+stage the entering intervals have disjoint interiors in order,
+and offsets increase by at least \(4mK^{s-b}\).
+The indicated exponent ranges are therefore disjoint.
+
+Choose an independent common reference \(R_*\) uniformly among
+the integers in \([D/2+1,D]\). Conditional on the exponents take
+independent uniform integer gaps and define marks and cuts by
+\[
+ \begin{array}{ll}
+ y_i=R_*-G_i,& B^{2Z_i}\le G_i<2B^{2Z_i},\\
+ c_{i-1}=R_*-U_i',& B^{2Z_i+1}\le U_i'<2B^{2Z_i+1}.
+ \end{array}
+\]
+All paths through a position use the same draws. Hence
+\(0<c_0<y_1<c_1<\cdots<c_{m-1}<y_m<R_*\).
+The marks and cuts of a node and all descendants lie in
+\[
+ J_v=[R_*-2B^{2h_v+1}+1,\ R_*-B^{2l_v}].
+\]
+The \(J_v\)'s of a common stage are pairwise disjoint.
+
+Write \(C_l=(c_{l-1},c_l]\) for \(l<m\).
+For \(z<R_*\) put
+\[
+       \xi(z)=\frac{M-(\lfloor\log_B(R_*-z)\rfloor-1)/2}{A_0}.
+\]
+If \(z\in C_l\), the cut ranges imply
+\(Z_l\ge(\lfloor\log_B(R_*-z)\rfloor-1)/2\ge Z_{l+1}\), so
+\begin{equation}\label{sp:xi}
+ X_l<\xi(z)\le X_{l+1}+\rho\le Y_*+\rho,\qquad
+                      \rho=4m K^{s-1}/A_0.
+\end{equation}
+Here the first inequality is strict because of the \(2l\)
+offset. Whenever the current \(Q'(0+)\ge e^{-H}\), an interval
+of length \(\rho\) has conditional \(Y_*\)-probability at most
+\(\rho e^H=O(m^{-20})\).
+
+\paragraph{Histories and tables.}
+A path history \(\omega\) consists of its \(m\) labels and
+\(s-1\) child indices. It determines every exponent on the path.
+There are at most \((k+1)^m K^{s-1}=\exp(O(m))\) candidate
+histories, regardless of how many ways one can label the whole
+tree. Fix a large integer \(L_0\), let \(L=L_0m\), and choose
+a common depth \(h\) uniformly in \(\{0,\ldots,L-1\}\).
+
+At each position \(i\) construct a random table for every
+\(i\le l<m\) and every possible history \(\omega\).
+All use the actual marks through \(i\) on that path. The
+candidate history supplies only the exponents for independent
+simulations. A table is a function of an integer probe \(w>y_i\).
+If \(w>D\) the table is empty.
+\begin{itemize}[leftmargin=*]
+\item At depth zero take \(m^4\) independent gap tuples
+\((\widetilde G_{l+1},\ldots,\widetilde G_m)\) using the candidate
+exponents. For each tuple include all \(q\)-sets containing
+\(y_i\) on
+\[
+  \{y_1,\ldots,y_i\}\ \cup\
+  \{w+\widetilde G_{l+1}-\widetilde G_t:l<t\le m\}.
+\]
+Discard sets extending beyond \(D\). The offsets are distinct
+and nonnegative.
+\item At depth \(h+1\) take the union of one depth \(h\) table
+at \(w\) and two more at \(w+G\), each using its own independent
+draw of \(G\) from the candidate law of \(G_{l+1}\).
+These three tables have independent seeds and retain the same
+\(i,l,\omega\).
+\end{itemize}
+A table contains at most \(3^L m^4 2^m\) rows. Its full collection
+of seeds can be chosen without observing future labels or child
+indices. We use the same random functions at different probes.
+
+\subsection{The first hit at an earlier probe}
+
+A partial selector \(f\) on \(q\)-subsets of \([D]\) returns,
+when defined, an integer between the extreme entries of its input.
+On a uniform full path consider the tables with its true history
+\(\omega\). Call these its private tables. Write \(E_{il}(w)\)
+for the event that the private \(i,l\) table at the common depth
+has some defined output in \(C_l\). The following comparisons
+are conditional on \(\omega\), with the selector fixed.
+
+\paragraph{Translation.}
+At a fixed \(l\), condition on \(G_{l+1}=g\) and translate
+\(R_*,G_1,\ldots,G_l,U'_1,\ldots,U'_{l+1}\) by \(-g\).
+This preserves all earlier marks and cuts through \(c_l\) and
+sends the reference to \(y_{l+1}\). The translated independent
+uniforms differ from their original joint law in total variation
+by \(O(m/B)\), since each range has length at least
+\(B^{2Z_{l+1}+1}\). The same estimate holds for translation
+by \(+g\). No table seed is translated.
+
+\paragraph{Detecting an actual row.}
+For fixed \(i,l\), consider whether any \(q\)-set of the actual
+marks whose last selected index at or before \(l\) is \(i\)
+has a defined output in \(C_l\). The probability of this event
+and a miss by the private table at \(y_{l+1}\) is at most
+\[
+                       1/(m^4+1)+O(m/B).
+\]
+Indeed, apply the negative translation. Under the replacement
+product law, the actual suffix is represented at the new
+reference by the offsets \(G_{l+1}-G_t\), \(t>l\), independent
+of the preserved prefix and cuts. After averaging over \(g\),
+this tuple is exchangeable with the \(m^4\) tuples in the
+unshifted depth-zero subtable. At most one tuple can hit
+when all the others miss. This argument tests existence
+over all the relevant \(q\)-sets at once.
+
+\paragraph{Controlling a mismatch.}
+For every \(i\le j<m\) we claim
+\begin{equation}\label{sp:mismatch}
+  \Pr[E_{ij}(R_*),\ \neg E_{ij}(y_{j+1})\mid\omega]
+                         \le 3/L+O(m/B).
+\end{equation}
+Apply the negative translation at \(j\). The event now compares
+a hit at \(w+G\) with a miss at \(w\), where \(w\) is the new
+reference and \(G\) is a fresh draw from the law of \(G_{j+1}\).
+Fix the preserved prefix, the cuts and \(w\). Write \(S_h(w)\)
+for the conditional hit probability over just the table coins
+at depth \(h\), with the cell still fixed. Put
+\(A_h=\mathbb E_G S_h(w+G)\). The mismatch probability is at
+most \(\min(A_h,1-S_h(w))\), even with shared seeds.
+The three independent subtables give
+\[
+  S_{h+1}(w)\ge S_h(w),\qquad
+  S_{h+1}(w)\ge 2A_h-A_h^2 .
+\]
+It follows that
+\[
+  \min(A_h,1-S_h(w))\le
+       2(S_{h+1}(w)-A_h)+(S_{h+1}(w)-S_h(w)).
+\]
+For \(A_h\le1/2\) use \(A_h\le2A_h(1-A_h)\), and for
+\(A_h>1/2\) use \(1-S_{h+1}(w)\le(1-A_h)^2\le A_h(1-A_h)\).
+The positive translation gives
+\(\left|\mathbb E A_h-\mathbb E S_h(w)\right|=O(m/B)\)
+after averaging the uniforms for the reference, marks and cuts.
+Summing over \(h\) telescopes, proving~\eqref{sp:mismatch}.
+
+\paragraph{Deletion.}
+Delete \(m\), then delete each \(i<m\) for which some
+\(E_{il}(y_{l+1})\), \(i\le l<m\), holds.
+Let \(\zeta_f\) be the probability some \(q\)-set of the actual
+marks is undefined. Apart from this event and the detection
+errors, fewer than \(q\) positions survive. Otherwise the output
+on a \(q\)-set of survivors is in a cell \(C_l\), \(l<m\).
+The last selected index \(i\) at or before \(l\) exists since
+\(y_{l+1}>c_l\), and should have been deleted. The total expected
+loss from the detection errors is
+\(O(m^3/(m^4+1)+m^4/B)=o(1)\).
+
+For each \(i\), partition its deletion by the first hit \(l\).
+Use the negative translation at \(l\), preserving all previous
+probes \(y_{j+1}\), \(j<l\), and their tests. Up to an additive
+\(O(m^2/B)\), the probability of deletion at \(i\) is the mean of
+\[
+ \sum_{i\le l<m}\mathbf1\{E_{il}(R_*),\
+             \neg E_{ij}(y_{j+1})\ \text{for all }i\le j<l\}.
+\]
+Every counted index other than the last is a mismatch of the
+form~\eqref{sp:mismatch}. Thus this sum is bounded by the
+indicator of some hit at the common reference, plus the number
+of mismatches. In particular the mismatch estimate is used only
+\(O(m^2)\) times along the whole path.
+
+Let \(\mathcal L_i\) consist of the defined outputs below \(R_*\)
+of all tables at \(R_*\) through position \(i\), including
+\emph{all} candidate histories, and set \(\mathcal L_0=\varnothing\).
+These lists are nested. Summing and averaging over paths gives
+\begin{equation}\label{sp:union}
+ \mathbb E\sum_{i<m}
+   \mathbf1\{\mathcal L_i\cap C_l\ne\varnothing
+                        \text{ for some }l\ge i\}
+       \ \ge\ m-q-3m^2/L-m\zeta_f-o(1).
+\end{equation}
+
+\subsection{Paying for each output once}
+
+Write \(\Delta_i=\mathcal L_i\setminus\mathcal L_{i-1}\), and let
+\(v(i)\) be the numerical node containing position \(i\).
+At the prefix just before label \(i\) take the least
+threshold \(\xi_*\) among
+\[
+ \{\xi(z): z\in\bigcup_{j\le i}(\Delta_j\cap J_{v(j)}),\
+                         X_i<\xi(z)\le Q(1)\}.
+\]
+If present put \(x=Q^{-1}(\xi_*)\), and let \(D_i\) be the event
+\(Q_{I_i}(0)\ge x\). Otherwise put \(x=1\) and take \(D_i\)
+empty. All data defining \(x\) can be exposed before the label.
+In particular the use of the true history was confined to the
+proof of~\eqref{sp:union}. None of the lists \(\mathcal L_i\)
+reveal the actual history beyond the prefix.
+
+A hit in~\eqref{sp:union} by an output introduced at \(j\le i\)
+uses a cell entirely inside \(J_{v(j)}\). It requires
+\(Y_*\ge\xi_*-\rho\) when the threshold is present, by
+\eqref{sp:xi}. Otherwise it requires \(Y_*\ge Q(1)-\rho\).
+Sum over the \(m\) prefixes, taking the hit at \(m\) empty.
+By the conditional law of \(Y_*\), Lemma~\ref{sp:slope}
+and~\eqref{sp:cross}, the expected sum of hits is at most
+\[
+         (1-\alpha)m+\frac\alpha p
+                      \mathbb E\sum_{i\le m}\mathbf1_{D_i}+o(m).
+\]
+On \(D_i\) charge an output giving \(\xi_*\). Its coordinate is
+at most the next \(X_{i+1}\) if that mark exists, so it can
+never be charged again.
+
+Let \(\mathcal L_v\) denote the final list at a numerical node
+\(v\). At most \(m\) outputs on any one path are charged.
+The charges from a given introducing node \(v\) are bounded by
+\(\min(m,|\mathcal L_v\cap J_v|)\). Since a uniform path reaches
+any specified node of stage \(b\) with probability \(1/N_b\), we get
+\begin{equation}\label{sp:score}
+ \sum_{b=1}^s\frac1{N_b}\mathbb E
+   \sum_{v\text{ at stage }b}\min(m,|\mathcal L_v\cap J_v|)
+ \ \ge\ pm\left(\frac12-\frac3{\alpha L_0}
+                      -\frac{\zeta_f}{\alpha}-o(1)\right).
+\end{equation}
+Here \(q/(\alpha m)=1/2\).
+
+\subsection{Physical branches and the full size calculation}
+
+Put
+\[
+ B_0=m^2 (k+1)^m K^{2s-2} 3^L m^4 2^m,\qquad
+ a=m^4(qB_0+2^m),\qquad T=\sum_{i=0}^{D-1}a^i .
+\]
+A numerical test using the tables through every node of one stage
+has at most \(B_0\) rows, by counting histories, nodes, pairs
+\(i,l\) and rows per table. Both \(B_0,a\) are \(\exp(O(q))\).
+
+Use a full ordered \(a\)-ary tree with root at level \(D\)
+and leaves at level 1. Its dates are its vertices in preorder.
+Take every \(q\)-set of vertices on a path as a row, with those
+vertices as tickets and the whole subtree of the highest ticket
+as its menu. The menus are laminar intervals. Equivalently
+attach one dedicated leaf to each vertex for its date.
+
+Put \(Z=\sum_{b=1}^s1/N_b\). Sample a stage \(b\) with probability
+\(1/(ZN_b)\), a uniform physical path down to level \(R_*\),
+then all \(a\) of its children and one common independent uniform
+suffix of child indices. This gives \(a\) physical branches.
+On each branch \(r\) take all numerical rows from the tables at
+\(R_*\) through the selected stage, using the same tables on every
+branch. Each tested row has some ticket below \(R_*\), so these
+give disjoint row groups \(\mathcal X_r\). The subtree of child
+\(r\) is its private subtree \(P_r\). Set \(Y\) equal to the
+physical tickets at all marks of the selected stage.
+
+\paragraph{The integral lower bound.}
+Fix a legal global assignment. On a physical path project a
+row's assigned vertex to the level of its lowest common ancestor
+with the path leaf. This is at most the highest ticket level.
+If below the lowest ticket level, leave the output undefined.
+This gives a partial selector. On a uniform physical path,
+a fixed \(q\)-set of levels has an undefined output with
+probability at most \(1/a\). Indeed the row and its output are
+fixed upon reaching the lowest ticket, and the next child must
+point toward that output. A uniform branch is a uniform physical
+path independently of the numerical experiment. A union bound
+over just the \(q\)-sets of the \(m\) actual marks gives
+\(\mathbb E_f\zeta_f\le2^m/a=o(1)\).
+
+The \(J_v\) of a common stage are disjoint. Each projected
+output below \(R_*\) requires a date inside the corresponding
+private subtree. Thus~\eqref{sp:score}, averaged over physical
+paths, proves~\eqref{sp:private} with
+\[
+ C_0=mK^{s-1},\qquad
+ G=\frac aZ\,pm\left(\frac12-\frac4{\alpha L_0}\right)
+\]
+for all sufficiently large \(q\). Indeed the capped counts in
+one stage sum to at most \(mN_b\le C_0\).
+
+\paragraph{The local assignment.}
+Each tested row contains actual marks from a single numerical
+path followed by simulated dates at or above \(R_*\). Current
+marks lie in a single node on this path and are consecutive
+among the tickets. Marks on other paths cannot create extra
+incidences, by the disjoint ranges at their first split.
+Thus at most \(q/J\) tickets of a row lie in \(Y\). Assign the
+current marks at each node and branch distinct slots in \([q]\).
+Complete each row's remaining tickets bijectively to the
+remaining slots and choose a common uniform slot. Each current
+date costs \(1/q\) in expectation and every other date costs
+at most one.
+
+The mean number of current marks is \(am/Z\). Earlier stages
+contribute at most \(as(q/J)/(Z(K-1))\) dates in expectation,
+since \(\sum_{j<b}N_j/N_b\le1/(K-1)\). All simulated suffixes
+together use at most \(qB_0\) dates on the common trunk. Hence
+both prices of Lemma~\ref{sp:main} are bounded by
+\[
+ A=\frac aZ\left(\frac mq+\frac{s(q/J)}{K-1}\right)+qB_0
+                         =\frac aZ\left(2k+o(1)\right).
+\]
+We may take \(\beta=a(B_0+mqK^{s-1})\) for both the test
+size and the number of current dates.
+
+\paragraph{Calendar and encoding.}
+The definitions give
+\[
+     \ln M=m\lambda+O(m^{2/3}),\qquad
+     \log_2^{(3)}T=\frac{m\lambda}{\ln2}+O(m^{2/3})
+                      =\kappa q+O(q^{2/3}).
+\]
+Consequently
+\[
+       \frac{G/A}{\log_2^{(3)} T}
+        =\frac{\ln2}{2k^2\lambda}
+                    \left(\frac12-\frac4{\alpha L_0}\right)+o(1).
+\]
+Choose \(k\) sufficiently large by~\eqref{sp:rate} and then
+\(L_0\) sufficiently large. This gives the claimed coefficient.
+
+There are at most \(a^{D-1}D^q=T^{1+o(1)}\) physical rows.
+The physical choices in a test need \(D-2\) digits in radix \(a\).
+The numerical tree, including the independent seeds of every
+table, uses at most \(\exp(O(q))\) finite draws with range
+at most \(D\). All gap lengths divide \(B^{2M+1}\), and the
+stage denominator is at most \(sK^{s-1}\). Pad unused draws.
+The resulting equiprobable list has length at most
+\[
+             a^{D-2} D^{\exp(O(q))}=T^{1+o(1)}
+\]
+because \(D\) is doubly exponential in \(q\). All rows and tests
+can be enumerated in time polynomial in \(T\). To compute the
+ceiling defining \(A_0\), observe that \(\lambda\) is a fixed
+rational linear combination of logarithms of positive rationals.
+Raising to a fixed common denominator and using integer
+comparisons suffices. This proves Lemma~\ref{sp:main}.
+
+\section{Hardness for growing calendars}\label{grow:section}
+
+\begin{theorem}[Size dependence]\label{grow:main}
+Fix \(0<\gamma_*<(\ln 2)/2\). Consider all the problems and explicit
+representations of Theorem~\ref{explicit:hardness}, including the
+stated unit normalizations, without a bound on the two incidences.
+\begin{enumerate}
+\item For arbitrarily large fixed numbers \(L\) of destinations there
+are NP-hard gaps of ratio greater than \(\gamma_*\log^{(3)}L\)
+with \(n\ge L\).
+\item For \(S\) equal to the total binary input length or the number
+\(n\) of clients alone, it is NP-hard to approximate within
+\(\gamma_*\log^{(3)}S\).
+\end{enumerate}
+In both parts a polynomial-time randomized approximation at the
+stated ratio in expectation would imply \(\mathrm{RP}=\mathrm{NP}\).
+\end{theorem}
+
+In Section~\ref{sp:sec} the local assignment spends \(1/q\)
+per current mark. We will spend just over \(1/q\) in a
+\emph{global} YES assignment. The construction uses two blocks
+of tickets of different lengths. In the long block we try to
+cover all source labels of a projection. We will leave only \(O(q)\) labels
+uncovered. Their image has size \(O(q)\) even when the
+projection has large fibers. The short block can cover any such image set that avoids
+a fixed list at the target. For a compatible choice of ranks, this
+will force a satisfying pair in two lists.
+
+A feature tests a single vertex of a layered game, using the
+same active set at a position whether the vertex appears as
+source or target. We choose the long block as early as possible
+and the short block as late as possible at each vertex. This
+keeps the lists independent of the opposite endpoint. Their
+sizes, and hence the required game error, will be controlled by
+the number of marks in one numerical node.
+
+\subsection{Covering labels with two unequal blocks}
+
+For a family \(\mathcal F\) of subsets of a finite alphabet,
+let \(\mu_b(\mathcal F)\) be its probability under independent
+inclusion of each letter with probability \(b\).
+Fix rational \(0<\sigma,\eta<1/2\).
+The next lemma uses the shifting method for intersecting
+families employed by Dinur, Guruswami, Khot and Regev~\cite{BalDGKR}
+and its extension to cross-intersecting families by Guruswami,
+Sachdeva and Saket~\cite{GrowGSS}. We estimate the total number
+of available letters in each prefix across all families. This
+gives a bound independent of the number of families even when
+their individual biases are small.
+
+\begin{lemma}\label{grow:cover}
+There is an integer \(C=C(\sigma,\eta)\) with the following
+property for all sufficiently large \(q\).
+Suppose families \(\mathcal F_1,\ldots,\mathcal F_s\) of subsets
+of \([N]\) satisfy
+\[
+     \prod_{v=1}^s\mu_{b_v}(\mathcal F_v)\ge\eta^q,
+              \qquad \sum_{v=1}^s b_v\ge1+\sigma/8 .
+\]
+One can choose \(S_v\in\mathcal F_v\) for each \(v\) whose union
+leaves at most \(Cq\) letters uncovered.
+\end{lemma}
+\begin{proof}
+For a pair \(a<b\) simultaneously shift all families to the right.
+In each family replace a set containing \(a\) but lacking \(b\)
+by its swap \(a\mapsto b\) exactly when that swap was absent.
+Each biased measure is preserved. The maximum size of a union
+of representatives cannot increase. Indeed, given a choice after
+the shift, restore all newly introduced sets by replacing \(b\)
+by \(a\). The only possible loss in size occurs if \(b\) disappears
+and \(a\) was already present. Then some unchanged chosen set
+contains \(a\) and lacks \(b\), so its swap was available before
+the shift. Choose that swap instead. A restored set still contains
+\(a\), and \(b\) is recovered. Repeat nontrivial shifts until
+the families are closed under right shifts. This terminates since
+the sum of the indices over all sets strictly increases each time.
+
+For any choice \(S_v\) in these final families put
+\(X_u=\sum_v|S_v\cap[u]|\).
+If \(X_u\ge u-Cq\) for all \(u\), match each target letter
+\(u>Cq\), in increasing order, to an unused occurrence of a
+letter \(i\le u\) in one of the \(S_v\). Occurrences in different
+sets count separately. At most \(u-Cq-1\) have been used,
+so this is possible. Realize the matches by processing targets
+in decreasing order. If \(u\) already belongs to its matched
+set, leave it there. Otherwise move its matched letter \(i\)
+to \(u\) within that set. The letter is still available because
+earlier moves used different occurrences. The move is a right
+shift and cannot disturb a larger target. This covers all
+letters above \(Cq\).
+
+Finally draw independent random subsets at the given biases,
+without conditioning on family membership. For each \(u\), \(X_u\)
+is a sum of independent bits of mean at least \((1+\sigma/8)u\).
+A Chernoff bound gives \(\Pr[X_u<u]\le e^{-c_\sigma u}\) with
+\(c_\sigma=\sigma^2/512\). Take \(C\) so large that
+\(c_\sigma C>\ln(1/\eta)+1\). Then
+\[
+       \Pr[\exists u:\ X_u<u-Cq]\le
+              \sum_{u>Cq}e^{-c_\sigma u}<\eta^q .
+\]
+Membership in all the shifted families has probability at least
+\(\eta^q\), so some such choice meets every prefix bound.
+The two preceding paragraphs prove the lemma.
+\end{proof}
+
+Fix a sufficiently large integer \(h_0\), put \(J=h_0^4\),
+\(\tau=\sigma/4\), and take \(q\) a large multiple of both \(J\)
+and the denominator of \(\tau\). Use
+\[
+       q_1=(1-\tau)q,\qquad q_2=\tau q,\qquad
+       g=q/J,\qquad p_{\rm a}=(1+\sigma)/q .
+\]
+We require \((1+\sigma)^2/J\le\sigma\).
+A block consists of \(q_1\) or \(q_2\) ranks with a common
+alphabet, partitioned into nodes of at most \(g\) ranks each.
+For each rank \(j\) there is an increasing event \(F_j\)
+in the active subsets of the ranks of its node. Each letter
+is active independently at each rank with probability \(p_{\rm a}\).
+A placement gives each rank a set of letters. It covers a set
+if the union of the placed sets contains it. It is legal if all
+events are false on the placed sets.
+
+\begin{lemma}\label{grow:block}
+Suppose each \(F_j\) has probability at most \(1-\eta\).
+With \(C\) from Lemma~\ref{grow:cover}, the following hold.
+\begin{enumerate}
+\item On \(q_1\) ranks there is a legal placement leaving at most
+\(Cq\) letters uncovered.
+\item On \(q_2\) ranks there is a list of at most
+\[
+       U_q=2Cq^3\ln(1/\eta)(2/\tau)^{L'},\qquad
+                        L'=\ceil{4Cq/(J\tau)}
+\]
+letters such that every set of at most \(Cq\) letters disjoint
+from the list can be covered by a legal placement. The placement
+may depend on the set.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For the long block take, at each node of \(d\) ranks, the
+family of subsets coverable by a placement there avoiding all
+its events. By Harris's inequality~\cite{GrowHarris}, the \(d\)
+decreasing complements hold jointly with probability at least
+\(\eta^d\). Indeed, for two decreasing indicators one can induct
+on the number of bits by conditioning on the last bit, since
+the two conditional means decrease together. Iteration gives
+the stated product bound.
+The union of the active sets includes letters independently
+with probability
+\[
+      1-(1-p_{\rm a})^d
+           \ge dp_{\rm a}(1-(d-1)p_{\rm a}/2)
+           \ge (1+\sigma/2)d/q=:b_d .
+\]
+Thin this union independently to bias \(b_d\).
+On joint avoidance the original active sets cover the thinned
+set legally. Thus the family has measure at least \(\eta^d\)
+at bias \(b_d\). Over all nodes the product is at least
+\(\eta^{q_1}\ge\eta^q\) and the biases sum to
+\((1+\sigma/2)(1-\sigma/4)\ge1+\sigma/8\).
+Apply Lemma~\ref{grow:cover} and combine the node placements.
+
+For the short block call a set \(T'\) of at most \(Cq\) letters
+obstructed if no legal placement covers it. Place each of its
+letters independently in one uniform rank and use no other
+letters. Some fixed event \(F_j\) then has probability at least
+\(1/q_2\ge1/q\), since every placement triggers an event.
+In its node of \(d\) ranks the number placed is binomial of mean
+at most \(Cq/(J\tau)\). Its tail above \(L'\) is at most
+\((e/4)^{L'}<1/(2q)\) for large \(q\) at fixed \(J\).
+Thus \(F_j\) holds with at most \(L'\) letters in this node
+with probability at least \(1/(2q)\).
+
+Compare the patterns in this node with independent activations
+of bias \(p_{\rm a}\) on \(T'\) alone, setting all other bits
+to zero. For each letter in \(T'\) the all-zero probability is
+\((1-p_{\rm a})^d\ge1-dp_{\rm a}\ge1-d/q_2\).
+The probability of a specified singleton is
+\(p_{\rm a}(1-p_{\rm a})^{d-1}\ge(\tau/2)/q_2\).
+The corresponding placement probabilities are \(1-d/q_2\)
+and \(1/q_2\), respectively. Thus on patterns with at most
+\(L'\) letters present, the independent probability is at least
+\((\tau/2)^{L'}\) times the placement probability.
+The event \(F_j\) restricted to \(T'\) alone has independent
+probability at least \(\nu=(\tau/2)^{L'}/(2q)\).
+
+We adapt the disjoint-set argument of~\cite[Claims~5.3--5.4]{BalDGKR}
+and~\cite[pp.~18--19 of the preprint]{GrowGSS}. Take a maximal
+collection of pairwise disjoint obstructed sets and charge each
+to one such \(j\). The restricted events charged
+to \(j\) are independent, since they use disjoint letters,
+and each implies \(F_j\) by monotonicity. If \(w\) sets charge
+\(j\), then \(\eta\le(1-\nu)^w\le e^{-\nu w}\).
+The union of the collection has size at most
+\(Cq\,q_2\ln(1/\eta)/\nu\le U_q\). By maximality it meets
+every obstructed set, so it gives the desired list.
+\end{proof}
+
+\subsection{A layered projection game and its clients}
+
+Take a bipartite projection game with alphabets \(A_{\rm g},B_{\rm g}\)
+and edge multiset \(E\). Each occurrence \(e\) has a partial map
+\(\pi_e:A_{\rm g}\to B_{\rm g}\). In YES a labeling satisfies
+every occurrence, and in NO every labeling satisfies at most a
+fraction
+\[
+                       \theta=2^{-q/h_0^2}.
+\]
+The game size bounds are given below. Since \(J=h_0^4\) and
+\(C\) is independent of \(J\), we can choose \(h_0\) so large that
+\begin{equation}\label{grow:small}
+     \frac{4C\log_2(2/\tau)}{J\tau}<\frac{1}{2h_0^2},
+        \qquad CqU_q\theta=2^{-\Omega_{h_0}(q)} .
+\end{equation}
+
+Use the layering of Dinur, Guruswami, Khot and
+Regev~\cite[Section~4.1]{BalDGKR} with vertices sampled by edge
+occurrences. Put \(r=J^2\). For \(r\) independent uniform edge
+occurrences \(e_d=(u_d,v_d)\) write
+\[
+         x_i=(i,u_1,\ldots,u_i,v_{i+1},\ldots,v_r),
+                           \qquad 0\le i\le r .
+\]
+The alphabet \(\mathcal A(x_i)\) is
+\(A_{\rm g}^{\,i}\times B_{\rm g}^{\,r-i}\).
+For every edge vector and every \(i<j\) put a constraint with
+source \(x_j\) and target \(x_i\). Its partial projection \(\Pi\)
+applies \(\pi_{e_d}\) at coordinates \(i<d\le j\), copying the
+other coordinates. It is undefined if any required map is
+undefined. A YES labeling copies the original labels into all
+coordinates. For fixed \(i<j\) the fraction satisfied in NO is
+at most \(\theta\) under the uniform edge vector. Indeed, fixing
+every edge except \(e_{i+1}\), the labels at coordinate \(i+1\)
+of \(x_j\) and \(x_i\) define a labeling of the original game.
+Satisfaction of the constraint requires satisfying \(e_{i+1}\).
+Each vertex has at most \(r\Delta_{\rm g}^{\,r}\) incident
+occurrences, with \(\Delta_{\rm g}\) the maximum original degree,
+since each coordinate pins one endpoint of its edge.
+
+For each base row \(X\) of Section~\ref{sp:sec} and each product
+constraint with source \(y\) and target \(z\), take tuples of
+omission sets \(M_1,\ldots,M_q\). Use subsets of \(\mathcal A(y)\)
+on the first \(q_1\) ranks and of \(\mathcal A(z)\) on the last
+\(q_2\). Give one client the menu of \(X\) for each tuple satisfying
+\begin{equation}\label{grow:admissible}
+      \forall b\in\operatorname{dom}\Pi,\qquad
+        b\in\bigcup_{d\le q_1}M_d\quad\text{or}\quad
+        \Pi(b)\in\bigcup_{d>q_1}M_d .
+\end{equation}
+This is a two-block version of the biased long-code construction
+of~\cite{BalDGKR}. In YES assign each client to any ticket
+whose omission set contains the chosen label of its endpoint.
+Condition~\eqref{grow:admissible} guarantees a choice, and this
+is a single global assignment.
+
+\subsection{Testing one vertex at a time}
+
+We use the construction in the proof of Lemma~\ref{sp:main},
+including all its numerical tables. Recall
+\[
+    p=\alpha=1/k,\quad s=2kJ,\quad m=2kq,\quad
+    K=m^2,\quad N_b=K^{b-1},\quad Z=\sum_{b=1}^s1/N_b .
+\]
+Here \(p\) is the total probability of a positive numerical label.
+The activation probability is \(p_{\rm a}\). Write \(L_{\rm t}=L_0m\)
+for the number of possible table depths, reserving \(L\) for
+the number of destinations. We fix \(k\ge4\) and \(L_0\) below.
+Each numerical path has \(m\) positions in \(s\) nodes of \(g\)
+positions each. We keep the physical tree of depth \(D\),
+branching \(a\) and \(T\) dates, and the bound \(B_0\) on table
+rows per physical branch.
+
+Independently of the experiment of Section~\ref{sp:sec},
+draw an edge vector and a uniform layer, keeping just the resulting
+vertex \(x\). At every numerical position
+draw an active subset of \(\mathcal A(x)\) by independent bits
+of bias \(p_{\rm a}\), independently over positions. Use the
+same subset at this position for all histories, table depths,
+vertex roles and physical branches. As before, draw stage \(b\)
+with probability \(1/(ZN_b)\) and take the \(a\) physical
+branches splitting at \(R_*\).
+
+Use the tables at \(R_*\) through stage \(b\), including every
+candidate history. Each occurrence of a row in a table at position
+\(i\) has real tickets among \(y_1,\ldots,y_i\), including \(y_i\),
+followed by simulated tickets. Keep the indices of its real tickets.
+Let \(j\) be the rank of \(y_i\). Include every client of this row
+passing the following checks.
+\begin{enumerate}
+\item If \(j\le q_1\), the source must be \(x\).
+Otherwise the target must be \(x\), and the real ticket
+of rank \(q_1\) must have index at most \(i-g\).
+\item At every real ticket in the numerical node of \(i\), the
+omission set must be contained in that position's active set.
+All such tickets belong to the block of \(j\) by the first check.
+All earlier nodes and all simulated tickets are unrestricted.
+\end{enumerate}
+Take the union over all occurrences and branches as a single
+unit feature. Use every eligible incident constraint of \(x\),
+regardless of the edge vector that produced \(x\).
+The same checks apply at any probe in the analysis. Given \(x\)
+and the active sets, only the real prefix and the clients on
+the table row are needed to perform them.
+
+If the YES assignment chooses a real ticket of the sampled stage,
+it belongs to the node of the last real ticket of this occurrence.
+The chosen label of \(x\) must be active there, in either role.
+Thus each current mark costs at most \(p_{\rm a}\) in expectation.
+Counting earlier stages in full and all simulated choices on the
+common trunk as in Section~\ref{sp:sec} gives expected cost at most
+\begin{equation}\label{grow:yes}
+    A_*=\frac aZ\left(p_{\rm a}m+\frac{s(q/J)}{K-1}\right)+qB_0
+              =\frac aZ\bigl(2k(1+\sigma)+o(1)\bigr).
+\end{equation}
+
+\subsection{Joining the first and last light positions}
+
+In NO fix any legal assignment of all clients, extending it
+arbitrarily to clients that may later be discarded as isolated.
+Draw a uniform physical path \(P\) and an independent uniform
+numerical path with its marks and cuts. Condition on these data,
+leaving the vertex and active sets random. Use actual index sets
+\begin{equation}\label{grow:indices}
+       I=\{i_1<\cdots<i_q\}\subseteq[m-1],\qquad
+                           i_{q_1+1}-i_{q_1}\ge g .
+\end{equation}
+For every client of this row on \(P\), project its assigned date
+to the level of its lowest common ancestor with the leaf of \(P\).
+This raw projection is at most the highest ticket level.
+Clip it up to the lowest ticket level. The result lies in a unique
+\(C_l\) with \(i_1\le l\le i_q\). Give the client rank \(j\)
+when \(i_j\le l<i_{j+1}\), setting \(i_{q+1}=m\).
+
+At every vertex \(x\) and position \(i<m\) define \(F_i(x)\)
+to be the event that some actual row in~\eqref{grow:indices}
+has a client with output rank \(j\) such that \(i_j=i\), passing
+the two checks above with real indices \(i_1,\ldots,i_j\).
+This is a union over all such rows, all possible cells and both
+roles of \(x\). It is increasing in the active sets in the node
+of \(i\). Its probability depends on the conditioned data and
+the vertex \(x\) alone.
+
+Call \(i\) light at \(x\) if \(\Pr(F_i(x))<1-\eta\) over the
+active sets. Call \(x\) bad if at least \(q+2g\) indices are light
+there. For a bad vertex let \(I_x^-\) consist of its first
+\(q_1\) light indices and \(I_x^+\) of its last \(q_2\) light
+indices. In particular
+\begin{equation}\label{grow:separation}
+         a_x=\max I_x^-,\qquad b_x=\min I_x^+,\qquad
+                              b_x-a_x\ge 2g+1 .
+\end{equation}
+For \(i\in I_x^-\) restrict \(F_i(x)\) to rows whose long block
+is precisely \(I_x^-\), allowing any short block subject to
+\eqref{grow:indices}. For \(i\in I_x^+\) fix just the short block
+to \(I_x^+\). In each case the visible positions form a fixed
+subset of the chosen block within the node of \(i\), since
+\eqref{grow:indices} puts the two blocks in separate nodes.
+These restricted events have probability below \(1-\eta\).
+At each bad vertex apply Lemma~\ref{grow:block} to both blocks,
+partitioning the selected positions by their numerical nodes.
+Fix legal long omissions and the list \(H_x\) of at most \(Cq\)
+letters left uncovered. Also fix a short-block list \(D_x\)
+of size at most \(U_q\). Both lists are chosen once per vertex.
+
+For a product occurrence with two bad endpoints \(x_j,x_i\),
+\(i<j\), call the pair compatible if \(b_{x_i}-a_{x_j}\ge g\).
+Every such pair satisfies
+\begin{equation}\label{grow:hitlist}
+           \Pi(H_{x_j}\cap\operatorname{dom}\Pi)\cap D_{x_i}
+                              \ne\varnothing .
+\end{equation}
+Otherwise this image of the uncovered source labels is a set
+of at most \(Cq\) letters disjoint from \(D_{x_i}\).
+Choose legal short omissions at \(x_i\) covering the entire image.
+This placement may depend on the occurrence. Combined with the
+fixed long omissions of \(x_j\) it satisfies~\eqref{grow:admissible},
+so it gives a client on the row \(I_{x_j}^-\cup I_{x_i}^+\),
+which satisfies~\eqref{grow:indices} by compatibility.
+The clipped output rank of this client forces one of the
+restricted events on the prescribed omissions themselves.
+This contradicts legality, proving~\eqref{grow:hitlist}.
+
+For fixed \(i<j\) choose independent uniform labels from the
+long lists on layer \(j\) and the short lists on layer \(i\),
+with arbitrary labels for absent or empty lists.
+By~\eqref{grow:hitlist} each compatible bad pair is satisfied
+with probability at least \(1/(CqU_q)\). Thus the probability
+over edge vectors of such a pair at these layers is at most
+\(CqU_q\theta\). By~\eqref{grow:small} the probability of any
+compatible bad pair is at most \(\binom{r+1}{2}CqU_q\theta=o(1/m)\).
+
+Outside this exceptional event, whenever \(i<j\) are both bad
+we have \(b_{x_i}-a_{x_j}<g\). By~\eqref{grow:separation},
+\(b_{x_j}>b_{x_i}+g\). These indices lie in \([m-1]\), so
+at most \(m/g=s\) layers are bad. A uniform layer is therefore
+bad with probability at most \(s/(r+1)+o(1/m)\).
+Every nonbad vertex has at least \(m-q-2g\) nonlight positions.
+Averaging over all data gives
+\begin{equation}\label{grow:actual}
+    \E\sum_{i<m}\I_{F_i(x)}
+        \ge m-q-2g-m\bigl(\eta+s/(r+1)\bigr)-o(1).
+\end{equation}
+
+Let \(A_{il}\), \(i\le l<m\), denote the same actual test with
+a \emph{raw} projection in \(C_l\) and \(i\) the last selected
+index at or before \(l\). Replacing \(F_i(x)\) by
+\(\bigcup_{l=i}^{m-1}A_{il}\) in~\eqref{grow:actual} loses
+at most \(m/a\). A destroyed witness must have \(i=i_1=l\),
+since the changed value after clipping is precisely \(y_{i_1}\).
+If a clipped witness with this minimum and cell exists, choose
+the first such witness in fixed order upon exposing \(P\) through
+\(y_i\). The relevant rows, assigned dates and clipped projections
+are already determined. Loss requires that the next child point
+toward this witness's assigned date, of conditional probability
+at most \(1/a\). This costs one witness per diagonal cell,
+independently of the number of clients.
+
+\subsection{From actual exposures to the common probe}
+
+Condition first on the full physical path, sampled vertex and
+all active sets. On this path let a table output the set of
+\emph{all} raw projections of its eligible clients. For the next
+comparison also condition on the numerical path history \(\omega\)
+of labels and child indices. Write \(E_{il}(w)\) for a hit in
+\(C_l\) by the private \(i,l\) table of Section~\ref{sp:sec}
+with candidate history \(\omega\) at probe \(w\).
+We verify the two estimates of that section for these sets
+of outputs.
+
+\paragraph{Detection.}
+We have
+\[
+    \Pr[A_{il},\ \neg E_{il}(y_{l+1})]
+              \le 1/(m^4+1)+O(m/B),\qquad B=m^6 .
+\]
+Condition on \(G_{l+1}=d\) and translate
+\(R_*,G_1,\ldots,G_l,U'_1,\ldots,U'_{l+1}\) by \(-d\).
+This preserves the marks through \(l\) and cuts through \(c_l\).
+The new reference is \(y_{l+1}\), and the actual suffix has
+offsets \(G_{l+1}-G_t\), \(t>l\), from it.
+Every \(A_{il}\) witness passes the table checks on this tuple.
+No selected index lies between \(i\) and \(l\), and
+\eqref{grow:indices} ensures the required spacing. Its physical
+row, client and visible active sets agree. The table may also
+accept extra rows.
+
+Replacing the translated uniforms by fresh original-law draws
+costs \(O(m/B)\) in total variation as in Section~\ref{sp:sec}.
+After averaging over \(d\) the actual offsets in this replacement
+law are exchangeable with the \(m^4\) tuples in the unshifted
+depth-zero subtable. Apply the same table hit predicate to all
+\(m^4+1\) tuples. Only one can be the unique hit.
+
+\paragraph{Mismatch.}
+The estimate~\eqref{sp:mismatch} becomes
+\[
+     \Pr[E_{il}(R_*),\ \neg E_{il}(y_{l+1})]
+                    \le 3/L_{\rm t}+O(m/B).
+\]
+Indeed, the same negative translation compares a hit at \(w+G\)
+to a miss at \(w\), with \(w\) the new reference and \(G\) a fresh
+shift of the law of \(G_{l+1}\). At fixed prefix, cell and \(w\),
+let \(S_h(w)\) be the hit probability over table seeds at depth
+\(h\), and \(A_h=\E_G S_h(w+G)\). The mismatch is bounded by
+\(\min(A_h,1-S_h(w))\) even with shared seeds. Conditional on
+the active sets, the three subtables have independent seeds
+and the same eligibility rule. Consequently
+\[
+    S_{h+1}(w)\ge S_h(w),\qquad S_{h+1}(w)\ge 2A_h-A_h^2 .
+\]
+The positive translation preserves the real checks and gives
+\(|\E A_h-\E S_h(w)|=O(m/B)\).
+The telescoping inequality in the proof of~\eqref{sp:mismatch}
+therefore applies unchanged.
+
+\paragraph{First hits.}
+For each \(i\), partition the event of some private hit
+\(E_{il}(y_{l+1})\) by its first such \(l\).
+The negative translation at \(l\) preserves all earlier probes
+\(y_{j+1}\), \(i\le j<l\), and their checks and seeded tables.
+Up to total error \(O(m^3/B)\), the sum of these probabilities
+over \(i\) is the expectation of
+\[
+      \sum_{i\le l<m}\I\{E_{il}(R_*),\
+           \neg E_{ij}(y_{j+1})\text{ for every }i\le j<l\}.
+\]
+At fixed \(i\) every counted \(l\) except the last is a mismatch.
+The total loss in passing to the existence of a hit at \(R_*\)
+for each \(i\) is at most \(3m^2/L_{\rm t}+O(m^3/B)\).
+
+Let \(\mathcal L_i\) be the set of raw outputs below \(R_*\)
+from the eligible clients of all tables through position \(i\)
+on the path at the common reference. Include \emph{all} candidate
+histories and put \(\mathcal L_0=\varnothing\).
+In particular the private tables are present. Remove the
+conditioning and average. The detection errors sum to
+\(O(m^2/(m^4+1)+m^3/B)=o(1)\). Combining with
+\eqref{grow:actual} and the clipping bound yields
+\begin{equation}\label{grow:union}
+ \begin{aligned}
+    &\E\sum_{i<m}\I\{\mathcal L_i\cap C_l\ne\varnothing
+                              \text{ for some }i\le l<m\}\\
+    &\hspace{15mm}\ge
+       m-q-2g-m\bigl(\eta+s/(r+1)+3/L_0\bigr)-o(1).
+ \end{aligned}
+\end{equation}
+
+\paragraph{Charging the first appearance of each output.}
+We now use the argument from~\eqref{sp:union}
+to~\eqref{sp:score}. The critical point is the information
+available just before drawing the numerical label \(I_i\).
+Expose the physical path, the game vertex, the active sets
+indexed by \emph{all} numerical positions, the table depth
+and the seeds for all candidate histories. These data are
+independent of the true history. At this prefix the map \(Q\),
+the node \(v(i)\), its interval \(J_{v(i)}\) and the exponent
+of position \(i\) are known. Its independent gap can already
+be drawn. With \(R_*\) and the marks through \(i\) available,
+every table through \(i\) can be evaluated, including its
+real indices, game checks and the assigned dates of all clients
+it includes. There is no need to identify a future node of
+the true path. Thus \(\mathcal L_i\) is known and \(Y_*\)
+still has conditional law \(Q(U)\) for uniform \(U\).
+
+For clarity, put \(\Delta_j=\mathcal L_j\setminus\mathcal L_{j-1}\).
+Take the least threshold among
+\[
+   \{\xi(z):z\in\textstyle\bigcup_{j\le i}(\Delta_j\cap J_{v(j)}),
+                                    \ X_i<\xi(z)\le Q(1)\}.
+\]
+If present, write it as \(Q(u)\) and let \(D_i\) be
+\(Q_{I_i}(0)\ge u\). Otherwise take \(u=1\) and \(D_i\) empty.
+A hit in~\eqref{grow:union} by an output introduced at \(j\le i\)
+uses a cell contained in \(J_{v(j)}\).
+By~\eqref{sp:xi} it requires \(Y_*\ge Q(u)-\rho\).
+The slope estimate of Lemma~\ref{sp:slope} and~\eqref{sp:cross}
+therefore bound the left side of~\eqref{grow:union} above by
+\[
+            (1-\alpha)m+(\alpha/p)\E\sum_{i=1}^m\I_{D_i}+o(m).
+\]
+On \(D_i\) charge an output giving the threshold. Its coordinate
+is at most \(X_{i+1}\) if \(i<m\), so it is never charged again.
+
+Write \(\mathcal L_v\) for the cumulative list at the end of
+node \(v\), common to all paths through it. Each stage-\(b\)
+node is reached with probability \(1/N_b\). As
+\(q/(\alpha m)=1/2\) and \(g=q/J\), we obtain
+\[
+  \sum_{b=1}^s\frac1{N_b}\E
+     \sum_{v\text{ at stage }b}\min(m,|\mathcal L_v\cap J_v|)
+   \ge pm\left(\frac12-\mathcal E-o(1)\right),
+   \qquad
+   \mathcal E=\frac1J+\frac{\eta+s/(r+1)+3/L_0}{\alpha}.
+\]
+The sampled stage includes all clients giving these outputs.
+Its intervals \(J_v\) are disjoint. Each raw projection in them
+requires a date in the private subtree of its physical branch,
+and different projections on a branch require different dates.
+A uniform branch is a uniform physical path independently of
+the numerical and game experiments. Thus the expected feature
+cost in NO is at least
+\begin{equation}\label{grow:no}
+                  G_*=\frac aZ\,pm\left(\frac12-\mathcal E-o(1)\right).
+\end{equation}
+
+\subsection{Writing the instance and choosing the gap}
+
+\paragraph{Game and local bounds.}
+Let \(n_{\rm src}\) denote the 3SAT input length. We use either
+a fixed \(q\) or \(q=\Theta(\log^{(3)}n_{\rm src})\).
+Then \(\theta\ge(\log n_{\rm src})^{-\beta}\) eventually for
+every fixed \(\beta>0\). By Moshkovitz and
+Raz~\cite[Definition~1.1 and Theorem~10]{BalMR} one can use
+the required partial projections, perfect completeness and
+error \(\theta\) with
+\[
+      |E|=n_{\rm src}^{O(1)},\qquad
+      \log_2|A_{\rm g}|\le (1/\theta)^{O(1)},\qquad
+                |B_{\rm g}|\le (1/\theta)^{O(1)} .
+\]
+For construction and degree see
+\cite[Theorems~9 and~15 and Corollaries~16 and~17]{BalMR}.
+The outer verifier uses \(k'=O(\log(1/\theta))\) queries.
+The construction in their Section~9.6 gives left degree
+\(2^{k'(1/\theta)^{O(1)}}\) and right degree
+\((1/\theta)^{O(1)}\), allowing fixed-power adjustments of
+the error. Thus \(\log_2\Delta_{\rm g}\le(1/\theta)^{O(1)}\).
+Theorem~15 keeps this graph with the outer predicate incorporated
+into the per-edge acceptance condition. The occurrences and projection
+tables can be listed in deterministic polynomial time here.
+
+For \(\Lambda=(|A_{\rm g}|+|B_{\rm g}|)^r\), these bounds imply
+\[
+       \log_2(\Lambda+\Delta_{\rm g})
+                \le (r+1)\,2^{O(q/h_0^2)}
+                \le 2^{q/h_0}
+\]
+for sufficiently large fixed \(h_0\) and then large \(q\).
+The constant in the first exponent is absolute.
+The sparse calendar has \(\log_2 D=2^{\kappa q+O(q^{2/3})}\),
+where \(\kappa=2k\lambda/\ln2>0\) depends only on \(k\).
+Choose \(h_0\) also with \(1/h_0<\kappa\).
+Thus we may use \(W_q=2^{2^{q/h_0}}=D^{o(1)}\) as a common
+upper bound for \(\Lambda\) and \(\Delta_{\rm g}\).
+
+For each of at most \(a^{D-1}D^q\) physical base rows, enumerate
+the \(\binom{r+1}{2}|E|^r\) product constraints and at most
+\(2^{qW_q}\) tuples per constraint. Checking~\eqref{grow:admissible}
+requires time polynomial in \(q,W_q\). Each tested row occurrence
+uses only the incident constraints at one vertex, so a bound on
+feature size is
+\[
+              d=aB_0 rW_q^r\,2^{qW_q},\qquad \ln d\le D^{o(1)} .
+\]
+Thus \(d\) is fixed by \(q\) independently of the global game size.
+
+\paragraph{Unit multiplicities.}
+The numerical and physical experiment of Section~\ref{sp:sec}
+has an equiprobable list of length at most
+\(a^{D-2}D^{\exp(O(q))}\), including all table seeds.
+The entire numerical tree has \(N_0=g\sum_b N_b=q^{O(1)}\)
+positions since \(s\) is fixed. Use a uniform draw from
+\([c_0q]\) for each activation bit, with a fixed integer \(c_0\)
+clearing the denominator of \(1+\sigma\), and pad unused
+alphabet entries. Including the vertex draw, the full list has
+length
+\[
+       Z_{\rm all}\le (r+1)|E|^r a^{D-2}D^{\exp(O(q))}
+                          (c_0q)^{N_0W_q}
+                     \le |E|^r T^{1+o(1)} .
+\]
+The same active sets are used inside every subtable. Keep repeated
+outcomes as separate unit features, and discard empty features
+and isolated clients without changing the normalizer.
+There is a nonempty outcome with \(i=l=1\), a sampled source
+in a positive layer and the reference near \(D/2\). Use the
+first ticket as the only real one, with empty omission set,
+and omit the full alphabet at one simulated rank.
+Write \(1\le R_{\rm f}\le Z_{\rm all}\) for the number of retained
+features. The bounds~\eqref{grow:yes} and~\eqref{grow:no} are
+multiplied by \(Z_{\rm all}\).
+
+\paragraph{Other representations.}
+Use Sections~\ref{explicit:geometry}--\ref{explicit:stochasticsec}
+with the local size \(d\) above. For the counts \(h_i\) of incident
+feature occurrences, \(\sum_i h_i\le dR_{\rm f}\).
+The power-of-two spacing \(B_*=2^{\ceil{\log_2(16Td)}}\) satisfies
+\[
+                \ln(B_*^{D+1})=O(D\ln(Td))=O(D^2\ln a).
+\]
+In particular the full calendar, all timing and metric copies
+and all repetitions for the unit normalizations can be listed
+within a factor \(T^{O(\ln T)}\) times a fixed polynomial in
+the game size. The same holds for the distinct scenarios and
+for both rank conversions, including the full binary matrix.
+Indeed the maximum unscaled client incidence is at most
+\(R_{\rm f}\) and enters only to a fixed polynomial power.
+In the binary construction use any small fixed rational
+\(\epsilon>0\) throughout in place of \(1/100\).
+The proof of~\eqref{explicit:binary} applies without change.
+One can first take \(TB_*^D\) disjoint copies on the same dates,
+scaling \(Z_{\rm all},R_{\rm f}\) together and leaving \(d\)
+unchanged, to ensure \(n\ge L\). The total time and output length
+are bounded by
+\begin{equation}\label{grow:time}
+                  \operatorname{poly}(n_{\rm src})\,T^{O(\ln T)} .
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{grow:main}]
+Undo common price rescalings, divide binary prices by the block
+length, multiply stochastic prices by \(R_{\rm f}\) and divide
+by \(Z_{\rm all}\). By~\eqref{grow:yes}, \eqref{grow:no},
+\eqref{explicit:repair}, \eqref{explicit:binary} and the metric
+and scenario estimates, we can use the bounds
+\[
+        \mathrm{YES}\quad \OPT\le A_*+2,\qquad
+        \mathrm{NO}\quad \OPT\ge (1-\epsilon)G_*-2 .
+\]
+Here \(R_{\rm f}\le Z_{\rm all}\), and the additive errors are
+negligible since \(A_*\to\infty\). The error in~\eqref{grow:no}
+is uniform in the input game and assignment. It can be replaced
+by an arbitrarily small fixed rational slack for large \(q\).
+
+We have \(T\le L\le TB_*^D\), hence
+\(\log^{(3)} L=\log^{(3)}T+O(1)=\kappa q+O(q^{2/3})\).
+The ratio of the two bounds divided by \(\log^{(3)}T\) is
+\begin{equation}\label{grow:ratio}
+              \frac{(1-\epsilon)\ln2}{2k^2\lambda(1+\sigma)}
+                      \left(\frac12-\mathcal E\right)+o(1).
+\end{equation}
+By~\eqref{sp:rate}, \(k^2\lambda\to1/2\) as \(k\) grows.
+Take \(k\) large, then \(\epsilon,\sigma,\eta\) sufficiently
+small and \(L_0\) sufficiently large. Finally take \(h_0\)
+large enough for all preceding estimates and for the remaining
+error \(1/J+s/(\alpha(r+1))\), which tends to zero since
+\(s=2kJ\) and \(r=J^2\). This makes the constant
+in~\eqref{grow:ratio} exceed \(\gamma_*\) with fixed positive slack.
+
+For part~1 fix any sufficiently large admissible \(q\).
+The resulting \(L\) depends only on \(q\) and the fixed parameters,
+and~\eqref{grow:time} is polynomial in \(n_{\rm src}\).
+For part~2 take a fixed rational \(c<1/\kappa\) sufficiently
+close to \(1/\kappa\) that multiplying the constant
+in~\eqref{grow:ratio} by \(\kappa c\) preserves strict separation.
+Take \(q\) to be the largest multiple of both \(J\) and the
+denominator of \(\tau\) at most \(c\log^{(3)}n_{\rm src}\).
+Intermediate logarithms may be rounded down by integer bit lengths. We have
+\[
+        \log_2 D=(\log_2\log_2 n_{\rm src})^{\kappa c+o(1)},
+        \qquad D=(\log n_{\rm src})^{o(1)} .
+\]
+Thus \(T^{O(\ln T)}=n_{\rm src}^{o(1)}\), and the entire
+reduction is deterministic polynomial time. The bounded initial
+range of inputs can be decided directly.
+
+Both size measures grow and satisfy
+\(\log^{(3)}S\le\log^{(3)}n_{\rm src}+O(1)\), whereas
+\(\log^{(3)}T=(\kappa c+o(1))\log^{(3)}n_{\rm src}\).
+This proves the required gap. In either part the bounds admit
+a rational separating threshold by the fixed slack. For a
+randomized guarantee in expectation, Markov's inequality gives
+a constant positive probability of a solution below the NO
+threshold in YES. No feasible solution passes the test in NO.
+A constant number of repetitions suffices.
+\end{proof}
+
+\begin{thebibliography}{99}\small
+\bibitem{AFAbbasi}
+F.~Abbasi, M.~Adamczyk, M.~Bosch-Calvo, J.~Byrka, F.~Grandoni,
+K.~Sornat, and A.~Tinguely.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2024.5}{An
+\(O(\log\log n)\)-Approximation for Submodular Facility Location}.
+ICALP, 2024, 5:1--5:20.
+
+\bibitem{AGLW}
+M.~Adamczyk, F.~Grandoni, S.~Leonardi, and M.~W{\l}odarczyk.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2017.35}
+{When the optimum is also blind: A new perspective on universal
+optimization}. ICALP, 2017, 35:1--35:15.
+
+\bibitem{EXAGHP}
+N.~Alon, O.~Goldreich, J.~H{\aa}stad, and R.~Peralta.
+\href{https://doi.org/10.1002/rsa.3240030308}
+{Simple Constructions of Almost \(k\)-wise Independent Random Variables}.
+\emph{Random Structures \& Algorithms} 3 (1992), 289--304.
+
+\bibitem{BKS}
+B.~Barak, P.~K.~Kothari, and D.~Steurer.
+\href{https://arxiv.org/abs/1804.08662}
+{Small-set expansion in shortcode graph and the \(2\)-to-\(2\)
+conjecture}. \href{https://doi.org/10.4230/LIPIcs.ITCS.2019.9}{ITCS,
+2019, article 9}. Theorem numbers refer to the linked preprint.
+
+\bibitem{BalDGKR}
+I.~Dinur, V.~Guruswami, S.~Khot, and O.~Regev.
+\href{https://doi.org/10.1137/S0097539704443057}
+{A new multilayered PCP and the hardness of hypergraph vertex cover}.
+\emph{SIAM Journal on Computing} 34 (2005), 1129--1146.
+See \href{https://www.cs.cmu.edu/~venkatg/pubs/papers/hypvc-sicomp.pdf\#page=11}
+{Section~4.1 of the journal version} for the layered construction
+and \href{https://arxiv.org/pdf/cs/0304026\#page=10}
+{Section~4 of the preprint} for the biased long code.
+
+\bibitem{GrowGSS}
+V.~Guruswami, S.~Sachdeva, and R.~Saket.
+\href{https://doi.org/10.1137/130919416}
+{Inapproximability of minimum vertex cover on \(k\)-uniform
+\(k\)-partite hypergraphs}.
+\emph{SIAM Journal on Discrete Mathematics} 29 (2015), 36--58.
+See \href{https://eccc.weizmann.ac.il/report/2013/071/download/\#page=10}
+{Section~3 of the preprint} for shifts and cross-intersecting families.
+
+\bibitem{GrowHarris}
+T.~E.~Harris.
+\href{https://doi.org/10.1017/S0305004100034241}
+{A lower bound for the critical probability in a certain percolation process}.
+\emph{Proceedings of the Cambridge Philosophical Society}
+56 (1960), 13--20.
+
+\bibitem{BalMR}
+D.~Moshkovitz and R.~Raz.
+\href{https://doi.org/10.1145/1754399.1754402}
+{Two-query PCP with subconstant error}.
+\emph{Journal of the ACM} 57 (2010), article~29.
+Numbering follows the
+\href{https://www.wisdom.weizmann.ac.il/~ranraz/publications/Ptwo-prover.pdf}
+{authors' manuscript}.
+
+
+\bibitem{BO}
+T.~Bosman and N.~Olver.
+\href{https://arxiv.org/abs/1912.00101}{Improved approximation algorithms for inventory problems}.
+IPCO, 2020.
+
+\bibitem{CE}
+C.~Chekuri and A.~Ene.
+\href{https://arxiv.org/abs/1105.2040}
+{Submodular cost allocation problem and applications}.
+ICALP, 2011. Theorem numbers refer to the linked version.
+
+\bibitem{CELS}
+M.~Cheung, A.~N.~Elmachtoub, R.~Levi, and D.~B.~Shmoys.
+\href{https://doi.org/10.1007/s10107-015-0920-3}{The submodular joint replenishment problem}.
+\emph{Mathematical Programming} 158 (2016), 207--233.
+
+\bibitem{SRDKKMS}
+I.~Dinur, S.~Khot, G.~Kindler, D.~Minzer, and M.~Safra.
+\href{https://doi.org/10.4086/toc.2025.v021a011}
+{Towards a proof of the \(2\)-to-\(1\) Games Conjecture?}
+\emph{Theory of Computing} 21 (2025), article 11, 1--50.
+
+\bibitem{EGR}
+K.~Elbassioni, R.~Gajjala, and S.~Ray.
+\href{https://arxiv.org/abs/2607.28062v2}
+{Tight approximation thresholds for geometric stabbing}.
+Preprint, 2026.
+
+\bibitem{ENN}
+A.~N.~Elmachtoub, B.~Natura, and M.~Neuwohner.
+\href{https://arxiv.org/abs/2610.18828v2}{Settling the Approximability
+of Submodular Facility Location}. Preprint, 2026.
+
+\bibitem{EVW}
+A.~Ene, J.~Vondr\'ak, and Y.~Wu.
+\href{https://arxiv.org/abs/1503.03905}
+{Local distribution and the symmetry gap: Approximability of
+multiway partitioning problems}. SODA, 2013.
+Theorem numbers refer to the linked full version.
+
+\bibitem{GJQ}
+D.~Gijswijt, V.~Jost, and M.~Queyranne.
+\href{https://doi.org/10.1051/ro:2007024}{Clique partitioning of interval graphs with submodular costs on the cliques}.
+\emph{RAIRO Operations Research} 41 (2007), 275--287.
+
+\bibitem{GMSV}
+K.~N.~Gowda, W.~Ma, A.~Srinivasan, and R.~Valieva.
+\href{https://doi.org/10.1016/j.orl.2026.107553}
+{Improved rounding algorithms for set cover via exponential clocks}.
+\emph{Operations Research Letters} 71, article 107553, online 2026.
+
+\bibitem{GST}
+N.~Gravin, E.~Sun, and Z.~G.~Tang.
+\href{https://arxiv.org/abs/2204.01418}
+{Online ordinal problems: Optimality of comparison-based algorithms
+and their cardinal complexity}. FOCS, 2023.
+
+\bibitem{SRHLW}
+S.~Hoory, N.~Linial, and A.~Wigderson.
+\href{https://doi.org/10.1090/S0273-0979-06-01126-8}
+{Expander graphs and their applications}.
+\emph{Bulletin of the American Mathematical Society} 43 (2006), 439--561.
+
+\bibitem{Jakobsen}
+S.~K.~Jakobsen.
+\href{https://arxiv.org/abs/1502.02849}
+{A numbers-on-foreheads game}. Preprint, 2015.
+
+\bibitem{SRKMS}
+S.~Khot, D.~Minzer, and M.~Safra.
+\href{https://doi.org/10.4007/annals.2023.198.1.1}
+{Pseudorandom sets in Grassmann graph have near-perfect expansion}.
+\emph{Annals of Mathematics} 198 (2023), 1--92.
+
+\bibitem{KMTV}
+A.~Kumar, R.~Manokaran, M.~Tulsiani, and N.~K.~Vishnoi.
+\href{https://doi.org/10.1137/1.9781611973082.121}
+{On LP-based approximability for strict CSPs}.
+SODA, 2011.
+
+\bibitem{LPZ}
+R.~Levi, G.~Perakis, and E.~Zhang.
+\href{https://arxiv.org/abs/2607.21858}
+{Approximation algorithms for inventory problems with decomposable
+submodular ordering costs}. Preprint, 2026.
+
+\bibitem{Ma}
+W. Ma.
+\href{https://arxiv.org/abs/2207.04774v4}{Order-optimal correlated
+rounding for fulfilling multi-item e-commerce orders}.
+EC, 2023. Theorem numbers refer to the linked version.
+
+\bibitem{SRMOO}
+E.~Mossel, R.~O'Donnell, and K.~Oleszkiewicz.
+\href{https://doi.org/10.4007/annals.2010.171.295}
+{Noise stability of functions with low influences: Invariance and optimality}.
+\emph{Annals of Mathematics} 171 (2010), 295--341.
+
+\bibitem{NS}
+V.~Nagarajan and C.~Shi.
+\href{https://arxiv.org/abs/1504.06560}
+{Approximation algorithms for inventory problems with submodular
+or routing costs}. Preprint, 2015.
+
+\bibitem{Olver}
+N.~Olver.
+\href{https://www.renyi.hu/~emlektab/emlektabla17.pdf\#page=9}
+{Submodular Facility Location on a Line}.
+17th Eml\'ekt\'abla Workshop, 2025, p.~7, Problem~1.
+
+\bibitem{SRUG}
+OpenAI.
+\href{https://github.com/openai/math/tree/main/preprints/The-Unique-Games-Theorem-September-23-2026}
+{The Unique Games Theorem}. Preprint, September 23, 2026.
+\href{https://github.com/openai/math/blob/main/preprints/The-Unique-Games-Theorem-September-23-2026/build/sections/00-introduction.tex}
+{Theorem~1.1}.
+See also the \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/Computability/UniqueGames/Theorem.lean}
+{Lean declaration} and the \href{https://raw.githubusercontent.com/mathcommunity/oai-math-revised/main/checks/comparator-2026-10-26/logs/UniqueGamesTheorem.log}
+{archived comparator log}.
+
+\bibitem{SS}
+R.~Saket and M.~Sviridenko.
+\href{https://doi.org/10.1007/978-3-642-32512-0_25}
+{New and improved bounds for the minimum set cover problem}.
+APPROX, 2012, 288--300.
+See also the
+\href{https://repository.gatech.edu/server/api/core/bitstreams/d8c036e9-6c82-4f49-bb09-8f8879840dde/content\#page=6}
+{authors' presentation}, pp.~6 and 9--17.
+
+\bibitem{SRSlavik}
+P.~Slav\'ik.
+\href{https://doi.org/10.1006/jagm.1997.0887}
+{A tight analysis of the greedy algorithm for set cover}.
+\emph{Journal of Algorithms} 25 (1997), 237--254.
+
+\bibitem{SRLine}
+\emph{Submodular joint replenishment and facility location on
+lines and trees}. Companion manuscript, December 2026.
+\end{thebibliography}
+\end{document}

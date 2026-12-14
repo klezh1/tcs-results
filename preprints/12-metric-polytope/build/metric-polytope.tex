@@ -1,0 +1,1713 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Prescribed denominators and universal faces of the metric polytope},pdfsubject={Exact denominators, affine faces and the smallest positive Max-Cut LP gap}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newcommand{\MET}{\operatorname{MET}}
+\newcommand{\ODD}{\operatorname{ODD}}
+\newcommand{\den}{\operatorname{den}}
+\setlist[itemize]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink} Prescribed denominators and universal faces\\[3pt]
+of the metric polytope\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+For every integer \(D\ge3\) we construct a vertex of the metric
+polytope with least common denominator exactly \(D\) on
+\(O(\sqrt{\log D})\) nodes. One specified distance is \(1/D\).
+This answers a question of Pr\r{u}\v{s}a and Werner and matches
+the elementary determinant bound up to a constant factor in the
+number of nodes. The main construction uses \(m^2\) successive
+doublings on \(O(m)\) nodes. A quadratic function of the node
+indices makes exactly the required triangle perimeters tight
+in an array of triangulated surfaces. We fix the remaining
+distances by comparing two arrays whose tight triangles lie on
+adjacent diagonals. The same doubling construction gives a
+strictly positive additive Max-Cut LP gap of size \(2^{-\Theta(n^2)}\)
+on simple unweighted tripartite graphs. On these graphs every
+rational optimal fractional triangle packing or cover has an
+entry of reduced denominator \(2^{\Omega(n^2)}\).
+Separately, we prove
+that every nonempty rational polytope is affinely isomorphic to
+a face of a metric polytope.
+\end{abstract}
+
+\section{Denominators, objectives and faces}\label{met:intro}
+
+Write \(\MET_n\) for the metric polytope in distance coordinates.
+Its coordinates \(d_{uv}=d_{vu}\) belong to \([0,1]\), one for each
+unordered pair of distinct nodes. For each triple of distinct nodes
+we require
+\begin{equation}\label{met:triangles}
+ d_{uv}\le d_{uw}+d_{wv},\qquad
+ d_{uv}+d_{vw}+d_{wu}\le2 ,
+\end{equation}
+including all orders of the first inequality. In particular we
+allow different nodes to have distance zero. The denominator
+\(\den(d)\) of a rational vector is the least positive integer
+making all its entries integral after multiplication. We use
+base-two logarithms.
+
+Laurent and Poljak~\cite[Corollary~2.5 and Proposition~4.1]{met:LP}
+exclude denominator two for vertices of \(\MET_n\) and construct
+each denominator \(D\ge3\) on \(3D-1\) nodes. Pr\r{u}\v{s}a and
+Werner~\cite[Section~7.2, p.~1768]{met:PW} ask whether
+\(O(\log D)\) nodes suffice. They count nodes of the graph, so
+the complete formulation has quadratically many variables in
+this size parameter.
+
+\begin{theorem}[Prescribed denominator]\label{met:exact-thm}
+For every integer \(D\ge3\) there exists a vertex \(d\in\MET_n\)
+on \(n=O(\sqrt{\log D})\) nodes with \(\den(d)=D\). A specified
+edge has distance exactly \(1/D\). The construction takes
+deterministic time polynomial in \(\log D\).
+\end{theorem}
+
+To see that the order is best possible, put \(p=\binom n2\).
+At any vertex, choose \(p\) independent tight equations. Their
+right sides are integers and their rows have norm at most
+\(\sqrt3\). Cramer's rule and Hadamard's inequality give
+\begin{equation}\label{met:floor}
+                        \den(d)\le 3^{p/2}.
+\end{equation}
+Thus even one prescribed coordinate \(1/D\) requires
+\(\Omega(\sqrt{\log D})\) nodes. Theorem~\ref{met:exact-thm}
+also determines the maximum order of growth of the logarithm
+of an individual coordinate denominator. Nikolaev obtained
+exponential growth for a Boolean quadric relaxation~\cite[Theorem~2.1]{met:Ni}.
+He proved that the largest reduced coordinate denominator in
+\(\MET_n\) is at least \(3\cdot 2^{\lfloor(n-5)/3\rfloor}\) for
+\(n\ge5\)~\cite[Theorem~2.1.17, p.~125]{met:NiThesis}.
+
+\paragraph{The construction.}
+A tight perimeter contributes an equation with three coefficients
+equal to one. On a suitably colored triangulated surface these
+equations imply a relation between alternating sums on its boundary
+cycles. A sphere with three holes adds two such sums. Identifying
+their values gives a doubling. To perform \(m^2\) doublings with
+only \(O(m)\) nodes, we use a separate pair of indices for each
+operation. A quadratic function on edges gives positive slack to
+the extra triangles created by this reuse of nodes.
+
+The use of a surface to impose a sum and a sequence of doublings
+is closely related to Newman's construction of small simplicial
+complexes with prescribed torsion~\cite[Theorem~1 and Section~3]{met:Newman}.
+In dimension two his order of growth is \(\sqrt{\log |G|}\) for a
+prescribed finite abelian torsion group \(G\).
+Yu~\cite[Sections~5--6]{met:Yu} uses triangulated surfaces to
+realize prescribed vertex denominators in the tristochastic
+polytope. There a face specifies the permitted triangles.
+
+In the metric polytope every triple imposes inequalities, including
+triples created by identifying vertices. We also have to control
+the least denominator after every distance is determined. To do so
+we use shifted arrays of triangles to enforce a whole table of
+quadratic values from linearly many individual distances.
+
+\paragraph{Objectives and faces.}
+Section~\ref{met:quadratic} first gives the shorter argument for
+the largest possible denominator. Section~\ref{met:exact} then
+proves Theorem~\ref{met:exact-thm}. A consequence for linear
+optimization is proved in Section~\ref{met:maxcut}. Even on simple
+unweighted tripartite graphs the standard metric LP upper bound on
+Max-Cut can exceed the maximum cut by a strictly positive amount
+as small as \(2^{-\Theta(n^2)}\). The order matches the bound
+from~\eqref{met:floor}. In Section~\ref{met:pack} we use the
+dual of the triangle-perimeter relaxation to force large
+denominators at every rational optimum of fractional triangle
+packing and covering. A zero-one objective on the tristochastic
+polytope then forces an exponentially small positive entry
+at every optimum.
+
+Universality theorems for other polytopes give useful context.
+De Loera and Onn~\cite{met:DO} represent arbitrary rational
+polytopes by three-way transportation polytopes. Pr\r{u}\v{s}a
+and Werner~\cite{met:PWlocal} use scaled coordinate projections of
+faces of local marginal polytopes. They also study the expressive power of optimal
+faces of LP relaxations under affine maps~\cite[Sections~2 and~7]{met:PW}.
+Their reductions for the clique relaxation of stable set enforce
+systems of exact sums. Section~\ref{met:universal} gives a direct
+construction in complete distance coordinates.
+
+\begin{theorem}[Universal faces]\label{met:universal-thm}
+Every nonempty rational polytope is affinely isomorphic to a face
+of some \(\MET_n\). For a nonempty system
+\(P=\{z\ge0:Az=\mathbf1\}\) with \(A\) binary, no zero column and
+at most three ones in each row, one can take \(n=O(m+1)\), where
+\(m\) is the number of nonzero entries. The variables of \(P\)
+are six times specified distances.
+\end{theorem}
+
+\section{Graph metrics and scalar equations}\label{met:geometry}
+
+\subsection{Completion and switching}
+
+For a graph \(H\) write \(\MET(H)\) for the box on its edges
+together with the signed cycle inequalities
+\begin{equation}\label{met:cycle}
+   \sum_{e\in F}(1-d_e)+\sum_{e\in C\setminus F}d_e\ge1
+     \qquad (C\text{ a simple cycle},\ F\subseteq C,\ |F|\text{ odd}).
+\end{equation}
+These inequalities are classical in the study of cuts~\cite{met:BM}.
+Call a traversal marked if it uses the cost \(1-d_e\) and
+unmarked otherwise. A chord splits a signed cycle into two shorter
+ones. Mark the chord on exactly one side so both parts have odd
+parity. The two chord costs sum to one, and adding the shorter
+inequalities proves the original one. Thus it suffices to check
+chordless cycles. In particular \(\MET(K_n)=\MET_n\).
+Complementing the lengths across a cut preserves the polytope,
+since each cycle crosses the cut an even number of times. We call
+this operation switching.
+
+\begin{lemma}[Laurent and Poljak~\cite{met:LP}, Lemma~2.1(ii)]
+\label{met:completion}
+A point of \(\MET(H)\) extends to a point on the complete graph
+with the same node set. A vertex whose entries are multiples of
+\(1/D\) can be extended to a vertex with entries on the same grid.
+The extension can be found in polynomial time.
+\end{lemma}
+\begin{proof}
+Add a missing edge \(uv\). Let \(P_0,P_1\) be the minimum costs
+of walks from \(u\) to \(v\) of even and odd marking parity,
+respectively, using \(+\infty\) for unavailable walks. Each
+odd-parity closed walk has cost at least one. Indeed splitting
+at a repeated vertex leaves an odd-parity piece, and the terminal
+case is a signed simple cycle or a backtrack marked exactly once.
+Hence \(P_0+P_1\ge1\).
+The interval
+\[
+       \max\{0,1-P_1\}\le d_{uv}\le \min\{1,P_0\}
+\]
+is nonempty and any choice satisfies all new inequalities.
+Conversely a positive lower endpoint is forced as a lower bound
+by a simple path, since a walk of cost below one has no odd-parity
+closed subwalk and any even-parity closed subwalk can be deleted.
+So the lower endpoint is the smallest feasible extension.
+An endpoint over a vertex is itself a vertex, by projecting any
+putative convex decomposition. The endpoint stays on the same
+grid. Use shortest paths in two parity layers and repeat until
+the graph is complete.
+\end{proof}
+
+\subsection{A source of individual distances}\label{met:arithmetic}
+
+In the proof of Theorem~\ref{met:exact-thm} we will need to enforce
+linearly many scalar equations and read certain outputs as
+distances in a graph. We give the details here. For a graph \(G\)
+put
+\[
+ \ODD(G)=\{x\in[0,1]^{V(G)}:
+      x_u+x_v\le1\ (uv\in E(G)),\quad
+      x(C)\le (|C|-1)/2\ (C\text{ an odd cycle})\}.
+\]
+We write \(x(C)=\sum_{v\in V(C)}x_v\). The edge slacks
+\(1-x_u-x_v\) must sum to at least one on every odd cycle.
+
+The suspension of \(G\) adds a root 0 adjacent to every vertex.
+The following correspondence is Proposition~6 of Laurent,
+Poljak and Rendl~\cite{met:LPR}, expressed in distance coordinates.
+Setting
+\begin{equation}\label{met:suspension}
+              d_{0u}=x_u,\qquad d_{uv}=x_u+x_v\quad(uv\in E(G))
+\end{equation}
+identifies \(\ODD(G)\) with a face of the graph metric polytope
+on the suspension. Indeed an all-marked odd cycle in \(G\)
+gives exactly the odd-cycle inequality. If the all-marked cycle
+uses the root, pair the other vertices along the remaining path.
+For a proper nonempty marked set of odd cardinality, take an
+odd-length run of marked edges. Pairing the interior vertices
+shows that its cost is at least \(1-x_i-x_j\) for endpoints
+\(i,j\), using \(x_0=0\). The neighboring unmarked edges supply
+at least \(x_i+x_j\), even if they are a single edge. This proves
+feasibility. Conversely the tight hub triangles
+\(d_{uv}=d_{0u}+d_{0v}\), the box and the all-marked odd-cycle
+rows imply all the stated conditions.
+
+\begin{lemma}[Scalar equations]\label{met:scalars}
+Suppose symbols taking values in \([0,2/5]\) satisfy a list of
+additions \(u+v=w\) and tests in which three or four symbols
+sum to one. Repetitions are allowed. A graph of size linear
+in the number of symbols and occurrences has a system of tight
+metric rows with these properties.
+\begin{enumerate}
+\item The given values extend to a feasible point satisfying
+the rows. Each symbol can be read on a root edge. Extra such
+edges can be requested at constant size per edge.
+\item All solutions of the tight rows satisfy the equations on
+the symbol values, and these values determine all graph distances.
+Integral multiples of \(1/D\) extend on the same grid.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+First use stable set coordinates in \(\ODD(G)\). Give each
+occurrence its own vertex. For a symbol with \(a\) occurrences,
+including extra requested readings and at least one vertex per
+symbol, put them on an odd rim of length \(5a\) or \(5a+1\),
+at positions \(0,5,\ldots,5(a-1)\). Add a center adjacent only
+to this rim. Tightness of all triangles through the center and
+a rim edge forces all rim values equal, since the consecutive
+pair sums are constant on an odd cycle. If the symbol has value
+\(s\), the center has value \(1-2s\).
+
+For an addition, introduce a fresh vertex \(h\), a tight triangle
+on \(u,v,h\) and a tight edge from \(h\) to \(w\). These impose
+\(h=1-u-v=1-w\). Use a tight triangle for a three-symbol test.
+For a four-symbol test use tight triangles on the first pair and
+a fresh vertex \(h_1\), and on the second pair and a fresh vertex
+\(h_2\), with a tight edge \(h_1h_2\). Every external occurrence
+is used just once.
+
+The specified values satisfy the edge constraints. On an odd cycle
+through a center, take that center and its two neighbors together.
+They have total value one, and the remaining path pairs into edges.
+A cycle avoiding the centers and using a rim edge traverses at least
+five rim edges. Their slacks are each at least \(1/5\). All cycles
+left after deleting centers and rim edges are the designated
+triangles. This verifies all odd cycles. Apply~\eqref{met:suspension}.
+A tight old edge gives \(d_{uv}=1\), and a tight triangle gives
+a perimeter of two. All expressions use only signed additions and
+integer constants.
+\end{proof}
+
+As a first application, \(O(\log D)\) nodes suffice for a prescribed
+denominator. For \(D=3\) test three copies of \(x\). For \(D\ge4\)
+write \(D=a_1+a_2+a_3+a_4\) in positive parts differing by at most
+one. Each is at most \(2D/5\). Compute \(a_i x\) by doubling and
+addition from the binary digits, as in~\cite[Theorem~3.3]{met:PW},
+and test their sum. This forces \(x=1/D\) and determines every
+symbol, so the point of Lemma~\ref{met:scalars} is a vertex.
+All intermediate multiples lie in the required interval. Use
+Lemma~\ref{met:completion} to keep the grid and the edge of
+length \(1/D\). We will use this short construction for the
+bounded initial range of \(D\).
+
+\section{A quadratic number of doublings}\label{met:quadratic}
+
+This section establishes the extremal denominator bound without
+prescribing the integer. The same construction will be used in
+Section~\ref{met:maxcut} for a small positive gap.
+
+\begin{theorem}\label{met:quadratic-thm}
+Among vertices of \(\MET_n\), the largest least common denominator
+and the largest reduced denominator of an individual distance are
+both \(2^{\Theta(n^2)}\).
+\end{theorem}
+
+\subsection{Adding alternating boundary sums}\label{met:pieces}
+
+We use two fixed triangulated pieces. One is an annulus, and the
+other is a sphere with three open disks removed. Color their vertices
+properly with colors \(A,B,C\) so that the following hold.
+\begin{itemize}
+\item Each boundary is a hexagon alternating \(A,B\). The only edges
+between boundary vertices are consecutive edges of these hexagons.
+\item Every three pairwise adjacent vertices form a triangular face.
+\end{itemize}
+For an explicit choice, take the icosahedron with poles \(U,V\)
+and rings \(a_i,b_i\), where \(i\) is taken modulo five. Its oriented
+faces are
+\[
+ (U,a_i,a_{i+1}),\quad (V,b_{i+1},b_i),\quad
+ (a_{i+1},a_i,b_i),\quad (a_{i+1},b_i,b_{i+1}).
+\]
+Remove the interiors of \((U,a_0,a_1),(V,b_1,b_0)\), and for
+the second piece also \((a_3,a_2,b_2)\). Barycentrically subdivide.
+The old vertices, edges and remaining faces are the new points of
+colors \(A,B,C\), respectively. Adjacency is strict containment
+in either direction. Three pairwise comparable elements form a
+chain. The removed faces were vertex-disjoint, which gives the
+boundary conditions.
+
+Orient edges cyclically from \(A\) to \(B\), \(B\) to \(C\), and
+\(C\) to \(A\). Given real edge values, define the \emph{period}
+of a boundary traversal as their alternating sum, starting with a
+plus for a step from \(A\) to \(B\). This adds an edge value when
+traversing it with its orientation and subtracts it otherwise.
+
+\begin{lemma}[Boundary sums]\label{met:surface}
+If each triangular face has the same sum of its three edge values,
+the periods in the induced boundary orientations sum to zero.
+Conversely, if the prescribed boundary values have periods summing
+to zero, they extend to values summing to zero on every triangular
+face. One can set all interior edge values outside a chosen spanning
+tree of the triangle dual to zero. This makes the extension unique,
+with every interior value a signed sum of distinct boundary entries.
+\end{lemma}
+\begin{proof}
+Subtract one third of the common sum on every edge. The alternating
+boundary sums are unchanged. Multiply each face equation by its
+orientation sign relative to the cyclic color order. Summing
+cancels the interior edges and gives the boundary identity.
+
+For the converse join faces sharing an interior edge. This graph
+is connected, as can be seen by joining interior points with paths
+that cross edges away from the vertices. Choose a rooted spanning
+tree. Give zero to interior edges outside the tree. At a leaf choose
+the edge to its parent so that the signed sum on the leaf vanishes,
+and remove the leaf. The shared edge enters the parent with the
+opposite sign. Thus each tree edge carries, up to sign, exactly the
+boundary contribution from the subtree below it. The total balance
+makes the final root equation hold.
+\end{proof}
+
+\subsection{Indexing the pieces}
+
+Take several distinct oriented boundary hexagons. Each piece is
+attached along two or three distinct hexagons, leaving its interior
+private. All attachments preserve colors. We can choose the sign
+of each boundary period in Lemma~\ref{met:surface} separately,
+since a reflection through opposite vertices reverses the traversal
+and preserves colors. We can therefore impose equality of two
+periods or addition of two to obtain a third.
+
+Fix \(m\ge2\). Each abstract vertex on a boundary has copies indexed
+by \([m]=\{1,\ldots,m\}\). Each interior vertex has copies indexed
+by the integers in \([-2m,2m]\). Between consecutive vertices
+of every boundary include all pairs of copies as edges. For a
+hexagon \(X\) let \(X(i,j)\) be the period taking index \(i\)
+on all its \(A\)'s and index \(j\) on all its \(B\)'s. Thus its
+\(m^2\) periods use disjoint sets of edges.
+
+A piece has a local labeling of its copies. On interior vertices
+the local label is the copy index. Each boundary of the piece has a
+shift \((c,d)\) of integers with \(|c|,|d|\le m\). An \(A\) copy of
+global index \(I\) has local label \(I-c\), and a \(B\) copy of index
+\(J\) has label \(J-d\). A \emph{cell} \((i,j)\) of this piece
+uses the local labels
+\[
+                   i \text{ on } A,\qquad j\text{ on }B,\qquad
+                   k=-i-j\text{ on }C .
+\]
+We select a subset of cells from \([m]^2\) for each piece, always
+requiring that \(i+c,j+d\) be in \([m]\) at each of its boundaries.
+For every selected cell include all edges and triangular faces of
+this copy of the piece. Include no other interior edges.
+A selected cell uses the global boundary period at \((i+c,j+d)\).
+Each particular edge copy within a piece determines a unique pair
+\((i,j)\) because two local labels determine the third when their
+sum is zero. In particular two selected cells in a piece have
+disjoint edge sets.
+
+Let \(\mathcal T\) denote the set of triangles in the selected
+cells. If a triangle consists entirely of included edges, it belongs
+to a single piece and projects to one of its abstract triangular
+faces. Indeed the boundary graph is bipartite, and every neighbor of
+an interior copy lies in the same piece. If its three local labels
+sum to zero, any one of its interior edges determines the cell.
+That cell was selected, so the triangle is in \(\mathcal T\).
+Other triangles of included edges may exist.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,
+ every node/.style={font=\small}]
+ \begin{scope}[xshift=-3.6cm]
+ \foreach \a/\b/\cc in {0/1/ink,1/2/accent,2/3/ink,3/4/accent,4/5/ink,5/0/accent}{
+   \draw[very thick,\cc] ({150-60*\a}:1.24) -- ({150-60*\b}:1.24);
+ }
+ \foreach \a in {0,2,4}{
+   \fill[ink] ({150-60*\a}:1.24) circle(2.3pt);
+   \node[ink] at ({150-60*\a}:1.57) {\(A_i\)};
+   \node[ink] at ({120-60*\a}:.84) {\(+\)};
+ }
+ \foreach \a in {1,3,5}{
+   \fill[accent] ({150-60*\a}:1.24) circle(2.3pt);
+   \node[accent] at ({150-60*\a}:1.57) {\(B_j\)};
+   \node[accent] at ({120-60*\a}:.84) {\(-\)};
+ }
+ \node at (0,0) {\(X(i,j)\)};
+ \end{scope}
+ \begin{scope}[xshift=1.45cm]
+ \foreach \i in {1,2,3}{
+   \foreach \j in {1,2,3}{
+     \node[draw=ink,rounded corners=2pt,fill=ink!4,
+       minimum width=1.23cm,minimum height=.6cm] (a\i\j)
+       at ({2.05*(\j-2)},{1.24*(2-\i)}) {\((\i,\j)\)};
+   }
+   \draw[->,thick,accent] (a\i1)--(a\i2);
+   \draw[->,thick,accent] (a\i2)--(a\i3);
+ }
+ \foreach \i/\j in {1/2,2/3}{
+   \draw[->,thick,ember,rounded corners=3pt] (a\i3.east)
+    -- ++(.30,0) -- ++(0,-.62) -- ++(-5.93,0)
+    -- ++(0,-.62) -- (a\j1.west);
+ }
+ \end{scope}
+\end{tikzpicture}
+\caption{One boundary uses alternating signs. Each cell on the right
+doubles its input. Shifts of \((0,1)\) and \((1,1-m)\) send the
+output to the next cell in its row or to the start of the next row.}
+\label{met:grid-fig}
+\end{figure}
+
+\subsection{Making the intended triangles tight}
+
+Let \(\beta_{AB},\beta_{BC},\beta_{CA}\) sum to two and put
+\[
+       F(u,v)=\tfrac12(u^2+v^2)+2uv,\qquad
+       F(i,j)+F(j,k)+F(k,i)=(i+j+k)^2.
+\]
+For \(\epsilon>0\) we first assign base distances.
+On a boundary of shift \((c,d)\), use the potentials
+\[
+       p_A(i)=-(c+2d)i,\qquad p_B(j)=(d+2c)j+F(c,d).
+\]
+Interior copies have potential zero. For an oriented edge
+from color \(U\) to color \(V\) with local labels \(u,v\), use
+\begin{equation}\label{met:base}
+     d^0_e=\beta_{UV}-\epsilon
+          \bigl(F(u,v)+p_V(v)-p_U(u)\bigr).
+\end{equation}
+The potentials refer to the two particular endpoints within the
+piece. On a shared boundary the expression in parentheses is
+\(F(i+c,j+d)\), so the base distance is independent of the piece.
+In particular the base period on each indexed boundary vanishes.
+The potentials cancel around every triangular face. Thus any
+triangle of included edges has base perimeter
+\begin{equation}\label{met:base-slack}
+                         2-\epsilon(i+j+k)^2 .
+\end{equation}
+In this expression \(i,j,k\) are the actual local labels of the
+three points and may have nonzero sum. The difference of \(d_e^0\)
+from \(\beta_{UV}\) has magnitude at most \(30m^2\epsilon\),
+since each absolute label is at most \(2m\) and each absolute
+potential at most \(9m^2\).
+
+\begin{lemma}[Prescribed periods]\label{met:periods}
+Suppose \(0<\epsilon\le1/(2000m^2)\), the three constants
+\(\beta_{UV}\) lie in \([0.63,0.681]\), and prescribed boundary
+periods of absolute value at most \(\epsilon/20\) satisfy the
+boundary identity in each selected cell. They are realized by a
+metric in which every triangle of \(\mathcal T\) has perimeter two.
+One may keep all but the first positive edge at base on every
+indexed boundary. Each interior distance differs from its base
+by a signed sum of at most three prescribed periods.
+\end{lemma}
+\begin{proof}
+Add each desired period to the first positive boundary edge.
+In each cell extend these deviations by Lemma~\ref{met:surface},
+using zero deviations on all interior edges off the chosen dual
+tree. These extensions agree everywhere, since only boundary edges
+are shared. Each triangle of \(\mathcal T\) has perimeter two.
+By~\eqref{met:base-slack} every other triangle of included edges
+has base slack at least \(\epsilon\), whereas the three deviations
+change the perimeter by at most \(9\epsilon/20\).
+The included distances are in \([0.6,0.7]\) by the base estimate.
+Give every missing pair distance \(1/2\). All triangle inequalities
+hold, and a triple using a missing edge has perimeter at most
+\(1/2+2(7/10)<2\).
+\end{proof}
+
+\subsection{The doubling construction}
+
+Use boundaries \(X,Y,Z\) and four pieces, first with shifts zero.
+A three-boundary piece and an annulus impose \(Z=X+Y\) and \(X=Y\)
+on all cells. Two other annuli carry the output \(Z\) to the next
+input \(X\). For the horizontal annulus select \(j<m\) and shift
+\(X\) by \((0,1)\). For the return annulus select \(j=m,\ i<m\)
+and shift \(X\) by \((1,1-m)\). These are the only nonzero shifts.
+Write \(\mathcal T\) for the resulting triangle family.
+
+\begin{lemma}[Doubling on a grid]\label{met:chart}
+The four pieces use \(N_m=232m-95\) nodes after removing unused copies.
+There is a metric on these nodes with every triangle of
+\(\mathcal T\) tight at perimeter two and
+\[
+              X(1,1)=\frac{\epsilon}{20\cdot 2^{m^2}},
+                         \qquad \epsilon=\frac1{2000m^2}.
+\]
+Every metric with these tight perimeters satisfies
+\(Z(m,m)=2^{m^2}X(1,1)\).
+\end{lemma}
+\begin{proof}
+The three-boundary piece has \(3,21,17\) interior vertices of
+colors \(A,B,C\), respectively, and each annulus has \(6,24,18\).
+The table counts the distinct local labels used per interior
+vertex and the resulting number of interior copies.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Piece & \(A\) & \(B\) & \(C\) & Interior copies\\
+\midrule
+Three boundaries & \(m\) & \(m\) & \(2m-1\) & \(58m-17\)\\
+Equality annulus & \(m\) & \(m\) & \(2m-1\) & \(66m-18\)\\
+Horizontal annulus & \(m\) & \(m-1\) & \(2m-2\) & \(66m-60\)\\
+Return annulus & \(m-1\) & \(1\) & \(m-1\) & \(24m\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Adding the \(18m\) boundary copies gives \(N_m=232m-95\).
+On each cell the tight perimeters imply \(Y(i,j)=X(i,j)\) and
+\(Z(i,j)=2X(i,j)\) by Lemma~\ref{met:surface}. The two transfers
+give
+\[
+ \begin{aligned}
+   Z(i,j)&=X(i,j+1) && (j<m),\\
+   Z(i,m)&=X(i+1,1) && (i<m).
+ \end{aligned}
+\]
+This proves the stated relation. Conversely, take
+\(X(i,j)=Y(i,j)=2^{(i-1)m+j-1}X(1,1)\) at the proposed initial
+value and \(Z(i,j)=2X(i,j)\). All prescribed periods have
+magnitude at most \(\epsilon/20\). Apply Lemma~\ref{met:periods}
+with each \(\beta_{UV}=2/3\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{met:quadratic-thm}]
+Choose a vertex maximizing \(X(1,1)\) on the face determined by
+the tight triangle perimeters of Lemma~\ref{met:chart}.
+The lemma gives a positive value. The alternating sum on the
+last boundary has only three positive terms, each at most one.
+Thus \(0<X(1,1)\le3\cdot2^{-m^2}\). This integer linear
+combination of six distances has denominator at least \(2^{m^2}/3\).
+It divides the common denominator and is at most the product
+of the six individual reduced denominators. At least one of the
+six is therefore at least \((2^{m^2}/3)^{1/6}\).
+
+For arbitrary large \(n\) use the largest \(m\) with \(N_m\le n\).
+Add any needed nodes at distance zero from one old node. All their
+other distances are then forced by the triangle inequalities, so
+this operation preserves vertex status. Now \(m=\Theta(n)\).
+Apply~\eqref{met:floor} for the upper bounds.
+\end{proof}
+
+\section{Every denominator at the optimal order}\label{met:exact}
+
+We now prove Theorem~\ref{met:exact-thm}. The preceding face
+contains a point with a small nonzero period, but maximizing
+that period need not give a vertex on any chosen grid. We will
+force every distance of a support graph with tight metric rows,
+then complete the graph using Lemma~\ref{met:completion}.
+
+\subsection{Parameters and plan}
+
+For \(D<2^{64}\) use the construction after Lemma~\ref{met:scalars}.
+For \(D\ge2^{64}\) let \(m\) be the least positive integer with
+\(2^{m^2}\ge D\). Put
+\begin{equation}\label{met:parameters}
+     q=10^9m^2,\qquad D=qR+r,\qquad 0\le r<q .
+\end{equation}
+Since \(m^2\le 2\log D\), we have \(q/D<7\cdot10^{-9}\).
+In particular \(1\le R<2^{m^2}\).
+Two unknown distances \(s,t\) will satisfy
+\begin{equation}\label{met:two}
+             qt+rs=1,\qquad t=Rs.
+\end{equation}
+Thus the intended solution is \(s=1/D,\ t=R/D\). Define
+\begin{equation}\label{met:scale}
+ \begin{aligned}
+ \epsilon&=200t,& h&=8q/25,& \gamma&=3qt/10,\\
+ \beta_{AB}&=\beta_{BC}=1-ht,&&& \beta_{CA}&=2ht.
+ \end{aligned}
+\end{equation}
+The \(\beta\)'s sum to two. At the intended solution,
+\(1-7\cdot10^{-9}<qt\le1\), so \(\gamma\) is close to \(0.30\)
+and the two base levels are close to \(0.68,0.64\), respectively.
+
+To specify the construction we speak of \emph{prescribing} a
+distance at a value depending on \(s,t\). These prescriptions
+will all be enforced by tight metric rows. We use three steps.
+\begin{enumerate}
+\item A computation on the \(m^2\) cells reads the bits of \(R\)
+and imposes \(t=Rs\). We prescribe certain distances at the base
+values of~\eqref{met:base}.
+\item For each of constantly many types of base distances, we
+determine a quadratic table of \(O(m^2)\) entries using \(O(m)\)
+nodes. Comparing two shifted tables leaves only a linear number
+of individual distances to prescribe.
+\item A graph from Lemma~\ref{met:scalars} imposes \(qt+rs=1\)
+and computes the remaining prescriptions. Two complete six-node
+graphs per prescribed edge connect this computation to its
+destinations.
+\end{enumerate}
+The numerical bounds used to check feasibility refer to the
+intended solution. All statements of determination follow from
+the tight equations alone.
+
+\subsection{Reading the bits in the array}\label{met:bits}
+
+Let \(b_{ij}\) be the \(m^2\) bits of \(R\), padded on the left
+with zeros, read from most to least significant in row order.
+Use six boundary hexagons \(X,Y,Z,T,S,S'\).
+The following table lists the pieces. Each relation uses a single
+abstract piece with private interior as in
+Section~\ref{met:pieces}. The last two lines use
+one annulus per equality in each line.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Cells & Relations & Shift on the destination\\
+\midrule
+All & \(Y=X,\quad Z=X+Y,\quad S'=S\) & \((0,0)\)\\
+\(b_{ij}=0\) & \(T=Z\) & \((0,0)\)\\
+\(b_{ij}=1\) & \(T=Z+S\) & \((0,0)\)\\
+\(j<m\) & \(T(i,j)=X(i,j+1),\quad S'(i,j)=S(i,j+1)\)
+ & \((0,1)\)\\
+\(j=m,\ i<m\) & \(T(i,m)=X(i+1,1),\quad S'(i,m)=S(i+1,1)\)
+ & \((1,1-m)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+All unlisted shifts are zero. The two bit-dependent pieces
+retain only interior edges of their selected cells, so there is
+no equation from an unused cell. Impose perimeter two on every
+triangle of the selected cells.
+
+For each indexed hexagon prescribe all edges except its first
+positive edge at base. The first edge therefore has distance
+equal to its base plus the period. In addition prescribe
+\begin{equation}\label{met:ports}
+                 X(1,1)=0,\qquad S(1,1)=s,\qquad T(m,m)=t
+\end{equation}
+by prescribing the corresponding first distances.
+Within each cell choose the dual spanning tree of
+Lemma~\ref{met:surface} and prescribe all interior distances
+outside the tree at base.
+
+The boundary relations force \(S=S'=s\) throughout the array
+and give \(T=2X+b_{ij}s\) in each cell. The output becomes
+the next input. Starting at zero, this gives \(T(m,m)=Rs\).
+Conversely these periods are consistent at the intended values.
+All are between zero and \(t\). To check the distances, subtract
+the base, whose sum is two on every selected triangle. The
+deviations are forced by the dual tree, with magnitude at most
+\(3t\), and are integral multiples of \(1/D\). All bases are on
+that grid since \(200t\) clears the halves in~\eqref{met:base}.
+Lemma~\ref{met:periods} applies, using
+\(9t<\epsilon\) on an unintended triangle. More precisely,
+\[
+       |d_e-\beta_{UV}|\le30m^2\epsilon+3t<0.00001
+\]
+on included edges of type \(UV\), so all lie in \([0.63,0.69]\).
+
+\subsection{Copying selected entries of a table}\label{met:copy}
+
+Suppose an array \(U_{ij}\) is represented by distances between
+points \(A_i\) and \(B_j\). At a selected set of entries we want
+the distance between \(A'_i\) and \(B_j\) to be
+\(U_{ij}+\alpha_i\). For each required \(i\) introduce an
+auxiliary point \(p_i\) and prescribe
+\[
+       d_{A_i p_i}=\gamma,\qquad d_{A'_i p_i}=\gamma+\alpha_i .
+\]
+Join \(p_i\) to \(B_j\) only at the selected entries, imposing
+the tight triangle inequalities
+\begin{equation}\label{met:copy-eq}
+ \begin{aligned}
+     d_{A_i B_j}&=d_{A_i p_i}+d_{p_i B_j},\\
+     d_{A'_i B_j}&=d_{A'_i p_i}+d_{p_i B_j}.
+ \end{aligned}
+\end{equation}
+They fix \(d_{p_i B_j}=U_{ij}-\gamma\) and give the desired
+copy. To change both endpoints first copy the first endpoint,
+then use fresh auxiliary points to copy the second, with shift
+zero for this second step. Keep the intermediate edges \(A'_iB_j\).
+In all applications the two types are independent within
+themselves, including between old and new copies of the same
+type. No two auxiliary points are joined, so the only triangles
+through one are those in~\eqref{met:copy-eq}.
+Figure~\ref{met:table-fig} shows the first step.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=stealth,every node/.style={font=\small}]
+ \begin{scope}[xshift=-3.45cm]
+  \coordinate (a) at (-2.1,1.45);
+  \coordinate (aa) at (-2.1,-1.45);
+  \coordinate (p) at (-.32,0);
+  \coordinate (b) at (2.32,0);
+  \draw[ink,thick] (a)--node[pos=.59,above,sloped] {\(U_{ij}\)}(b)
+     --node[pos=.47,below,sloped] {\(U_{ij}+\alpha_i\)}(aa);
+  \draw[accent,thick] (a)--node[midway,sloped,below] {\(\gamma\)}(p)
+     --node[midway,sloped,above] {\(\gamma+\alpha_i\)}(aa);
+  \draw[accent,thick] (p)--node[midway,fill=white,inner sep=1.4pt] {\(U_{ij}-\gamma\)}(b);
+  \foreach \v/\lab in {a/A_i,aa/A'_i} {
+    \fill[ink] (\v) circle(2pt) node[left] {\(\lab\)};
+  }
+  \fill[accent] (p) circle(2pt) node[below right=1pt] {\(p_i\)};
+  \fill[ink] (b) circle(2pt) node[right] {\(B_j\)};
+ \end{scope}
+ \begin{scope}[xshift=3.05cm]
+  \node[above] at (-.85,1.01) {\(j\)};
+  \node[above] at (.85,1.01) {\(j+1\)};
+  \node[left] at (-1.62,.55) {\(i\)};
+  \node[left] at (-1.62,-.55) {\(i+1\)};
+  \foreach \a/\b/\c/\col in {-.85/.55/-1/ember,.85/.55/0/ink,
+    -.85/-.55/0/ink,.85/-.55/1/accent} {
+   \node[draw=\col,text=\col,fill=\col!4,minimum width=1.32cm,
+    minimum height=.78cm,rounded corners=2pt] at (\a,\b) {\(\c\)};
+  }
+ \end{scope}
+\end{tikzpicture}
+\caption{Left, two tight paths copy a distance with a prescribed
+shift. Right, the values of \(i+j+k\) on a rectangle at fixed
+\(k=-1-i-j\). The alternating sum of the four perimeters
+determines a mixed second difference of the table.}
+\label{met:table-fig}
+\end{figure}
+
+\subsection{Two arrays determine a quadratic table}\label{met:reference}
+
+For each abstract edge of the computation use a private reference
+table, taking just one for a shared boundary edge. There are only
+constantly many tables. In local labels at an interior edge or
+global labels at a boundary edge, its required values have the form
+\begin{equation}\label{met:table}
+       U_{ij}=\beta_U-\epsilon\big(F(i,j)+a i+b j+c\big),
+          \qquad i,j\in I=[-2m,2m]\cap\mathbb Z .
+\end{equation}
+Indeed the potentials in~\eqref{met:base} are affine on each
+endpoint type. Here \(\beta_U\) is one of the three constants
+in~\eqref{met:scale}, the coefficients are half-integers with
+\(|a|,|b|\le3m,\ |c|\le6m^2\), and a shared boundary uses
+\(a=b=c=0\). Retain the whole reference table even where some
+indices are unused by the computation.
+
+Use three new types of points \(A_i,B_j,C_k\), with \(i,j\in I\)
+and \(-4m-1\le k\le4m+1\) integral. Denote the three arrays of
+edge lengths in cyclic order by \(U_{ij},V_{jk},W_{ki}\).
+Include every \(A_iB_j\) edge. Include a \(B_j C_k\) or
+\(C_k A_i\) edge precisely when it occurs in a triple with
+\(i+j+k\in\{-1,0,1\}\).
+
+To exhibit the desired values, put
+\[
+ \begin{aligned}
+ G(u,v)&=F(u,v)-(u+v)/2, & P_C(k)&=0,\\
+ P_A(i)&=-(a+1/2)i, & P_B(j)&=(b+1/2)j+c .
+ \end{aligned}
+\]
+Use the constants
+\(\beta_U,\ \beta_V=1-ht,\ \beta_W=2-\beta_U-\beta_V\).
+On each oriented edge use its constant minus \(\epsilon\) times
+\(G(u,v)+P_{\rm head}(v)-P_{\rm tail}(u)\). This gives
+exactly~\eqref{met:table} on the first array. For a triangle
+with \(w=i+j+k\), the perimeter is
+\[
+               U_{ij}+V_{jk}+W_{ki}=2-\epsilon w(w-1).
+\]
+It is at most two for every integer \(w\) and is tight at \(0,1\).
+
+Create a shifted copy of each type using fresh points
+\(A'_i,B'_j,C'_k\). Copy both endpoints of each cyclic array by
+Section~\ref{met:copy}, shifting the first endpoint only. The
+three shifts are \(-2\epsilon i,-2\epsilon j,-2\epsilon k\),
+respectively. The new perimeter at the same indices is
+\(2-\epsilon w(w+1)\), tight at \(-1,0\).
+The only intermediate edges, apart from the edges incident to the
+auxiliary points, are of types \(A'B,B'C,C'A\).
+Among nonauxiliary points there is no triangle mixing primed and unprimed types. In cyclic
+order the three indicators of being primed would have to be
+nonincreasing and thus equal.
+
+\begin{lemma}\label{met:rigid-table}
+The copying equations, original tight perimeters at \(w=0,1\)
+and primed tight perimeters at \(w=-1,0\) determine both copies
+of all three arrays once the following values are prescribed.
+\begin{enumerate}
+\item The first row and first column of \(U\).
+\item One \(V_{j(k),k}\) per \(k\), with \(j(k)\) given by
+clipping \(-k\) to the interval \(I\).
+\item The two individual distances per auxiliary point used
+in~\eqref{met:copy-eq}.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The original perimeters are forced to be \(2-2\epsilon\)
+at \(w=-1\) by the primed equations, and two at \(w=0,1\).
+For \(i,i+1,j,j+1\in I\) take \(k=-1-i-j\). The four corners
+of the rectangle have sums \(-1,0,0,1\) in the order shown
+in Figure~\ref{met:table-fig}. Taking the alternating sum cancels
+both \(V,W\) and gives
+\[
+         U_{i+1,j+1}-U_{i+1,j}-U_{i,j+1}+U_{ij}=-2\epsilon.
+\]
+Thus the specified row and column determine all of \(U\).
+
+For each \(k\) the remaining equations prescribe sums
+\(V_{jk}+W_{ki}\) on a bipartite graph of pairs \(i,j\) with
+\(-1\le i+j+k\le1\). Its nonisolated vertices form a connected
+graph. The active \(i\)'s form an interval. Their consecutive
+neighbor sets overlap, since each is a translate of a three-integer
+interval clipped to \(I\). The specified \(j(k)\) has a neighbor,
+by the range of \(k\). Starting at \(V_{j(k),k}\), the equations
+therefore determine every present entry. The copies and auxiliary
+distances are then fixed by~\eqref{met:copy-eq}.
+\end{proof}
+
+Now copy the selected entries of \(U\) to the actual computation
+edge. Use a further pair of endpoint changes, both with shift
+zero. This time the destinations are the computation vertices,
+distinct from every primed or unprimed reference vertex.
+Select precisely the entries required to have zero deviation.
+The two nonzero prescriptions for the first edges in~\eqref{met:ports}
+will be made separately. Excluding auxiliary points the only
+edges between a given reference and the computation join the
+first computation type to the reference's unprimed \(B\) type.
+Both types are independent. There is no new mixed triangle,
+and no edges connect different references.
+
+\paragraph{Feasibility of the tables and copies.}
+In a reference, all labels have absolute value at most \(5m\),
+and the absolute value of \(G+P_{\rm head}-P_{\rm tail}\) is
+at most \(120m^2\). All shifts have absolute value at most
+\(10m\epsilon\). Since \(m^2\epsilon\le 200/10^9\), the arrays
+and intermediate copies lie in \([0.63,0.69]\). The two prescribed
+distances per auxiliary point lie in \([0.29,0.31]\), and the
+other distances there lie in \([0.32,0.40]\).
+This checks feasibility of the tight triangle choices and all
+remaining triangle inequalities. The catalog of triangles is
+exhaustive by the type restrictions above. Every edge of the
+computation, tables and copies is in \([1/4,3/4]\), so every
+signed cycle of length at least four there has cost at least
+one. Call this assembled graph the core.
+
+\subsection{Prescribing the remaining individual edges}\label{met:individual}
+
+There are \(O(m)\) prescriptions left. They concern the
+auxiliary points, the listed rows and columns of the reference
+tables, one entry per \(k\), and the two first edges of nonzero
+deviation in~\eqref{met:ports}. Each desired distance can be
+written in one of the forms
+\begin{equation}\label{met:forms}
+                     p,\qquad 1-p,\qquad 2p,
+               \qquad 0.29\le p\le 0.33 .
+\end{equation}
+For the prescribed distances at an auxiliary point take \(p\)
+itself. For one based at \(1-ht\), take its complement as \(p\).
+For one based at \(2ht\), take half its value as \(p\).
+The last case occurs only on base entries of \(U\). Their
+deviations from \(2ht\) are even integer multiples of \(t\),
+since \(200\) clears twice the denominators in~\eqref{met:table}.
+The bounds follow from \(ht\le0.32\), the error
+\(120m^2\epsilon\le0.000024\), and the offset estimates.
+In particular every required \(p\) has the form \(u t\) for
+an integer \(u=O(m^2)\), except that the first edge for
+\(S(1,1)\) requires \(p=u t-s\). At the first edge for \(T(m,m)\)
+the extra subtraction of \(t\) is absorbed into \(u\).
+
+\paragraph{Computing all scalars with a linear number of additions.}
+Apart from the two special boundary entries, the required
+coefficients \(u\) come from a constant number of lists of
+\(O(m)\) consecutive evaluations of integer-valued polynomials
+of degree at most two. This follows from~\eqref{met:table}
+with one index fixed, the linear shifts, and the three intervals
+for the clipped function \(j(k)\). Each list can be produced
+in \(O(m+\log m)\) additions, with all intermediate values of
+the corresponding multiples of \(t\) at most \(2/5\).
+
+Indeed split a list at a change of monotonicity and process
+each part in increasing order of values. The increments are a
+nonnegative arithmetic progression, possibly in decreasing order.
+Generate the nonzero increments from the smallest upward, reversing
+their order if needed. The first value, smallest nonzero increment
+and absolute second difference require only a constant number of
+binary multiplications by integers with \(O(\log m)\) bits, using
+addition. A second difference is needed only if two distinct
+increments occur. Every actual increment times \(t\) is the
+difference of two values in the short interval of~\eqref{met:forms}.
+Skip zero increments and reuse the previous symbol. All binary
+partial multiples are bounded by their final value. For the
+individual subtraction use \(p+s=u t\), computing the right side
+by the same binary method.
+
+To enforce \(qt+rs=1\) use the four-symbol test on three copies
+of \(qt/4\) and one copy of \(qt/4+rs\). Here \(q\) is divisible
+by four and \(rs\le q/D\), so all values are below \(2/5\).
+The multiplications by \(q/4,r\) cost \(O(\log m)\) additions.
+For \(r=0\) simply reuse \(qt/4\).
+Apply Lemma~\ref{met:scalars} to this arithmetic, with a fresh
+occurrence for each reading of \(p\) and a designated reading of
+\(s\). Its graph, called the arithmetic graph, has \(O(m)\) nodes.
+It is initially disjoint from the core.
+
+\paragraph{Transferring a scalar to a prescribed edge.}
+On a complete graph with two classes of three nodes, impose
+perimeter two on every triangle meeting both classes. All cross
+edges must have the same value \(w\). Indeed, for any two
+nodes \(b,b'\) of one class, the differences
+\(d_{ab}-d_{ab'}\) over the three nodes \(a\) of the other
+class sum to zero in every pair, by subtracting mixed perimeter
+equations. They are all zero. Interchange the classes to finish.
+Every internal edge now has value \(2-2w\).
+At \(w=1-p\) these assignments are feasible, since the
+perimeters of the two internal triangles are \(6p\le2\)
+and the triangle inequalities hold. We may also switch at a
+chosen subset of nodes within this block, applying the switch
+to its tight rows and its assigned lengths.
+
+For each prescribed edge of the core take two private six-node
+blocks in series. In the first choose the source edge of value
+\(p\) from the arithmetic graph as a cross edge, switching at
+its root endpoint to give \(1-w=p\). Another disjoint cross edge,
+unswitched, is the interface to the second block. Use that edge
+as an unswitched cross edge in this block too. The core edge
+to be prescribed is disjoint from the interface. To prescribe
+\(1-p\), take it as a cross edge. For \(p\) switch one of its
+endpoints as well. For \(2p\) take it as an unswitched internal
+edge. The remaining nodes in the two classes permit each of
+these choices. All unmentioned nodes are new.
+The two blocks are uniquely determined once the source edge is
+specified. Every edge in them lies in \([1/4,3/4]\).
+
+\paragraph{Signed cycles across the parts.}
+Each chain of two blocks meets the arithmetic graph just at
+its source edge, and the core just at its target edge. The two
+blocks of the chain meet in their interface edge. Distinct chains
+share no private nodes. Every triangle is within one of the
+original two graphs or a single block. Indeed a private node
+belongs to at most two blocks, and their two outer sides have
+no edges between them. There are no edges directly from the
+arithmetic graph to the core.
+A cycle of length at least four avoiding arithmetic edges has
+cost at least one, and all cycles within the arithmetic graph
+are already feasible.
+
+For the remaining chordless cycles, take a maximal excursion
+from the arithmetic graph through vertices outside it and back.
+If it returns through the same chain then the distinct
+arithmetic endpoints of this excursion are adjacent, giving a
+chord unless the rest of the cycle is their connecting edge.
+In that case, leaving the first block and returning to it
+requires using both endpoints of its interface edge, which
+gives a chord. A cycle within the first block has already been
+checked. If the excursion uses two different chains, it has at
+least four external edges. In each direction it passes between
+the arithmetic graph and a private interface and between that
+interface and the core. All four edges have cost at least
+\(1/4\) for either marking choice. This proves~\eqref{met:cycle}
+for the assembled graph.
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{met:exact-thm}]
+All designated equalities are tight metric rows, possibly after
+switching. The arithmetic rows determine the source distances
+in terms of \(s,t\) and give the first equation of~\eqref{met:two}.
+The six-node blocks force the individual prescriptions.
+Lemma~\ref{met:rigid-table} and the copying equations force
+the reference tables and all computation distances at which
+zero deviations were prescribed. The cell perimeters force the
+second equation of~\eqref{met:two}. They determine the boundary
+signals successively from \(X(1,1)=0,\ S(1,1)=s\), and determine
+all remaining interior distances by the dual trees. Thus
+\(s=1/D,\ t=R/D\) and the solution is unique. Since we checked
+feasibility at these values, it is a vertex of the graph
+metric polytope.
+
+All distances are on the \(1/D\) grid by the scalar equations,
+the integral quadratic scaling, and the signed additions.
+The root reading of \(s\) ensures that the denominator is exactly
+\(D\). We used a constant number of abstract pieces and private
+tables, \(O(m)\) individual prescriptions and \(O(m)\) arithmetic
+nodes. The integers, indices, edge list and rational distances
+can be computed in time polynomial in \(\log D\).
+Lemma~\ref{met:completion} gives the result on the complete graph.
+\end{proof}
+
+\section{Faces representing rational polytopes}\label{met:universal}
+
+We turn to Theorem~\ref{met:universal-thm}. The main issue is
+to prescribe a complete distance matrix, including pairs that
+do not occur together in any one equation.
+
+Pr\r{u}\v{s}a and Werner~\cite[Theorems~4.5--4.6]{met:PW}
+use an occurrence clique for each unit-sum equation and a
+complement vertex for each variable. That construction may violate
+an odd-cycle constraint, which prevents an immediate application of
+the suspension correspondence. For example, take three equations
+\(x+y=y+z=z+x=1\). The three pairs of occurrences and the three
+complement vertices form a nine-cycle in their graph. Making
+all the intended equations tight gives \(1/2\) at all nine vertices,
+violating the odd-cycle inequality. We will work directly in the
+metric polytope.
+
+\subsection{A system of tight metric equations}
+
+Use a root 0 and the coordinates
+\[
+        x_i=d_{0i},\qquad b_{ij}=(x_i+x_j-d_{ij})/2
+        \qquad(i,j\ne0,\ i\ne j).
+\]
+Call \(x_i\) the mass of point \(i\) and \(b_{ij}\) their overlap.
+The equations are only a change of coordinates. We do not require
+a probability space realizing all the overlaps. The root triangles
+give the inequalities
+\begin{equation}\label{met:root}
+   0\le b_{ij}\le\min(x_i,x_j),\qquad x_i+x_j-b_{ij}\le1 .
+\end{equation}
+For three nonroot points the conditions are
+\begin{equation}\label{met:overlaps}
+ \begin{split}
+       b_{ij}+b_{jk}&\le x_j+b_{ik},\\
+       x_i+x_j+x_k-b_{ij}-b_{jk}-b_{ik}&\le1,
+ \end{split}
+\end{equation}
+using all orders of the first row. We say \(i\) is contained in
+\(j\) if \(b_{ij}=x_i\), and two points are disjoint if their
+overlap is zero. Each is a tight root-triangle condition.
+
+Start with the binary system of Theorem~\ref{met:universal-thm}.
+Use symbols \(Z_i\) for the original variables and one scale
+symbol \(B\). Their intended values are \(s_{Z_i}=z_i/6\) and
+\(s_B=1/6\). Use the following gates.
+\begin{itemize}
+\item A unary row uses the gate \(Z_i=B\).
+\item A binary row uses \(Z_i+Z_j=B\).
+\item A ternary row uses \(Z_i+Z_j=U,\ U+Z_k=B\), with a fresh
+symbol \(U\) for that row.
+\end{itemize}
+Each occurrence of a symbol in any gate, input or output, has its
+own point. In particular the two occurrences of \(U\) are distinct.
+Add three gates, each with two fresh \(B\) inputs and a new output
+point \(a_i\), for \(1\le i\le3\). The \(a_i\)'s have no symbol.
+For each symbol \(S\) use one extra point \(c_S\) as its center.
+Add unused occurrences until every symbol has an odd number of
+occurrences at least three. This uses \(O(m+1)\) points in total.
+
+We impose tight versions of~\eqref{met:root}--\eqref{met:overlaps}
+as follows.
+\begin{enumerate}
+\item Each occurrence \(v\) of \(S\) is contained in \(c_S\).
+Two distinct occurrences \(v,w\) of \(S\) are disjoint and
+satisfy
+\[
+           b_{v c_S}+b_{w c_S}=x_{c_S}+b_{vw}.
+\]
+Consequently \(x_v+x_w=x_{c_S}\). This forces a common occurrence
+value \(s_S\) and \(x_{c_S}=2s_S\).
+\item In each binary gate the inputs \(u,v\) are disjoint,
+both contained in the output \(t\). Require
+\(b_{ut}+b_{vt}=x_t+b_{uv}\). Then \(x_t=x_u+x_v\).
+For a unary gate impose containment in both directions.
+\item Make \(a_1,a_2,a_3\) pairwise disjoint and tight at the
+upper perimeter. Each has value \(2s_B\), so \(6s_B=1\).
+\end{enumerate}
+Any metric satisfying these conditions yields a feasible
+\(z_i=6s_{Z_i}\). All symbol values are in \([0,1/6]\), since
+each original variable occurs in a unit sum and every helper is
+a partial sum. Thus all point masses are at most \(1/3\).
+
+\subsection{Forcing the complete distance matrix}
+
+Fix \(z\in P\) and the masses just specified. Call every gate
+input and every unused occurrence an \emph{atom}. An atom
+\(\ell\) has weight \(x_\ell\). Give point \(v\) a set \(U_v\)
+of atoms by the rules
+\[
+ \begin{aligned}
+ U_\ell&=\{\ell\} &&\text{for an atom},\\
+ U_t&=\{\text{input atoms of the gate with output }t\},
+       &&\text{for an output},\\
+ U_{c_S}&=\bigcup_{v\text{ an occurrence of } S} U_v
+       &&\text{for a center}.
+ \end{aligned}
+\]
+In particular the mass of any point other than a center is the
+sum of its atom weights. For each pair of distinct nonroot
+points use the following prescription.
+\begin{enumerate}
+\item For an occurrence and its own center use \(b_{v c_S}=x_v\).
+\item For every other pair \(i,j\), set \(b_{ij}=0\) if
+\(U_i\cap U_j\) is empty. Otherwise set \(b_{ij}\) to the
+weight of one common atom.
+\end{enumerate}
+
+The second rule is unambiguous. A pair containing an atom has at
+most one common atom. Distinct outputs have disjoint inputs.
+An output and a center other than its own share only inputs of
+the center's symbol, all of equal weight. For two distinct centers
+a common atom is an input of one symbol used to form an output of
+the other. All directions go from original variables to helpers
+or \(B\), or from helpers to \(B\). Thus for a fixed pair of centers
+the input symbol is determined and all common atoms have equal
+weight. In particular the two inputs of one of the unlabelled
+outputs \(a_i\) both have weight \(s_B\). The overlap of \(a_i\)
+with \(c_B\) is \(s_B\).
+
+Each overlap lies between zero and both endpoint masses. Each
+common atom has weight at most that overlap, including in the first
+rule. The sets for different occurrences of the same symbol
+are disjoint, since a gate with a labelled output has different
+symbols at its input and output. Thus all required center and
+gate equalities hold. The perimeter conditions hold because
+each mass is at most \(1/3\), with equality in the perimeter
+of \(a_1,a_2,a_3\).
+
+We verify the inequality \(b_{ij}+b_{jk}\le x_j+b_{ik}\) by
+considering the middle point \(j\).
+\begin{itemize}
+\item At \(j=c_S\) every overlap is at most \(s_S\).
+Indeed an input of an output of \(S\) has weight at most
+the output mass. The sum is at most \(2s_S=x_j\).
+\item At an atom \(j\), if both overlaps are positive then
+both other supports contain \(j\), giving \(b_{ik}\ge x_j\).
+A zero overlap causes no difficulty.
+\item If \(j\) is a labelled output and \(i\) is its own center,
+then \(b_{ij}=x_j\). Since \(U_j\subseteq U_i\), the weight
+of any atom shared by \(j,k\) is at most \(b_{ik}\).
+Thus \(b_{jk}\le b_{ik}\). The case with \(k\) its own center
+is symmetric.
+\item In every remaining output case, assume both overlaps are
+positive. They are weights of input atoms of \(j\). If these
+atoms are different their weights sum to at most \(x_j\).
+If the same atom realizes both, its weight is at most \(x_j\)
+and at most \(b_{ik}\).
+\end{itemize}
+This proves all metric constraints.
+
+All additional overlaps are forced by tight rows. Impose the
+zero overlaps for disjoint supports, and for each atom
+\(\ell\in U_i\) with \(i\ne\ell\) impose \(b_{i\ell}=x_\ell\).
+For a remaining pair \(i,k\) whose prescribed value comes from
+a common atom \(\ell\notin\{i,k\}\), use the tight row
+\[
+                b_{i\ell}+b_{\ell k}=x_\ell+b_{ik}.
+\]
+This gives \(b_{ik}=x_\ell\). Pairs with their own center
+were fixed at the outset. All choices of common atoms may be
+made in advance independently of \(z\). Hence each \(z\) gives
+a unique extension to this face, affine in \(z\), and the inverse
+map reads \(z_i\) as six times any root distance for \(Z_i\).
+
+\subsection{General polytopes and sparse objectives}
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{met:universal-thm}]
+Any nonempty rational polytope can be put in nonnegative standard
+form by translation and adding the unique slacks of its defining
+inequalities. For clarity we recall why the binary encoding
+of~\cite[Section~3, Theorems~3.3, 3.5 and~3.8]{met:PW} may be used
+with uniquely determined auxiliaries in this bounded case.
+
+Clear denominators and move negative terms to the other side.
+Compute each side by binary doubling and additions with
+nonnegative variables, starting from original variables and the
+constant one. All partial sums are bounded on the polytope.
+Multiply every variable and the constant by a common dyadic
+factor \(2^{-a}\) small enough that all resulting partial sums
+belong to \([0,1]\). Generate the scaled constant from one by
+successive halvings, each requiring \(u=v+w,\ v=w\).
+All auxiliary variables are determined by the original point.
+The scale may be chosen using ordinary determinant bounds on the
+vertices of the input polytope.
+
+For variables in \([0,1]\), encode \(u+v=w\) by
+\(u+v+t=1,\ w+t=1\) with a fresh \(t\). Encode a copy \(u=v\)
+by two equations \(u+t=v+t=1\) with a fresh \(t\).
+Use a copy at a repeated input. A variable fixed to zero can
+be required to sum to one with a constant one. Each new
+variable is again determined uniquely. A redundant complement
+equation can be supplied for any isolated variable. These
+operations preserve affine isomorphism and yield exactly the
+binary unit-sum system already treated.
+\end{proof}
+
+The following variant concerns the size of an objective exposing
+a face with a specified projection. It does not require the
+distances outside the projection to be unique.
+
+\begin{corollary}\label{met:sparse}
+Let \(A\) be binary with \(m\) ones, at most three per row and
+no zero column. For the system \(Az=\mathbf1,\ z\ge0\), a sum
+of \(O(m+1)\) signed unit terms in metric distances has an
+integer upper bound attained
+exactly when the system is feasible. On a feasible system,
+multiplying a coordinate projection of its maximizing face by
+six gives the solution set. The objective can also be taken to be
+the Max-Cut objective of a simple unweighted graph on \(O(m+1)\)
+nodes, with an adjusted integer bound.
+\end{corollary}
+\begin{proof}
+If a row is zero, use the zero objective with bound one.
+Otherwise retain only the first three groups of tight constraints, before
+specifying the additional overlaps. Use the pair conditions at
+a center only on consecutive occurrences in cyclic order. The
+odd number of occurrences still forces equality. This uses
+\(O(m+1)\) tight metric rows. Write them as
+\(a_i^\top d\le c_i\) in the original distance coordinates.
+Maximizing \(\sum_i a_i^\top d\) gives upper bound \(\sum_i c_i\)
+with equality exactly when every row is tight. The extension
+already proved establishes the projection claim.
+
+For each positive term \(d_{uv}\), add a length-three path
+from \(u\) to \(v\) with fresh interior nodes. Its length is at
+most \(2+d_{uv}\) by~\eqref{met:cycle}. For each negative term
+\(-d_{uv}\), use a fresh length-two path with upper bound
+\(2-d_{uv}\). These bounds can be attained simultaneously
+over each original metric. For length three use in order an
+antipodal copy of \(u\) and an ordinary duplicate of \(u\).
+For length two use only the antipodal copy. Duplicating nodes
+and switching at the antipodal copies gives exactly the desired
+metric, with an increase of two per term. Use the new path
+edges alone in the unweighted objective.
+\end{proof}
+
+This count concerns a sparse edge list for the objective with
+the metric constraints understood. Writing out all the complete
+metric inequalities would take cubic size in the number of nodes.
+
+\section{A small positive gap for unweighted Max-Cut}
+\label{met:maxcut}
+
+A large vertex denominator does not by itself give an objective
+value close to an integer. We now use the period equations of
+Section~\ref{met:quadratic} to obtain such an objective, with unit
+weights on the edges of a simple graph.
+
+For an unweighted graph \(G=(V,E)\) on \(N\) nodes let \(C(G)\)
+be its maximum cut size and put
+\[
+ L(G)=\max_{d\in\MET_N}\ \sum_{uv\in E}d_{uv}.
+\]
+Also let \(L_\triangle(G)\) maximize the same sum with variables
+only on \(E\), subject to the unit box and the upper perimeter bound
+of two on every triangle of \(G\). Thus
+\(C(G)\le L(G)\le L_\triangle(G)\).
+
+\begin{theorem}\label{met:maxcut-thm}
+For every sufficiently large \(N\), set
+\(m=\lfloor(N+281)/696\rfloor\). There is a connected simple
+unweighted tripartite graph \(G\) on \(N\) nodes with
+\(C(G)=2|E|/3\) and
+\[
+ \frac{3}{40000m^2\,2^{m^2}}
+   \ \le\ L(G)-C(G)
+   \ \le\ L_\triangle(G)-C(G)
+   \ \le\ 9\cdot 2^{-m^2}<1 .
+\]
+In particular the minimum positive additive gap on \(N\) nodes
+is \(2^{-\Theta(N^2)}\) for each relaxation.
+\end{theorem}
+
+\begin{proof}
+\emph{Charging the perimeter slacks.}
+Take \(m\ge2\) and write \(h=m^2\). Use the four pieces and the
+family \(\mathcal T\) of face triangles from the complete cells
+used in Theorem~\ref{met:quadratic-thm}. Take just the union of
+their edges, deleting all unused nodes. Number the cells by
+\(t=(i-1)m+j\), \(1\le i,j\le m\). Write \(X_t,Y_t,Z_t\)
+for the corresponding periods \(X(i,j),Y(i,j),Z(i,j)\), and put
+\(X_{h+1}=Z_h\).
+
+For any edge values in the unit box satisfying the perimeters
+on \(\mathcal T\), write
+\[
+   s_\tau=2-\sum_{e\in\tau}d_e,\qquad
+   S=\sum_{\tau\in\mathcal T}s_\tau .
+\]
+At each \(t\) use the three-boundary piece and the annulus
+relating \(X_t,Y_t\). For \(t<h\) also use the horizontal or
+return annulus relating \(Z_t,X_{t+1}\). Let \(S_t\) sum the
+slacks of their triangles, so \(\sum_t S_t=S\).
+On any one of these surfaces the signed sum of its boundary
+periods has absolute value at most the sum of its slacks.
+Indeed, subtract \(2/3\) on each edge and sum the oriented
+triangle equations as in Lemma~\ref{met:surface}. Each triangle
+contributes its slack with one of the two signs, and the
+interior edges cancel.
+
+Apply this bound to
+\(X_t+Y_t-Z_t\), \(X_t-Y_t\) and \(Z_t-X_{t+1}\),
+the last expression being zero at \(t=h\). Adding gives
+\(\lvert 2X_t-X_{t+1}\rvert\le S_t\). As \(Z_h\le3\),
+\begin{equation}\label{met:mc-slack}
+ X_1=2^{-h}Z_h+\sum_{t=1}^h 2^{-t}(2X_t-X_{t+1})
+       \le 3\cdot2^{-h}+\tfrac12 S .
+\end{equation}
+Consider the linear objective
+\begin{equation}\label{met:mc-cost}
+    \sum_e w_e d_e
+       :=\sum_{\tau\in\mathcal T}\sum_{e\in\tau}d_e+X_1
+       =2|\mathcal T|-S+X_1
+       \le 2|\mathcal T|+3\cdot2^{-h}.
+\end{equation}
+Separating color \(A\) from \(B,C\) cuts two edges per triangle.
+Every edge of the first hexagon is cut, so \(X_1=0\).
+This cut has value \(2|\mathcal T|\). By Lemma~\ref{met:chart}
+there is a complete metric with \(S=0\) and
+\[
+                   X_1=\frac{1}{40000m^2\,2^h}>0 .
+\]
+
+\emph{The edge weights.}
+Each interior edge of a piece belongs to a single cell of that
+piece and lies in two of its face triangles. It is shared with
+no other piece. Its weight is two, in particular on every
+\(BC\) and \(CA\) edge. Each boundary edge is of type \(AB\)
+and occurs once per incident surface in the specified cells.
+The \(Y_t\) edges have two incidences. The \(Z_t\) edges have
+two except at \(t=h\), where they have one. The \(X_t\) edges
+have two plus one incoming annulus for \(t>1\).
+At \(t=1\) the added period changes the two incidences alternately
+by \(+1\) and \(-1\). Hence every \(AB\) edge has weight
+\(1,2\) or \(3\). The period has coefficient sum zero, so
+\(\sum_e w_e=3|\mathcal T|\).
+
+\emph{Three copies per node.}
+Make three copies of every node, indexed by \(\mathbb Z/3\),
+retaining its color. Orient the original edges cyclically
+\(A\to B\to C\to A\). For each oriented edge \(uv\) use the
+matching from \((u,i)\) to \((v,i+a)\) for every offset
+\(a\) in an assigned set \(D_{uv}\).
+On \(BC\) and \(CA\) edges use \(\{-1,1\}\).
+On \(AB\) edges of weight \(k\), use the sets in the second
+column of the following table.
+\[
+\begin{array}{c|c|cccc}
+ k&D_{AB}&(+,+)&(+,-)&(-,+)&(-,-)\\ \hline
+ 1&\{0\}       &0&1/2&1/2&0\\
+ 2&\{-2,2\}    &1/2&0&0&1/2\\
+ 3&\{-2,0,2\}  &1/3&1/6&1/6&1/3
+\end{array}
+\]
+The three possible residues \(-2,0,2\) are distinct. The graph
+is simple and tripartite, with \(3\sum_e w_e=9|\mathcal T|\)
+edges. It is connected. Each selected surface is connected,
+the surfaces at the same index share hexagons, and successive
+indices are joined by the transfer annuli. Moreover every used
+node belongs to a triangle and hence is incident with a \(BC\)
+or \(CA\) edge. The two matchings on each such edge form a
+six-cycle connecting all copies of both endpoints.
+
+Given any solution of the triangle-perimeter LP on this graph,
+let \(\bar d_{uv}\) be the average value of the \(3w_{uv}\)
+edges representing \(uv\). Its objective on the new graph is
+\(3\sum_e w_e\bar d_e\). To apply~\eqref{met:mc-cost} we only
+need the projected perimeters on \(\mathcal T\). For one such
+triangle, choose the \(BC,CA\) offsets jointly with the
+probabilities in the last four columns of the table, where
+each sign denotes \(+1\) or \(-1\). Each offset is uniform
+on \(\{-1,1\}\). The negative of their sum is uniform on
+\(D_{AB}\), so take it as the \(AB\) offset.
+Starting from an independent uniform copy of the \(A\) vertex,
+follow these three offsets in cyclic order. The walk closes
+and gives a triangle with each edge uniform over its respective
+matchings and copies. Its expected perimeter is the sum of
+the three projected values, hence at most two. This argument
+can be made separately for each triangle.
+
+It follows from~\eqref{met:mc-cost} that the new LP value is at
+most \(6|\mathcal T|+9\cdot2^{-h}\). The color cut attains
+\(6|\mathcal T|\), so this is the maximum cut by integrality
+and \(9\cdot2^{-h}<1\). For the strict lower bound, duplicate
+each node of the complete metric from Lemma~\ref{met:chart},
+setting the distance between copies of the same node to zero.
+Every matching then has the original edge value on each of
+its edges. This triples the weighted objective and proves
+the stated lower bound on the excess.
+
+\emph{The order of the graph.}
+By Lemma~\ref{met:chart} the construction uses \(3(232m-95)=696m-285\)
+nodes. For the \(m\) in the statement at least four nodes
+remain to be added. Every integer at least four is a sum of
+twos and fives. Attach copies of \(K_3\) and \(K_{2,2,2}\),
+each sharing just one vertex with the existing graph, to
+reach order \(N\). Both graphs have a color cut attaining
+two thirds of their edges. Summing their triangle bounds gives
+the same upper bound, since every edge occurs equally often.
+A metric on the old graph extends to realize each attached cut
+by placing new nodes at the shared node or its antipode.
+Indeed duplicating a node preserves all metric inequalities,
+and replacing the incident distances of a copy by their
+complements permutes the triangle and perimeter inequalities.
+Thus both LP values and the maximum cut increase by two thirds
+of the added edges.
+
+Finally an optimal vertex of either relaxation has a denominator
+at most \(3^{\binom N2/2}\) by the integral tight rows and their
+norm bound \(\sqrt3\). The objective is integral on cuts and has
+integer coefficients, so any positive gap is at least
+\(3^{-\binom N2/2}\). This proves the matching order.
+\end{proof}
+
+\section{Fractional triangle packings and covers}\label{met:pack}
+
+Complementing the variables of the triangle-perimeter relaxation
+gives a fractional triangle cover. This observation links the
+small positive gap of Section~\ref{met:maxcut} to the precision
+required in two classical linear programs~\cite{met:Kri}.
+
+Let \(\mathcal K(G)\) be the set of all triangles of a simple
+graph \(G=(V,E)\). Its fractional triangle packing and edge
+covering numbers are
+\[
+\begin{aligned}
+ \nu^*(G)&=\max\left\{\sum_{K\in\mathcal K(G)} x_K :
+      x\ge0,\quad \sum_{K\ni e}x_K\le1\quad(e\in E)\right\},\\
+ \tau^*(G)&=\min\left\{\sum_{e\in E} y_e :
+      y\ge0,\quad \sum_{e\in K}y_e\ge1\quad(K\in\mathcal K(G))\right\}.
+\end{aligned}
+\]
+Use \(\nu(G),\tau(G)\) for the corresponding integer optima.
+A fractional triangle decomposition is a packing saturating all
+edges. Its existence is equivalent to \(\nu^*(G)=|E|/3\).
+
+Chapuy, DeVos, McDonald, Mohar and Scheide~\cite[Theorem~1.10
+and Lemma~5.1]{met:Chapuy} showed that no fixed denominator
+suffices for optimal fractional triangle packings. Their recursive
+wheel graphs have \(\Theta(10^k)\) vertices and optimum value
+of reduced denominator \(2^k\). We bound the denominator of
+an individual entry in every rational optimum of either program.
+
+\begin{theorem}\label{met:pack-thm}
+For all sufficiently large \(N\), the connected simple tripartite
+graph of Theorem~\ref{met:maxcut-thm} has equal degrees from each
+vertex to the two other parts. With
+\(m=\lfloor(N+281)/696\rfloor\) and \(M=|E|/3\), we have
+\[
+ \nu(G)\le M-2,\qquad
+ \nu^*(G)=\tau^*(G)=M-\delta,\qquad \tau(G)=M ,
+\]
+where
+\[
+ \frac{3}{40000m^2\,2^{m^2}}\le \delta\le 9\cdot2^{-m^2}.
+\]
+Every rational optimum of either fractional program has an
+individual coordinate of reduced denominator at least
+\(2^{\Omega(N^2)}\). On \(N\) vertices, the minimum positive
+value of \(\tau-\tau^*\) is \(2^{-\Theta(N^2)}\), and the
+largest reduced coordinate denominator at an optimal vertex of
+either program is \(2^{\Theta(N^2)}\).
+\end{theorem}
+
+\begin{proof}
+An optimal fractional cover has every entry at most one, since
+larger entries could be decreased. Substituting \(d_e=1-y_e\)
+and applying LP duality gives
+\[
+ \nu^*(G)=\tau^*(G)=|E|-L_\triangle(G).
+\]
+Theorem~\ref{met:maxcut-thm} gives the bounds on
+\(\delta=L_\triangle(G)-2M\), in particular \(0<\delta<1\).
+
+Before taking the three copies, the edge weights are sums of
+triangle incidences, plus the alternating coefficients on the
+first hexagon. Each incidence gives equal degrees from a vertex
+to the two other parts. The two alternating contributions at
+each affected vertex cancel. The matching construction preserves
+these weighted degrees at every copy, and each graph attached
+for padding has the same balance. It follows that each pair
+of parts contains \(M\) edges between them. Those edges cover
+all triangles, and integrality gives
+\(\tau(G)\ge\lceil\tau^*(G)\rceil=M\).
+
+Any integral packing leaves the same local balance on the
+uncovered edges. A packing of \(M-1\) triangles would leave
+three edges, necessarily themselves a triangle since every
+nonisolated vertex of the remainder has degree at least two.
+This would give a decomposition, contrary to \(\delta>0\).
+
+\emph{Individual cover entries.}
+Set \(h=m^2\). Each padding graph meets the preceding graph in
+just one vertex, so the programs separate over the attachments.
+The padding admits fractional decompositions by equal weights
+on all triangles. Its contribution to \(\delta\) is zero.
+Given an optimal cover, project its complementary distances on
+the three-copy graph as in Section~\ref{met:maxcut}. With
+\(X_1,S\) evaluated on those projected distances,
+\eqref{met:mc-cost} and~\eqref{met:mc-slack} give
+\[
+       0<\delta=3(X_1-S),\qquad
+       X_1\le3\cdot2^{-h}+\tfrac12 S.
+\]
+Thus \(0<X_1\le6\cdot2^{-h}\). The six terms of \(X_1\) are
+three averages of nine edge values and three averages of three.
+If every cover entry has reduced denominator at most \(B\),
+the denominator of \(X_1\) is at most \(9B^{36}\). Hence
+\(9B^{36}\ge 2^h/6\).
+
+\emph{Individual packing entries.}
+Use the particular feasible metric constructed in
+Lemma~\ref{met:chart}, copied as in Section~\ref{met:maxcut}.
+Its edge complements give a feasible cover \(y^0\) of cost
+at most \(M\), using \(1/3\) on all padding edges. A triangle of
+the three-copy graph projects to a triangle in the original
+graph of the four pieces. If its projection is outside
+\(\mathcal T\), the proof of Lemma~\ref{met:periods} gives
+\[
+             \sum_{e\in K}y^0_e-1\ \ge\ \frac{11\epsilon}{20},
+                  \qquad \epsilon=\frac{1}{2000m^2}.
+\]
+For any optimal packing \(x\), put
+\(r_e=1-\sum_{K\ni e}x_K\). The identity for the duality gap
+gives
+\[
+ \sum_e y^0_e r_e+
+ \sum_{K\in\mathcal K(G)}x_K\left(\sum_{e\in K}y^0_e-1\right)
+             =\sum_e y^0_e-\nu^*(G)\le\delta .
+\]
+If any triangle projecting outside \(\mathcal T\) has positive
+weight, that weight is at most \(20\delta/(11\epsilon)\) and
+hence has reduced denominator at least
+\(11\epsilon/(20\delta)=2^{\Omega(N^2)}\).
+
+In the remaining case every edge is in at most nine triangles
+of positive weight. Indeed, each original edge lies in at most
+three selected faces. For a fixed lifted edge there are at most
+three choices of a copy of the third vertex of each face. The
+padding edges are in at most two triangles each. Since
+\(\sum_e r_e=3\delta\), choose \(e\) with \(0<r_e\le3\delta\).
+This residual is one minus the sum of at most nine positive
+entries. If their reduced denominators are at most \(B\),
+then \(B^9\ge1/(3\delta)\).
+
+Finally, for a covering vertex the independent tight rows have
+norm at most \(\sqrt3\). For a packing vertex the columns on its
+positive support are independent on the tight edge constraints,
+since a dependence allows a small perturbation of either sign.
+Those columns have norm at most \(\sqrt3\). In both cases a
+nonsingular square subsystem has order at most \(|E|\), so the
+common denominator is at most \(3^{|E|/2}\). This gives the
+matching bounds on vertex denominators and on any positive
+difference between the fractional cover value and an integer.
+\end{proof}
+
+\subsection{A zero-one objective on the tristochastic polytope}
+
+The tristochastic polytope \(\Delta_n\) consists of nonnegative
+\(n\times n\times n\) arrays with every line summing to one.
+It is the linear relaxation of planar three-index assignment.
+Yu~\cite[Theorem~1.4]{met:Yu} shows that every prescribed
+denominator \(D\ge2\) occurs at a vertex in order
+\(O(\sqrt{\log D})\). Here we require an objective that forces
+a small positive entry at \emph{every} optimum.
+
+\begin{corollary}\label{met:pack-array}
+For every sufficiently large \(n\), there is a linear
+objective with coefficients in \(\{0,1\}\) on \(\Delta_n\)
+whose maximum is \(M-2^{-\Theta(n^2)}\) for an integer \(M\). Every maximizing
+array has a positive entry of size at most \(2^{-\Omega(n^2)}\).
+Every integral array has objective value at most \(M-2\).
+\end{corollary}
+\begin{proof}
+Take \(a=\lfloor n/2\rfloor\), \(b=n-a\), and the graph of
+Theorem~\ref{met:pack-thm} with \(N=a\). Embed its three parts
+in separate index sets of size \(a\). Give coefficient one to
+each graph triangle and zero to every other cell. The entries
+on these triangles constitute a fractional packing. For an
+integral array this packing is integral, so the objective is
+at most \(\nu(G)\le M-2\).
+
+Conversely, let \(X\) be any packing on the old cube of side
+\(a\), with zeros outside the triangles. All line sums are at
+most one. For a pair of old indices write \(s_{ij}\) for the
+corresponding line sum, and for an old index \(i\) write \(r_i\)
+for its slice sum. Write \(W=\sum X_{ijk}\). Extend to side \(n\),
+using bars for the \(b\) new indices in each direction, by
+\[
+ X_{ij\bar k}=\frac{1-s_{ij}}b,\qquad
+ X_{i\bar j\bar k}=\frac{b-a+r_i}{b^2},\qquad
+ X_{\bar i\bar j\bar k}=\frac{b^2-a(b-a)-W}{b^3},
+\]
+with the same rule in the other orders of indices. These entries
+are nonnegative since \(b\ge a\) and \(W\le a^2\).
+The lines with two old indices sum to one by construction.
+For a line with one old index the two contributions are
+\((a-r_i)/b\) and \((b-a+r_i)/b\), and for two new indices the
+old part contributes \((a(b-a)+W)/b^2\). Thus the extension
+belongs to \(\Delta_n\).
+
+The maximum therefore equals \(\nu^*(G)=M-\delta\).
+Take the \(M\) disjoint lines indexed by the edges between the
+first two parts. In every maximizing array, the entries on
+these lines outside the graph triangles have sum \(\delta>0\).
+At least one is positive and at most \(\delta\), proving the claim.
+\end{proof}
+
+\begin{thebibliography}{99}\small
+
+\bibitem{met:BM}
+F.~Barahona and A.~R.~Mahjoub.
+\href{https://www.lamsade.dauphine.fr/~mahjoub/Papers/BM86.pdf}{On the cut polytope}.
+\emph{Mathematical Programming} 36 (1986), 157--173.
+
+\bibitem{met:Chapuy}
+G.~Chapuy, M.~DeVos, J.~McDonald, B.~Mohar and D.~Scheide.
+\href{https://doi.org/10.1137/100803869}{Packing triangles in weighted graphs}.
+\emph{SIAM Journal on Discrete Mathematics} 28 (2014), 226--239.
+\href{https://arxiv.org/pdf/1012.0372\#page=17}{Section~5}.
+
+\bibitem{met:DO}
+J.~A.~De Loera and S.~Onn.
+\href{https://doi.org/10.1137/040610623}{All linear and integer programs are
+slim 3-way transportation programs}.
+\emph{SIAM Journal on Optimization} 17 (2006), 806--821.
+
+\bibitem{met:Kri}
+M.~Krivelevich.
+\href{https://www.math.tau.ac.il/~krivelev/2.pdf}{On a conjecture of Tuza
+about packing and covering of triangles}.
+\emph{Discrete Mathematics} 142 (1995), 281--286.
+
+\bibitem{met:LP}
+M.~Laurent and S.~Poljak.
+\href{https://doi.org/10.1007/BF01592243}{One-third-integrality in the max-cut problem}.
+\emph{Mathematical Programming} 71 (1995), 29--50.
+
+\bibitem{met:LPR}
+M.~Laurent, S.~Poljak and F.~Rendl.
+\href{https://pure.uvt.nl/ws/portalfiles/portal/1215879/Connections.pdf}{Connections
+between semidefinite relaxations of the max-cut and stable set problems}.
+\emph{Mathematical Programming} 77 (1997), 225--246.
+
+\bibitem{met:Newman}
+A.~Newman.
+\href{https://arxiv.org/abs/1707.09271}{Small simplicial complexes with prescribed
+torsion in homology}.
+\emph{Discrete \& Computational Geometry} 62 (2019), 433--460.
+
+\bibitem{met:Ni}
+A.~Nikolaev.
+\href{https://doi.org/10.12988/ams.2015.57491}{On vertex denominators of the
+Boolean quadric polytope relaxation}.
+\emph{Applied Mathematical Sciences} 9 (2015), 5583--5591.
+
+\bibitem{met:NiThesis}
+A.~V.~Nikolaev.
+\href{https://math.nsc.ru/sites/default/files/\%5Bdisser\%5D-2023/nikolaev-diss.pdf\#page=125}{Investigation
+of polyhedral characteristics of combinatorial optimization problems}.
+Doctoral dissertation, P.~G.~Demidov Yaroslavl State University, 2023
+(in Russian).
+
+\bibitem{met:PWlocal}
+D.~Pr\r{u}\v{s}a and T.~Werner.
+\href{https://doi.org/10.1109/TPAMI.2014.2353626}{Universality of the local
+marginal polytope}.
+\emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}
+37 (2015), 898--904.
+
+\bibitem{met:PW}
+D.~Pr\r{u}\v{s}a and T.~Werner.
+\href{https://doi.org/10.1137/17M1142922}{Solving LP relaxations of some NP-hard
+problems is as hard as solving any linear program}.
+\emph{SIAM Journal on Optimization} 29 (2019), 1745--1771.
+\href{https://cmp.felk.cvut.cz/ftp/articles/prusa/Prusa-Werner-SIAM2019.pdf\#page=24}{Section~7.2}.
+
+\bibitem{met:Yu}
+X.~Yu.
+\href{https://optimization-online.org/wp-content/uploads/2026/10/local_threshold_preprint.pdf}{A sharp local threshold for integer feasibility in three-way transportation polytopes}.
+Optimization Online, October 2026.
+
+\end{thebibliography}
+\end{document}
+

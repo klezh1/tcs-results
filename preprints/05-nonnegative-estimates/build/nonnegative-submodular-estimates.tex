@@ -1,0 +1,2007 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Estimating nonnegative submodular functions everywhere},pdfsubject={Optimal query bounds and the accuracy of LP solutions}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\LP}{\operatorname{LP}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink} Estimating nonnegative submodular\\[3pt]
+functions everywhere\par}
+\vspace{6pt}
+{\large Optimal query bounds and the accuracy of LP solutions\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+For a nonnegative submodular function on \(n\) elements, we determine
+the multiplicative distortion possible on every set from value
+queries. The optimal order is \(n\) for polynomially many queries,
+even when the function vanishes on the empty set and the full
+set. At query budget exponential in \(J\) the order becomes
+\((n/J)\ln(en/J)\), for \(\ln(en)\le J\le n\).
+The upper bound uses two principal partitions of restricted minima.
+The lower bound hides a low value on a pair of sets. We also
+determine the small-error approximation rate for joint replenishment
+with a general monotone submodular fee. It is attained on three
+dates, even if both complete optimal LP faces and the integral
+optimum value are provided. A final application to arbitrary
+known feasible regions distinguishes a nonnegative affine price
+from one that can be negative.
+\end{abstract}
+
+\section{Two questions about small values}
+
+An estimate useful for optimization must remain accurate on sets
+of unusually low value. We study two versions of this requirement.
+The first asks for an explicit function approximating the value
+of \emph{every} subset after a learning phase. The second asks for
+one feasible solution when the relaxation and the integral optimum
+are known to be close. The connection is that subtracting the linear
+prices of an optimal LP dual leaves a nonnegative submodular function.
+Even when the original costs are monotone, their residuals need not be.
+For monotone functions themselves a different sampling method
+gives much smaller distortion, of order \(\sqrt{n/\ln(en)}\)
+with polynomially many queries~\cite{skMono}.
+
+\paragraph{Model.}
+A set function \(h\) is submodular if
+\(h(A)+h(B)\ge h(A\cap B)+h(A\cup B)\).
+Normalized means \(h(\varnothing)=0\). Monotone means nondecreasing
+under inclusion. We have a value oracle on all subsets, with
+polynomial-bit rational answers for the algorithmic statements.
+We count queries and permit unrestricted computation between them.
+The upper bounds are deterministic. The lower bounds allow adaptive
+randomized algorithms. In a bound of order \(e^J\) we allow a
+polynomial prefactor in \(n\) on the upper side and use \(e^J\)
+on the lower side. Equivalently, the estimates match up to
+constant factors on the logarithmic scale of the query budget.
+
+\paragraph{The scheduling relaxation.}
+A request \(i\) can be served on any one date in an interval \(I_i\).
+The \(n\) requests are partitioned into batches \(S_t\) of eligible
+requests at their respective dates, minimizing
+\(\sum_t f(S_t)\) for a common normalized monotone submodular fee
+\(f\). Let \(P\) be the integral optimum. The configuration LP buys
+nonnegative weights \(y_{t,S}\) of eligible sets \(S\) for cost
+\(f(S)\) per unit, covering each request to total weight at least one.
+Write \(L\) for its minimum cost. Its dual prices \(d_i\ge0\)
+satisfy \(d(S)=\sum_{i\in S}d_i\le f(S)\) for each eligible set.
+We refer to the complete optimal faces in these coordinates.
+
+Equivalently, \(L\) is the least cost of a fractional assignment
+\(x\) with \(x_{it}\ge0\), supported on the windows, having each
+row sum one. Column \(t\) costs
+\(\int_0^1 f(\{i:x_{it}>u\})\,du\).
+Threshold sets realize the column marginals at that price.
+Convexity and positive homogeneity of the Lov\'asz extension and
+monotonicity show the converse by reducing surplus coverage
+\cite{Main}. These equalities explain why the two LP descriptions
+can be used together in the upper bound.
+
+\paragraph{Consequences.}
+For a fixed polynomial query bound, let \(E_0=\eta n/\ln(en)\)
+where \(P-L\le\eta P\) and \(P>0\). When \(0<E_0\le1\), the
+optimal order of the excess ratio is
+\[
+               E_0\min\{\ln(e/E_0),\ln(en)\}.
+\]
+The constant in the lower bound can depend on the degree of
+the polynomial. The result concerns general fees, including
+polynomial-bit prices of size sufficient to represent the promise.
+Restricting to matroid ranks can make the excess exponentially
+smaller~\cite{skRank}. For \(E_0>1\) the upper bound is
+\(O(1+\log^{(3)}(2+E_0))\), matched in order by ranks~\cite{skRank}.
+Here \(\log^{(3)}\) denotes the iterated base-two logarithm truncated
+at one for small arguments.
+
+Section~\ref{sec:principal} proves both upper bounds.
+Section~\ref{sec:gate} constructs the common hard example.
+Section~\ref{sec:sketch-everywhere} derives the sketch lower bound
+and its inverse query tradeoff. Section~\ref{sec:sketch-transfer}
+preserves the two hidden sets when the cost must be the same
+on all dates. Sections~\ref{glp:region} and~\ref{glp:signed}
+study general feasible regions. They explain why the sign of an
+added linear cost can change the critical relative error from
+order \(\ln(en)/n\) to order \(1/n\).
+
+\paragraph{Where the logarithm comes from.}
+Consider the older capped-rank example of
+Goemans et al.~\cite[Section~6]{skGHIM} and
+Svitkina and Fleischer~\cite{skSF}. On \(m=\lfloor n/2\rfloor\)
+points let \(s=\lfloor\sqrt{mJ}\rfloor\) and \(k=\lceil12J\rceil\).
+Use a public rank \(g_0(A)=\min(s,|A|)\), and for a uniform
+\(s\)-set \(U\) put
+\[
+          g_U(A)=\min(g_0(A),k+|A\setminus U|).
+\]
+Assume \(H=n/J\) is sufficiently large. A fixed query distinguishes
+the functions only if some fixed \(s\)-set contains at least \(k\)
+members of \(U\). Extend a short query or take an \(s\)-subset of
+a long query. A union bound gives probability at most
+\((eJ/k)^k\). On disjoint sides \(V_1,V_2\) take the product
+\(g_U(S\cap V_1)g_W(V_2\setminus S)\) with independent marks.
+The two factors are monotone on their respective arguments. This
+makes the product submodular after complementing the second argument.
+At the hidden pair the ratio between the public and hidden values
+is \((s/k)^2=\Theta(H)\). Section~\ref{sec:gate} couples the sides
+to raise this ratio by the factor \(\ln(eH)\) while maintaining
+agreement on typical queries. That factor is what separates
+\(n/\ln(en)\) from \(n\) at a polynomial query budget.
+
+\section{Estimating orders by principal partitions}
+\label{sec:principal}
+
+The dual prices make the objective additive up to a nonnegative
+submodular error on each date. We first estimate this error everywhere.
+For a finer estimate we use the fact that forbidding a request can
+increase the error by at most its dual price.
+
+\begin{theorem}[Everywhere estimate]\label{thm:sketch-upper}
+Let \(h\) be nonnegative and submodular on at most \(n\) elements,
+with \(h(\varnothing)=0\). For \(\ln(en)\le J\le n\) put \(H=n/J\).
+Using \(n^{O(1)}e^J\) value queries deterministically, one can construct
+an explicit function \(z\) satisfying
+\[
+       z(X)\le h(X)\le O(H\ln(eH))\,z(X)\quad\text{for all }X.
+\]
+When \(h\) also vanishes on the full set, polynomially many queries
+suffice for an \(O(n)\) estimate that is itself a directed hypergraph
+cut with \(O(n^2)\) hyperarcs.
+\end{theorem}
+
+\begin{theorem}[Adapting to the LP defect]\label{thm:principal}
+For general normalized monotone submodular fees there is a deterministic
+algorithm with \(n^{O(1)}e^J\) queries, for the same \(J,H\).
+Write \(\Delta=P-L\) and \(E=H\Delta/P\) for \(P>0\).
+The algorithm is exact at \(\Delta=0\). Its approximation ratio is
+\[
+  \begin{cases}
+    1+O\!\left(E\min\{\ln(e/E),\ln(eH)\}\right), &0<E\le1,\\
+    O(1+\log^{(3)}(2+E)), &E>1 .
+  \end{cases}
+\]
+The estimates require no knowledge of \(P\) or \(E\). The algorithm
+allows unrestricted computation between queries.
+\end{theorem}
+
+\subsection{Two families of principal bases}
+
+For disjoint subsets \(A,D\) of the ground set \(V\) of \(h\), let
+\[
+      \lambda(A,D)=\min_{A\subseteq Z\subseteq V\setminus D} h(Z).
+\]
+This is the restricted minimum of Oum and
+Seymour~\cite[Definition~4.1 and Proposition~4.2]{skOS}.
+We include its short uncrossing proof for real-valued functions.
+Call the required elements rows and the forbidden elements columns.
+The function is increasing and submodular in each argument separately.
+For example, at fixed \(A\), the intersection of two minimizers
+is feasible for the union of the forbidden sets, and their union
+is feasible for the intersection.
+Also \(\lambda(\varnothing,D)=0\), and the mixed differences are
+nonnegative. For \(A\subseteq A'\), \(D\subseteq D'\) with
+\(A'\cap D'=\varnothing\),
+\begin{equation}\label{eq:principal-mixed}
+   \lambda(A',D')+\lambda(A,D)
+         \ge\lambda(A',D)+\lambda(A,D').
+\end{equation}
+Indeed the union of the two minimizers on the left is feasible
+for the first term on the right and their intersection for the second.
+
+\paragraph{Weighted bases.}
+We recall the characterization of the weighted lexicographically
+optimal base~\cite{PrincipalFujishige}. Let \(g\) be a normalized
+increasing submodular function on \(F\), with positive weights \(w_i\).
+Its principal base \(v\) is nonnegative, satisfies \(v(U)\le g(U)\)
+for all \(U\subseteq F\), and has equality on every set
+\[
+                    M_t=\{i:v_i/w_i\le t\}.
+\]
+In particular \(v(F)=g(F)\). The set \(M_t\) is the largest minimizer
+of \(g(U)-tw(U)\), since it attains the minimum of the modular lower
+bound \(v(U)-tw(U)\) and contains every minimizer of that bound.
+This also proves uniqueness of the base with these properties.
+
+For completeness, on an interval \([C,B]\), initially
+\([\varnothing,F]\), use slope
+\(\theta=(g(B)-g(C))/w(B\setminus C)\) when \(C\ne B\).
+Minimize \(g-\theta w\) on this interval. The endpoints tie.
+If they minimize, assign \(v_i=\theta w_i\) on \(B\setminus C\).
+Otherwise split at a minimizer and recurse on both subintervals.
+The final slopes are nondecreasing. Indeed at a split the last
+slope to the left is at most \(\theta\) and the first to the right
+at least \(\theta\), by comparing the splitting set to the adjacent
+chain sets at slope \(\theta\). On a final block,
+\(v(U)\le g(C\cup U)-g(C)\) for every \(U\subseteq B\setminus C\).
+Summing over a subset's block intersections and using diminishing
+returns gives its base inequality. Every chain prefix is tight by
+telescoping. This constructs the base in \(O(|F|)\) submodular
+minimizations.
+
+\begin{lemma}[Comparison]\label{lem:principal-comparison}
+If \(g'\) on \(F'\subseteq F\) has at least the marginal gains
+of \(g\) on \(F'\), its principal base with the restricted weights
+dominates \(v\) coordinatewise on \(F'\).
+\end{lemma}
+\begin{proof}
+Write \(N,M\) for the largest minimizers at slope \(t\) for \(g',g\).
+Then
+\[
+  t w(N\setminus M)\ge g'(N)-g'(N\cap M)
+  \ge g(N)-g(N\cap M)\ge g(N\cup M)-g(M)\ge t w(N\setminus M).
+\]
+Thus \(N\cup M\) minimizes for \(g\), so \(N\subseteq M\).
+Vary \(t\) to obtain the comparison.
+\end{proof}
+
+\paragraph{The tables.}
+Fix a family \(\mathcal F\subseteq 2^V\) containing the empty set,
+and positive weights \(p_i,q_i\) for rows and columns.
+For every \(D,A\in\mathcal F\), respectively, store the principal bases
+\begin{align*}
+   \alpha^D&\quad\text{of } U\longmapsto\lambda(U,D)
+       &&\text{on }V\setminus D\text{ with weights }p,\\
+   \beta^A&\quad\text{of } W\longmapsto
+         \lambda(A,W)-\lambda(A,\varnothing)
+       &&\text{on }V\setminus A\text{ with weights }q.
+\end{align*}
+Also tabulate \(\lambda(A,D)\) for all disjoint pairs of family members.
+The query count is \(n^{O(1)}|\mathcal F|^2\).
+Each oracle call in the base construction is itself one constrained
+submodular minimization, and both levels use polynomially many
+queries~\cite{PrincipalSFM}.
+
+For a candidate \(X\subseteq V\), write \(Y=V\setminus X\). Define
+\[
+  a_i=\max_{D\in\mathcal F,\ D\subseteq Y}\alpha^D_i/p_i
+  \quad(i\in X),\qquad
+  b_j=\max_{A\in\mathcal F,\ A\subseteq X}\beta^A_j/q_j
+  \quad(j\in Y).
+\]
+Take \(z\) to be the maximum of the two sums
+\(\sum_{i\in X}p_i a_i\), \(\sum_{j\in Y}q_j b_j\) and all stored
+values \(\lambda(A,D)\) with \(A\subseteq X,D\subseteq Y\).
+Then
+\begin{equation}\label{eq:principal-lower}
+                         z\le\lambda(X,Y)=h(X).
+\end{equation}
+In fact, by \eqref{eq:principal-mixed} and
+Lemma~\ref{lem:principal-comparison}, the principal base with fixed
+\(Y\) dominates every fitting \(\alpha^D\) on \(X\). Its sum is
+\(\lambda(X,Y)\). The principal base with fixed \(X\) dominates all
+fitting \(\beta^A\) on \(Y\), and its sum is at most \(\lambda(X,Y)\).
+
+\subsection{A multiplicative estimate everywhere}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sketch-upper}]
+First take unit weights and all sets of size at most \(k\) as the
+family. Remove elements of \(X,Y\) together in blocks of \(k\), in
+nonincreasing order of their scores \(a_i,b_j\). If a block has
+rows \(A\), columns \(D\) and leaves \(X',Y'\), separate subadditivity
+bounds the drop in value by
+\[
+          \lambda(A,Y')+\lambda(X',D)+\lambda(A,D).
+\]
+Let \(t\) be the last score in this block. The remaining rows
+belong to the tight sublevel set of \(\alpha^D\) at \(t\), hence
+\(\lambda(X',D)\le nt\). Similarly
+\(\lambda(A,Y')\le\lambda(A,\varnothing)+nt\le z+nt\).
+The last term in the display is at most \(z\).
+The sum of the last scores of full blocks is at most \(2z/k\)
+by the two sums defining \(z\). A final partial block costs at
+most \(z\) by direct tabulation. This gives \(h(X)\le O(n/k)z\).
+
+Put \(R=\max\{\ln(en),J/2\}\) and
+\(k=\max\{1,\lfloor R/(4\ln(en/R))\rfloor\}\).
+Then \(k\ln(en/k)\le R\), by monotonicity of \(u\ln(en/u)\)
+on \([0,n]\) and \(\ln(4t)\le3t\) for \(t\ge1\). Thus
+\(\sum_{i\le k}\binom ni\le(en/k)^k\le e^R\), and the query
+count is \(n^{O(1)}e^J\), with \(n/k=O(H\ln(eH))\).
+
+For the hypergraph assertion take \(k=1\) and \(h(V)=0\). A directed
+hyperarc contributes its weight when its tail meets \(X\) and its
+head meets \(V\setminus X\).
+The empty-side values vanish. Half the sum of the two score totals
+is a lower estimate by \eqref{eq:principal-lower}. Removing one
+element at a time costs at most \(n\) times its score by tightness,
+so the distortion of this half-sum is at most \(2n\).
+For row \(i\), its contribution before scaling is
+\(\mathbf1_{i\in X}\max_{j\notin X}\alpha^{\{j\}}_i\), with
+empty maximum zero. Integrate the indicator that \(i\in X\) and
+some \(j\) with \(\alpha^{\{j\}}_i\ge t\) lies outside \(X\)
+over positive \(t\). This is a sum of at most \(n-1\) weighted
+directed hyperarc cuts. Interchange heads and tails for the column terms.
+\end{proof}
+
+\subsection{Charging an additive error to the order itself}
+
+Compress the calendar to the distinct right endpoints. Moving to the
+next weakly later endpoint preserves eligibility, and merging never
+increases cost for integral or fractional orders. Obtain an optimal
+fractional profile and covering dual \(d\ge0\) with \(d([n])=L\).
+The profile uses the sorted-chain separation oracle for the Lov\'asz
+extension~\cite{Main}. For dual separation minimize \(f-d\) on each
+eligible set. Singleton bounds and rational linear optimization via
+separation give the polynomial query count~\cite{PrincipalSFM,PrincipalGLS}.
+On a date with eligible set \(V\), use
+\[
+                    h(X)=f(X)-d(X)\ge0\qquad(X\subseteq V).
+\]
+Every complete schedule has price \(L\) plus its sum of these slacks.
+Forbidding an additional \(j\) increases \(\lambda\) by at most \(d_j\),
+since dropping \(j\) from a minimizing set increases \(h\) by at most
+this amount.
+
+\paragraph{An explicit family.}
+For each \(1\le k\le n\) put
+\[
+   \ell=\min\{k,\lfloor R/\ln(en/k)\rfloor\},
+   \qquad w=1+\lfloor n(\ell-1)/k\rfloor .
+\]
+Include all \(\ell\)-subsets of every length-\(w\) cyclic interval
+of \([n]\). Include the empty set and retain only members inside
+\(V\) on the given date. Store the fee of each such member. The family has size at most \(1+n^2 e^R\)
+since \(w\le n\ell/k\) and \(\binom w\ell\le(en/k)^\ell\).
+Each \(k\)-set in \(V\) contains a member of size \(\ell\), since its
+mean intersection size with these intervals is \(wk/n>\ell-1\).
+In particular all sets with \(k\ln(en/k)\le R\) are stored.
+Greedily removing such members partitions any \(k\)-set into at most
+\begin{equation}\label{eq:principal-pieces}
+                         1+4(k/R)\ln(en/k)
+\end{equation}
+pieces. At a nonterminal step with \(s\) elements remaining the next
+piece has at least \(R/(2\ln(en/s))\) elements. Sum the charges
+\((2/R)\ln(en/i)\) over the removed positions \(i\) in decreasing
+order and use \(\ln(k!)\ge k\ln k-k\).
+
+\begin{lemma}[Local estimate]\label{lem:principal-local}
+The tables can be constructed in \(n^{O(1)}e^J\) queries so that,
+without further queries, every \(0<r\le1\) gives an upper estimate
+\[
+       h(X)\le U_r(X)\le C H\ln(e/r)h(X)+2r d(X)
+\]
+on all orders, for an absolute constant \(C\).
+\end{lemma}
+\begin{proof}
+For \(r<1/H\), Theorem~\ref{thm:sketch-upper} suffices.
+Suppose \(r\ge1/H\). If \(d(X)=0\), sum the stored fees \(f(A)\)
+of the pieces of \(X\). Each is at most \(f(X)=h(X)\), and there
+are \(O(H)\) pieces by \eqref{eq:principal-pieces}.
+Otherwise precompute the tables of the explicit family for each scale
+\(B=2^j d_i\) with \(d_i>0\) and \(0\le j\le\ceil{\log_2 n}\),
+using
+\[
+                p_i=1/n,\qquad q_i=1/n+d_i/B .
+\]
+The largest price in \(X\) gives a scale with \(d(X)\le B\le2d(X)\).
+Use this table. Thus \(q(X)\le2\), although \(q(V)\) may be large.
+By \eqref{eq:principal-lower},
+\[
+     z\le h(X),\qquad \sum_{i\in X}a_i+\sum_{j\in Y} b_j\le2nz.
+\]
+
+A family group \(D\subseteq Y\) against remaining rows of score at
+most \(t\) costs at most \(t\), by threshold tightness of \(\alpha^D\).
+For a family group \(A\subseteq X\) against columns of score at
+most \(t\), take the tight sublevel set of \(\beta^A\) at slope \(t\).
+Its base mass on \(Y\) is at most \(z\) by the column score sum,
+and its mass on \(X\) is at most \(tq(X)\le2t\). Adding
+\(\lambda(A,\varnothing)\le z\), this group costs at most \(2z+2t\).
+Separate subadditivity bounds the drop from removing a group by
+its cost against the other remaining side. In particular if \(z=0\),
+removing all row groups at level zero proves \(h(X)=0\).
+
+Set \(\tau=z/r\) for \(z>0\). Discard the columns of score above
+\(\tau\) at cost at most \(Bz/\tau\le2r d(X)\), by the bound on
+forbidding columns. The at most \(nr\) rows above \(\tau\) can now
+be removed in groups at cost at most \(4\tau\) each. By
+\eqref{eq:principal-pieces} this costs at most
+\(4\tau[1+4(nr/R)\ln(e/r)]\).
+
+Group the remaining scores into successive bands \((t/2,t]\)
+starting at \(t=\tau\) and halving \(t\). When \(z\le t<2z\)
+use a final band \([0,t]\). Within each band partition each side
+separately and remove all its groups at cost at most \(4t\) apiece.
+For the band sizes \(k_{t,s}\), where \(s\) indicates the side,
+\[
+       \sum_t t\le2\tau,\qquad \sum_{t,s}t k_{t,s}\le 6nz .
+\]
+The final band contributes at most \(2nz\) to the second sum.
+Use \(k\ln(en/k)\le k\ln(e/r)+nr/e\) in
+\eqref{eq:principal-pieces}. The total band cost is at most
+\[
+  16\tau+\frac{16}{R}
+            \left(6nz\ln(e/r)+4\tau nr/e\right).
+\]
+Since \(\tau\le Hz\) and \(n/R\le2H\), the claimed estimate follows
+by taking \(U_r(X)=1000 H\ln(e/r)z+2r d(X)\) in this case.
+\end{proof}
+
+\subsection{From estimates to a schedule}
+
+\begin{proof}[Proof of Theorem~\ref{thm:principal}]
+First minimize over legal partitions the sum of the best available
+upper estimates on their orders. Use the multiplicative estimate of
+Theorem~\ref{thm:sketch-upper} and Lemma~\ref{lem:principal-local}
+with dyadic \(r\in[1/H,1]\). At zero defect the multiplicative estimate
+gives exact recovery. Otherwise comparing to an optimum gives a price
+at most \(L+O(H\ln(eH))\Delta\). For \(1/H\le E\le1\) choose a
+dyadic \(E\le r<2E\) in the analysis. The price is then also at most
+\[
+                   L+O(H\ln(e/E))\Delta+4E L .
+\]
+Together these prove the small-defect assertion.
+
+For larger defects we need a bound depending on order size. Fix
+\(k\) with \(k\ln(en/k)>R\), put \(m=5(k/R)\ln(en/k)\) and
+\(\delta=1/m\). For each nonempty family group \(A\) store one
+minimizer \(Z_A\) of \(h+\delta d\) among supersets of \(A\) in \(V\).
+For a size-\(k\) order \(X\), use its partition into at most \(m\)
+groups and put \(W=\bigcup_A Z_A\). Then
+\begin{equation}\label{eq:principal-completion}
+    h(X)\le \sum_A h(Z_A)+d(W\setminus X)\le 2m h(X)+d(X).
+\end{equation}
+Indeed \(X\subseteq W\), so fee monotonicity and subadditivity of
+\(h\) give the first inequality. For the second, each
+\(h(Z_A)\le h(X)+\delta d(X)\). Starting at \(C=X\), adjoining any
+\(Z_A\) cannot increase \(h+\delta d\), by submodularity and
+optimality against \(C\cap Z_A\supseteq A\). Thus
+\(\delta d(W\setminus X)\le h(X)-h(W)\le h(X)\).
+For \(k\ln(en/k)\le R\) use exact prices. The extra factor of \(n\)
+for all sizes is polynomial.
+
+Consider an optimum, put \(D=\ln(e+E)\), and discard orders of
+slack greater than \(\sigma=JP/(nD)\). Their dates form a set of
+size \(b\le\Delta/\sigma=ED\). For the retained nonempty orders
+put \(p_t=|X_t|/n\), \(v_t=h_t(X_t)/\sigma\), where \(h_t\)
+denotes the slack on date \(t\). Then \(v_t\le1\), \(\sum_t v_t\le ED\),
+and \(M=\sum_t p_t v_t\le1\). For \(M>0\), Jensen's inequality
+with probabilities \(p_t v_t/M\) gives
+\[
+      \sum_t p_t v_t\ln(e/p_t)
+       \le M\ln(e\sum_t v_t/M)
+       \le \ln(e\max\{1,ED\})=O(D).
+\]
+The left side vanishes for \(M=0\). Hence the retained orders
+have total upper estimate at most
+\(L+\Delta+O(n\sigma D/R)=O(P)\) by \eqref{eq:principal-completion}.
+
+For each possible \(b\) minimize this sum over choices of \(b\)
+dates and partial assignments outside them, requiring every unassigned
+row to have a window meeting the chosen dates. Skip infeasible choices.
+For the correct count the assigned orders cost at most another \(L\)
+above their total estimate, hence \(O(P)\).
+Restrict the optimal fractional profile to the remaining rows.
+Project every entry to an eligible nearest weak predecessor or successor
+of its date among the chosen dates. One exists by the interval
+property. Each old column splits into at most two restrictions, each
+no more expensive by monotonicity. Subadditivity of the Lov\'asz
+extension allows merging at each destination, giving price at most
+\(2L\) on this shorter calendar. If rows remain, round there by
+the common-fee rounding theorem of~\cite{Main}. This adds
+\(O(1+\log^{(3)}(2+b))L=O(1+\log^{(3)}(2+E))P\).
+Return the cheapest of all completed candidates, including the
+first partition. Pricing them uses polynomially many further queries.
+
+All searches over assignments use only stored data. Numerical factors
+in upper bounds and in \(m\) may be rounded up within constant factors.
+For example, use \(m=10(k/J)(1+\ceil{\log_2(n/k)})\).
+The sizes in the two families can equally be set by integer comparisons.
+For integer \(J\) use the cap
+\[
+   Q=\max\{3n,\ceil{(1-1/(2J))^{-J^2}}\}.
+\]
+Then \(e^R\le Q=O(e^R)\). For the first family take the largest \(k\)
+with \(\sum_{i\le k}\binom ni\le Q\). For the cyclic family take the
+largest \(\ell\le k\) with \(\binom{1+\lfloor n(\ell-1)/k\rfloor}\ell
+\le Q\), and use exact fees whenever \(\ell=k\).
+These choices only increase the available group sizes and preserve
+the estimates. Rounding \(J\) up to an integer changes no order bound.
+\end{proof}
+
+\section{A low value hidden on two sets}
+\label{sec:gate}
+
+We construct two functions of a pair of subsets. On a small rectangle
+the public value is nearly proportional to its area. On a large
+rectangle it grows with the shorter side. The hidden function agrees
+with both rules on typical queries but is much smaller when both sides
+consist of marked elements. The transition between the rules lets the
+mark density tend to zero arbitrarily slowly.
+
+\begin{lemma}[Hidden rectangle]\label{lem:gate}
+Let \(b\) be a sufficiently large integer, \(J\ge\ln(en)\),
+\(s\ge2\ceil{Jb}\) an integer and \(2sb\le n\).
+On each of two sides partition \(m=sb\) elements into \(s\) groups
+of size \(b\). Independently mark one uniform element per group,
+giving sets \(U,V\). There are public and hidden functions
+\(\lambda_0,\lambda\) of a pair of subsets, with the following properties.
+\begin{enumerate}
+\item Each is increasing and submodular on each side separately,
+has nonnegative mixed differences across the sides, and vanishes
+exactly when a side is empty. All single-element gains are at most four.
+\item The public function depends only on the two sizes, and is at
+least \(s\) when both are at least \(s\). The hidden function depends
+only on the marked and unmarked counts on each side, and
+\[
+                         \lambda(U,V)=O(J/(b\ln b)).
+\]
+\item On every fixed pair, the probability of different answers is at
+most \(e^{-2J}\).
+\end{enumerate}
+The answers can be rational with \(O(\ln n)\) bits. There is also
+an integer version after scaling by \(n^8\), with gain bound \(5n^8\)
+and the same orders of the two values after rescaling.
+\end{lemma}
+
+\subsection{The two formulas}
+
+Write \(X=(x,u)\) for the marked and unmarked counts on the first
+side and \(Y=(y,v)\) for those on the second. In this section capital
+letters with a subscript \(X\) denote quantities for the first side.
+Use the same definitions with \(Y\) and \((y,v)\) for the second.
+Set
+\[
+\begin{gathered}
+ q=1/b,\quad T=\ceil{Jb},\quad K=\ceil{100J},\quad M=2K,\qquad
+ k=\ceil{12J/\ln b},\quad K_0=K-k,\\
+ \rho=2^{-\lfloor(\log_2 b)/3\rfloor},\qquad \gamma=16q .
+\end{gathered}
+\]
+Thus \(q^{1/3}\le\rho<2q^{1/3}\). We use \(O(\cdot)\) and
+\(o(\cdot)\) here as \(b\to\infty\), uniformly in the other
+parameters. In particular \(k=o(K)\) and \(K/T=O(q)=o(\rho^2)\).
+
+\paragraph{The public price.}
+Choose a concave function \(g\) with \(g(0)=0\), \(g'=1\)
+from \(T/2\) onwards, and continuous derivative given below \(T/2\)
+by integrating
+\[
+     -g''(z)=100\rho\, 2^{-\lfloor\log_2(k+z)\rfloor}
+                 \qquad(0<z<T/2)
+\]
+on its intervals of constancy. At the dyadic breakpoints use
+one-sided second derivatives in what follows. The curvature lies between
+\(100\rho/(k+z)\) and \(200\rho/(k+z)\), so
+\[
+  1\le g'\le1+O(\rho\ln b)\le2,\qquad
+  Z=g(T)=(1+o(1))T,\qquad \gamma Z\le K/2.
+\]
+Indeed \(T/k=O(b\ln b)\). The dyadic choice keeps the values at
+integer arguments rational. With \(n_X=x+u\), \(n_Y=y+v\), set
+\begin{equation}\label{eq:gate-public}
+ \lambda_0(X,Y)=
+  \min\{g(n_X),\ g(n_Y),\ g(n_X)g(n_Y)/Z\}.
+\end{equation}
+This uses the product when both totals are at most \(T\).
+At a fixed second total below \(T\), the first-side marginal follows
+\(g'\) times \(g(n_Y)/Z\) up to \(T\), then drops to zero.
+For a second total above \(T\) it follows \(g'\) up to \(n_Y\).
+This proves the required signs and the gain bound for the public price.
+
+\paragraph{Counts used by the hidden price.}
+Retain at most \(M\) marks on each side. Split those retained into
+the first \(k\), the next \(K_0\), and any remaining marks.
+Write
+\[
+\begin{aligned}
+ c_X&=u+\min(x,k),&
+ m_X&=\min\{(x-k)_+,K_0\},&
+ h_X&=\min\{(x-K)_+,K\},\\
+ P_X&=m_X+h_X,&
+ a_X&=c_X+P_X,&
+ e_X&=(x-M)_+ .
+\end{aligned}
+\]
+Thus \(n_X=a_X+e_X\). Put \(A_X=g(a_X)\).
+To test whether the middle count is unusually large, use
+\[
+ Q(z)=\begin{cases}
+ z,&0\le z\le1,\\
+ z-(z-1)^2/4,&1<z<3,\\
+ 2,&z\ge3,
+ \end{cases}\qquad
+ w_X=\rho c_X Q\left(\frac{m_X}{\rho c_X}\right),\qquad
+ r_X=m_X-w_X .
+\]
+Use \(w_X=0\) if \(c_X=0\). In particular \(r_X=0\) for
+\(m_X\le\rho c_X\).
+
+Two corrections will match slopes at the boundaries. The first
+only acts near \(a_X=T\) in the product formula. Put
+\[
+ S_X=(a_X-T+K_0-m_X)_+,\qquad
+ P_X^*=P_X+S_X,\qquad Q_X^*=w_X+S_X .
+\]
+For \(a_X\le T\) a positive \(S_X\) requires \(x<K\) and
+\(a_X>T-K_0\). Then \(c_X>K/\rho\), so \(w_X=m_X\) and
+\(P_X^*=Q_X^*=a_X-T+K_0\).
+The second correction smooths the transition at \(x=K\).
+Let \(t=\min\{1,(\rho u/K-1)_+\}\), and set
+\[
+ \kappa(u)=1-3t^2+2t^3,\qquad D_X=\kappa(u)h_X(1-h_X/(2K)),
+ \qquad H_X=h_X-D_X,\qquad R_X=r_X+D_X.
+\]
+The function \(H_X\) is increasing in both counts. We have
+\(P_X\ge H_X+R_X\) and \(H_X\ge K/2\) if \(x\ge M\).
+For \(a_X\ge T\) both \(D_X\) and \(r_X\) vanish.
+
+\paragraph{The product region and its continuation.}
+When \(a_X,a_Y\le T\), set
+\begin{equation}\label{eq:gate-interior}
+ \lambda(X,Y)=
+ \frac{A_X A_Y-P_X^*P_Y^*+Q_X^*Q_Y^*+H_XS_Y+S_XH_Y}{Z}.
+\end{equation}
+When the middle counts are typical and the high counts vanish,
+the two products in the correction cancel. At the marked pair the
+subtracted product nearly equals the original one.
+
+For \(a_Y\ge T\) put
+\[
+  L_Y=(T-K_0-c_Y)_+,\qquad
+  W_Y=\min\{K_0,(T-c_Y)_+\},\qquad
+  G_Y=(c_Y-T)_+
+\]
+and define
+\begin{equation}\label{eq:gate-direction}
+  F_X=A_X-\frac{P_XL_Y+K_0 R_X+H_XW_Y}{Z}
+                          +\min\{e_X,\gamma G_Y\}.
+\end{equation}
+For \(a_X\ge T\) use the exchanged formula for \(F_Y\).
+The last term permits the excess marks to contribute once the
+opposite side has enough unmarked elements. Use \(F_X\) for
+\(a_X\le T\le a_Y\), use \(F_Y\) for \(a_Y\le T\le a_X\), and
+take \(\min(F_X,F_Y)\) when both counts are at least \(T\).
+We verify agreement at the interfaces below.
+
+\subsection{Verifying diminishing returns and the mixed differences}
+
+We work with real nonnegative counts. It suffices that a first
+derivative be nonnegative, nonincreasing in either count of its
+own side, and nondecreasing in either opposite count. Integration
+then gives the desired finite differences. We check derivatives on
+the smooth pieces and the one-sided changes at their boundaries.
+At intersections of boundaries the finite-difference statements
+follow by continuity from generic line segments.
+
+\paragraph{The product region.}
+In \((m,c)\) coordinates, writing \(z=m/(\rho c)\), we have
+\begin{align*}
+ 0\le w_m&=Q'(z)\le1,& 0\le w_c&=\rho(Q(z)-zQ'(z))\le2\rho,\\
+ w_{mm},w_{cc}&\le0,& w_{mc}&=-zQ''(z)/c .
+\end{align*}
+The last expression is at most \(3/(2c)\) and is zero unless
+\(1<z<3\). Both \(P_X^*,Q_X^*\) have derivatives in \([0,1]\)
+in each count on \(a_X\le T\), by these formulas and the expression
+in the positive shift region. They are at most \(A_X\), and
+\(Q_X^*\le2\rho A_X\), since a shifted value is at most \(K_0\)
+and \(K_0=o(\rho(T-K_0))\). Both \(S_X,H_X\) are increasing.
+In \eqref{eq:gate-interior} the mixed derivative of the first
+product therefore covers the negative contribution of the second
+by \(g'\ge1\). For \(x>M\) the interior formula is constant in \(x\).
+The same bounds give nonnegative first derivatives.
+
+Fix \(Y\). Multiplying \eqref{eq:gate-interior} by \(Z\) gives
+\begin{equation}\label{eq:gate-fixed}
+   A_Yg(a_X)-P_Y^*P_X+Q_Y^* w_X-R_Y S_X+S_Y H_X .
+\end{equation}
+Here we used \(P_Y^*-Q_Y^*-H_Y=R_Y\). On smooth pieces
+\(P_X,S_X,h_X\) are affine. There are only two possible sources
+of positive second derivatives within the first side.
+\begin{enumerate}
+\item The term \(Q_Y^* w_X\) can contribute positively only for
+\(k<x<K\), \(\rho c_X<m_X<3\rho c_X\). Then
+\(k\le c_X\) and \(a_X\le2c_X<T/2\), so
+\[
+    -A_Yg''(a_X)\ge\frac{100\rho A_Y}{3c_X}
+                   \ge\frac{3Q_Y^*}{2c_X}.
+\]
+\item The contribution from \(-S_Y D_X\) requires \(S_Y>0\),
+hence \(A_Y\ge T-K_0\), and \(u\le2K/\rho\).
+Every smooth second derivative of \(D_X\) has magnitude at most
+\(6/K\), by \(|\kappa'|\le2\rho/K\), \(|\kappa''|\le6\rho^2/K^2\).
+Here \(a_X\le3K/\rho<T/2\), giving
+\[
+     -A_Yg''(a_X)\ge25\rho^2 A_Y/K\ge6S_Y/K
+\]
+since \(S_Y\le K_0\) and \(K/T=o(\rho^2)\).
+For \(x>M\) only the \(u\)-derivative is relevant.
+\end{enumerate}
+The two positive contributions occur in disjoint regions.
+
+At \(x=k\) the two terms involving \(P_X,w_X\) in
+\eqref{eq:gate-fixed} lower the slope by \(P_Y^*-Q_Y^*\).
+This covers any increase of at most \(R_Y\) from \(-R_Y S_X\).
+At \(x=K\) the lost slope of \(w_X\) is \(w_m\), while \(H_X\)
+gains slope \(1-\kappa(u)\). If this gain is positive,
+\(u>K/\rho\), giving \(w_m=1\), and \(Q_Y^*\ge S_Y\) covers it.
+The shift cannot be positive at this interior join.
+At \(x=M\) the slope drops to zero. The \(u\)-derivative is
+continuous across these joins except for a possible switch of
+the shift. Since \(S_X=(u+\min(x,k)+h_X-T+K_0)_+\), switching
+it on can only lower the slopes in \eqref{eq:gate-fixed}.
+The other joins have continuous first derivatives. This proves
+the signs in the product region.
+
+\paragraph{The directional formula.}
+For \(a_Y\ge T\) we have \(0\le L_Y\le K\). The slopes of
+\(F_X\) as \(c_Y\) increases, in order, are
+\[
+      P_X/Z,\qquad H_X/Z,\qquad
+      \gamma\ \text{until the excess } e_X\text{ is met},\qquad0.
+\]
+The third interval is absent if \(e_X=0\). Otherwise
+\(H_X\ge K/2\ge\gamma Z\). These slopes are nonnegative,
+nonincreasing in \(c_Y\), and nondecreasing in \(x,u\) at fixed
+\(c_Y\). Composition with \(c_Y=v+\min(y,k)\) gives the
+second-side and opposite mixed signs.
+
+For the first side rewrite \eqref{eq:gate-direction} as
+\[
+ F_X=g(a_X)-
+ \frac{L_YP_X+K_0r_X+W_Yh_X+(K_0-W_Y)D_X}{Z}
+                                +\min\{e_X,\gamma G_Y\}.
+\]
+The \(u\)-derivative is at least \(g'(a_X)\) since \(r_X,D_X\)
+are nonincreasing in \(u\). For \(x<M\) the \(x\)-derivative is at
+least \(g'(a_X)-(K+K_0)/Z\), and afterwards is zero or one.
+The two smooth curvature bounds above apply with the multipliers
+of \(w_X\) and \(-D_X\) both at most \(K_0/Z=O(q)\) and with
+coefficient one on \(g(a_X)\).
+At \(x=k\), \(P_X\) acquires slope one while \(r_X\) has zero initial
+slope. At \(x=K\), the release of \(K_0(1-w_m)/Z\) from \(-K_0r_X/Z\)
+is covered by the new slope penalty
+\[
+            [W_Y+(K_0-W_Y)\kappa(u)]/Z,
+\]
+because either \(\kappa(u)=1\) or \(w_m=1\).
+A positive new slope at \(x=M\) requires \(G_Y>0\),
+so \(L_Y=W_Y=0\). The left slope is then \(g'(a_X)\ge1\),
+since \(D_X\) has zero left \(x\)-derivative at \(h_X=K\)
+and \(r_X\) is constant in \(x\) there.
+Otherwise the slope drops to zero. The \(u\)-derivative is
+continuous at these joins.
+
+\paragraph{The minimum and the interfaces.}
+On \(a_X,a_Y\ge T\), the difference \(F_X-F_Y\) is nondecreasing
+in \(x,u\) and nonincreasing in \(y,v\).
+Indeed the \(u\)-derivative of \(F_X\) is at least one, whereas
+that of \(F_Y\) is at most \(M/Z<1\).
+For \(x<k\) the \(x\)-derivative of \(F_X\) is one.
+For \(x>k\) the \(x\)-derivative of \(F_Y\) is zero.
+Interchange the sides for the other two comparisons.
+Consequently switching formulas in their minimum only lowers a
+first-side derivative as a first-side count increases, and only
+raises it as an opposite count increases. This gives the signs
+for the minimum.
+
+At \(a_Y=T\) one has
+\[
+\begin{gathered}
+  S_Y=K_0-m_Y,\qquad P_Y^*=K_0+h_Y,\qquad Q_Y^*=K_0,\\
+  D_Y=r_Y=0,\qquad H_Y=h_Y=L_Y,\qquad W_Y=m_Y,\qquad G_Y=0 .
+\end{gathered}
+\]
+Substitution in \eqref{eq:gate-interior} gives \(F_X\) exactly.
+At \(a_X=a_Y=T\) both directional formulas thus agree.
+Monotonicity of their difference gives \(F_X\le F_Y\) at
+\(a_X=T,a_Y\ge T\), and symmetrically on the other boundary.
+This proves continuity. The preceding derivative comparisons
+also apply on passing from one directional formula into the minimum.
+
+At \(a_Y=T\), \(a_X<T\), check the slopes of \(y,v\) on passing
+from \eqref{eq:gate-interior} to \eqref{eq:gate-direction}.
+For \(y<K\) the shift is active just inside the boundary and
+\(P_Y^*=Q_Y^*=a_Y-T+K_0\). The inside \(v\)-slope is
+\((A_X-R_X)/Z\ge H_X/Z\).
+For \(k<y<K\) the outside \(v\)-slope is \(H_X/Z\) and the
+outside \(y\)-slope is zero. For \(y<k\) the inside slopes coincide
+and both outside slopes are \(\gamma\mathbf1_{e_X>0}\le H_X/Z\).
+For \(y>K\) the inside \(v\)-slope is \(A_X/Z\), at least the
+outside slope \(P_X/Z\), and the outside \(y\)-slope is zero.
+The first-side slopes agree along this interface by equality of the
+formulas as functions of the first side. This completes the sign
+checks, including the exchanged interfaces. All first derivatives
+are bounded by four from the same formulas, using \(g'\le2\),
+\(M/Z=o(1)\) and the bounds on \(w_X,D_X\).
+Both prices vanish on an empty side. Every singleton pair has
+positive value, so monotonicity proves strict positivity on
+all nonempty pairs.
+
+\subsection{The oracle comparison}
+
+\begin{proof}[Conclusion of the proof of Lemma~\ref{lem:gate}]
+For a fixed first-side set, the marked count \(x\) is a sum of
+independent Bernoulli variables with sum of means \(q n_X\).
+A union bound on \(j\)-subsets of marked groups gives
+\(\Pr[x\ge j]\le(e q n_X/j)^j\).
+With failure probability \(O(e^{-3J})\) we have
+\begin{equation}\label{eq:gate-typical}
+ \begin{cases}
+   x\le K,\quad (x-k)_+\le\rho(u+k),& n_X\le2T,\\
+   x\le4q n_X,& n_X>2T .
+ \end{cases}
+\end{equation}
+Indeed in the first case the mean is at most \(3J\), while
+\(K\ge100J\). Failure of the other inequality requires
+\(x\ge j=1+\lfloor k+\rho n_X/(1+\rho)\rfloor\).
+Since \(j\ge k+1\), the probability is at most
+\((2eq/\rho)^{k+1}\le e^{-4J}\) for sufficiently large \(b\).
+In the second case the mean exceeds \(2J\), giving the bound
+\((e/4)^{8J}\le e^{-3J}\). Apply the same estimates on the other side.
+
+Under \eqref{eq:gate-typical}, for \(n_X\le2T\) one has
+\(a_X=n_X\) and \(e_X=h_X=r_X=0\), hence \(P_X^*=Q_X^*\).
+Also \(L_X=0\) if \(a_X\ge T\). For \(n_X>2T\) one has
+\[
+   a_X\ge c_X\ge(1-4q)n_X>3T/2,\qquad
+   e_X\le4q n_X,\qquad D_X=r_X=L_X=W_X=0.
+\]
+If both sides are in the product region the corrections cancel.
+For \(a_X\le T\le a_Y\), \(h_X=r_X=e_X=L_Y=0\), giving
+\(F_X=g(n_X)\). Interchange the sides for the other case.
+
+Suppose both retained totals are at least \(T\). If both raw totals
+are at most \(2T\), the directional prices are just \(A_X,A_Y\).
+Otherwise assume \(n_X>2T\). For \(n_Y\le3T/2\),
+\(F_Y=A_Y\) and \(F_X\ge A_X-2M^2/Z>A_Y\).
+For \(n_Y>3T/2\), \(L_Y=W_Y=0\) and \(G_Y\ge n_Y/4\),
+using either \(c_Y\ge n_Y-K\) or \(c_Y\ge(1-4q)n_Y\).
+Thus
+\[
+    F_X=\min\{g(n_X),A_X+\gamma G_Y\}
+             \ge\min\{g(n_X),g(n_Y)\}.
+\]
+Indeed \(\gamma G_Y\ge4q n_Y\), \(a_X\ge(1-4q)n_X\),
+and \(g\) has slope one here. The same bounds hold for \(F_Y\)
+when \(n_Y>2T\), and otherwise \(F_Y=g(n_Y)\).
+Taking the minimum gives the public price in every case.
+The combined discrepancy probability is at most \(e^{-2J}\).
+
+At the marked pair \(x=y=s\), \(u=v=0\), so \(a_X=a_Y=M\),
+\(P_X^*=P_Y^*=M-k\), \(Q_X^*=Q_Y^*\le2\rho k\), and both shifts
+vanish. Hence
+\[
+     \lambda(U,V)
+       \le\frac{g(M)^2-(M-k)^2+4\rho^2 k^2}{Z}
+       =O(kM/T)=O(J/(b\ln b)).
+\]
+Here \(g(M)-M=O(\rho\ln b)M=o(k)\) since \(\rho\ln^2 b=o(1)\).
+The public bound follows from \(g(s)\ge s\).
+
+Finally the curvature of \(g\) has dyadic breakpoints and values
+with a common denominator polynomial in \(n\). Integrating twice
+on these intervals gives dyadic values at integer arguments with
+the same bit bound. All other formulas use a constant number of
+rational operations per value on numbers of \(O(\ln n)\) bits.
+For integer answers, transform either function by
+\[
+    \lambda\longmapsto
+    \lfloor n^8\lambda\rfloor+B(n_X)B(n_Y),\qquad
+    B(i)=i(2n+1-i).
+\]
+The added term contributes at least two units of slack to each
+same-side diminishing-returns inequality with nonempty opposite
+side, and at least four to each mixed inequality. Flooring loses
+less than two units. Monotonicity, zero boundaries and agreement
+are preserved. The rescaled perturbation is \(O(n^{-4})\), negligible
+in the claimed bounds, and every gain is at most \(5n^8\).
+\end{proof}
+
+\section{Approximating a submodular function everywhere}
+\label{sec:sketch-everywhere}
+
+Let \(h\colon 2^V\to\mathbb R_+\) be submodular, with \(n=|V|\).
+A sketch of distortion \(K\ge1\) answers every set \(S\) by a
+number \(z(S)\) satisfying
+\begin{equation}
+                z(S)\le h(S)\le K z(S).
+                \label{eq:sketch-convention}
+\end{equation}
+The algorithm first makes adaptive value queries to \(h\).
+It must then answer from its stored information, with no further
+oracle access. We count the queries and allow unrestricted
+computation. The simultaneous guarantee requires a single output
+to satisfy~\eqref{eq:sketch-convention} on every set.
+For the weaker pointwise guarantee, each fixed test set must be
+answered correctly with probability at least \(2/3\). The test set
+is supplied only after the queries. Success may depend on the set.
+
+Goemans, Harvey, Iwata and Mirrokni~\cite{skGHIM} gave a
+polynomial-query \(O(\sqrt n\log n)\) upper bound for monotone
+submodular functions. Svitkina and Fleischer~\cite{skSF} showed a
+lower bound of order \(\sqrt{n/\ln n}\) in that class.
+For general nonnegative submodular functions vanishing at both
+endpoints, Devanur et al.~\cite{skDDSSS} proved a tight quadratic
+bound for representations by directed graph cuts on the original
+vertices. Axiotis et al.~\cite[Supplement, Lemmas~A.2--A.5]{skA}
+use such a graph to approximate a submodular base polytope.
+Our simultaneous upper bound for the endpoint-zero case uses
+a directed network with extra vertices.
+Representations of symmetric functions by undirected
+hypergraph cuts are studied in~\cite{skBCCX}. Here the algorithm
+may choose any representation.
+
+\begin{theorem}[Everywhere approximation]\label{thm:sketch-everywhere}
+Let \(\ln(en)\le J\le n\) and put \(H=n/J\). A deterministic
+algorithm using \(n^{O(1)}e^J\) queries gives a simultaneous sketch
+of distortion \(O(H\ln(eH))\) for every nonnegative submodular
+function. Any randomized algorithm using at most \(e^J\) queries
+requires distortion \(\Omega(H\ln(eH))\), even for pointwise success.
+The lower bound holds for integer functions with \(O(\ln n)\)-bit
+answers satisfying \(h(\varnothing)=h(V)=0\).
+\end{theorem}
+
+In particular the optimal order with polynomially many queries
+is \(n\). The constant in the lower bound may depend on the degree
+of the polynomial. Multiplying the estimate by \(K\) gives the
+equivalent convention of returning an upper bound. If instead one
+allows \(h(S)/\alpha\le z(S)\le\alpha h(S)\), the corresponding
+distortion in~\eqref{eq:sketch-convention} is \(K=\alpha^2\).
+
+\begin{proof}
+For the upper bound set \(h(\varnothing)\) to zero, storing its true
+value. This preserves submodularity. For incomparable arguments the
+change can only lower the right side of the submodular inequality,
+and comparable arguments give equality. Theorem~\ref{thm:sketch-upper}
+applies, and the empty set is answered exactly.
+
+For the lower bound we may assume \(H\) exceeds a sufficiently large
+absolute constant, since a distortion of at least one suffices for
+the complementary range. Set
+\[
+       b=\lfloor\sqrt H/20\rfloor,\qquad
+       s=\lfloor n/(2b)\rfloor,\qquad m=sb.
+\]
+Then \(2m\le n\), \(m=\Theta(n)\), \(s\ge2\lceil Jb\rceil\),
+and \(\ln b=\Theta(\ln(eH))\). Apply the integer form of
+Lemma~\ref{lem:gate}. On two disjoint sides \(V_1,V_2\) of size
+\(m\), use
+\[
+          h(S)=\Lambda(S\cap V_1,V_2\setminus S)
+\]
+with the public or the hidden rectangle function \(\Lambda\).
+Ignore the remaining elements. Complementing the second argument
+preserves its same-side second differences and reverses the mixed
+ones. Thus \(h\) is submodular, and both endpoint values vanish.
+Write \(h_0\) for the public function and \(h_{U,V'}\) for the
+hidden one with marked sets \(U\subseteq V_1\), \(V'\subseteq V_2\).
+At the test set \(S_*=U\cup(V_2\setminus V')\) we have
+\begin{equation}
+       \frac{h_0(S_*)}{h_{U,V'}(S_*)}
+          =\Omega\!\left(\frac{sb\ln b}{J}\right)
+          =\Omega(H\ln(eH)).
+       \label{eq:sketch-ratio}
+\end{equation}
+Indeed the numerator is at least \(n^8s\) and the denominator
+is \(O(n^8J/(b\ln b))\). The \(O(n^4)\) rounding correction is
+absorbed in this bound since \(b\le n\) and \(J\ge\ln(en)\).
+
+Run the algorithm against the public oracle, independently of
+the marks. Fixing its random tape fixes the entire query list.
+Each query disagrees with the hidden oracle with probability at
+most \(e^{-2J}\), so with probability at least \(1-e^{-J}\)
+the hidden run on the same tape has the identical transcript.
+Use the same evaluation coins for both answers at \(S_*\).
+For distortion strictly below the ratio in~\eqref{eq:sketch-ratio},
+the two correct answer intervals are disjoint. On identical
+transcripts at most one answer can be correct.
+
+On the public function the random test set is independent of the
+algorithm, so pointwise success gives correctness probability at
+least \(2/3\) after averaging over the marks. On each fixed hidden
+function its own \(S_*\) is a fixed test set, so the same lower
+bound would hold there. The sum of these success probabilities
+is at most \(1+e^{-J}<4/3\), a contradiction.
+\end{proof}
+
+The hard functions are also residuals at a known common base.
+With \(W=5n^8\), the function
+\(f(S)=h(S)+W|S\cap V_2|\) is normalized and monotone
+submodular by the gain bound in Lemma~\ref{lem:gate}. The vector
+equal to \(W\) on \(V_2\) and zero elsewhere is below \(f\)
+on all sets and attains \(f(V)\).
+
+\paragraph{Why adaptive queries matter.}
+With just one batch, even finite distortion can require
+\((2^n-2)/3\) queries. For a fixed nonempty proper \(T\subset V\)
+consider
+\[
+ h_T(S)=|S||T\setminus S|+(n-|S|)|S\setminus T|
+       =|S|(n-|S|)-n|S\cap T|+|S||T|.
+\]
+This function is nonnegative, vanishes at both endpoints and has
+submodularity slack \(2|A\setminus B||B\setminus A|\) on \(A,B\).
+So \(h_T+\mathbf1_{\{S=T\}}\) is submodular too. At \(T\) the two
+values are zero and one. Under pointwise success probability \(2/3\)
+the batch must query \(T\) with probability at least \(1/3\).
+The distribution of this batch precedes all answers, so summing over
+\(T\) proves the bound.
+
+\paragraph{A geometric interpretation.}
+For \(h(\varnothing)=h(V)=0\), the same order of distortion holds
+for approximating the base polytope
+\[
+     B(h)=\{x\in\mathbb R^V:x(V)=0,\ x(S)\le h(S)\text{ for all }S\}
+\]
+by a convex set \(C\) with \(C\subseteq B(h)\subseteq K C\).
+Indeed replace \(h\) by \(z\) in the defining inequalities to
+obtain such a \(C\) from a simultaneous sketch. Conversely
+\(\max_{x\in C}x(S)\) gives a sketch if \(C\) is compact and can be
+optimized over without further queries. To see this, order the
+elements with \(S\) first and assign their successive marginal
+gains in \(h\). Diminishing returns puts this vector in \(B(h)\)
+and telescoping gives value \(h(S)\) on \(S\). This equivalence
+uses no bound on the number of inequalities describing \(C\).
+
+\paragraph{A small network at polynomial query cost.}
+The directed hyperarcs in Theorem~\ref{thm:sketch-upper} also give a
+directed graph with auxiliary vertices and \(O(n^2)\) arcs in total.
+Consider a term \(\mathbf1_{i\in S}\max_{j\notin S}w_j\).
+Write \(0=t_0<t_1<\cdots<t_k\) for zero and the distinct positive
+weights. Introduce \(k\) auxiliary vertices \(p_\ell\) and arcs
+\(i\to p_\ell\) of capacity \(t_\ell-t_{\ell-1}\).
+Add large-capacity arcs \(p_\ell\to p_{\ell+1}\) for \(\ell<k\)
+and \(p_\ell\to j\) whenever \(w_j=t_\ell\), each of capacity
+greater than \(t_k\). If no weight is positive, omit the term.
+One minimizing placement puts \(p_\ell\) on the selected side
+exactly when every \(j\) of weight at least \(t_\ell\) is selected.
+The minimum cut cost of this gadget is exactly the
+term in question. Reverse all arcs for the complementary terms.
+The \(2n\) gadgets have disjoint sets of auxiliary vertices.
+
+For arbitrary nonnegative \(h\), two pinned vertices suffice to
+extend this network statement. Adjoin \(p,q\), let
+\(A=h(\varnothing)+h(V)\), and for \(R\subseteq V\cup\{p,q\}\)
+put \(S=R\cap V\) and
+\[
+\begin{aligned}
+ \widetilde h(R)={}& h(S)-h(\varnothing)\I_{p\notin R}
+                       -h(V)\I_{q\in R}\\
+ &+ A\left(|S|\I_{p\notin R}
+      +|V\setminus S|\I_{q\in R}
+      +\I_{q\in R,\ p\notin R}\right).
+\end{aligned}
+\]
+The two subtractions are modular and the last line is a directed
+cut. The function vanishes at both endpoints. Elsewhere, if either
+subtraction applies, at least one term in parentheses is positive,
+so \(\widetilde h\ge0\). Pinning \(p\) inside and \(q\) outside
+recovers \(h(S)\) and hence its linear-distortion network estimate.
+
+\subsection{The inverse tradeoff}
+
+Let \(Q_n(K)\) be the least worst-case query budget for distortion
+\(K\). The logarithmic order below is the same for deterministic
+simultaneous sketches, randomized simultaneous sketches with success
+probability \(2/3\), and randomized pointwise sketches.
+
+\begin{corollary}\label{cor:sketch-inverse}
+For every \(K\ge1\) and \(n\ge2\),
+\[
+      \ln(2+Q_n(K))=
+        \Theta\!\left(\ln n+\frac nK\ln(eK)\right).
+\]
+The order remains the same if both endpoint values must be zero.
+\end{corollary}
+\begin{proof}
+First, even an arbitrarily large finite distortion requires
+\(\Omega(n^2/\ln n)\) queries. On two sides of size
+\(\lfloor n/2\rfloor\), let \(N=\lfloor n/2\rfloor^2\) independent
+bits specify the arcs of a directed graph from the first side to
+the second. Its outgoing cut function is an admissible \(h\).
+The cut containing just the left endpoint and all right vertices
+except the right endpoint reads one bit. A correct estimate
+distinguishes zero from one.
+
+Use a uniform bit string and answer all \(N\) such cuts using separate
+copies of the trained sketch.
+The expected number of bit errors is at most \(N/3\). Fixing training
+and evaluation coins leaves some deterministic tree that recovers
+all but \(2N/5\) bits on at least a sixth of the strings, by Markov's
+inequality and averaging. A leaf can do this for at most
+\[
+     \sum_{i\le 2N/5}\binom Ni
+         \le (5/3)^N(3/2)^{2N/5}=2^{(1-\Omega(1))N}
+\]
+strings, by the binomial theorem. Each value query has at most
+\(N+1\) answers, so the budget is \(\Omega(N/\ln(N+1))\).
+This proves the \(\ln n\) term.
+
+Set \(A=(n/K)\ln(eK)\). For the upper bound use
+\(J=\max\{\ln(en),C A\}\) for a sufficiently large absolute
+\(C\). If \(J>n\), querying all sets suffices within the claimed
+bound. Otherwise \(H\le K/(C\ln(eK))\), so
+Theorem~\ref{thm:sketch-everywhere} gives distortion at most \(K\).
+For the lower bound choose \(J=c A\) for a sufficiently small
+constant \(c>0\). If \(J<\ln(en)\) the counting argument already
+suffices. Otherwise \(H=K/(c\ln(eK))\), and
+\(\ln(eH)\ge\tfrac12\ln(eK)\). The lower bound of
+Theorem~\ref{thm:sketch-everywhere} then exceeds \(K\), proving
+the other term.
+\end{proof}
+
+\section{A matching loss on three dates}
+\label{sec:sketch-transfer}
+
+The small-gap bound can be attained on a fixed calendar.
+We use the two sides of Lemma~\ref{lem:gate} to prescribe which
+requests should be served on the first date and which should be
+held back for the second. The third date lets the LP split these
+choices at no extra charge.
+
+\begin{theorem}[Three dates]\label{thm:sketch-transfer}
+Let \(\ln(en)\le J\le n\), \(H=n/J\), and \(0<\bar E=\eta H\le1\).
+For \(H\) sufficiently large, every randomized algorithm making
+at most \(e^J\) queries per run has an \(n\)-request instance on
+three dates with one normalized monotone submodular fee such that
+\[
+     \frac{P-L}{L}\le\eta,\qquad \frac{P-L}{P}=\Theta(\eta).
+\]
+With probability at least \(1-2e^{-J}\) its cost is at least
+\begin{equation}
+       \bigl(1+c\bar E\min\{\ln(e/\bar E),\ln(eH)\}\bigr)P
+       \label{eq:sketch-transfer-rate}
+\end{equation}
+for an absolute \(c>0\). The same lower bound holds in expectation
+with a possibly smaller constant. The oracle answers can be integers
+of \(O(\ln n+\ln(1/\eta))\) bits.
+
+The algorithm may receive \(P\), both full optimal configuration LP
+faces, and the price of every eligible batch tight under at least
+one optimal dual.
+\end{theorem}
+
+\subsection{A common fee implementing the two choices}
+
+Use \(m=sb\) indices on each side, in groups of size \(b\), with
+parameters as in Lemma~\ref{lem:gate}. Write \(\Lambda\) for either
+integer rectangle function of that lemma, public or hidden, and
+take \(W=5n^8\) as a common upper bound on its one-element gains.
+A transversal chooses one index per group on its side. Write \(U,V\)
+for the two marked transversals. The clause construction below
+adapts the three-date selectors used for matroid ranks
+in~\cite{skRank}. Here three guards and weighted coverage
+suffice to make a single fee implement all the date-dependent charges.
+
+Introduce guards \(G_t\) pinned to dates \(t=1,2,3\). The left requests
+\(u_i\) and right requests \(v_j\) have window \([1,2]\). On any
+queried set \(S\), including one with no common date, let
+\[
+        X=\{i:u_i\in S\},\qquad Y=\{j:v_j\notin S\}.
+\]
+Two terms of the fee handle these requests and their guards.
+\begin{align}
+ C(S)&=
+ \begin{cases}
+   W(m-|Y|)+\Lambda(X,Y),&G_2\notin S,\\
+   mW,&G_2\in S,
+ \end{cases}
+ &
+ D(S)&=W\sum_{j=1}^m \I_{\{v_j,G_1\}\cap S\ne\varnothing}.
+ \label{eq:sketch-guard}
+\end{align}
+In the first branch of \(C\), complementing the right side
+reverses the mixed differences, so the rectangle contributes a
+submodular function. The linear term makes it monotone, since a
+right request can decrease the rectangle value by at most \(W\).
+The maximum is \(mW\), attained when all right requests are present.
+Adding a guard that sets the value to this maximum preserves
+monotonicity and submodularity. The second term is coverage.
+It charges for the right requests on date 2 when the first term
+is already paid by \(G_2\).
+
+In one group write \(x_1,\ldots,x_b\) for its requests, with desired
+date \(c=1\) on the left and \(c=2\) on the right. Add state requests
+\(z_0,\ldots,z_b\) on \([1,2]\), pinning \(z_0\) to 1 and \(z_b\)
+to 2. At each position \(i\) add a selector \(y_i\) and three
+targets, all on \([1,3]\). Use a separate target for each row of
+the table. A selector served on \(\sigma\) chooses the indicated
+alternative. It is false precisely when request \(w\) is served
+on \(\phi\). A request name in an equality denotes its service date.
+\[
+ \begin{array}{cccc}
+ \toprule
+ \text{Alternative}&\sigma&w&\phi\\
+ \midrule
+ z_{i-1}=2 & 2&z_{i-1}&1\\
+ x_i=c     & 3&x_i&3-c\\
+ z_i=1     & 1&z_i&2\\
+ \bottomrule
+ \end{array}
+\]
+For a target \(p\) add three coverage features, each of weight \(W\).
+Feature \(\tau\) contains \(p\), the two guards other than \(G_\tau\),
+the selector \(y_i\) if \(\tau=\sigma\), and \(w\) if \(\tau=\phi\).
+Each feature contributes its weight once to a queried set meeting it.
+Together with~\eqref{eq:sketch-guard} these features give a normalized
+monotone submodular fee. There are \(2m\) original requests,
+\(2(m+s)\) states, \(2m\) selectors, \(6m\) targets and three
+guards, hence \(12m+2s+3\) requests.
+
+\subsection{What the LP reveals}
+
+Give \(G_1,G_2,G_3\) respective dual prices \(13mW,13mW,12mW\).
+Give each \(v_j\) and each target price \(W\), and set every other
+price to zero. An eligible batch has at most one guard. On date
+\(t\) the guard pays for the two features other than \(t\) at every
+target. Each present target covers its own price through feature
+\(t\), called its active feature. This accounts for \(12mW\) per
+guard. In~\eqref{eq:sketch-guard}, \(C\) covers the remaining \(mW\)
+of \(G_2\) when present and \(D\) then covers the right requests.
+Without \(G_2\), \(C\) covers the right requests and \(D\) covers
+the remaining \(mW\) of \(G_1\) when present. Thus the prices are
+feasible, of total
+\[
+                         L_0=45mW.
+\]
+
+For equality put mass \(1/b\) of every \(x_i\) on its desired
+date and the balance on the other date. Put mass \(i/b\) of \(z_i\)
+on 2 and the balance on 1. Give \(y_i\) masses
+\((b-i,i-1,1)/b\) on dates \((1,2,3)\). Each target receives its
+selector's mass on \(\sigma\) and the other request's mass on
+\(\phi\). These dates are distinct and the two masses sum to one.
+In each positive threshold layer the target is present whenever
+either request needs its active feature. On date 1 any layer
+containing a left request contains all right requests, so the
+rectangle contributes zero. Date 2 contains \(G_2\), and date 3
+has no left requests. The threshold orders are tight, certifying
+the common optimum \(L_0\).
+
+For this dual, every eligible batch has a nonnegative slack
+independent of the marks plus, when \(G_2\) is absent, the rectangle
+value. The latter vanishes precisely on the two axes. The tight
+batches are therefore common. A feasible fractional cover is optimal
+exactly when it uses only tight batches and covers every positive-price
+request to weight exactly one. This proves the claim about the
+optimal primal face.
+
+Every optimal dual gives the \(u_i\)'s price zero. Take a date 1
+threshold strictly between \(1/b\) and \(1-1/b\). Its batch is tight
+for every optimal dual, contains \(G_1\) and all \(v_j\)'s, and
+omits the \(u_i\)'s. Adding a \(u_i\) leaves the rectangle at zero.
+Its sole clause feature, feature 2 of the middle alternative, is
+already paid by \(G_1\). Thus adding it is free, proving the assertion.
+For prices of this form, monotonicity reduces dual feasibility to
+batches omitting all \(u_i\)'s. Those prices are common, so the
+entire optimal dual face is common. Moreover, deleting all \(u_i\)'s
+from a batch with \(G_2\) absent and a positive rectangle strictly
+decreases its fee without changing its dual load. Such a batch is
+never tight under any optimal dual. This proves the stronger price
+advice assertion.
+
+\subsection{The integral optimum and the comparison of queries}
+
+Now \(X\) denotes the left requests served on 1 and \(Y\) the right
+requests served on 2. Over the three dates \(C+D\) costs exactly
+\(3mW+\Lambda(X,Y)\). The two inactive features on each date and
+the active one on the target's own date cost at least \(7W\) per
+target. When the selected alternative is false, the selector and
+\(w\) demand the target on distinct dates, forcing an extra \(W\).
+A group missing its desired date has a transition
+\(z_{i-1}=1,z_i=2\) at which every alternative is false. Each such
+group forces a distinct extra charge.
+
+Conversely, if \(x_r=c\), serve \(z_i\) on 1 for \(i<r\) and
+on 2 thereafter. Give \(y_i\) date 1, 3 or 2 according as
+\(i<r\), \(i=r\) or \(i>r\). Every selected alternative is true.
+Each target is needed on at most one date, so all these demands
+can be met. Filling a missed group by one index costs at most
+\(W\) in the rectangle. Removing surplus indices from successful
+groups is free by monotonicity. It follows that the integral optimum
+before any modular addition is
+\begin{equation}
+        L_0+\min_{X,Y\ \mathrm{transversals}}\Lambda(X,Y).
+        \label{eq:sketch-transversals}
+\end{equation}
+
+Let the public and hidden minima in~\eqref{eq:sketch-transversals}
+be \(R_0,R_1\), respectively. The hidden minimum is attained at
+\((U,V)\). To see this, first use the real rectangle in
+Lemma~\ref{lem:gate}. Recall that its count cap \(M\) satisfies
+\(2M\le s\). If both transversals contain at least \(M\) marks,
+retain just \(M\) marked indices on each side. This gives the
+planted value by the cap in the interior formula. If one side
+has fewer than \(M\) marks, retain \(M\) unmarked indices there
+and any \(M\) on the other side. The value is \(g(M)^2/Z\), at
+least the planted value. Monotonicity gives the comparison on the
+full transversals. Flooring preserves it, and the additive integer
+correction is the same on every pair of full transversals.
+
+In particular \(R_1\) is independent of the identities of the marks.
+In the notation of Lemma~\ref{lem:gate}, the real planted value is
+at least \((M^2-(M-k)^2)/Z\ge kM/Z\), since \(g(M)\ge M\).
+Using \(k=\Theta(J/\ln b)\), \(M=\Theta(J)\), \(Z=\Theta(Jb)\)
+and the bounds of that lemma gives
+\begin{equation}
+          R_0=\Theta(Ws),\qquad
+          R_1=\Theta\!\left(\frac{WJ}{b\ln b}\right).
+          \label{eq:sketch-surpluses}
+\end{equation}
+Indeed the integer correction is \(O(n^4)\) and \(J\ge\ln(en)\),
+\(b\le n\), so \(n^8J/(b\ln b)\ge n^7\). By increasing the absolute
+lower bound on \(b\) we have \(R_0-R_1=\Omega(Ws)\).
+
+Fix the algorithm's coins and run on the public oracle, supplying
+the common advice and the \emph{hidden} optimum number if requested.
+On histories outside the promise, extend the decision tree arbitrarily
+within its query bound and with a legal output. Each query compares
+at most one fixed rectangle. The schedule output by this run needs
+only one further comparison, on date 1. By Lemma~\ref{lem:gate}
+and the union bound, with probability at least
+\[
+                1-(e^J+1)e^{-2J}\ge 1-2e^{-J}
+\]
+over the marks, all answers and that price agree. Induction on the
+answers gives the same hidden run, at cost at least \(L_0+R_0\).
+Averaging over the coins fixes one hidden instance with the same
+probability guarantee. This argument also applies after increasing
+the fee by any common nonnegative modular charge on \(G_1\).
+All schedule prices and the LP value increase by that charge.
+Increasing the displayed guard price by the same amount preserves
+tightness and all the face comparisons above.
+
+\begin{proof}[Proof of Theorem~\ref{thm:sketch-transfer}]
+First take \(0<\bar E\le E_0\) for a sufficiently small absolute \(E_0\).
+Put
+\[
+   D_*=\ln(e/\bar E),\qquad
+   b=\left\lfloor\min\left\{\frac1{\bar E D_*},
+                    \frac{\sqrt H}{20}\right\}\right\rfloor,
+   \qquad s=\left\lfloor\frac{n}{16b}\right\rfloor,\quad m=sb.
+\]
+For sufficiently large \(H\), \(b\) exceeds the required absolute
+threshold, \(s\ge2\lceil Jb\rceil\), and \(m=\Theta(n)\).
+The \(12m+2s+3\) requests fit within \(n\). Pad by free requests
+pinned to date 3, which have zero dual prices and leave the previous
+arguments unchanged. By~\eqref{eq:sketch-surpluses},
+\[
+   \frac{R_1}{L_0}=\Theta\!\left(\frac1{H b\ln b}\right),
+   \qquad
+   \frac{R_0-R_1}{L_0}=\Omega(1/b).
+\]
+Set \(\tau=\max\{1,\lceil R_1/(\eta L_0)\rceil\}\).
+Add \((\tau-1)L_0\) to the fee of every set containing \(G_1\).
+Now \(L=\tau L_0\), \(P=L+R_1\), and \(R_1/L\le\eta\).
+Since \(b\ln b\le1/\bar E\), we also have \(R_1/L=\Omega(\eta)\).
+All prices are integers of the stated bit length.
+
+The previous comparison forces an excess over \(P\) of at least
+\(R_0-R_1\). As \(P=\Theta(\tau L_0)\), the relative excess is
+\[
+     \Omega\!\left(\frac1{\tau b}\right)
+     =\Omega\!\left(\min\{1/b,\bar E\ln b\}\right)
+     =\Omega\!\left(\bar E\min\{D_*,\ln(eH)\}\right).
+\]
+The last equality uses \(1/b\ge \bar E D_*\) and
+\(\ln b=\Theta(\min\{D_*,\ln(eH)\})\). For \(E_0<\bar E\le1\)
+use the example for \(E_0\), losing only an absolute constant.
+For the expectation bound use nonnegativity of the excess over
+the hidden optimum on every run.
+\end{proof}
+
+\begin{corollary}[Pricing the excess]\label{cor:sketch-excess}
+For \(H=n/J\to\infty\), the optimal order of the multiplier \(K\)
+in a guarantee
+\[
+                   \mathrm{cost}\le L+K(P-L)
+\]
+with \(e^{O(J)}\) value queries is \(H\ln(eH)\), where
+\(\ln(en)\le J\le n\). The lower bound already holds on three
+dates with the advice in Theorem~\ref{thm:sketch-transfer}.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:sketch-upper} to each eligible set's
+nonnegative slack \(f-d\) for optimal LP prices \(d\). Scale its
+estimate to an upper bound and minimize their sum over schedules.
+The slacks on an optimum sum to \(P-L\). For the lower bound take
+\(b=\lfloor\sqrt H/20\rfloor\) in the construction without a
+modular addition. The ratio \(R_0/R_1\) has order \(H\ln(eH)\)
+by~\eqref{eq:sketch-surpluses}. Replacing \(J\) by a fixed larger
+multiple handles any fixed constant in the query exponent.
+\end{proof}
+
+\subsection{Queries for a prescribed relative error}
+
+The two bounds also determine the query exponent if the algorithm is
+given the LP accuracy and the required answer accuracy separately.
+Let \(Q_n^{\rm rel}(\eta,\varepsilon)\) be the least worst-case
+number of value queries to return a schedule of price at most
+\((1+\varepsilon)P\) under the promise \(P-L\le\eta P\).
+Here there is no LP advice. Use the polynomial-bit model for fees,
+with a bound allowing the \(O(\ln n+\ln(1/\eta))\)-bit prices of
+Theorem~\ref{thm:sketch-transfer} for positive \(\eta\).
+In particular we take \(\ln(1/\eta)\) polynomially bounded when
+\(\eta>0\).
+
+\begin{corollary}\label{cor:sketch-relative-inverse}
+There is an absolute \(\varepsilon_0>0\) such that for
+\(0\le\eta\le1\) and \(0<\varepsilon\le\varepsilon_0\), writing
+\[
+       r=\min\{1,\eta/\varepsilon\},\qquad
+       D=\ln\!\left(\frac e{\max\{\varepsilon,r\}}\right),
+\]
+we have
+\[
+        \ln(2+Q_n^{\rm rel}(\eta,\varepsilon))
+                      =\Theta(\ln n+n rD).
+\]
+This holds for deterministic success, success with probability
+at least \(2/3\), or the same cost guarantee in expectation.
+For exact recovery the logarithm has order \(\ln n\) at \(\eta=0\)
+and order \(n\) at every positive \(\eta\) in the stated bit model.
+\end{corollary}
+\begin{proof}
+We first account for the \(\ln n\) term even at zero gap, using the
+partition ranks of~\cite{skRank}. In each of
+\(a=\lfloor n/3\rfloor\) disjoint triples, pin one request to
+each of dates 1 and 2 and give a third request both dates. Each
+pinned request has a separate class. An independent fair bit puts
+the movable request in one of its two classes. The fee counts the
+classes met, and any spare requests are free. The pinned requests
+certify \(P=L=2a\). Each incorrectly guessed bit costs one extra.
+Either randomized guarantee gives probability at least \(1/2\)
+of at most \(4\varepsilon a\) wrong guesses, by Markov's inequality
+for the expected excess. For \(\varepsilon_0\le1/20\), the binomial
+theorem gives at most
+\((5/4)^a4^{a/5}=2^{(1-\Omega(1))a}\) such bit strings per output.
+Averaging fixes coins succeeding on at least half the strings.
+Each answer has at most \(2a+1\) possibilities, hence the budget
+is \(\Omega(a/\ln(2a+1))\).
+
+For \(\eta=0\) use exact recovery in Theorem~\ref{thm:principal}.
+Suppose \(\eta>0\). For the upper bound take
+\[
+             J=\max\{\ln(en),C n rD\}
+\]
+for a sufficiently large absolute \(C\). If \(J\ge n\), query all
+sets. Otherwise \(r<1\) and \(E=H(P-L)/P\le\varepsilon/(CD)\).
+For \(r\ge\varepsilon\), \(\ln(eH)\le D\), so
+Theorem~\ref{thm:principal} bounds the excess ratio by
+\(O(\varepsilon/C)\). For \(r<\varepsilon\) use monotonicity of
+\(t\ln(e/t)\) on \((0,1]\) to bound it by
+\[
+            O\!\left(\varepsilon\frac{D+\ln(CD)}{CD}\right).
+\]
+Both bounds suffice for large \(C\).
+
+For the lower bound use \(J=c_0 n r D\) with \(c_0>0\) a sufficiently
+small absolute constant. If \(J<\ln(en)\) the counting bound suffices.
+Otherwise \(H=1/(c_0rD)\ge1/c_0\), since \(rD\le1\).
+Apply Theorem~\ref{thm:sketch-transfer} with
+\(\eta'=\min\{\eta,1/H\}\). Its bit requirement fits the stated
+bound since \(H\le n\). Take \(\varepsilon_0\le c_0^2\).
+As \(\eta\ge r\varepsilon\), we have
+\(\bar E=\eta'H\ge t_0=\varepsilon/(c_0D)\), and
+\[
+       \ln(eH)\ge D-\ln D\ge D/2,\qquad
+       \ln(e/t_0)\ge\ln(e/\varepsilon)+\ln c_0\ge D/2.
+\]
+The function \(t\min\{\ln(e/t),\ln(eH)\}\) is increasing on
+\((0,1]\). Thus the forced excess ratio is at least a constant times
+\(\varepsilon/c_0\), exceeding \(\varepsilon\) for our choice of
+\(c_0\).
+
+Finally, exact recovery at a positive \(\eta\) would give the
+guarantee at \(\varepsilon=\min\{\eta,\varepsilon_0\}\), requiring
+\(e^{\Omega(n)}\) queries. Querying all sets proves the converse.
+\end{proof}
+
+\section{Any known feasible region with submodular costs}
+\label{glp:region}
+
+The next results place no structure on the family of legal integral
+solutions. The information restriction is that the only unknown data
+are the costs. This covers path, tree, assignment and selection
+polytopes, with additional known side constraints if desired.
+
+Let \(K\) be a known bounded rational polytope. Its dimension and
+the bit lengths of its defining inequalities are polynomial in \(n\).
+We allow unrestricted computation on known data. A nonempty known
+finite family \(\mathcal Y\subseteq K\) gives the legal integral solutions.
+Let \(x_j\) be a block of at most \(n\) coordinates in \([0,1]\),
+binary on \(\mathcal Y\). Copied coordinates, equality constraints
+and complemented bits are allowed. There are polynomially many blocks.
+Let \(c\) be a known affine function. The LP and the integral problem
+are
+\begin{equation}
+ \begin{split}
+ L&=\min_{x\in K}\left(c(x)+\sum_{j=1}^m\widehat f_j(x_j)\right),\\
+ P&=\min_{y\in\mathcal Y}
+           \left(c(y)+\sum_{j=1}^m f_j(S_j(y))\right),
+ \qquad S_j(y)=\{i:y_{ji}=1\}.
+ \end{split}
+ \label{glp:epigraph}
+\end{equation}
+The functions \(f_j\) are normalized and submodular. Their Lov\'asz
+extensions are
+\(\widehat f_j(u)=\int_0^1 f_j(\{i:u_i>t\})\,dt\).
+We count value queries to the \(f_j\), with polynomial-bit rational
+inputs and answers. Neither LP advice nor the optimum value is needed.
+
+
+The proof uses a standard separation certificate.
+For every permutation, take the vector of successive marginal gains.
+Its sum over any set \(S\) is at most \(f(S)\), and sorting a
+nonnegative vector \(x\) in decreasing order makes the corresponding
+price tight on \(x\) for the Lov\'asz extension
+\cite{GLPEdmonds,GLPLovasz}. For a tuple \(v\) of such vectors,
+one per block, put \(\ell_v(x)=c(x)+\sum_j v_j^\top x_j\).
+The LP minimizes the maximum of these affine functions over \(K\).
+Greedy separation and the rational separation theorem
+\cite{PrincipalGLS} give a polynomial list \(\mathcal V\) of
+tuples whose inequalities suffice to certify \(L\). In particular,
+\(\max_{v\in\mathcal V}\ell_v(x)\ge L\) for all \(x\in K\).
+The constraints for \(K\) are known and cost no queries. Thus,
+for any integral optimum \(y^*\), some tuple satisfies
+\begin{equation}
+   \sum_j [f_j(S_j(y^*))-v_j(S_j(y^*))]=P-\ell_v(y^*)\le P-L .
+   \label{glp:near-price}
+\end{equation}
+Every summand is nonnegative. Integer-valued costs allow a different
+use of this certificate via tests for zero or bounded integer
+residuals~\cite[Section~3]{skRank}. We focus on real-valued losses.
+
+\subsection{The price of relative error for general costs}
+\label{glp:large}
+
+The feasible region in~\eqref{glp:epigraph} can impose arbitrary
+known restrictions. Suppose for this section that the \(f_j\)
+are monotone, and \(c(y)\ge0\) on \(\mathcal Y\).
+Set \(H=n/J\) for an integer \(\ln(en)\le J\le n\).
+There is a transition at relative error of order \(1/H\).
+The large-error side depends on the geometry of the feasible region.
+A product of ordinary selection constraints realizes the worst order.
+
+\begin{theorem}\label{glp:general-rate}
+In~\eqref{glp:epigraph}, put \(E=H(P-L)/P\) when \(P>0\).
+Using \(n^{O(1)}e^J\) value queries deterministically with
+unrestricted computation, one can attain a ratio of
+\begin{equation}
+ \begin{cases}
+ 1,& E=0,\\
+ 1+O\bigl(E\min\{\ln(e/E),\ln(eH)\}\bigr),&0<E\le1,\\
+ O(\sqrt E),& E>1 .
+ \end{cases}
+ \label{glp:general-rate-eq}
+\end{equation}
+The algorithm needs neither \(P\) nor \(E\). It returns a zero-cost
+solution if \(P=0\).
+
+For the promise \(P-L\le\eta P\), \(0<\eta\le1\), replace \(E\)
+by \(\bar E=\eta H\) in the display. Up to absolute constants,
+both the excess over one for \(\bar E\le1\) and the ratio for
+\(\bar E>1\) are necessary for randomized algorithms with at most
+\(e^J\) queries when \(H\) is sufficiently large.
+The lower bounds hold for success probability \(2/3\) and
+for expected cost. The large-error lower bound uses just one transversal rank
+on a product of simplices. The small-error one uses three
+blocks and a product of simplices.
+\end{theorem}
+
+The small-error statement concerns rational promises whose
+\(\ln(1/\eta)\) fits the bit model. One may instead charge additional
+polynomial factors in the bit length for all upper bounds.
+The theorem compares budgets on a logarithmic scale, permitting a
+polynomial prefactor in the upper bound. For \(J\) of order
+\(\ln(en)\), it determines the order possible with polynomially
+many queries. The constants in lower bounds against arbitrary fixed
+polynomials can depend on their degrees.
+
+\subsection{A price-sensitive estimate on one block}
+
+Let \(f\) be one normalized monotone submodular cost. Let \(d\)
+be a known vector with \(0\le d(S)\le f(S)\) on every set. Write
+\(g=f-d\). In the following lemma \(n\) is an upper bound on the
+block size. Append elements of zero gain if necessary.
+
+\begin{lemma}\label{glp:one}
+One can make \(n^{O(1)}2^J\) value queries deterministically and
+then compute, on any \(S\) without further queries, an estimate
+\[
+       f(S)\le U(S)\le C\bigl(f(S)+\sqrt{H f(S)g(S)}\bigr)
+\]
+for an absolute \(C\).
+\end{lemma}
+
+\begin{proof}
+We use the following sampling fact from
+\cite[Lemma~2]{skMono}. Given normalized nonnegative submodular \(h\),
+\(T,B>0\) and integer \(1\le J\le n\), write
+\(\delta=\min(1,JB/(nT))\) and
+\(\mu_i(a)=\min_{Z\ni i}(h(Z)-a(Z))\). One can obtain a list of
+nonnegative additive vectors \(a\le h\) using \(n^{O(1)}2^J\)
+queries deterministically. For each \(S\), either one vector
+gives \(a(S)>T\), or some vector satisfies
+\(a(S)\le T,\ a(V\setminus S)\le3B,\ \sum_{i\in S}\mu_i(a)\le3T/\delta\).
+Here each vector inequality \(a\le h\) is on all subsets, and \(V\)
+is the ground set of this block. This is the only use of the
+companion sampling result.
+
+Use \(K=\sqrt H\). For \(0<\epsilon\le1\), apply
+this fact to the nonnegative submodular function
+\[
+        h=f-(1-\epsilon)d=g+\epsilon d\ge\epsilon f.
+\]
+The last inequality is useful for charging the cost of adding
+elements outside the set of interest. For each listed \(a\), store
+all \(\mu_i(a)\) and a minimizing set \(Z_i\ni i\) for each of these
+remaining prices. This costs only a polynomial factor. Put
+\(W=\bigcup_{i\in S} Z_i\), so \(S\subseteq W\), and define
+\[
+       U_a(S)=a(W)+(1-\epsilon)d(W)+\sum_{i\in S}\mu_i(a).
+\]
+For \(r=h-a\), submodularity and nonnegativity give
+\(r(W)\le\sum_{i\in S}r(Z_i)=\sum_{i\in S}\mu_i(a)\).
+Consequently \(U_a(S)\ge f(W)\ge f(S)\).
+Also \(r(W)\le r(S)\). Start from \(S\) and adjoin the \(Z_i\)
+in turn. The intersection of the current set with \(Z_i\)
+contains \(i\), so its residual is at least \(r(Z_i)\).
+Each union therefore leaves the residual unchanged or reduces it.
+
+Choose a scale \(T\) with \(h(S)\le T\le2h(S)\) when \(f(S)>0\).
+Set \(B=\alpha T\), where
+\(K\sqrt\epsilon\le\alpha\le2K\sqrt\epsilon\).
+Now \(\delta=\min\{1,\alpha/H\}\ge\sqrt\epsilon/K\).
+Since every listed \(a\) is bounded by \(h\), the first
+alternative of the sampling fact is impossible.
+For the vector in its second alternative we have
+\[
+  a(W)\le T+3B,\qquad
+  \epsilon d(W)\le h(W)\le h(S)+a(W\setminus S)\le T+3B.
+\]
+It follows that
+\[
+                 U_a(S)\le (T+3B)/\epsilon+3T/\delta .
+\]
+Take a power of two \(\epsilon\) between
+\(\max\{1/H,g(S)/f(S)\}\) and twice that number, with
+\(\epsilon\le1\). Then \(T\le4\epsilon f(S)\). Substitution
+bounds \(U_a(S)\) by
+\((4+36K\sqrt\epsilon)f(S)\), which proves the desired order.
+
+We can test all needed scales before seeing \(S\). Try the
+\(O(\ln(en))\) powers of two in \([1/H,1]\). For each one, use
+the least power of two \(\alpha\ge K\sqrt\epsilon\).
+If \(u\) is the largest singleton value in \(S\), then
+\(u/n\le h(S)\le nu\). Try dyadic multiples of every positive
+singleton covering this interval, including the first power above
+the right endpoint. Use the minimum of all \(U_a\). Sets whose
+singleton prices all vanish have cost zero and are answered directly.
+\end{proof}
+
+\paragraph{The role of the linear price.}
+Using only \(d=0\) gives the familiar square-root scale in \(H\).
+The estimate is better when \(d\) accounts for most of the cost.
+The construction uses \(d\) twice. Subtracting a fraction of \(d\)
+makes \(S\) inexpensive in the sampling experiment. Retaining a
+small fraction of \(d\) bounds the cost of enlarging \(S\) to
+the union \(W\). Optimizing these two effects gives the geometric
+mean in Lemma~\ref{glp:one}. For a direct estimate by the maximum
+of additive prices in the case \(d=0\), see~\cite{skMono}.
+
+\subsection{Combining the estimates}
+
+For each tuple \(v\in\mathcal V\) use Lemma~\ref{glp:one}
+on each block with \(d=v_j\). Nonnegative prices follow from
+monotonicity. Minimize \(c(y)+\sum_j U_j(S_j(y))\) over all
+tuples and all legal \(y\). Every price minimized is a true upper
+bound. For an optimal solution take the tuple of~\eqref{glp:near-price}.
+By Cauchy--Schwarz, the sum of the square roots before the
+\(\sqrt H\) factor is at most
+\[
+     \left(\sum_j f_j(S_j(y^*))\right)^{1/2}
+     \left(\sum_j g_j(S_j(y^*))\right)^{1/2}
+                 \le\sqrt{P(P-L)} .
+\]
+This gives \(O(P+\sqrt{H P(P-L)})\), including the zero case.
+The nonnegativity of \(c\) on integral inputs is used in this step.
+
+For the small-error range, use the two estimates in
+Theorem~\ref{thm:sketch-upper} and Lemma~\ref{lem:principal-local} on each block. We record their exact
+requirements. For \(g=f-d\) nonnegative and submodular, with
+\(d\ge0\) and \(f\) monotone, one table of size \(n^{O(1)}e^J\)
+in oracle calls gives upper estimates of \(g(S)\) bounded by
+\[
+     C_1 H\ln(eH)\,g(S),\qquad
+     C_2 H\ln(e/r)\,g(S)+2r d(S)\quad(0<r\le1).
+\]
+The first uses a principal partition on both sides of a restricted
+minimum. The second uses that forbidding \(i\) can raise that
+minimum by at most \(d_i\), as removing \(i\) from a set has
+this effect. These estimates are local to a single block.
+Add back \(d(S)\) and again take the minimum over tuples and
+legal solutions. At the tuple for \(y^*\), we have
+\(\sum_j g_j\le P-L\) and \(\sum_j d_j\le P\), where the latter
+sum denotes the charges on the selected sets.
+The first estimate is exact at zero defect. For \(0<E\le1\),
+it gives an excess ratio \(O(E\ln(eH))\). When \(1/H\le E\le1\),
+using \(E\le r\le2E\), \(r\le1\), in the second gives an excess
+ratio \(O(E\ln(e/E))\). Test all dyadic \(r\) in \([1/H,1]\).
+This proves the upper bound in Theorem~\ref{glp:general-rate}.
+Both small-error expressions are nondecreasing on \((0,1]\).
+
+\subsection{A matching lower bound from two group sizes}
+
+The small-error lower bound is the three-date construction of
+Theorem~\ref{thm:sketch-transfer}. Give a request one coordinate for each
+eligible date and require that its coordinates sum to one.
+Taking a block per date expresses the relaxation exactly as
+\eqref{glp:epigraph} with \(c=0\). All three blocks use
+restrictions of a common cost. The lower bound allows even
+arbitrary queries to that common cost and the value of \(P\).
+
+For the large-error bound we can assume \(\bar E=\eta n/J\)
+exceeds a sufficiently large constant. Below that constant,
+one is already a lower bound of order \(\sqrt{\bar E}\).
+Take the two-pool construction of \cite[Section~5]{skRank}
+with just the selection constraints. Set
+\[
+ p=\lceil4J\rceil,\quad l=\lceil p/\eta\rceil,\quad
+ B=\left\lfloor\sqrt{n/(3l)}\right\rfloor,\quad M=lB .
+\]
+Then \(B=\Theta(\sqrt{\bar E})\), \(B\ge3\) and \(p<M-l\).
+Let \(V\) consist of \(l\) groups of \(B\) elements each, and
+\(U\) of \(M-l\) groups of \(2B\) elements each. There are
+at most \(n\) elements. Select one member of each group, using
+the exact product of simplices for \(K\), with \(c=0\).
+The hidden set \(H_*\) makes one such selection independently
+and uniformly in every group. The public and hidden fees are
+\[
+ f_0(S)=\min(M,|S|),\qquad
+ f_*(S)=\min\{f_0(S),l+p+|S\setminus H_*|\}.
+\]
+Both are transversal ranks. Give all elements the same \(M\)
+slots and restrict hidden elements to the first \(l+p\) slots.
+The hidden choice attains \(P=l+p\), and the public fee is \(M\)
+on every feasible selection. Both LP values equal \(l\).
+Indeed \(V\) is independent, so every selection pays at least
+the mass on \(V\), which is \(l\) on all of \(K\). At the uniform
+fractional selection the nonempty threshold sets are precisely
+\(V\) and the whole ground set, both of rank \(M\), for total
+cost \(M/B=l\). Thus \(P-L=p\le\eta L\).
+
+A fixed revealing query can be reduced to a fixed set of \(M\)
+elements. Extend a smaller dependent set to size \(M\)
+or shrink a larger set of rank below \(M\). Let the reduced set
+include \(a\) elements from \(U\) and omit \(a\) from \(V\).
+Write \(X\) for the number of hidden choices among the included
+\(U\)-elements, and \(Y\) for the number among the omitted
+\(V\)-elements. A difference in rank requires \(X-Y\ge p+1\).
+Independence of the groups gives
+\[
+        \E\,2^{X-Y}\le
+              \exp\left(\frac a{2B}-\frac a{2B}\right)=1 .
+\]
+Indeed a group hit with probability \(q\) contributes \(1+q\)
+on the \(U\) side and \(1-q/2\) on the \(V\) side.
+Thus each query reveals the change with probability at most
+\(2^{-p-1}\). Include the output as one extra query on the
+public transcript. With probability at least
+\(1-(e^J+1)2^{-p-1}\) there is no difference, giving a ratio of
+\[
+                 \frac{M}{l+p}\ge B/3 .
+\]
+Averaging over the coins gives a fixed hard instance and proves
+the remaining assertions of Theorem~\ref{glp:general-rate}.
+
+\paragraph{Two meanings of near equality.}
+For polynomially many queries let \(E_0=\eta n/\ln(en)\).
+Both arbitrary monotone costs and ranks admit a \(1+o(1)\)
+guarantee precisely when \(E_0\to0\). In that range, if
+\(\eta n\to\infty\), the worst excess ratio for ranks has order
+\(\exp(-\Theta(1/E_0))\) on the exponential scale by
+\cite[Section~7]{skRank}. For monotone submodular costs it is
+of order \(E_0\ln(e/E_0)\). The same threshold has very different
+rates of approach. For \(E_0\to\infty\), a product of simplices can require
+a factor of order \(\sqrt{E_0}\), while interval scheduling with
+a common fee admits \(O(1+\log^{(3)}(2+E_0))\) by Theorem~\ref{thm:principal}.
+
+
+\section{Dropping monotonicity changes the rate}
+\label{glp:signed}
+
+The effect of a signed linear term can now be quantified.
+In~\eqref{glp:epigraph} allow \(c\) to have either sign.
+The following theorem also describes what happens if we simply
+allow nonmonotone costs with \(c\ge0\).
+
+\begin{theorem}\label{glp:signed-rate}
+Suppose \(P>0\), \(0\le\eta\le1\) and \(P-L\le\eta P\).
+For \(H=n/J\), \(\ln(en)\le J\le n\), one can achieve
+\[
+                       1+O\bigl(\eta H\ln(eH)\bigr)
+\]
+using \(n^{O(1)}e^J\) queries deterministically under the same
+bit and computation conventions as Theorem~\ref{glp:general-rate}.
+For \(H\) sufficiently large and \(\eta>0\) with \(\ln(1/\eta)\) in the bit model, the excess over one
+is necessary up to a constant for randomized algorithms with
+\(e^J\) queries. One block on the exact convex hull of a product
+of choices suffices. Its submodular function can be nonnegative
+with \(c\) a nonnegative constant, or monotone with a signed
+constant. In both cases the optimum value and full optimal LP
+faces can be supplied.
+\end{theorem}
+
+\begin{proof}
+Use the price tuples from Section~\ref{glp:region} and the everywhere
+upper estimate of Theorem~\ref{thm:sketch-upper} for each residual \(g_j=f_j-v_j\).
+Nonnegativity of \(g_j\) passes to every block even if some
+single-element prices are negative. Minimizing the estimates
+with the linear parts added back gives cost at most
+\(P+O(H\ln(eH))(P-L)\) by~\eqref{glp:near-price}.
+
+For the reverse bound we state the ingredients of the hidden
+rectangle in Lemma~\ref{lem:gate}. Let
+\(b=\lfloor\sqrt H/20\rfloor\), \(s=\lfloor n/(2b)\rfloor\)
+and \(m=sb\). Use two sets \(A,D\) of size \(m\), each partitioned
+into \(s\) groups of size \(b\). Ignore any leftover coordinates.
+Choose independently one uniform element per group on each side,
+forming \(U\subset A\), \(V\subset D\).
+There is a hidden function
+\[
+                    f(S)=\lambda(S\cap A,D\setminus S)
+\]
+and a public reference of the same form with the following properties.
+Both are nonnegative submodular, increasing in the \(A\) coordinates
+and decreasing in the \(D\) coordinates. Both vanish exactly when
+\(S\cap A=\varnothing\) or \(D\subseteq S\).
+The public value at two arguments of size \(s\) is at least \(s\),
+whereas \(\lambda(U,V)\le p_0\) for a public positive
+\(p_0=O(J/(b\ln b))\). For every fixed query the two values agree
+except with probability \(e^{-2J}\) or less. The construction
+depends only on marked and unmarked counts on each side.
+These facts hold with rational coefficients of polynomial bit length.
+The conditions \(s\ge2\lceil Jb\rceil\) and \(2sb\le n\)
+of that construction hold for large \(H\).
+
+A legal set takes one element per group of \(A\) and all but one
+per group of \(D\). Take its exact convex hull as \(K\) and put
+\(c=(1-\eta')p_0/\eta'\), where \(\eta'\) is the largest power
+of two at most \(\eta\). One may take \(p_0\) to be exactly
+the marked-pair value, independent of the choices within groups.
+This keeps the bit length polynomial. The point with coordinates \(1/b\)
+on \(A\) and \(1-1/b\) on \(D\) has only zero-cost thresholds,
+so \(L=c\). Every legal set has strictly positive fee and the
+choice \(U\cup(D\setminus V)\) has fee at most \(p_0\).
+Thus \(P-L\le\eta P\). The value \(P\) is independent of the
+marked choices by relabeling within groups.
+
+Every fractional optimum is characterized by zero cost on its
+thresholds almost everywhere. This gives the common primal face.
+For the dual, a greedy vector has nonnegative coordinates on \(A\),
+nonpositive coordinates on \(D\) and sum zero.
+Its scalar product with the displayed two-level point is zero
+precisely for the zero vector. This is equivalent to all its
+permutation prefixes having value zero, a public condition.
+Hence the active epigraph rows and their coefficients are common.
+Complementary slackness gives the same optimal dual face.
+
+On a public transcript, count the eventual output among the queries.
+With probability at least \(1-(e^J+1)e^{-2J}\), the output on the
+hidden problem has price at least \(c+s\). Since \(s/p_0\) is
+\(\Omega(H\ln(eH))\), its excess ratio is at least
+\[
+                   \frac{s-p_0}{c+p_0}=\eta'(s/p_0-1)
+                     =\Omega(\eta H\ln(eH)).
+\]
+The probability is over the hidden choices and any internal coins,
+so a fixed example suffices for either performance guarantee.
+Finally, to obtain monotone fees, add \(w|S\cap D|\) to \(f\)
+for a public upper bound \(w\) on the absolute single-element
+changes. Subtract \(w(m-s)\) from \(c\). All prices on the
+feasible region, and all comparisons of epigraph rows there,
+are preserved. A value query still costs one original query.
+\end{proof}
+
+For polynomial query budgets the threshold for a vanishing excess
+is now \(\eta=o(1/n)\). The change from \(o(\ln n/n)\) in the
+nonnegative monotone model is caused by the loss of an upper
+bound on the positive linear charges in terms of \(P\).
+
+
+\begin{thebibliography}{99}\small
+\bibitem{Main}
+\emph{Submodular joint replenishment and facility location on lines
+and trees}. Companion manuscript, December 2026.
+
+\bibitem{PrincipalFujishige}
+S.~Fujishige.
+\href{https://doi.org/10.1287/moor.5.2.186}{Lexicographically optimal base of a polymatroid with respect to a weight vector}.
+\emph{Mathematics of Operations Research} 5 (1980), 186--196.
+\bibitem{PrincipalSFM}
+A.~Schrijver.
+\href{https://doi.org/10.1006/jctb.2000.1989}{A combinatorial algorithm minimizing submodular functions in strongly polynomial time}.
+\emph{Journal of Combinatorial Theory, Series B} 80 (2000), 346--355.
+\bibitem{PrincipalGLS}
+M.~Gr\"otschel, L.~Lov\'asz, and A.~Schrijver.
+\href{https://doi.org/10.1007/978-3-642-78240-4}{\emph{Geometric Algorithms and Combinatorial Optimization}}.
+Second corrected edition, Springer, 1993.
+
+\bibitem{skBCCX}
+C.~Beideman, K.~Chandrasekaran, C.~Chekuri, and C.~Xu.
+\href{https://doi.org/10.4230/LIPIcs.FSTTCS.2022.6}{Approximate
+Representation of Symmetric Submodular Functions via Hypergraph
+Cut Functions}. \emph{FSTTCS}, 2022, 6:1--6:18.
+
+\bibitem{skDDSSS}
+N.~R. Devanur, S.~Dughmi, R.~Schwartz, A.~Sharma, and M.~Singh.
+\href{https://arxiv.org/abs/1304.4948}{On the Approximation of
+Submodular Functions}. arXiv:1304.4948, 2013.
+
+\bibitem{skGHIM}
+M.~X. Goemans, N.~J.~A. Harvey, S.~Iwata, and V.~Mirrokni.
+\href{https://doi.org/10.1137/1.9781611973068.59}{Approximating
+Submodular Functions Everywhere}. \emph{SODA}, 2009, 535--544.
+
+\bibitem{skSF}
+Z.~Svitkina and L.~Fleischer.
+\href{https://doi.org/10.1137/100783352}{Submodular Approximation:
+Sampling-Based Algorithms and Lower Bounds}.
+\emph{SIAM Journal on Computing} 40 (2011), 1715--1737.
+
+\bibitem{skRank}
+\emph{Integral recovery with submodular costs and a small LP gap}.
+Companion manuscript, December 2026.
+
+\bibitem{skMono}
+\emph{Optimal pointwise sketches for monotone submodular functions}.
+Companion manuscript, December 2026.
+
+\bibitem{GLPEdmonds}
+J.~Edmonds.
+Submodular functions, matroids, and certain polyhedra.
+In \emph{Combinatorial Structures and Their Applications},
+Gordon and Breach, 1970, 69--87.
+
+\bibitem{GLPLovasz}
+L.~Lov\'asz.
+\href{https://doi.org/10.1007/978-3-642-68874-4_10}{Submodular
+functions and convexity}. In \emph{Mathematical Programming:
+The State of the Art}, Springer, 1983, 235--257.
+
+\bibitem{skOS}
+S.-I.~Oum and P.~Seymour.
+\href{https://mathsci.kaist.ac.kr/~sangil/pdf/rwdfpt.pdf}{Approximating
+clique-width and branch-width}. \emph{Journal of Combinatorial
+Theory, Series B} 96 (2006), 514--528.
+
+\bibitem{skA}
+K.~Axiotis, A.~Karczmarz, A.~Mukherjee, P.~Sankowski and A.~Vladu.
+\href{https://proceedings.mlr.press/v139/axiotis21a.html}{Decomposable
+submodular function minimization via maximum flow}.
+\emph{ICML}, PMLR 139 (2021), 446--456.
+
+\end{thebibliography}
+\end{document}

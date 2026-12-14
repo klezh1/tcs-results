@@ -1,0 +1,1604 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Recovering a vertex cover from the Lovasz theta bound},pdfsubject={Doubly exponentially small error and strictly complementary certificates}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Gram}{\operatorname{Gram}}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink}
+Recovering a vertex cover from the Lov\'asz theta bound\par}
+\vspace{6pt}
+{\large Doubly exponentially small error and strict complementarity\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+A unique optimal vector of vertex coordinates gives a minimum
+vertex cover whenever the Lov\'asz theta bound is exact.
+With a strictly positive error as small as \(2^{-2^{\Theta(n)}}\),
+even finding a cover within a fixed factor of optimal can be
+NP-hard. The graphs are connected, unweighted and of bounded degree.
+The same construction works for Schrijver's theta prime.
+We give rational, strictly complementary optimal solutions with
+a relative-interior primal matrix. For every fixed positive integer
+\(d\) we obtain error \(2^{-\Theta(n^d)}\) with these data supplied
+explicitly in polynomially many bits. At doubly exponential
+precision the value itself needs exponentially many bits, and
+we give polynomial-size arithmetic circuits for the exact data.
+The construction combines opposite weight perturbations on
+two copies of a 16-vertex graph. Their linear terms cancel,
+so each pair squares a small gain up to a constant factor.
+Both graph Lasserre of order two and one semidefinite
+Lov\'asz--Schrijver round close the positive gap on the
+satisfiable instances. For ordinary theta the doubly exponential
+scale is sharp on graphs of bounded treewidth.
+\end{abstract}
+
+\section{What does an accurate bound reveal?}
+
+Let \(P=n-\alpha(G)\) be the minimum size of a vertex cover in an
+\(n\)-vertex graph and let \(L=n-\vartheta(G)\) be the lower bound
+from the Lov\'asz theta number. If \(0\le P-L<1\), then
+\(P=\lceil L\rceil\). The optimum value tells us how many vertices
+to take. We ask how much the optimal semidefinite solutions tell
+us about which vertices to take.
+
+At \(P=L\), uniqueness of the optimal vertex coordinates suffices.
+Every maximum stable set gives an optimal integral point, so the
+coordinates of the unique point identify one. Without uniqueness,
+even the zero-error promise allows the usual satisfiability
+reduction. Make a clique of three literal positions for each clause
+and join opposite literals. The clique partition certifies the
+exact bound on satisfiable instances. Related hardness of
+recognizing equality between the stability and clique partition
+numbers is due to Busygin and Pasechnik~\cite[Theorem~4]{BP}.
+Our question concerns \emph{positive} error with uniqueness and
+exact relaxation data available.
+
+\paragraph{The semidefinite programs.}
+For a graph with positive weights \(w_i\), use a real symmetric
+matrix \(X\) indexed by a handle \(*\) and the vertices.
+The theta program maximizes \(\sum_i w_i x_i\) subject to
+\begin{equation}\label{theta:model}
+ X\succeq0,\qquad X_{**}=1,\qquad X_{*i}=X_{ii}=x_i,\qquad
+ X_{ij}=0\quad(ij\in E).
+\end{equation}
+The theta prime program adds \(X_{ij}\ge0\) for distinct nonadjacent
+vertices, once per unordered pair. These are the first graph moment
+relaxations without and with nonnegative pair moments,
+respectively~\cite{Lovasz,Schrijver,GPT,GL}.
+We use \(g_*,g_i\) for Gram vectors of \(X\) and
+\(x(C)=\sum_{i\in C}x_i\). For any clique \(C\),
+\begin{equation}\label{theta:clique}
+ 1-x(C)=\left\|g_*-\sum_{i\in C}g_i\right\|^2.
+\end{equation}
+In the final graph all weights are one.
+
+A dual certificate at value \(T\) is a positive semidefinite
+matrix \(S\) giving
+\begin{equation}\label{theta:dualform}
+ T-\sum_i w_i x_i=\langle S,X\rangle+
+                       \sum_{ij}\lambda_{ij} X_{ij}
+\end{equation}
+modulo the affine equalities in~\eqref{theta:model}.
+The last sum is empty for theta. For theta prime its indices
+are precisely the added inequalities and \(\lambda_{ij}\ge0\).
+Strict complementarity means
+\(\rank X+\rank S=|V|+1\) at optimality, together with
+\(X_{ij}+\lambda_{ij}>0\) on those inequalities when present.
+All statements about primal and dual faces refer to these
+formulations. An optimal matrix in the relative interior of
+the optimal face has largest possible rank and, for theta prime,
+has strictly positive entries at all nonedges where positivity is
+possible on that face.
+
+\begin{theorem}\label{theta:main}
+Let \(\Phi\) have \(h\ge1\) clauses of three literals and at most
+\(D\) occurrences per variable. Write \(u(\Phi)\) for the minimum
+number of violated clauses. Given \(\Phi\) and \(k\ge1\) in unary,
+one can construct in polynomial time a connected simple
+unweighted graph \(G\) of maximum degree at most \(\max\{296,52+4D\}\).
+Put
+\[
+ n=976k+28h+20,\quad M=772k+24h+12,\quad
+ F(b)=\frac{8b^2}{81-b^2},\quad \delta_k=F^{\circ k}(1).
+\]
+Then \(|V(G)|=n\), and
+\[
+ P=M+u(\Phi),\qquad
+ n-\vartheta(G)=n-\vartheta'(G)=M-\delta_k,\qquad
+ 0<\delta_k=2^{-\Theta(2^k)}.
+\]
+For each of the two programs the following properties hold.
+\begin{enumerate}
+\item The optimal vertex coordinates are unique. For fixed \(h,k\)
+the entire optimal primal face is independent of \(\Phi\) in
+common coordinates.
+\item There are strictly complementary rational solutions
+in the relative interiors of the optimal faces. The primal
+matrix has rank \(48k+6h\).
+\item The exact data can be produced in time polynomial in
+\(n+2^k\) as ordinary binary rationals, or in time polynomial in
+\(n\) as arithmetic circuits over the rationals.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{theta:search}
+There is an absolute \(\epsilon>0\) for which recovering a cover of
+size at most \((1+\epsilon)P\) is NP-hard on graphs promised to
+have \(P=M\) in Theorem~\ref{theta:main}, with \(D\) bounded.
+This holds even given \(M\) and the indicated optimal solutions of
+both programs. In particular one may impose either of the following
+promises.
+\begin{enumerate}
+\item For any fixed positive integer \(d\), the error is
+\(2^{-\Theta(n^d)}\) and the exact data are explicit binary rationals
+of polynomial total length.
+\item The error is \(2^{-2^{\Theta(n)}}\) and the exact data
+are given by polynomial-size arithmetic circuits. The hardness
+also holds with just the graph and \(M\).
+\end{enumerate}
+A polynomial-time randomized algorithm with constant success
+probability or with the same expected cost guarantee for feasible
+outputs would imply \(\mathrm{NP}=\mathrm{RP}\).
+\end{corollary}
+
+The size of the exact input matters. In the second case even the
+reduced denominator of the value has \(2^{\Theta(n)}\) bits.
+We make no hardness claim there for running time polynomial in
+the length of an expanded rational representation.
+
+\paragraph{Relation to recovery on perfect graphs.}
+Fan and Y{\i}ld{\i}r{\i}m~\cite{FY} extract a maximum stable set in
+a perfect graph by iteratively solving theta programs on smaller
+graphs. Gong, Cifuentes and Toriello~\cite[Theorems~2.10--2.11]{GCT}
+give recovery guarantees using a single semidefinite solution
+on several classes of perfect graphs. Their discussion
+in Section~6 of~\cite{GCT} suggests good empirical performance
+of a variant when theta is close to the stability number.
+Corollary~\ref{theta:search} limits worst-case guarantees on
+general graphs under a quantitative closeness promise.
+The known large integrality gaps for the vertex cover theta
+bound~\cite{Kleinberg} concern a different regime.
+
+\paragraph{Why a pair of perturbations?}
+Adding a small reward for one fractional coordinate to an
+objective consisting of saturated clique sums changes the
+optimal solution. Indeed, for \(x_i>0\) put
+\(p_i=g_i/\sqrt{x_i}\), and let \(p_i=0\) otherwise.
+Replace the handle by a nearby unit vector \(a\) and set
+\(g_i(a)=\langle a,p_i\rangle p_i\). The theta conditions and
+any imposed nonnegativities persist for sufficiently small
+changes. At an initially tight clique the change of its total
+mass is second order, since the orthogonal projection of
+the original handle onto its directions is the handle itself.
+A coordinate with \(0<x_i<1\) has a nonzero first derivative
+in the tangent direction \(g_i-x_i g_*\). Thus no fixed penalty
+on these clique deficits can keep the original point optimal.
+
+We compute instead how the supporting weights can move while
+the optimum value stays fixed. At a distinguished pair of
+vertices the change in one weight is a rational function of
+the change in the other. Using two copies with opposite
+changes gives the map \(F\) of Theorem~\ref{theta:main}.
+The proof will keep track of all equality conditions. They
+control which coordinates are exposed when the gain is
+arbitrarily small.
+
+\section{A moving optimum on sixteen vertices}\label{theta:small}
+
+Take \(K_4\) on nodes \(0,1,2,3\), with charges
+\(\sigma=(-1,1,1,1)\). A label at a node assigns signs to its
+three incident edges with product equal to the charge.
+The graph \(H\) has a row of four labels per node. Join distinct
+labels in the same row and join labels in different rows when
+they disagree on the common edge. A stable set cannot hit all
+four rows, since multiplying the charges would give \(1=-1\).
+The all-positive labels of the last three rows attain size three.
+This is the conflict graph of the three-party Mermin example,
+the complement of the Shrikhande graph. Bharti et al.\
+\cite[Section~III.B and Appendices~B--C of the preprint]{Bharti}
+discuss its unweighted theta value and seven-dimensional
+representation. We need a family of weighted objectives and
+explicit control of the dual kernel.
+
+Use lexicographic edge order, and lexicographic order within
+each row with \(-1\) before \(1\). Denote the first row by
+\(u,v,r,s\). Let \(V\) be the \(16\times7\) matrix whose row
+at a label consists of a 1 followed by its signs in the incident
+edge columns and zeros elsewhere. Write \(p_i=V_i/2\), viewed
+as a vector, and let \(e_*\) denote the constant direction in
+this seven-dimensional space. The \(p_i\) are unit vectors.
+Their inner products are zero on edges of \(H\) and \(1/2\)
+on distinct nonedges. In particular \(p_u,p_v,p_r,p_s\)
+are orthonormal. Define
+\[
+ c_i=\langle p_i,p_u-p_v\rangle,\qquad
+ d=c+2(e_u-e_v),\qquad A_i=1+t c_i,\qquad
+ w_i=\frac{1+t d_i}{A_i},
+\]
+where \(e_u,e_v\) are unit vectors in the space of labels.
+Only two weights can differ from one,
+\[
+            w_u=1+\frac{2t}{1+t},\qquad
+            w_v=1-\frac{2t}{1-t}.
+\]
+
+\begin{lemma}\label{theta:local}
+For \(|t|\le1/4\), with a handle of arbitrary norm and the
+diagonal and edge equations of~\eqref{theta:model},
+\[
+                 \sum_i w_i\|g_i\|^2\le4\|g_*\|^2.
+\]
+At equality the Gram matrix is unique given the norm of the handle.
+For unit handle it is realized by
+\begin{equation}\label{theta:rays}
+ g_*=\frac{e_*+t(p_u-p_v)/2}{\sqrt{1+t^2/2}},\qquad
+ g_i=\frac{A_i p_i}{\sqrt{4+2t^2}} .
+\end{equation}
+All its entries are nonnegative. The Gram matrix and a dual
+certificate of rank ten are rational for rational \(t\).
+\end{lemma}
+
+\begin{proof}
+We have \(V^TV=\diag(16,8,\ldots,8)\), so
+\(\sum_i p_i p_i^T=2I+2e_*e_*^T\).
+The two weight changes give
+\(\sum_i w_i p_i p_i^T g_*=4g_*\) for the handle
+in~\eqref{theta:rays}. Since \(g_i=\langle g_*,p_i\rangle p_i\),
+these vectors attain the claimed bound.
+
+For the reverse inequality we give a matrix certificate.
+Let \(P_\perp\) project onto \(\col(V)^\perp\).
+We use a symmetric matrix
+\[
+ Z(t)=\tfrac{16}{3}P_\perp+tB_1+t^2 B_2
+\]
+whose entries on the diagonal and on all nonedges agree with
+\begin{equation}\label{theta:specified}
+ 4\diag\big(A_i(1+t d_i)\big)-(\I+t d)(\I+t d)^T .
+\end{equation}
+The two coefficient matrices have \(B_1V=B_2V=0\) and satisfy
+the following polynomial identities, with \(z\) denoting the
+respective matrix and scalar constants multiplying the identity.
+\begin{align}
+ z(z^2-128)(z^2-320)&=0 &&(z=B_1),\nonumber\\
+ z(z^2-4)(z-6)(z^3-6z^2-64z+96)&=0 &&(z=B_2).
+ \label{theta:poly}
+\end{align}
+Appendix~\ref{theta:arithmetic} specifies the matrices and gives
+a reproducible check by rational arithmetic on \(V\) alone.
+In particular \(\|B_1\|_2<18\) and
+\(\lambda_{\min}(B_2)>-7\). For the latter, the cubic in
+\eqref{theta:poly} is increasing on \((-\infty,-7]\) and
+is negative at \(-7\). Since \(18/4+7/16<16/3\), the matrix
+\(Z(t)\) is positive semidefinite with kernel exactly \(\col(V)\).
+
+Set \(D_t=\diag(A)^{-1}Z(t)\diag(A)^{-1}\),
+\(X_H=\Gram(g_i:i\in V(H))\) and \(q=\sum_i w_i g_i\).
+Using~\eqref{theta:specified} and the diagonal and edge equations
+gives
+\begin{equation}\label{theta:identity}
+ 4\left(4\|g_*\|^2-\sum_iw_i\|g_i\|^2\right)
+       =\langle D_t,X_H\rangle+\|4g_*-q\|^2 .
+\end{equation}
+The first summand has rank nine on the label indices. The
+square adds an independent condition involving the handle.
+This proves the bound and the rank assertion.
+
+At equality the range of \(X_H\) lies in \(\diag(A)\col(V)\).
+Consequently
+\(X_H=\diag(A)V C V^T\diag(A)\) for a symmetric
+\(7\times7\) matrix \(C\). The edge equations force \(C\)
+to be scalar. We give the details since the same kernel will
+be used for strict complementarity.
+
+Within a row at a node \(i\) the restriction of \(C\) to the
+constant direction and the three incident edges is diagonal
+in that row's orthonormal basis of four \(p\)'s. All four
+diagonal entries in the coordinate basis are therefore
+\(C_{**}\), and \(C_{fg}=\sigma_i C_{*e}\) for the three
+incident edges \(e,f,g\). This follows by multiplying the
+two signs on \(f,g\) in each basis vector.
+
+For distinct nodes \(i,j,x,y\), put \(f=ix\), \(g=iy\),
+\(l=jx\), \(m=jy\). Use the two rows \(i,j\) with signs
+\(s\) and \(-s\) on \(ij\). Multiply the edge equations
+\(V_a C V_b^T=0\) by the product of the two free signs
+on \(f,l\) and average over those signs. The result is
+\[
+ C_{fl}-\sigma_i\sigma_j C_{gm}
+       +s(\sigma_i C_{gl}-\sigma_j C_{fm})=0
+       \qquad(s=\pm1).
+\]
+The constant term implies
+\((\sigma_x-\sigma_i\sigma_j\sigma_y)C_{*,xy}=0\).
+The coefficient is nonzero. This removes all off-diagonal
+entries involving the constant direction or two incident
+edges. The linear term gives \(\sigma_i C_{gl}=\sigma_j C_{fm}\).
+Exchanging the node pairs gives
+\(\sigma_x C_{gl}=\sigma_y C_{fm}\).
+Since \(\sigma_i\sigma_j=-\sigma_x\sigma_y\), both entries
+vanish. This covers every disjoint edge pair.
+Thus \(C\) is scalar. The objective fixes that scalar and
+\(4g_*=q\) fixes the remaining entries. Rationality follows
+from the displayed formulas.
+\end{proof}
+
+\section{A pair of weighted parity graphs}\label{theta:pair}
+
+One copy of \(H\) will convert a reward on \(v\) into a smaller
+reward on \(u\). By using two copies with opposite adjustments
+we cancel the linear term of this conversion. The graph and
+its weights will be fixed throughout. Only the coefficients in
+the proof of the bound change from one position to the next.
+
+\subsection{A single copy}
+
+Work with a common unit handle \(g_*\) and write
+\(x_\ell=\|g_\ell\|^2\). Give the active labels of \(H\) weight
+six except for \(u,v\), which have weights eight and three.
+Add an anchor \(z\) of weight 24 adjacent to every active label.
+Write \(W\) for the objective on these 17 vertices, including
+the anchor.
+
+For \(-1\le b\le1\) put
+\[
+                 a(b)=\frac{4b}{9-b},\qquad
+                 t(b)=\frac{3-b}{15-b}.
+\]
+We have \(1/7\le t(b)\le1/4\). For the weights of
+Lemma~\ref{theta:local} at \(t=t(b)\), direct substitution gives
+\[
+                  6w_u=8-a(b),\qquad 6w_v=3+b .
+\]
+Use the lemma with handle \(g_*-g_z\), of squared norm
+\(1-x_z\). The active vectors are orthogonal to \(g_z\), so the
+diagonal identities remain valid. After multiplying by six and
+adding the anchor contribution we obtain
+\begin{equation}\label{theta:gate}
+                    W+b x_v\le24+a(b)x_u .
+\end{equation}
+At equality the active Gram matrix is the one in the lemma
+scaled by \(1-x_z\), including the zero matrix if \(x_z=1\).
+The first row together with the anchor is a tight clique.
+In particular,
+\begin{equation}\label{theta:ratios}
+\begin{aligned}
+ x_v&=\rho(b)x_u,&
+ \rho(b)&=\left(\frac{6}{9-b}\right)^2,\\
+ x_r=x_s&=\mu(b)x_u,&
+ \mu(b)&=\left(\frac{15-b}{18-2b}\right)^2,\\
+ 1-x_z&=(1+\rho(b)+2\mu(b))x_u .
+\end{aligned}
+\end{equation}
+Indeed the first two ratios are
+\((1-t)^2/(1+t)^2\) and \(1/(1+t)^2\). Both belong to
+\((0,1)\) on the whole parameter interval. Given \(x_u\),
+the equality conditions thus determine every coordinate in
+the copy.
+
+\subsection{Combining two copies}
+
+Use two disjoint copies, indicated by superscripts \(+\) and
+\(-\), and an output vertex \(o\). We will identify \(o\) with
+an input of the next pair or give it a terminal reward. Add two
+vertices \(y,y'\) and the edges
+\[
+   yu^+,\quad yu^-,\qquad
+   y'v^+,\quad y'v^-,\quad y'o,\quad v^-o .
+\]
+Charge one unit each on \(y,u^-\) and two units each on
+\(y',v^+\), in addition to the weights already present. Write
+\[
+             J=W^++W^-+x_y+x_{u^-}+2(x_{y'}+x_{v^+})
+\]
+for this part of the objective. It excludes the weight of \(o\).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},line cap=round,
+  block/.style={draw=ink,rounded corners=3pt,fill=ink!4,
+                minimum width=5.2cm,minimum height=1.02cm},
+  base/.style={circle,inner sep=2.55pt,fill=ink},
+  helper/.style={circle,inner sep=2.8pt,fill=accent}]
+ \node[block] at (0,1) {\(H^+\) and anchor \(z^+\)};
+ \node[block] at (0,-1) {\(H^-\) and anchor \(z^-\)};
+ \coordinate (up) at (-2.60,1);
+ \coordinate (um) at (-2.60,-1);
+ \coordinate (vp) at (2.60,1);
+ \coordinate (vm) at (2.60,-1);
+ \coordinate (yin) at (-4.85,0);
+ \coordinate (yout) at (4.08,.54);
+ \coordinate (out) at (5.68,-1);
+ \draw[accent,very thick] (up)--(yin)--(um);
+ \draw[accent,very thick] (vp)--(yout)--(vm)--(out)--(yout);
+ \node[base,label=above left:\(u^+\)] at (up) {};
+ \node[base,label=below left:\(u^-\)] at (um) {};
+ \node[base,label=above right:\(v^+\)] at (vp) {};
+ \node[base,label=below right:\(v^-\)] at (vm) {};
+ \node[helper,label=left:\(y\)] at (yin) {};
+ \node[helper,label=above:\(y'\)] at (yout) {};
+ \node[base,label=right:\(o\)] at (out) {};
+\end{tikzpicture}
+\caption{The edges added for one pair. The two copies have
+identical base weights. The two tight cliques through \(y\)
+identify the inputs. Those through \(y'\) give
+\(g_{v^+}=g_{v^-}+g_o\).}
+\label{theta:pair-fig}
+\end{figure}
+
+For \(0<b\le1\) apply~\eqref{theta:gate} with \(b\) in the
+positive copy and \(-b\) in the negative one. To combine their
+right-hand sides, use
+\[
+ \begin{aligned}
+ x_y+x_{u^-}+a(-b)(x_{u^-}-x_{u^+})
+   &=(1+a(-b))(x_y+x_{u^-})\\
+   &\quad{}-a(-b)(x_y+x_{u^+})\ \le\ 1 .
+ \end{aligned}
+\]
+This is a positive combination of clique inequalities since
+\(-1<a(-b)<0\). For the output use
+\[
+ \begin{aligned}
+  2(x_{y'}+x_{v^+})+b(x_o+x_{v^-}-x_{v^+})
+     &=(2-b)(x_{y'}+x_{v^+})\\
+     &\quad{}+b(x_{y'}+x_{v^-}+x_o)\ \le\ 2 .
+ \end{aligned}
+\]
+Adding the four inequalities gives
+\begin{equation}\label{theta:transfer}
+             J+b x_o\le 51+ F(b)x_{u^+},
+       \qquad F(b)=a(b)+a(-b)=\frac{8b^2}{81-b^2}.
+\end{equation}
+Every multiplier is positive. Equality requires both local
+bounds and all four clique inequalities to be tight. Since
+the vectors of a tight clique sum to the handle, this gives
+\[
+ \begin{aligned}
+       g_{u^-}&=g_{u^+}=g_*-g_y,\\
+       g_{v^-}+g_o&=g_{v^+}=g_*-g_{y'} .
+ \end{aligned}
+\]
+In particular, at equality the output mass is
+\[
+                   x_o=(\rho(b)-\rho(-b))x_{u^+}.
+\]
+The difference is strictly between zero and one. Section~\ref{theta:ri}
+will realize these conditions simultaneously across all pairs.
+
+
+\subsection{The graph of a formula}\label{theta:graph}
+
+Let \(\Phi\) have \(h\) clauses with three literal positions
+each. Use four chains indexed by \(i\in\mathbb Z/4\mathbb Z\),
+each with \(k\ge1\) pairs numbered \(j=1,\ldots,k\). At each
+\(j<k\) identify the output \(o_{i,j}\) with the next input
+\(u^+_{i,j+1}\). At \(j=k\) take a fresh output vertex \(o_{i,k}\)
+of weight one. All preceding outputs receive their weights as
+inputs of the next pair. Introduce the coefficients
+\begin{equation}\label{theta:recurrence}
+          b_k=1,\qquad b_{j-1}=F(b_j)\quad(j=k,\ldots,1).
+\end{equation}
+They lie in \((0,1]\), and
+\[
+       (8/81)^{2^k-1}\le b_0\le (1/10)^{2^k-1},
+\]
+since \((8/81)b^2\le F(b)\le b^2/10\) on this interval.
+
+The first pairs are the roots of the chains. Make the four
+vertices \(u^+_{i,1}\) a clique \(Q\). For each \(i\) add a
+fresh vertex \(p_i\) adjacent to \(r^+_{i,1},s^+_{i+1,1}\).
+Give it weight two and add one unit to each of its two
+neighbors. Also join \(r^+_{i,1}\) to \(r^+_{i+2,1}\) for
+\(i=0,1\). The latter two edges will be useful for the
+relative-interior assertion. Each \(p_i\) and the additional
+weights on its two neighbors contribute at most two by the
+two edge inequalities.
+
+For each clause add a fresh copy of the active graph \(H\) with
+unit weights. Add three inactive vertices of weight four, one for
+each literal position. The three form a clique and are adjacent
+to every active vertex of that clause. Between different clauses
+join inactive vertices with opposite literals. These are the
+only edges depending on the contents of \(\Phi\).
+Join all three inactive vertices of the first clause to every
+vertex of \(Q\). For each later clause join its three inactive
+vertices to the entire first row of the preceding active copy.
+Write \(G_w\) for the resulting weighted graph.
+
+Each clause contributes at most four. Indeed its inactive
+triangle together with any one active row forms a clique.
+Summing these four inequalities counts each inactive vertex
+four times. For a chain, summing~\eqref{theta:transfer} with
+\(b=b_j\) cancels all internal input and output terms, giving
+\[
+          \sum_{j=1}^k J_{i,j}+x_{o_{i,k}}
+                      \le 51k+b_0 x_{u^+_{i,1}} .
+\]
+Consequently the total weighted stable set objective satisfies
+\begin{equation}\label{theta:telescope}
+         W_{\rm tot}\le B+b_0 x(Q)\le B+b_0,
+                  \qquad B=204k+4h+8 .
+\end{equation}
+All estimates hold with or without entrywise nonnegativity.
+
+\subsection{What equality forces}
+
+We derive the equality conditions before proving attainment.
+In~\eqref{theta:telescope} the clique \(Q\) must be tight.
+Both edges at each \(p_i\) are tight, giving
+\[
+            g_{r^+_{i,1}}=g_{s^+_{i+1,1}}=g_*-g_{p_i}.
+\]
+The common positive ratio \(\mu(b_1)\) in~\eqref{theta:ratios}
+therefore makes all four root input masses equal. Each is
+\(1/4\). The pair equations propagate this information along
+every chain. More explicitly, put
+\begin{equation}\label{theta:events}
+        e_1=\tfrac14,\qquad
+        e_{j+1}=(\rho(b_j)-\rho(-b_j))e_j
+                         \quad(1\le j\le k).
+\end{equation}
+Then for either sign \(\sigma\in\{+,-\}\), interpreted as
+\(+1,-1\) in a formula, every pair at position \(j\) satisfies
+\[
+ \begin{aligned}
+   x_{u^\sigma}&=e_j,& x_{v^\sigma}&=\rho(\sigma b_j)e_j,&
+   x_o&=e_{j+1},\\
+   x_{r^\sigma}&=x_{s^\sigma}=\mu(\sigma b_j)e_j,&
+   x_{z^\sigma}&=1-(1+\rho(\sigma b_j)+2\mu(\sigma b_j))e_j .
+ \end{aligned}
+\]
+All these masses are positive since \(0<e_j\le1/4\) and the two
+ratios are strictly between zero and one. The remaining active
+coordinates are fixed by Lemma~\ref{theta:local}, and those of
+the connecting vertices by their tight edges.
+
+The clique \(Q\) together with the first inactive triangle
+forces that triangle to have zero mass. Since the four clique
+bounds of this clause must all be tight, the first active row
+has mass one. The same argument proceeds down the clauses.
+Every inactive vector is zero. Each active copy now attains
+the bound of Lemma~\ref{theta:local} at \(t=0\), fixing its
+vertex coordinates to \(1/4\). This proves uniqueness in the
+vertex coordinates once the bound is attained. In common
+coordinates the whole optimal primal face is independent of
+\(\Phi\) for fixed \(h,k\), since the only varying edges join
+pairs of zero vectors.
+
+\subsection{The integer optimum and unit weights}
+
+The chain vertices, their outputs and the cyclic connections
+have maximum integral stable set weight \(204k+8\). They attain
+this weight by choosing all anchors and the connecting vertices
+\(y,y',p_i\), leaving the outputs unchosen. The upper bound follows
+from their fractional estimate \(204k+8+b_0\) and \(b_0<1\).
+
+Write \(u(\Phi)\) for the minimum number of unsatisfied clauses.
+The inactive vertices chosen in any stable set correspond to
+mutually consistent literals, which can be made true together.
+Thus at least \(u(\Phi)\) clauses have no chosen inactive vertex.
+Each such clause contributes at most three by the parity
+contradiction in \(H\). Conversely take an assignment violating
+\(u(\Phi)\) clauses and choose one true inactive literal in
+every satisfied clause. In each violated clause choose the three
+all-positive labels of the last three active rows. These
+choices avoid the first active row of every clause, so all
+the propagation edges are respected. They are compatible
+with the preceding choice on the chains. The maximum stable
+set weight is therefore \(B-u(\Phi)\).
+
+To form the unweighted graph \(G_0\), replace each vertex of
+integer weight \(w\) by \(w\) pairwise nonadjacent twins.
+Replace each original edge by all edges between its two classes.
+This preserves the integral optimum. A theta witness lifts by
+duplicating vectors. Conversely select one twin of largest
+coordinate in each class. The induced copy gives a weighted
+feasible solution with objective at least the original unweighted
+value. Equality at an optimum requires all coordinates in each
+class to agree, so uniqueness of the vertex coordinates is
+preserved. The common-face assertion also persists, since the
+variable edges still join pairs of zero vectors.
+
+Each anchored copy has total weight
+\(14\cdot6+8+3+24=119\). Each pair counts two copies plus
+six units on \(y,u^-,y',v^+\), for a total of 244 before
+counting the output. There are four terminal rewards and
+four cyclic connections of cost four. Each clause contributes
+\(16+3\cdot4=28\) to the total weight. Thus
+\begin{equation}\label{theta:counts}
+ \begin{aligned}
+          n&=976k+28h+20,& B&=204k+4h+8,\\
+          M&=n-B=772k+24h+12,& P&=M+u(\Phi).
+ \end{aligned}
+\end{equation}
+The graph is connected. The anchors connect their copies, the
+new vertices join each pair, the output identifications connect
+the pairs, and \(Q\) and the clause links connect the chains
+and clauses. The maximum degree is \(O(1+D)\) before
+and after duplication, since the largest weight is 24.
+
+Together with attainment in Section~\ref{theta:ri},
+\eqref{theta:telescope} gives the theta bound \(L=M-b_0\)
+for vertex cover in both variants.
+
+
+\section{A relative-interior optimum}\label{theta:ri}
+
+All the prescribed first moments must be realized in one Gram
+matrix. This section constructs one of rank \(48k+6h\) and
+identifies the zero entries used below. We work first on
+\(G_w\) and then duplicate vectors for \(G_0\).
+In each anchored copy call the four distinguished labels
+and the anchor its \emph{row of events}. Its five vectors will
+be indicators of a partition, with handle the constant one
+in a probability space. The other active labels will require
+extra directions.
+
+\subsection{The joint law on the rows of events}
+
+At a pair the two input labels \(u^+,u^-\) have a common event
+\(U\). Each sign has separate events \(V^\sigma,R^\sigma,
+S^\sigma,Z^\sigma\) for \(v^\sigma,r^\sigma,s^\sigma,z^\sigma\).
+The output event is \(O\). We impose the disjoint union
+\[
+                V^+=V^-\mathbin{\dot\cup} O.
+\]
+The events of \(y,y'\) are the complements of \(U,V^+\),
+respectively. We use \(U_{i,j+1}=O_{i,j}\) and at the roots
+\(R^+_{i,1}=S^+_{i+1,1}\), whose complement is the event of
+\(p_i\). The interval of parameters in~\eqref{theta:ratios}
+ensures all the probabilities below are well defined.
+
+\paragraph{Four roots.}
+Choose one root uniformly to have \(U=1\), with the other
+three inputs zero. With probability \(\mu(b_1)\) choose
+uniformly one of the two edges of the four-cycle avoiding that
+root. Otherwise choose none. An edge \(i,i+1\) selects
+\(R^+_{i,1}=S^+_{i+1,1}\).
+This enforces the two edges between opposite \(r^+\)'s.
+At each remaining positive row independently select \(V^+\)
+with probability
+\[
+                 \frac{\rho(b_1)}{3-2\mu(b_1)}
+\]
+and \(Z^+\) otherwise. Each shared cycle event has probability
+\(\mu(b_1)/4\) by rotation symmetry. Each positive row is
+free for the last choice with probability
+\((3-2\mu(b_1))/4\), so \(V^+\) has the required probability
+\(\rho(b_1)/4\).
+
+\paragraph{Later positive rows.}
+Process the pairs in increasing order of \(j\), completing
+each negative row and output as described below before moving
+on. At \(j>1\), when \(U=0\), select one of \(V^+,R^+,S^+,Z^+\)
+in proportion to its prescribed probability in
+the equality conditions following~\eqref{theta:events}. The
+normalizing factor is
+\(1-e_j\). When \(U=1\) none of these choices occurs.
+
+\paragraph{Negative rows and outputs.}
+At every position \(j\), including the roots, split \(V^+\)
+into \(V^-\) and \(O\) with conditional probabilities
+\(\rho(-b_j)/\rho(b_j)\) and its complement. Thus \(O\)
+has probability \(e_{j+1}\) as required in~\eqref{theta:events}.
+On the event where neither \(U\) nor \(V^-\) occurs, select
+one of \(R^-,S^-,Z^-\) in proportion to its prescribed
+probability. This last choice also takes place on \(O\).
+Make each random choice with fresh randomness conditional on
+its stated availability. All alternatives have positive
+conditional probability. In particular the law assigns positive
+probability to every configuration allowed by these rules.
+
+\subsection{Completing the Gram matrix}
+
+Within an anchored copy the four distinguished indicators have
+squared norms given by~\eqref{theta:ratios}. Their sum is the
+handle minus the anchor indicator. They therefore have exactly
+the Gram matrix of the four vectors in~\eqref{theta:rays} after
+scaling by \(\sqrt{1-x_z}\). The four directions there span the
+local handle. Identify them isometrically with these indicators.
+Place the orthogonal residuals of the remaining active vectors
+in a new three-dimensional space private to the copy. This
+gives the whole prescribed local matrix and hence equality
+in~\eqref{theta:gate}.
+
+The projection of any of the remaining active vectors onto the
+indicator space is a nonnegative linear combination of the two
+compatible distinguished indicators. Its coefficients are the
+two local inner products divided by the corresponding positive
+squared norms. They are positive and rational by~\eqref{theta:rays}.
+Thus cross-copy entries are nonnegative, and the edges through
+the connecting vertices are respected by construction. In each
+clause take the solution of Lemma~\ref{theta:local} at \(t=0\)
+with the same global handle and six fresh private directions.
+Give the inactive clause vertices zero vectors. Cross entries
+between active clause labels and other copies are products of
+their first moments. This proves simultaneous attainment
+in~\eqref{theta:telescope}, including all pair nonnegativities.
+
+\subsection{Rank and the optimal face}
+
+The following list spans all event indicators, including the
+handle.
+\begin{enumerate}
+\item The four root inputs and four shared cycle events.
+\item At every pair the indicators of \(V^-,O,R^-,S^-\).
+\item At every nonroot pair the indicators of \(R^+,S^+\).
+\end{enumerate}
+In fact the root inputs sum to the handle, and the input at
+any later pair is a previous output. The disjoint union for
+\(V^+\), both row partitions and the complement identities
+give the remaining indicators. The size of the list is
+\(8+16k+8(k-1)=24k\).
+
+To prove independence consider a linear relation among these
+indicators. It holds at every allowed configuration by positive
+probability. Choose just one root input, make no cycle choice,
+and use anchors wherever a row is still free. This gives zero
+coefficient for each root input. Now select just one further
+listed event, choosing a root input that leaves it available,
+and again fill free rows by anchors. A cycle choice sets the
+two identified labels, and a \(V^-\) or \(O\) choice also
+selects \(V^+\). An output can force a later input. None of
+these consequences selects a second member of the list.
+Thus all coefficients vanish.
+
+The private residuals add three directions per anchored copy
+and six per clause, so the Gram matrix has rank
+\begin{equation}\label{theta:rank}
+                   24k+3\cdot8k+6h=48k+6h .
+\end{equation}
+These are also upper bounds on the dimensions at any weighted
+optimum. All the linear relations used in the spanning argument
+hold there by the tight cliques, and the local Gram matrices
+are fixed. Section~\ref{theta:dual} will show the same rank
+bound after duplication.
+
+\paragraph{One last set of edges.}
+We now specify \(G\) by adding edges to \(G_0\). This step
+will let us give strictly complementary data for theta prime
+in the formulation~\eqref{theta:dualform}. For each pair of
+distinct vertices whose entry in the constructed matrix is
+zero, add its edge unless one endpoint is an inactive clause
+vertex or a twin of one. All the added edges are independent
+of the formula contents. The matrix stays feasible.
+The integer solutions used in~\eqref{theta:counts} survive.
+Indeed all anchors and connecting vertices chosen there have
+positive pairwise intersections. To realize any two, take no cycle
+edge and use anchors wherever possible. The root input can
+be chosen away from the at most two roots where a prescribed
+anchor or input complement is needed. All cyclic complements
+and output-side connecting vertices then occur. The selected active clause labels have
+positive first moments and their cross entries with the other
+copies are products of first moments. Within a clause the three
+all-positive labels of the last rows are compatible and have
+positive pair entries. Thus the value, the uniqueness assertion
+and the common-face assertion all hold for \(G\).
+
+We check locality and explain how to choose the new edges
+without comparing long rational numbers. Every event is a union
+of elementary choices from the following list.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item A root input occupies both rows of its pair, and a
+shared cycle choice occupies the two corresponding positive rows.
+\item A \(V^-\) occupies both rows of its pair. An \(O\)
+occupies the positive row and, except at the last position,
+both rows at the next pair on the chain.
+\item The choices \(Z^+,R^-,S^-,Z^-\) at any position and
+\(R^+,S^+\) at nonroots occupy just their own rows.
+\end{itemize}
+For example \(V^+\) is the union of \(V^-\) and \(O\), while
+the complement of any distinguished label is the union of
+the four other choices in its partition. Two different elementary
+choices can coexist exactly when they occupy disjoint rows,
+are not two root inputs and are not two cycle choices.
+For sufficiency, if no input has been specified, at most three
+roots are occupied, since at most one shared cycle choice occurs.
+Choose a free root input and fill every unoccupied row by its
+anchor. All the required nonzero choices occur with positive
+probability in the joint law. Necessity follows from the
+partitions and the root rule.
+
+Across copies, positivity of an entry can therefore be decided
+by inspecting a constant number of pairs of elementary choices,
+using the nonnegative projection coefficients above. Within a
+copy the label entries are given by~\eqref{theta:rays}.
+Assign a vertex of the chains to the position of its pair,
+assigning the cyclic vertices to position one and terminal outputs
+to position \(k\). An indicator or positive projection used at
+position \(j\) involves only choices occupying rows at positions
+\(j-1,j,j+1\) that exist. At positions separated by more than two
+all such choices can coexist. This fact alone bounds every
+chain degree by \(5\cdot996+12\), since each position contributes
+at most \(976+20\) vertices and only twelve clause vertices can
+be adjacent to the chains.
+
+For the sharper count, the table gives the maximum degree at
+each position in the completed chains, before the clause edges.
+The last column restricts to the four classes of \(Q\).
+\begin{center}
+\small
+\begin{tabular}{@{}clc@{}}
+\toprule
+\(k\)& Maxima in position order & Maximum on \(Q\)\\
+\midrule
+1 & 264 & 245\\
+2 & 296, 276 & 261\\
+3 & 296, 292, 260 & 261\\
+4 & 296, 292, 276, 260 & 261\\
+5 & 296, 292, 276, 276, 260 & 261\\
+6 & 296, 292, 276, 276, 276, 260 & 261\\
+7 & 296, 292, 276, 276, 276, 276, 260 & 261\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here are explicit counting instructions. For each original
+chain vertex \(a\), start a count at zero. For every other
+chain vertex \(b\) add its weight if the following test holds.
+Within one anchored copy test adjacency in that copy. Otherwise
+expand each event into elementary choices, replacing each
+nondistinguished active label by the two distinguished labels
+compatible with it. Test that every pair of choices, one from
+each list, fails the coexistence rule above. Take the maximum
+count over the specified vertices. This counts all neighbors
+of a twin, since distinct twins in one class have positive
+inner product. These seven rows suffice for any \(k\). For
+a vertex at \(j\), truncate the number of positions on each
+side to \(\min\{3,j-1\}\) and \(\min\{3,k-j\}\), respectively.
+The two-position neighborhood is unchanged, as are the
+occupancy rules one step farther on either side. Thus the
+same count occurs in a chain of length at most seven.
+
+Only \(Q\) gains neighbors from the clauses, at most twelve
+per vertex. An inactive clause vertex has 24 neighbors in its
+clause, at most 32 from the previous row or \(Q\), and at most
+\(4(D-1)\) from opposite literals. An active clause vertex
+has at most \(9+12+12=33\) neighbors. This proves the bound
+in Theorem~\ref{theta:main}.
+
+\section{Strict complementarity}\label{theta:dual}
+
+We first construct the ordinary theta dual on \(G_w\).
+Each summand of the proof of~\eqref{theta:telescope}
+has a rational PSD certificate, given either by
+\eqref{theta:identity} or a clique square~\eqref{theta:clique}.
+Both edges through each \(p_i\) occur with positive coefficient.
+We adjust the clause portion of the proof so that the
+vanishing of the inactive vectors is enforced directly by
+the kernel of the dual matrix.
+
+\subsection{A positive coefficient on every inactive diagonal}
+
+Let \(D_\ell\) be the inactive triangle and \(C_\ell\) the
+first active row in clause \(\ell\). Write
+\(l_\ell=x(D_\ell)\), \(q_\ell=x(C_\ell)\) and
+\(d_\ell=1-l_\ell-q_\ell\). Put \(l_0=0\) and \(q_0=x(Q)\).
+Prove the bound four for each clause in two ways and average
+their certificates. One uses its four clique inequalities.
+The other uses~\eqref{theta:identity} at \(t=0\) with handle
+\(g_*-\sum_{i\in D_\ell}g_i\), of squared norm \(1-l_\ell\),
+then adds the inactive objective \(4l_\ell\).
+The first proof supplies coefficient \(1/2\) on each \(d_\ell\)
+after averaging. The root bound supplies \(b_0d_0\).
+
+For \(1\le\ell\le h\) let
+\(\eta_\ell=b_0\,2^{-\ell}\), with \(\eta_{h+1}=0\).
+Use the propagation clique inequality
+\[
+   f_\ell=1-q_{\ell-1}-l_\ell
+          =d_{\ell-1}+l_{\ell-1}-l_\ell\ge0 .
+\]
+The following replacement preserves the dual identity,
+\begin{equation}\label{theta:prices}
+ \sum_{\ell=1}^h\eta_\ell d_{\ell-1}
+ =\sum_{\ell=1}^h\eta_\ell f_\ell
+      +\sum_{\ell=1}^h(\eta_\ell-\eta_{\ell+1})l_\ell .
+\end{equation}
+There is positive coefficient left on the root and every
+clause row inequality. Each term on the right is a nonnegative
+combination of clique squares or squared norms of individual
+inactive vectors. In particular each inactive diagonal has
+strictly positive coefficient.
+
+\subsection{The dual kernel and the twin classes}
+
+Let \(S_w\) be the sum of the resulting weighted PSD certificates.
+The kernel of a sum of PSD matrices is the intersection of their
+kernels. Consider any scalar vector in \(\ker S_w\), indexed by
+the handle and vertices. Every positively charged clique gives
+a linear relation equating the sum of its coordinates to
+the handle coordinate. All inactive clause coordinates are
+zero by~\eqref{theta:prices}. At each anchored copy the local
+identity~\eqref{theta:identity} constrains the 16 label entries
+to \(\diag(A)\col(V)\) and the local handle to the specified
+linear combination of them. In this subspace the four
+distinguished labels sum to the local handle. Indeed the
+seven-dimensional space of allowed scalar vectors is spanned
+by the columns of the rank-seven local attaining matrix,
+whose distinguished row is tight. The same argument holds for
+the active portion of a clause at \(t=0\).
+
+The spanning count of~\eqref{theta:rank} now applies to these
+scalar vectors. At most \(24k\) of their event entries are
+free. Each anchored copy adds at most three further entries
+because its four distinguished directions are independent in
+the seven-dimensional space. Each clause adds at most six
+when its handle is given. Thus
+\(\dim\ker S_w\le48k+6h\). Equality holds by the rank of our
+primal witness and complementary slackness.
+
+For each choice of one representative per twin class, embed
+\(S_w\) on the corresponding indices, retaining the handle.
+Take the mean \(S\) under independent uniform choices of all
+representatives. This gives a rational dual for the unweighted
+graph because a class of size \(w\) receives total objective
+weight \(w\). Its entries require no enumeration. A diagonal
+or handle-to-class entry is divided by the class size, an entry
+between distinct classes by the product of the sizes, and
+an entry between different twins of the same class is zero.
+The additional edges of \(G\) can be given zero multipliers.
+
+Every vertex diagonal of \(S_w\) is positive. For active labels
+this follows from \(4w_i-w_i^2>0\) in the local certificate
+with normalized weights. Anchors occur in the handle squares,
+connecting vertices and terminal outputs in clique squares,
+and inactive clause coordinates in~\eqref{theta:prices}.
+Any vector of \(\ker S\) restricts to \(\ker S_w\) on every
+choice of representatives. Two restrictions differing at a
+single class have difference supported at one coordinate,
+necessarily zero by the positive diagonal there. Hence twin
+entries coincide and \(\dim\ker S=48k+6h\).
+This proves strict complementarity for ordinary theta, both
+before and after the last edges are added.
+
+\subsection{Positive multipliers for the extra inequalities}
+
+Let \(N=n+1\), let \(T=B+b_0\) be the stable set bound, and
+let \(\mathcal D\) consist of all inactive clause vertices
+after duplication. In the primal matrix \(X\) constructed above,
+the only zero entries at distinct nonedges of \(G\) have at
+least one endpoint in \(\mathcal D\). All pairs incident to
+\(\mathcal D\) have zero entries. These facts use the last
+edge additions in Section~\ref{theta:ri}.
+
+Set \(q=T e_*-\sum_{j\in V(G)}e_j\), now using coordinate
+vectors in the full matrix space. At any ordinary theta optimum,
+\[
+                        \sum_jg_j=Tg_* .
+\]
+Indeed, vary the handle as in Section~1. Differentiating the
+objective in any tangent direction shows that the vector sum
+is parallel to the handle, and its inner product with the
+handle is \(T\). It follows that \(q\) and all \(e_i\) for
+\(i\in\mathcal D\) lie in \(\ker X=\col(S)\).
+Define
+\[
+ R=\sum_{i\in\mathcal D}
+ \big(e_iq^T+qe_i^T-2(T-1)e_ie_i^T\big).
+\]
+This matrix is supported on \(\col(S)\). By the affine equations
+of~\eqref{theta:model},
+\[
+             \langle R,X'\rangle
+             =-2\sum_{i\in\mathcal D}\sum_{j\ne i} X'_{ij}
+\]
+for any feasible \(X'\), with \(j\) ranging over graph vertices.
+Consequently \(S+\tau R\), for sufficiently small \(\tau>0\),
+gives a theta prime certificate with unchanged rank. Its scalar
+multipliers in~\eqref{theta:dualform} are \(2\tau\) per incident
+inactive endpoint at a nonedge. This is positive at every
+nonedge with zero primal entry and zero at all the others.
+
+For an explicit rational choice put \(r=\rank S\) and let \(c_r\)
+be the coefficient of \(z^r\) in \(\det(I+zS)\). It equals the
+product of the \(r\) positive eigenvalues. Thus
+\[
+ \lambda_{\min}^+(S)\ge\frac{c_r}{(1+\tr S)^{r-1}},\qquad
+        \tau=\frac{c_r}{16N^2(1+\tr S)^{r-1}}
+\]
+suffices, since \(\|R\|_2\le 8N^2\) by \(T\le n\).
+This proves strict complementarity in the specified theta prime
+formulation.
+
+\paragraph{Relative interiors.}
+For each program, optimality forces every primal range into
+the kernel of the displayed dual slack, and conversely every
+optimal dual slack has range in the kernel of the displayed
+primal matrix. The constructed matrices fill these subspaces.
+All scalar slacks that can be positive are positive on their
+respective sides by strict complementarity. A sufficiently
+short continuation of a segment from any other optimum through
+the constructed point therefore preserves positive semidefiniteness
+on the indicated subspace, as well as all scalar inequalities.
+This is the relative-interior criterion, on both sides.
+The common-face statement refers to the primal matrices.
+The list of inequality multipliers for theta prime can depend
+on which pairs are edges of the graph.
+
+\section{Encoding and hardness}\label{theta:bits}
+
+An arithmetic circuit here is a straight-line computation with
+integer constants of polynomial bit length and the operations
+\(+, -, \times, /\) over the rationals, with every divisor
+nonzero. Values computed once can be reused. The input length
+in the circuit version includes the circuits themselves.
+
+\paragraph{Size of the exact value.}
+From~\eqref{theta:recurrence} and the bounds on \(F\),
+\[
+ (8/81)^{2^k-1}\le\delta_k\le10^{-(2^k-1)} .
+\]
+If \(b_j=p/q\), one may use numerator \(8p^2\) and denominator
+\(81q^2-p^2\) at the preceding step. These integers therefore
+have \(O(2^{k-j+1})\) bits when computing \(b_{j-1}\). Conversely
+any positive fraction at most \(10^{-(2^k-1)}\) has denominator
+at least \(10^{2^k-1}\). Adding an integer or subtracting the
+fraction from one leaves its reduced denominator unchanged.
+In particular the reduced denominators of the two relaxation
+values have \(\Theta(2^k)\) bits.
+
+\paragraph{Primal entries.}
+The masses in~\eqref{theta:events} are products of rational
+numbers with total bit length \(O(2^k)\) along a chain.
+The same bound holds for each conditional probability in the
+joint law. The number of possible root configurations is an
+absolute constant. Conditional on them each chain can be
+processed with a single binary state recording the next input.
+To compute any one- or two-event probability, sum over the
+successive states, omitting transitions inconsistent with
+the events. Different chains are conditionally independent.
+This gives polynomial-size arithmetic circuits for the pair
+entries. A common denominator divides the product of the
+denominators of all the transition probabilities, including
+the root probabilities. Indeed each full outcome uses at most
+one copy of each choice at a given site. This product has
+\(O(k2^k)\) bits. The same bound up to a constant factor
+applies to the Gram entries after inserting the local
+projections. All sets used to decide which edges to add can
+be tested for overlap by the finite rules in
+Section~\ref{theta:ri}, without numerical sign tests on circuits.
+
+\paragraph{Dual entries.}
+The local and clique certificates, their coefficients in
+\eqref{theta:prices} and the twin averages involve polynomially
+many rational operations on numbers of \(O(2^k+h)\) bits
+before summation. To compute \(c_r\) in the perturbation use
+Newton's identities
+\[
+ c_0=1,\qquad
+ j c_j=\sum_{\ell=1}^j(-1)^{\ell-1}
+                      c_{j-\ell}\tr(S^\ell).
+\]
+These are polynomial-size circuits. In explicit arithmetic
+one can clear a common denominator \(Q_0\) of the entries
+of \(S\) by multiplying their denominators. Its bit length
+is polynomial in \(n+2^k\). The entries of \(S^j\), their traces,
+and the sums of principal minors \(c_j\) have denominators
+dividing \(Q_0^j\). Expanding the products or minors bounds
+their numerator lengths by a polynomial in \(n+2^k\) for
+\(j\le n+1\). Thus exact arithmetic with reductions to lowest
+terms takes polynomial time in \(n+2^k\), including the final
+choice of \(\tau\). The affine equality multipliers, if desired,
+are read off by subtracting the certificate from the objective
+and collecting diagonal, handle and edge terms. This proves
+Theorem~\ref{theta:main}.
+
+\begin{proof}[Proof of Corollary~\ref{theta:search}]
+Use the bounded-occurrence gap for satisfiability of
+Paradise~\cite[Definition~1.6 and Corollary~1.7]{Paradise}.
+For some fixed \(D\) and rational \(\gamma>0\) it is NP-hard
+to distinguish \(u(\Phi)=0\) from \(u(\Phi)\ge\gamma h\).
+We can assume there is at least one clause and none is empty.
+For a formula with an empty clause use all eight signed triples
+on three fresh variables. For a formula with no clauses use one
+satisfiable triple. Decrease the gap constant to at most \(1/8\)
+and increase the occurrence bound to at least eight if needed.
+The construction uses literal positions, so repetitions are
+allowed. Repeat a literal to pad any shorter nonempty clause.
+This preserves the number of violations under every assignment.
+A bound on the number of clauses containing a given variable
+therefore gives a bound at most three times as large on its
+number of literal positions.
+
+For the explicit version choose
+\(k=\max\{1,\lceil \log_2(h^d)\rceil\}\) by integer comparisons.
+For fixed \(d\) this is at most \(h\) for all sufficiently large
+\(h\), and \(2^k=\Theta(h^d)\). For the circuit version choose
+\(k=h\). In either case \(n=\Theta(h)\) and \(M\le808h\)
+once \(k\le h\). Put \(\epsilon=\gamma/1616\). The NO case
+has \(P\ge(1+2\epsilon)M\). On the YES side \(P=M\), and
+\(P-L=\delta_k\) has the required order. All data for the
+selected version can be produced in polynomial time on both
+sides.
+
+Run the proposed algorithm with its polynomial time bound
+and accept only after verifying a cover of size strictly less
+than \((1+2\epsilon)M\). This is impossible on the NO side,
+where the algorithm has no recovery promise. On the YES side
+a deterministic guarantee suffices for acceptance. A feasible
+output of expected size at most \((1+\epsilon)M\) meets the
+strict threshold with probability at least
+\(\epsilon/(1+2\epsilon)\) by Markov's inequality.
+Constant success probability and repetition therefore give
+the randomized assertion.
+\end{proof}
+
+\section{What happens at stronger relaxations?}\label{theta:stronger}
+
+On satisfiable instances the positive defect disappears at
+the two stronger relaxations below. In either case the integer
+stable set of size \(B\) gives the lower bound, so it suffices
+to prove an upper bound of \(B\). The arguments prove that
+upper bound for every formula.
+
+\subsection{Graph Lasserre of order two}
+
+Use the Boolean and edge equations
+\(X_i^2=X_i\) and \(X_iX_j=0\) for \(ij\in E\).
+The order-two functional on reduced polynomials through degree
+four has value one on the constant and is nonnegative on
+squares of degree-at-most-two polynomials~\cite{Lasserre,GL}.
+
+Consider a single active copy \(H\), with either its anchor
+or a clause's inactive triangle as the universal clique \(D'\).
+Set \(Z=\sum_{i\in H}X_i+3\sum_{i\in D'}X_i\).
+Then \(Z(Z-1)(Z-2)(Z-3)=0\) after reduction.
+For the active sum alone this product is the sum over ordered
+quadruples of distinct labels, all containing edges. The
+inactive sum is idempotent and annihilates the active sum.
+It follows that
+\[
+             3-Z=\frac{(3-Z)^2(Z^2+2)}6
+\]
+in the reduced algebra. The right side is a sum of squares
+of degree-at-most-two polynomials. Hence the functional gives
+\(Z\) value at most three.
+
+The anchor has weight 24 and each active weight is at most
+eight, even if we add one to the weight of \(v^+\).
+Thus \(W^++x_{v^+}\le24\) and \(W^-\le24\).
+The clique inequalities for \(y,y'\) with output multiplier
+one give
+\[
+ x_y+x_{u^-}\le1,\qquad
+ 2(x_{y'}+x_{v^+})+x_o
+             \le 2+x_{v^+}-x_{v^-}.
+\]
+Consequently \(J+x_o\le51\). Sum over pairs, discarding
+the extra nonnegative internal outputs. Add the cyclic
+connections and the four-unit bound for each clause.
+This yields \(B\). All arguments on weighted copies apply
+to the unweighted graph by restriction to a largest-coordinate
+representative per class. Additional edges only restrict
+the feasible set.
+
+In fact equality in a clause requires total inactive mass
+one, since the objective there is the value of \(Z\) plus
+the inactive mass. At graph order one all inactive clause
+coordinates were zero.
+
+\subsection{One positive semidefinite Lov\'asz--Schrijver round}
+\label{theta:lsplus}
+
+Already a single round of the semidefinite Lov\'asz--Schrijver
+operator~\cite{LS} closes the gap on satisfiable instances.
+Start with the stable set relaxation \(P_0\) given by the box
+and edge inequalities. For a polytope \(P\) in the unit cube
+put \(\widehat P=\{\lambda(1,x):\lambda\ge0,\ x\in P\}\).
+The points of \(P_{s+1}=N_+(P_s)\) have a matrix \(Y\succeq0\)
+with \(Y_{**}=1\), \(Y_{*i}=Y_{ii}=x_i\) and the two children
+\[
+              Ye_i,\quad Y(e_*-e_i)\in\widehat P_s
+                          \qquad(i\in V).
+\]
+In particular, at the first round each column \(Ye_i\) is a
+nonnegative vector satisfying the edge inequalities with
+right-hand side \(x_i\). It vanishes at neighbors of \(i\)
+since its entry at index \(i\) is \(x_i\).
+Thus \(Y\) satisfies the theta equations.
+
+We claim that an anchored copy in Section~\ref{theta:pair}
+now satisfies \(W+x_v\le24\). Call the first row \(O\), and
+let \(C\) be the row at the other end of the unique incident
+edge on which \(u,v\) agree. Denote the two remaining rows by
+\(A_1,A_2\). In sums and deficits include the anchor in each
+row. For a row \(R\) put
+\[
+ d_R=g_*-\sum_{\ell\in R} g_\ell,\qquad
+ \delta_R=\|d_R\|^2=1-x(R),\qquad
+ \Delta=\sum_R\delta_R,\qquad
+ e_{R\mid j}=x_j-\sum_{\ell\in R}Y_{\ell j}.
+\]
+For \(j\) in any of these four rows, \(e_{R\mid j}\ge0\).
+Indeed a column of an active label in another row permits
+only two labels in \(R\), and these are adjacent. A column
+from \(R\) gives zero deficit. For any two rows \(R,S\),
+\begin{equation}\label{theta:column}
+           \sum_{j\in S}e_{R\mid j}
+                =\delta_R-\langle d_R,d_S\rangle .
+\end{equation}
+
+Fix an active \(j\in C\) compatible with both \(u,v\).
+Among the two labels of \(A_i\) compatible with \(j\), exactly
+one, say \(a_i\), is also compatible with \(u\). The other is
+adjacent to \(u\), so \(Y_{a_i j}\ge Y_{uj}-e_{A_i\mid j}\).
+The two labels \(a_1,a_2\) are adjacent, since otherwise
+\(j,u,a_1,a_2\) would be a stable set meeting all four rows.
+Applying their edge inequality in this column gives
+\[
+             2Y_{uj}\le x_j+e_{A_1\mid j}+e_{A_2\mid j}.
+\]
+Subtract \(Y_{uj}+Y_{vj}=x_j-e_{O\mid j}\). In all other
+columns of \(C\) both \(u,v\) entries vanish. Hence
+\[
+ \begin{aligned}
+ x_u-x_v
+  &\le e_{C\mid u}+\sum_{R\ne C}\sum_{j\in C}e_{R\mid j}\\
+  &\le \Delta+\sqrt{\delta_C}
+        \bigl(2\sqrt{\delta_O}+\sqrt{\delta_{A_1}}
+                                +\sqrt{\delta_{A_2}}\bigr)\\
+  &\le (1+\sqrt6/2)\Delta .
+ \end{aligned}
+\]
+The second line uses \(e_{C\mid u}\le\sum_{j\in O}e_{C\mid j}\)
+and~\eqref{theta:column}. The last follows by Cauchy--Schwarz
+and \(2\sqrt{\delta_C(\Delta-\delta_C)}\le\Delta\).
+We obtain
+\[
+              W+x_v=24-6\Delta+2(x_u-x_v)\le24 .
+\]
+
+The output clique bounds in Section~\ref{theta:pair} at \(b=1\)
+and the edge \(yu^-\) now give
+\[
+          J+x_o\le 3+(W^++x_{v^+})+(W^--x_{v^-})\le51 .
+\]
+Dropping \(x_o\) except at the terminal positions and using
+the unchanged cyclic and clause bounds gives stable set value
+at most \(B\). The inequalities hold after adding edges. They
+also pass to the unit-weight graph by restricting to a
+largest-coordinate representative of each class, since deleting
+indices preserves the child conditions on the remaining graph.
+On satisfiable inputs there is a stable set of size \(B\), so
+the bound is exact.
+
+The order-two graph moment relaxation with Boolean and edge
+equations also satisfies these first-round conditions. For
+\(b=X_i\) or \(1-X_i\) and any edge or box slack \(d\), the
+product \(bd\) is idempotent after reduction and has degree
+at most two. Thus the moment functional gives
+\(\mathcal L(bd)=\mathcal L((bd)^2)\ge0\), which supplies both
+children's inequalities in the first moment matrix.
+
+
+
+
+\section{How small can a positive error be?}\label{theta:separation}
+
+The arithmetic in the construction yields a sharp order of
+magnitude for ordinary theta on graphs of bounded treewidth.
+This is a structural statement about the value. The hardness
+reduction uses arbitrary bounded-occurrence formulas, whose
+conflict edges need not respect any bounded-width decomposition.
+
+\begin{proposition}\label{theta:upper}
+Let \(G\) be a graph with \(n\ge2\) vertices and \(m\) edges.
+For \(T=\vartheta(G)\) or \(T=\vartheta'(G)\), suppose
+\(T>\alpha(G)\) and there is an optimal matrix of rank \(r\).
+Then
+\[
+                         T-\alpha(G)\ge 2^{-2^{O(nr)}}.
+\]
+For ordinary theta two further bounds hold. One may take
+\(r\le\operatorname{tw}(G)+2\), and independently
+\[
+            \vartheta(G)-\alpha(G)\ge 2^{-2^{O((n+m)\log n)}}.
+\]
+\end{proposition}
+\begin{proof}
+We use the minimum bound of Jeronimo, Perrucci and
+Tsigaridas~\cite[Theorem~1 of the preprint]{JPT}.
+In the form needed here, suppose a compact set in \(p\ge2\)
+variables is given by \(s\) integer polynomial equations and
+weak inequalities, and an integer polynomial has nonzero
+minimum \(a\) on the set. If the constraints and objective
+have degrees at most an even \(d\ge2\) and absolute coefficient
+bound \(H\ge2\), their theorem gives
+\[
+ \log_2(1/|a|)\le
+ (2d)^{O(p)}\big(\log_2 H+\log_2(s+2)\big).
+\]
+Apply it on a connected component containing a minimizer.
+
+For the first bound, write~\eqref{theta:model} using
+\(n+1\) vectors in \(\mathbb R^r\), adding the nonnegative
+inner products if required. Minimize
+\(\alpha(G)-\sum_i\|g_i\|^2\) in these coordinates.
+The feasible set is compact since every norm is at most
+one. It has \(p=(n+1)r\), \(s=O(n^2)\), \(d=2\) and \(H\le n\).
+The minimum is \(\alpha(G)-T\), which gives the claim.
+
+For ordinary theta, take a tree decomposition of width \(w\)
+and add the handle to each bag. The Gram data of an optimum
+on each enlarged bag can be realized in \(\mathbb R^{w+2}\).
+Process the bags from a root, aligning with the parent
+by an orthogonal map on the common vectors. Such a map exists
+since the Gram matrices agree on the intersection. The
+connectedness of the bags containing any one vertex ensures
+consistency, and every constrained inner product is covered.
+This is the Gram dimension bound of Laurent and
+Varvitsiotis~\cite[Lemma~3]{LV}. Unconstrained nonedge entries
+can change sign, so this argument is specific to ordinary theta.
+
+For the last estimate use the ordinary theta dual. Minimize
+\(T'-\alpha(G)\) over \(T'\le n\) and a symmetric matrix \(S\)
+with
+\[
+ S\succeq0,\qquad
+ S_{**}=T',\qquad S_{ii}+2S_{*i}=-1,\qquad
+ S_{ij}=0\quad(i\ne j,\ ij\notin E,\ i,j\ne *).
+\]
+The dual attains the correct value by strict primal feasibility.
+For example, take all \(x_i=1/(2n)\) and zero entries between
+distinct vertices. The handle Schur complement is positive
+definite. The dual region with \(T'\le n\) is compact since
+\((1+S_{ii})^2\le4T'S_{ii}\) and positive semidefiniteness
+then bounds all entries. After omitting fixed zeros there are
+\(O(n+m)\) variables. Nonnegativity of all coefficients of
+\(\det(zI+S)\) is equivalent to positive semidefiniteness,
+since a negative eigenvalue would give a positive root.
+These polynomial constraints have degree at most \(n+1\)
+and coefficients of \(O(n\log n)\) bits by determinant
+expansion. Taking \(d\) to be the least even integer at
+least \(n+1\) gives the last estimate.
+\end{proof}
+
+\begin{proposition}\label{theta:width}
+There are connected unweighted graphs of bounded bandwidth with a
+unique minimum cover and unique theta vertex coordinates such that
+\[
+    \vartheta(G)-\alpha(G)=\vartheta'(G)-\alpha(G)
+                      =2^{-2^{\Theta(n)}}.
+\]
+The optimal cover coordinates from either relaxation have
+\(\ell_1\) distance \(\Omega(n)\) from the minimum cover.
+Both formulations have rational strictly complementary solutions.
+\end{proposition}
+\begin{proof}
+Take \(h=k\), keep just one weight-four inactive vertex in
+each clause and omit all opposite-literal edges. Keep the
+propagation edges. The clique calculations, the common lift and
+the dual proof apply unchanged with each inactive triangle
+replaced by a singleton. In particular the duplication and
+final edge additions still preserve the indicated integral
+solution. There are \(n=996k+20\) vertices, and the integral
+and semidefinite stable set values are \(208k+8\) and
+\(208k+8+\delta_k\), respectively.
+
+To see uniqueness integrally, in each anchored copy
+\(W+x_v\le24\), with strict inequality unless the anchor is
+selected. Indeed at most three active labels can be selected,
+with total weight at most \(8+6+6=20\) even with the extra unit.
+The bound for \(J+x_o\) in Section~\ref{theta:stronger} then forces every anchor
+in a maximum stable set. Consequently each pair must choose
+\(y,y'\) and omit the output, and each cyclic connection must
+choose \(p_i\). In each clause the inactive vertex is necessary
+to get weight four. Positive weights force every twin in each
+selected class. In that clause the theta solution has mass
+\(1/4\) on each of sixteen active vertices and zero on the
+four inactive twins. Its distance from the integer solution
+is eight in that clause alone, hence at least \(8k\) overall.
+Complementing coordinates preserves the distance.
+
+Order the chain positions from \(k\) down to one, then put
+the clauses in order. Edges between chain positions span at
+most two steps, and each position contains at most 996 vertices.
+Other edges are within a clause, between consecutive clauses,
+or between the roots and the first clause. Thus every edge
+has endpoints at distance at most \(3\cdot996\) in this order.
+Sliding a window of this length plus one along the order
+gives a path decomposition of bounded width.
+\end{proof}
+
+In particular Proposition~\ref{theta:upper} bounds any positive
+ordinary theta error from below by \(2^{-2^{O(n)}}\) at fixed
+treewidth. Proposition~\ref{theta:width} attains that order
+already at fixed bandwidth. The estimate for all bounded-degree
+graphs leaves a factor of \(\log n\) in the inner exponent.
+
+\clearpage
+\appendix
+\section{Exact verification of the local matrices}\label{theta:arithmetic}
+
+We specify \(B_1,B_2\) by rational row reduction, so that no
+semidefinite solver or numerical eigenvalue test is needed.
+The constant matrix in \(Z(t)\) has diagonal entries 3, entries
+\(-1\) at distinct nonedges and \(1/3\) at edges. This follows
+from \(P_\perp=I-V(V^TV)^{-1}V^T\). Start the other two
+coefficients of~\eqref{theta:specified} at
+\[
+ H_1=4\diag(c+d)-d\I^T-\I d^T,\qquad
+ H_2=4\diag(c\circ d)-dd^T .
+\]
+For every edge \(e=ij\) of \(H\), write
+\(E_e=e_i e_j^T+e_j e_i^T\). Form a \(112\times72\) matrix
+with columns given by flattening \(E_eV\) in lexicographic
+edge order. Append the two right hand sides obtained by
+flattening \(-H_1V,-H_2V\). Row reduction gives rank 66
+before and after appending. Set the six free variables to
+zero for each right hand side and let \(b_{ke}\) denote
+the resulting solutions. Take \(B_k=H_k+\sum_e b_{ke}E_e\).
+These changes leave the specified entries intact.
+The following pseudocode gives all details of the small
+calculation, including the two polynomial checks. Indices
+in the pseudocode start at zero and all divisions are exact
+in \(\mathbb Q\).
+
+\begingroup\small
+\begin{verbatim}
+V = empty list
+for i in 0,...,3:
+    for (a,b) in (-1,-1),(-1,1),(1,-1),(1,1):
+        row = [1,0,0,0,0,0,0]
+        fill its incident columns in order by (a,b,sigma[i]*a*b)
+        append row to V
+E = [(i,j) in lex order with i<j and dot(V[i],V[j])=0]
+c[i] = dot(V[i],V[0]-V[1])/4
+d[i] = c[i] + 2*[i=0] - 2*[i=1]
+form H1,H2 as above
+M[(i,l),e] = [i=a]*V[b,l] + [i=b]*V[a,l] for e=(a,b) in E
+append columns -(H1*V)[i,l] and -(H2*V)[i,l] to M
+p = empty list
+for j in 0,...,71:
+    r = length(p)
+    if no i>=r has M[i,j] nonzero: continue
+    swap row r with the first such row i
+    divide row r by M[r,j]
+    for each other row i: subtract M[i,j] times row r from row i
+    append j to p
+assert length(p)=66 and all rows from 66 onward are zero
+for k in 1,2:
+    B[k] = copy of Hk
+    for r in 0,...,65:
+        (i,j) = E[p[r]]
+        add M[r,71+k] to entries (i,j) and (j,i) of B[k]
+    assert B[k]*V=0
+    L = [1,0,-448,0,40960,0] if k=1
+        else [1,-12,-32,528,-464,-1920,2304,0]
+    P = zero matrix of order 16
+    for value in L: P = P*B[k] + value*I
+    assert P=0
+\end{verbatim}
+\endgroup
+The coefficient lists are the two polynomials
+of~\eqref{theta:poly} in descending order.
+
+\clearpage
+\begin{thebibliography}{99}\small
+\bibitem{Bharti}
+K.~Bharti, M.~Ray, Z.-P.~Xu, M.~Hayashi, L.-C.~Kwek and
+A.~Cabello.
+\href{https://doi.org/10.1103/PRXQuantum.3.030344}{Graph-theoretic
+approach for self-testing in Bell scenarios}.
+\emph{PRX Quantum} 3 (2022), 030344.
+\href{https://arxiv.org/abs/2104.13035}{Preprint}.
+
+\bibitem{BP}
+S.~Busygin and D.~V.~Pasechnik.
+\href{https://doi.org/10.1016/j.disc.2006.01.004}{On NP-hardness
+of the clique partition---independence number gap recognition
+and related problems}.
+\emph{Discrete Mathematics} 306 (2006), 460--463.
+
+\bibitem{FY}
+X.~Fan and E.~A.~Y{\i}ld{\i}r{\i}m.
+\href{https://optimization-online.org/2003/10/757/}{On extracting
+maximum stable sets in perfect graphs using Lov\'asz's theta
+function}. \emph{Computational Optimization and Applications}
+33 (2006), 229--247.
+
+\bibitem{GCT}
+R.~Gong, D.~Cifuentes and A.~Toriello.
+\href{https://arxiv.org/abs/2504.07204v2}{Rounding the Lov\'asz
+theta function with a value function approximation}.
+arXiv:2504.07204v2 (2026).
+
+\bibitem{GPT}
+J.~Gouveia, P.~A.~Parrilo and R.~R.~Thomas.
+\href{https://doi.org/10.1137/090746525}{Theta bodies for
+polynomial ideals}. \emph{SIAM Journal on Optimization} 20
+(2010), 2097--2118.
+
+\bibitem{GL}
+N.~Gvozdenovi\'c and M.~Laurent.
+\href{https://ir.cwi.nl/pub/11672/11672D.pdf}{Semidefinite
+bounds for the stability number of a graph via sums of squares
+of polynomials}. In \emph{Integer Programming and Combinatorial
+Optimization} (IPCO 2005), LNCS 3509, 136--151.
+
+\bibitem{JPT}
+G.~Jeronimo, D.~Perrucci and E.~Tsigaridas.
+\href{https://doi.org/10.1137/110857751}{On the minimum of a
+polynomial function on a basic closed semialgebraic set and
+applications}. \emph{SIAM Journal on Optimization} 23 (2013),
+241--255. \href{https://arxiv.org/pdf/1112.0544}{Preprint}.
+
+\bibitem{Kleinberg}
+J.~Kleinberg and M.~X.~Goemans.
+\href{https://doi.org/10.1137/S0895480195287541}{The Lov\'asz
+theta function and a semidefinite programming relaxation of
+vertex cover}. \emph{SIAM Journal on Discrete Mathematics}
+11 (1998), 196--204.
+
+\bibitem{Lasserre}
+J.~B.~Lasserre.
+\href{https://doi.org/10.1137/S1052623400380079}{An explicit
+equivalent positive semidefinite program for nonlinear 0--1
+programs}. \emph{SIAM Journal on Optimization} 12 (2002), 756--769.
+
+\bibitem{LV}
+M.~Laurent and A.~Varvitsiotis.
+\href{https://doi.org/10.1007/s10107-013-0648-x}{A new graph
+parameter related to bounded rank positive semidefinite matrix
+completions}. \emph{Mathematical Programming} 145 (2014),
+291--325.
+
+\bibitem{Lovasz}
+L.~Lov\'asz.
+\href{https://doi.org/10.1109/TIT.1979.1055985}{On the Shannon
+capacity of a graph}. \emph{IEEE Transactions on Information
+Theory} 25 (1979), 1--7.
+
+\bibitem{LS}
+L.~Lov\'asz and A.~Schrijver.
+\href{https://doi.org/10.1137/0801013}{Cones of matrices and
+set-functions and 0--1 optimization}.
+\emph{SIAM Journal on Optimization} 1 (1991), 166--190.
+
+\bibitem{Paradise}
+O.~Paradise.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2020.2}{Smooth and
+Strong PCPs}. In \emph{11th Innovations in Theoretical Computer
+Science Conference} (ITCS 2020), LIPIcs 151 (2020), 2:1--2:41.
+
+\bibitem{Schrijver}
+A.~Schrijver.
+\href{https://doi.org/10.1109/TIT.1979.1056072}{A comparison of
+the Delsarte and Lov\'asz bounds}. \emph{IEEE Transactions on
+Information Theory} 25 (1979), 425--429.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,20 @@
+name = "jrp"
+version = "1.0.0"
+defaultTargets = ["JRP", "Sketch", "Precision", "SFM"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "aa54e0533be1bc5c6ef375596c154912e5003429"
+
+[[lean_lib]]
+name = "JRP"
+
+[[lean_lib]]
+name = "Sketch"
+
+[[lean_lib]]
+name = "Precision"
+
+[[lean_lib]]
+name = "SFM"

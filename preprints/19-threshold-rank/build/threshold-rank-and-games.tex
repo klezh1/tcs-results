@@ -1,0 +1,4394 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Decompositions at low threshold rank and faster approximation of games},pdfsubject={Sharp edge bounds and subexponential algorithms}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\LP}{\operatorname{LP}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\one}{\mathbf{1}}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink} Decompositions at low threshold rank\\[3pt]
+and faster approximation of games\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+How much edge weight can one keep if every remaining component
+must have at most \(n^\beta\) eigenvalues above \(\lambda\)?
+For \(0<\lambda\le9/10\) and small \(\beta\), the sharp
+worst-case answer is
+\[
+  \exp\!\left[-\Theta\!\left(\min\!\left\{\ln n,\,
+          \frac{\ln(1/\lambda)\ln(e/\beta)}{\beta}\right\}\right)\right].
+\]
+The upper guarantee holds for absolute rank in weighted graphs.
+The obstruction holds for positive rank on simple unweighted graphs,
+even with arbitrary reductions of the edge weights.
+
+Near one we give an overlapping decomposition with squared
+vertex budgets and prove matching loss bounds in the main range.
+The lower examples are cubic. For a Unique Game with optimum
+error \(\epsilon\), we achieve error
+\(O(\sqrt{\epsilon\min\{\ln n,\ln(e/\beta)/\beta\}})\)
+in time \(k^{O(n^\beta)}\) times a polynomial, where \(k\ge2\)
+is the alphabet size. We also improve the exponent for games
+with bounded accepting degrees. A block matrix bound controls
+both the rank of a lift and the number of unknown labels
+needed to approximate a general binary constraint problem.
+The rank bound is sharp. With randomization we obtain additive
+approximations in near-linear time in the graph size for fixed
+rank, alphabet and accuracy, at a smaller positive cutoff.
+
+For vertex deletion, a regular subgraph on all but \(b\) vertices
+with at most \(r\) eigenvalues above \(1-\eta\) need not be given.
+If the game is satisfiable after \(b\) deletions, we can find
+\(O(b/\eta)\) deletions in time \((k+1)^{2r}\) times a polynomial.
+\end{abstract}
+
+\section{Threshold rank, edge loss and approximation}
+
+An eigenspace algorithm can be fast on a graph with few
+large eigenvalues. Deleting edges may put every component
+in this regime. The tradeoff depends on the cutoff, on the
+allowed number of eigenvalues, and on whether different
+components can use some of the same vertices. We quantify
+these tradeoffs and give algorithms which charge a sampled
+vertex for one unknown label, even if its label space is large.
+
+\paragraph{Conventions.}
+Use nonnegative undirected weights with positive total.
+Give each edge its normalized weight and choose its orientation
+uniformly. This gives a symmetric law \(w_{ij}\) of total mass one
+with marginal \(\pi_i=\sum_j w_{ij}\).
+A loop contributes its full mass at its one vertex.
+The walk \(P_{ij}=w_{ij}/\pi_i\) omits zero-mass vertices and
+is self-adjoint on \(L^2(\pi)\). Its eigenvalues coincide with
+those of the symmetric matrix \(w_{ij}/\sqrt{\pi_i\pi_j}\).
+Positive threshold rank counts the eigenvalues strictly above
+a given cutoff. Absolute threshold rank counts eigenvalues
+whose magnitudes exceed it. Counts include multiplicities.
+We always normalize using the degrees of the graph being tested,
+unless we explicitly add loops. When speaking of a fraction
+lost or retained, the denominator is the total starting weight.
+The integer \(n\) may be an upper bound on the vertex count.
+Logarithms are natural unless labeled.
+
+\subsection{Splitting the graph}
+
+For orientation, let \(R=\lfloor n^\beta\rfloor\ge2\) with
+\(0<\beta\le1/2\), and abbreviate
+\[
+     L_\beta=\frac{\ln(e/\beta)}{\beta},
+       \qquad B_\beta=\min\{\ln n,L_\beta\}.
+\]
+
+\paragraph{Disjoint components.}
+A hard decomposition keeps a subgraph in which each component
+meets the rank budget \(R\). For \(\lambda\le9/10\)
+Theorems~\ref{hd:upper} and~\ref{hd:lower} give the exponent
+in the abstract, uniformly for sufficiently small \(\beta\).
+In particular, for each fixed positive cutoff below one
+and any fixed retained fraction, some graphs require
+polynomially many eigenvalues in at least one component.
+For cutoffs above \(9/10\) use the same construction in the
+proof of Theorem~\ref{hd:lower}. For each fixed \(\lambda<1\),
+first take \(\beta\) small enough and then \(n\) large enough
+to make the distance \(r\) there arbitrarily large. Its
+retention bound \(e^{-r/1024}\) still applies.
+For the lower bounds it suffices to count positive eigenvalues.
+Restoring lost degrees by loops only increases these counts
+by the variational principle, as detailed after
+Theorem~\ref{lo:lower}.
+
+Arora, Barak and Steurer~\cite[Theorem~4.1 of the author version]{ABS}
+introduced a decomposition near one for subexponential algorithms.
+Steurer~\cite[Theorem~2.6]{SteurerD} gives the small-cutoff
+guarantee \(\lambda^{O(1/\beta^2)}\) with a trace bound.
+See also Hopkins, Schramm and Trevisan~\cite[Theorem~3.5]{HST}.
+Moshkovitz and Shapira~\cite[Corollary~2.6 of the author version]{MS}
+obtain a lower bound \(n^{\Omega(\eta/(\ln\ln n)^2)}\) at
+\(1-\eta\) with restored degrees and fixed deletion fraction
+\(0.99\). The polynomial conclusion above concerns the rank
+parameter in this problem. The argument uses other graphs
+and does not require an extremal isoperimetric statement about
+all subgraphs of a cube.
+
+\paragraph{Near one.}
+At cutoff \(1-\eta\), the allowed overlap matters.
+For a soft decomposition, piece \(j\) takes weight
+\(c_j a_{ju}a_{jv}\) times the original weight on each edge \(uv\),
+where the \(a_{jv}\) are nonnegative and
+\(\sum_j c_j a_{jv}^2\le1\) at each vertex.
+The pieces may share vertices. Their edge masses sum to at most
+the input mass. A separate choice is whether to certify the rank
+by a walk trace. The certificate asks for a positive integer \(T\)
+with \(\tr K^{2T}\le R(1-\eta)^{2T}\), using the lazy walk
+\(K=(I+P)/2\) for a soft piece. A trace certificate always
+suffices for the eigenvalue count of that walk.
+
+Table~\ref{tab:main} summarizes a common parameter range.
+The upper bounds are algorithms. The lower bounds allow
+fractional deletion of edges from the pieces. The cap at
+\(\ln n\) can matter for small \(R\). For example, at
+\(R=2\), for \(\eta\ge n^{-1}\) and
+\(\eta\ln n\ln\ln n=o(1)\), the optimal soft losses are of
+orders \(\eta\ln n\) for the count and
+\(\eta\ln n\ln\ln n\) for the trace.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Decomposition at \(1-\eta\) & Necessary loss & Sufficient loss \\
+\midrule
+Hard, eigenvalue count
+ & \(\Omega(\min\{1,\sqrt{\eta B_\beta}\})\)
+ & \(O(\min\{1,\sqrt\eta/\beta\})\) \\
+Soft, eigenvalue count
+ & \(\Omega(\min\{1,\eta B_\beta\})\)
+ & \(O(\min\{1,\eta B_\beta\})\) \\
+Soft, lazy trace
+ & \(\Omega(\min\{1,\eta L_\beta\})\)
+ & \(O(\min\{1,\eta L_\beta\})\) \\
+\bottomrule
+\end{tabular}
+\caption{Bounds for \(n^{-1}\le\eta\le1/4\) and sufficiently
+small \(\beta>0\). The hard upper bound assumes \(R\ge2^{16}\).
+All three lower bounds use connected simple cubic graphs on
+at most \(n\) vertices. The first two count only positive eigenvalues. For the
+soft count the sufficient bound uses the lazy walk and hence
+also gives the same positive rank bound for the original walk.
+See Theorems~\ref{hd:upper}, \ref{lo:lower},
+\ref{sf:upper}, \ref{sf:lower}, Proposition~\ref{sf:cap}
+and Corollary~\ref{sf:trace}.}\label{tab:main}
+\end{table}
+
+For regular graphs Steurer~\cite[Chapter~5]{SteurerThesis}
+obtains loss \(O(\sqrt{\eta/\beta^3})\) with a
+loop-regularized trace condition. A count of positive
+eigenvalues transfers from restored to retained degrees.
+We leave a gap for hard decompositions near one. The second
+bound of Corollary~\ref{hd:budget} implies the first row
+of the table, since \(\sqrt\eta\ln(e/\beta)\) is bounded
+when \(\sqrt\eta\le\beta\).
+
+\subsection{From rank to small lists of labels}
+
+A graph supports a binary constraint problem by placing
+a variable at each vertex with \(k\) labels and a payoff
+matrix on each edge. The payoff of a labeling is the
+weighted average of its pairwise payoffs. For matrices
+\(C_e\) with entries in \([-1,1]\), let \(D\ge1\)
+bound the operator norms of their entrywise squares.
+One can always take \(D=k\). A zero-one relation with at
+most \(d\) partners on either side allows \(D=d\).
+For permutations \(D=1\).
+
+At additive error \(a\) the deterministic algorithm of
+Theorem~\ref{ps:game} guesses \(O(rD/a^2)\) labels,
+where \(r\) is positive threshold rank at \(a^2/(25D)\).
+The remaining work per guess is polynomial in the instance
+size and the reciprocal accuracy. The scalar eigenvalue
+threshold controls the quadratic form on \emph{label} vectors
+via an upper bound with small diagonal blocks. A correction
+supported on distinct labels of the same vertex vanishes
+on integral assignments. This permits control by entrywise
+squares even when the norm of \(C_e\) itself is large.
+For arbitrary contraction blocks the same argument gives the
+separate sharp rank bound in Corollary~\ref{ps:rank}
+and Proposition~\ref{ps:sharp}.
+
+Theorem~\ref{fx:game} makes the dependence on graph size
+near-linear with randomization, using positive cutoff \(a^2/(200D)\).
+For instance let \(r_b\) count eigenvalues at least \(b^2\).
+At the same cutoff used in~\cite[Theorem~1.4]{ps:AHRS},
+Corollary~\ref{fx:tradeoff} gives expected additive loss
+\(O(b\sqrt{D\log(2k)})\) with expected time multiplier
+\(\exp(O(r_b/b^2))\) over a near-linear bound. For a Unique Game of optimum error
+\(\epsilon\) on a graph of positive rank \(r\) at \(1-\eta\),
+Theorem~\ref{re:game} gives expected error \(O(\epsilon/\eta)\)
+with near-linear dependence on graph size, a \((2k)^{O(r)}\)
+factor and polynomial dependence on \(1/\eta\).
+The earlier spectral guarantee of Guruswami and Sinop
+\cite{GS,re:GS} has polynomial dependence on the graph size.
+
+Two consequences illustrate the different roles of the
+decompositions. For fixed \(d\), distinguishing value at least
+\(1/2\) from value at most \(t\) in a bounded-degree relation
+game takes
+\[
+         (2k)^{n^{O_d(\ln\ln(1/t)/\ln(1/t))}}
+                      \poly(\text{input length})
+\]
+for sufficiently small \(t\), by Corollary~\ref{ga:exponent}.
+This improves the \(O_d(1/\sqrt{\ln(1/t)})\) power obtained
+from the dependence in~\cite[Theorem~2.5]{SteurerD}
+for nearly satisfiable games, with the alphabet cost shown
+explicitly. For Unique Games the partial labelings of
+Theorem~\ref{ga:ug} give error \(O(\sqrt{\epsilon B_\beta})\)
+at time \((2k)^{O(n^\beta)}\) times a polynomial.
+Steurer~\cite[Theorem~5.2]{SteurerThesis} gives
+\(O(\sqrt{\epsilon/\beta^3})\) at time
+\(\exp(O(k n^\beta))\) in the parameter range there.
+The lower bounds in Table~\ref{tab:main} concern graph
+decomposition. The approximation complexity of the games
+could admit further improvements by other means.
+
+\paragraph{A hidden graph and a vertex objective.}
+In Section~\ref{sg:section} a deletion removes a vertex and all
+its constraints. A small number of large eigenvalues on an
+unknown subgraph suffices to control the cost of making the
+remaining constraints satisfiable. Theorem~\ref{sg:main} allows
+weights. Proposition~\ref{sg:majority} bounds the deletion count
+by \((2+O(\lambda_++b/n))b\) if a regular hidden support
+has second eigenvalue at most \(\lambda_+\in[0,1/2]\)
+and contains a feasible set of \(n-b\) vertices.
+Proposition~\ref{sg:hard} transfers Vertex Cover hardness even
+when an optimum leaves a complete bipartite graph.
+
+\paragraph{How the arguments fit together.}
+For disjoint components we follow a walk until the logarithm
+of its squared density changes little relative to its current
+value. A sweep uses this ratio to bound lost mass as a power
+of actual volume shrinkage. In overlapping pieces a pair of
+smooth weights replaces the cut. Its energy loss can be charged
+to a drop in entropy. The lower bounds use a block tensor on
+the cube. A distribution spread over enough cube vertices
+cannot concentrate these vectors in a small subspace, even
+though neighboring vectors are highly correlated.
+Interpolation along subdivided edges makes the same argument
+work on cubic graphs near one. The matrix method then uses
+the scalar rank of a piece to estimate a high-value label
+vector. In a Unique Game one smooths this estimate and
+sweeps the weighted coordinate margins to label vertices
+in the original graph.
+
+\section{Hard decompositions by local sweeps}\label{hd:section}
+
+The walk used for a cut is always the walk of the current graph.
+Write \(w\) for its normalized oriented edge law, \(\pi\) for the
+marginal and \(P\) for its transition operator on \(L^2(\pi)\).
+For \(s=\pi(S)>0\) put
+\[
+ \Phi(S)=\frac{w(S,S^c)}{s},
+ \qquad w(S,S)=s(1-\Phi(S)).
+\]
+The key quantity in the recursion is the expansion loss relative to
+\(\ln(1/s)\). A set of very small volume can afford higher expansion.
+
+\begin{theorem}\label{hd:upper}
+Let \(2\le R\le n\) be an integer and \(0<\lambda<1\).
+Suppose \(R\ge 2^{16}\) or \(\lambda\le 9/10\). Write
+\[
+ L=\ln n,\qquad B=\ln R,\qquad \ell=\ln(1/\lambda),\qquad
+ H=\frac{\sqrt\ell+\ell\ln(eL/B)}{B}.
+\]
+Every weighted graph on at most \(n\) vertices has a subgraph retaining
+at least
+\begin{equation}\label{hd:retention}
+                 \exp\bigl(-O(L\min\{1,H\})\bigr)
+\end{equation}
+of its weight, with absolute threshold rank at most \(R\) in each
+component at cutoff \(\lambda\). If \(R\lambda^2\ge 2\), all components
+satisfy
+\begin{equation}\label{hd:certificate}
+                  \tr P^{2T}\le R\lambda^{2T}
+\end{equation}
+at a common integer \(T\ge1\) of order \(O(1+B/\ell)\).
+The algorithm is deterministic and polynomial in \(n\) and the binary
+input length for rational weights and cutoff. Parallel edges on a
+vertex pair are kept or discarded together. Loops are allowed.
+For a loopless graph each retained component is induced on its vertices.
+\end{theorem}
+
+A single edge has eigenvalues \(1,-1\), so the restriction
+\(R\lambda^2\ge2\) on a positive-time certificate is necessary in general.
+
+\begin{corollary}\label{hd:budget}
+For \(0<\beta\le1/2\) and \(R=\lfloor n^\beta\rfloor\ge2\),
+the guarantee for \(0<\lambda\le9/10\) is
+\[
+ \exp\!\left(-O\!\left(\min\!\left\{\ln n,
+          \frac{\ln(1/\lambda)\ln(e/\beta)}{\beta}\right\}\right)\right).
+\]
+For \(R\ge2^{16}\) and \(\lambda=1-\eta\) with \(0<\eta\le1/2\),
+the guarantee is
+\[
+ \exp\!\left(-O\!\left(\min\!\left\{\ln n,
+          \frac{\sqrt\eta+\eta\ln(e/\beta)}{\beta}\right\}\right)\right).
+\]
+\end{corollary}
+
+\begin{proof}
+Use \(B=\Theta(\beta L)\). In the first range
+\(\sqrt\ell=O(\ell)\), and in the second \(\ell=\Theta(\eta)\).
+\end{proof}
+
+\subsection{Two sweeps of consecutive densities}
+
+\begin{lemma}\label{hd:sweeps}
+Let \(f\ge0\) have mean one, \(F=\|f\|_2^2\), \(X=\|Pf\|_2^2\)
+and \(g=\ln(F/X)\). If \(X\ge128\), a list of at most \(2n\)
+level sets contains a set \(S\) with
+\[
+ 0<s=\pi(S)\le16/X,\qquad
+ \ln\frac{1+\Phi(S)}{1-\Phi(S)}=O(g+\sqrt g).
+\]
+The list uses rational operations on \(f\) and the graph.
+\end{lemma}
+
+\begin{proof}
+First take \(u=(f-X/4)_+\) and \(v=(Pf-X/4)_+\).
+Their combined support has mass at most \(8/X\). Since \(f\) and
+\(Pf\) both have mean one, truncation gives
+\[
+ \langle u,Pv\rangle
+ = X-\langle f-u,P^2f\rangle-\langle u,P(Pf-v)\rangle\ge X/2.
+\]
+For \(z>0\) let \(S_z\) be the upper level set at \(z\) of
+\(\max\{u^2/F,v^2/X\}\). For \((i,j)\sim w\) we have
+\begin{align*}
+ \int_0^\infty\pi(S_z)\,dz&\le2,\\
+ \int_0^\infty w(S_z,S_z)\,dz
+ &\ge\E\min\{u_i^2/F,v_j^2/X\}
+ \ge\frac{\langle u,Pv\rangle^2}{2FX}\ge\frac{X}{8F}.
+\end{align*}
+Indeed the maximum of the two quantities inside the minimum has
+expectation at most two. Apply Cauchy--Schwarz to the square roots
+of the minimum and maximum. Thus some level has
+\begin{equation}\label{hd:rho}
+                1-\Phi(S_z)\ge X/(16F).
+\end{equation}
+For \(g\ge1/32\) this gives the required logarithmic bound.
+
+For \(g\le1/32\) use \(h=(f+Pf-F/8)_+\). Its support has mass
+at most \(16/F\), and \(\|h\|_2^2\ge F/2\) since
+\(\|f+Pf\|_2^2\ge F\) and \(\E_\pi(f+Pf)=2\).
+Clipping contracts differences across edges. Thus
+\[
+ \langle h,(I-P)h\rangle
+ \le \langle f,(I+P)(I-P^2)f\rangle
+ \le 2(F-X)\le 2gF .
+\]
+The second inequality follows on every eigenvalue of \(P\), including
+the negative ones. Sweep the upper levels of \(h^2\). Integrating their
+outgoing weights gives
+\[
+ \tfrac12\E_{(i,j)\sim w}|h_i^2-h_j^2|
+ \le\sqrt{2\langle h,(I-P)h\rangle}\,\|h\|_2,
+\]
+and their volumes integrate to \(\|h\|_2^2\). Some level has
+\(\Phi\le\sqrt{8g}\le1/2\), as desired. It suffices to list the
+positive levels attained by the two sweep functions.
+\end{proof}
+
+\subsection{Selecting a time and paying for the split}
+
+\begin{proof}[Proof of Theorem~\ref{hd:upper}]
+Keeping just a heaviest unordered pair, possibly a loop, always gives
+weight at least \(1/n^2\), absolute rank at most two and
+\eqref{hd:certificate} at \(T=1\) when \(R\lambda^2\ge2\).
+For \(R<2^{16}\) the assumption \(\lambda\le9/10\) makes
+\(H\) bounded below by an absolute positive constant, so the pair suffices.
+Henceforth assume \(R\ge2^{16}\). We may always take the better of the
+pair and the construction below. In the retention analysis it therefore
+suffices to consider \(H\) smaller than a sufficiently small absolute
+constant.
+
+Use the rational parameters
+\begin{equation}\label{hd:time}
+ u=\begin{cases}
+      \ceil{\log_2(1/\lambda)},&\lambda\le1/2,\\
+      2(1-\lambda),&\lambda>1/2,
+    \end{cases}
+ \qquad
+ T=\left\lfloor\frac{\lfloor\log_2 R\rfloor}{8u}\right\rfloor .
+\end{equation}
+Here \(\ell\le u\le3\ell\). If \(T=0\), then \(H=\Omega(1)\)
+and we use the pair. Otherwise \(T=\Theta(B/\ell)\) and
+\(2T\ell\le B/2\), so \(R\lambda^{2T}\ge\sqrt R\).
+We first describe the recursion for \(1-\lambda\ge n^{-12}\).
+
+Stop on any current graph satisfying \eqref{hd:certificate}.
+Its components individually satisfy the test by additivity of trace
+and nonnegativity of the even powers of eigenvalues. When the test fails,
+the weighted starting point argument of
+\cite[proof of Theorem~4.1]{SteurerD} gives a vertex \(i\) with
+\[
+       (P^{2T})_{ii}>\tfrac12\sqrt R\,(\pi_i+1/n).
+\]
+Indeed the right sides sum to at most \(\sqrt R\).
+For \(f_t=P^t\one_{\{i\}}/\pi_i\) put \(F_t=\|f_t\|_2^2\)
+and \(x_t=\ln F_t\). Reversibility gives
+\[
+ F_T=\frac{(P^{2T})_{ii}}{\pi_i}\ge\sqrt R/2\ge128,
+ \qquad \frac{F_0}{F_T}=\frac1{(P^{2T})_{ii}}\le \frac{2n}{\sqrt R}.
+\]
+Consequently \(x_0\ge\cdots\ge x_T=\Omega(B)\) and
+\(x_0/x_T=O(L/B)\), uniformly in the smallest edge weight.
+
+For some \(0\le t<T\), both inequalities
+\begin{equation}\label{hd:telescoping}
+ \ln\frac{x_t}{x_{t+1}}\le\frac{3\ln(x_0/x_T)}{T},
+ \qquad
+ \frac1{x_{t+1}}-\frac1{x_t}\le\frac{3}{x_T T}
+\end{equation}
+hold. Each left side telescopes upon summation, so each inequality
+can fail on at most a third of the indices. In the regime of small
+\(H\) the first right side is small enough to give
+\(x_t/x_{t+1}\le 2\). With \(g=x_t-x_{t+1}\) we obtain
+\[
+ \frac{g}{x_{t+1}}=O\!\left(\frac{\ell\ln(eL/B)}{B}\right),
+ \qquad
+ \frac{\sqrt g}{x_{t+1}}=O\!\left(\frac{\sqrt\ell}{B}\right).
+\]
+The second estimate follows by writing
+\(g/x_{t+1}^2=(x_t/x_{t+1})(1/x_{t+1}-1/x_t)\).
+Apply Lemma~\ref{hd:sweeps} to \(f_t\). Since
+\(\ln(1/s)\ge x_{t+1}-\ln16=\Omega(x_{t+1})\),
+its set satisfies
+\begin{equation}\label{hd:charge}
+        \ln\frac{1+\Phi(S)}{1-\Phi(S)}\le C H\ln(1/s)
+\end{equation}
+for an absolute constant \(C\).
+
+To implement the selection, try both sweeps for every \(t<T\).
+Among levels with \(0<s\le1/2\) and \(\Phi<1\), minimize the
+ratio of the left side of \eqref{hd:charge} to \(\ln(1/s)\)
+within a constant factor. Such levels always exist by \eqref{hd:rho}.
+For \(z=(1+\Phi)/(1-\Phi)\), substitute \(z-1\) for \(\ln z\)
+if \(z\le2\) and \(\ceil{\log_2 z}\) otherwise. Substitute
+\(\lfloor\log_2(1/s)\rfloor\) for the denominator. These rational
+comparisons only enlarge \(C\) by an absolute factor.
+
+Discard the crossing edges and recurse on both induced sides.
+Their weight fractions within the parent are
+\[
+            a=s(1-\Phi),\qquad c=1-s(1+\Phi).
+\]
+Take \(p=1-CH\ge1/2\) in the small-\(H\) analysis. By
+\eqref{hd:charge}, \(a^p\ge a(1/s)^{CH}\ge s(1+\Phi)\).
+Thus \(a^p+c^p\ge s(1+\Phi)+c=1\). The leaf masses \(M_j\)
+as fractions of the input weight satisfy
+\[
+     1\le\sum_j M_j^p\le n^{1-p}\Bigl(\sum_jM_j\Bigr)^p
+\]
+by H\"older's inequality, since the leaves are vertex disjoint.
+This proves \eqref{hd:retention}.
+
+The recursion has fewer than \(n\) splits. In the stated range
+\(T=O(n^{12}\ln n)\). Each current walk comes directly from a
+restriction of the input weights. Clearing a common denominator in
+its transition matrix shows that all entries of the powers through
+\(2T\) have polynomial bit length. The starting point comparison can
+be squared, and the rounded binary logarithms use integer comparisons.
+All remaining tests are rational.
+
+\paragraph{Cutoffs of very high precision.}
+Suppose \(\eta=1-\lambda<n^{-12}\). Join vertices by the pairs with
+\(w_{ij}\ge\tau=\sqrt\eta/n^2\), comparing squares, and retain all
+original edges within each resulting component. The lost mass is at
+most \(n^2\tau=\sqrt\eta\), which suffices since \(LH\ge\sqrt\eta\).
+For the walk \(P\) of a retained component consider its bipartite double
+cover, with walk \(\left(\begin{smallmatrix}0&P\\P&0\end{smallmatrix}\right)\).
+The heavy pairs lift to at most two connected blocks, each lifted
+oriented heavy edge having mass at least \(\tau/2\) after normalization.
+For a function of weighted mean zero on each block, its squared
+maximum there is bounded by its squared oscillation. Along a simple
+heavy path between the extrema, Cauchy--Schwarz bounds this by
+\(4n/\tau\) times the Dirichlet form on the whole cover, since the
+path has length at most \(2n\). Singleton blocks contribute zero.
+By the min--max principle at most two eigenvalues of the cover exceed
+\(1-\tau/(4n)\). Its spectrum consists of both signs of the eigenvalues
+of \(P\). Therefore at the time in \eqref{hd:time},
+\[
+ \tr P^{2T}\le 2+n\exp(-T\tau/(2n))
+             \le 2+n\exp\!\bigl(-1/(4n^3\sqrt\eta)\bigr)
+             \le 3\le R\lambda^{2T},
+\]
+using \(T\ge1/(2\eta)\). This branch outputs \(T\) in binary and
+uses the displayed bound to certify it without forming the power.
+\end{proof}
+
+\section{Exact-distance graphs and the small-cutoff lower bound}\label{hd:cube}
+
+\begin{theorem}\label{hd:lower}
+For all sufficiently large \(n\), all sufficiently small
+\(\beta>0\) and every \(0<\lambda\le9/10\), there is a simple
+unweighted graph on \(n\) vertices with the following property.
+Every subgraph in which each component has positive threshold rank
+at most \(n^\beta\) at cutoff \(\lambda\) retains at most
+\[
+ \exp\!\left(-\Omega\!\left(\min\!\left\{\ln n,
+          \frac{\ln(1/\lambda)\ln(e/\beta)}{\beta}\right\}\right)\right)
+\]
+of the original edge weight in total. A subgraph may retain any weight
+in \([0,1]\) on each original edge.
+\end{theorem}
+
+The construction joins cube vertices at one Hamming distance. A
+component of large weight has an endpoint law of high min-entropy.
+We first show that under any such law, a low-dimensional subspace
+captures very little of a particular tensor representation of the cube.
+In this section \(\ell\) denotes the number of blocks.
+
+\subsection{A projection bound under dependent signs}
+
+\begin{lemma}\label{hd:projector}
+Let \(m=b\ell\) with integers \(b\ge e^{50}\) and \(\ell\ge1024\).
+Write \(x\in\{-1,1\}^m\) in blocks \(x_j\) of length \(b\), and set
+\[
+ w(x_j)=\left(\frac{\sqrt3}{2},\frac{x_j}{2\sqrt b}\right),
+ \qquad v_x=\bigotimes_{j=1}^\ell w(x_j).
+\]
+These are unit vectors. For any random \(X\) on the cube with
+\(\max_x\Pr(X=x)\le2^{-m}e^{m/256}\), and every orthogonal projector
+\(Q\) of rank at most \(b^{\ell/20}\) on the tensor space,
+\[
+                        \E\|Qv_X\|^2\le e^{-\ell/100}.
+\]
+\end{lemma}
+
+\begin{proof}
+Given the prefix \(X_{<j}\), let \(B_j\) project onto the eigenspaces of
+\(\E[X_jX_j^\top/b\mid X_{<j}]\) with eigenvalue greater than \(128/b\).
+Use the zero projector on prefixes of probability zero.
+The second moment matrix has trace one, so \(\rank B_j\le b/128\).
+Split the block orthogonally as
+\[
+ w(X_j)=u_j+z_j,\qquad
+ u_j=\left(\frac{\sqrt3}{2},\frac{B_jX_j}{2\sqrt b}\right),\qquad
+ z_j=\left(0,\frac{(I-B_j)X_j}{2\sqrt b}\right).
+\]
+Then
+\begin{equation}\label{hd:moments}
+ \E[u_ju_j^\top\mid X_{<j}]\preceq I,\qquad
+ \E[z_jz_j^\top\mid X_{<j}]\preceq (128/b) I .
+\end{equation}
+
+First we show that the \(z_j\) carry substantial total squared norm.
+For uniform independent signs \(U\) in a block and any fixed orthogonal
+projector \(D\),
+\[
+               \E_U e^{\|DU\|^2/4}\le 2^{\rank(D)/2}.
+\]
+Indeed, for a standard Gaussian \(Z\) in the range of \(D\),
+the exponential on the left is \(\E_Z e^{\langle Z,U\rangle/\sqrt2}\).
+Averaging over signs gives a product of hyperbolic cosines bounded by
+\(e^{\|Z\|^2/4}\), whose Gaussian expectation is the right side.
+The functions of prefixes defining the \(B_j\) are fixed once the
+law of \(X\) is given. We may thus apply the last bound conditionally
+at every step under the uniform cube measure. Iterating, then using
+the pointwise density bound and Markov's inequality, gives
+\[
+ \Pr_X\!\left(\sum_j\|B_jX_j\|^2>m/8\right)
+ \le e^{m/256-m/32}2^{m/256}\le e^{-m/50}.
+\]
+Off this event \(\sum_j\|z_j\|^2\ge7\ell/32\).
+
+Expand \(v_X=\sum_{J\subseteq[\ell]}v_{X,J}\) by taking \(z_j\)
+at the indices in \(J\) and \(u_j\) elsewhere. For each fixed realization
+of \(X\) these tensors are orthogonal. Their squared norms are exactly
+the probabilities of the subsets obtained by independently including
+index \(j\) with probability \(\|z_j\|^2\). Off the exceptional event
+the mean size is at least \(7\ell/32\), so the Chernoff bound for half
+the mean gives
+\[
+     \E\Bigl\|\sum_{|J|<\ell/10}v_{X,J}\Bigr\|^2
+                 \le e^{-7\ell/256}+e^{-m/50}.
+\]
+
+For each fixed \(J\), condition backwards, starting at the last
+block. The tensor product of the earlier rank-one matrices is fixed
+given the prefix and is positive semidefinite. Tensoring it with
+\eqref{hd:moments} and iterating yields
+\[
+          \E[v_{X,J}v_{X,J}^\top]\preceq(128/b)^{|J|}I.
+\]
+Cauchy--Schwarz for the sum, followed by the trace against \(Q\), gives
+\[
+ \E\Bigl\|\sum_{|J|\ge\ell/10} Qv_{X,J}\Bigr\|^2
+ \le 4^\ell \rank(Q)(128/b)^{\ell/10}\le e^{-\ell/2}.
+\]
+For the last inequality use
+\(\ln4+(\ln128)/10-(\ln b)/20\le-1/2\).
+Twice the sum of the two bounds is at most \(e^{-\ell/100}\).
+\end{proof}
+
+\subsection{From large components to projections}
+
+\begin{proof}[Proof of Theorem~\ref{hd:lower}]
+Take \(m,b,\ell\) as in Lemma~\ref{hd:projector}, to be specified below.
+On \(\{-1,1\}^m\) join pairs at Hamming distance exactly
+\[
+              r=\left\lfloor\min\{b\ln(1/\lambda)/4,\ m/4096\}
+                \right\rfloor.
+\]
+If \(r_j\) signs differ in block \(j\), the corresponding block inner
+product is \(1-r_j/(2b)\ge2^{-r_j/b}\), by concavity of
+\(\ln(1-t/2)\) on \([0,1]\). Thus every edge satisfies
+\begin{equation}\label{hd:correlation}
+ \langle v_x,v_y\rangle\ge\rho:=2^{-r/b},
+ \qquad \rho\ge\lambda^{1/4},\qquad \rho\ge e^{-\ell/4096}.
+\end{equation}
+
+Suppose a retained component has at least \(e^{-m/256}\) of the
+original total edge weight. The original graph is regular and no
+edge grows in weight. Hence the component's normalized endpoint law,
+denoted by the law of \(X\), satisfies
+\(\Pr(X=x)\le2^{-m}e^{m/256}\).
+Let \(\Pi\) be the spectral projector of its retained walk \(P\)
+onto eigenvalues greater than \(\lambda\). Regard the coordinates
+of \(v_x\) as functions on this component in the endpoint inner product.
+Their squared norms sum to one. By \eqref{hd:correlation} the sum
+of their quadratic forms with \(P\) is at least \(\rho\).
+If \(A\) is the sum of their squared norms after projection by \(\Pi\),
+then
+\[
+ \rho\le A+\lambda(1-A),\qquad
+ A\ge\frac{\rho-\lambda}{1-\lambda}\ge\rho/4,
+\]
+where the last bound uses \(\lambda\le\rho^4\).
+
+For an orthonormal basis \(\psi_1,\ldots,\psi_d\) of the range of
+\(\Pi\), take \(Q\) to project in the tensor space onto the span of
+the \(d\) vectors \(\E[\psi_i(X)v_X]\). Bessel's inequality gives
+\[
+ A=\sum_{i=1}^d\|\E[\psi_i(X)v_X]\|^2
+  =\sum_{i=1}^d\|\E[\psi_i(X)Qv_X]\|^2
+  \le\E\|Qv_X\|^2 .
+\]
+Since \(\rho/4>e^{-\ell/100}\), Lemma~\ref{hd:projector} implies
+\(d>b^{\ell/20}\). Thus under a positive rank bound of
+\(b^{\ell/20}\), each component retains less than \(e^{-m/256}\)
+of the original edge weight.
+
+\paragraph{Summing over components.}
+Let \(\mu\) be uniform on the cube. At most \(e^{m/512}\)
+components have vertex sets of \(\mu\)-mass at least \(e^{-m/512}\),
+so their combined retained fraction is at most \(e^{-m/512}\).
+For a smaller component with vertex set \(S\), sample \(x\sim\mu\)
+and flip each bit independently with probability \(p=r/m\) to obtain
+\(y\). The small-set expansion inequality at noise correlation
+\(1-2p\) \cite[p.~264]{hd:ODonnell} gives
+\[
+            \Pr(x,y\in S)\le\mu(S)^{1/(1-p)}
+                        \le \mu(S)e^{-r/512}.
+\]
+Conditioning on exactly \(r\) flips gives a uniform oriented edge of
+the distance graph. This event has probability at least
+\(1/(7\sqrt r)\). Indeed, \(r\) is a mode of the binomial law and
+Chebyshev's inequality places at least \(3/4\) of its mass within
+\(2\sqrt r\) of the mean. Summing over the disjoint small components
+bounds the total retained fraction in all components by
+\[
+        e^{-m/512}+7\sqrt r\,e^{-r/512}\le e^{-r/1024}
+\]
+for sufficiently large \(r\).
+
+\paragraph{Parameters.}
+Choose
+\[
+ b=\min\!\left\{
+     \left\lfloor\frac{\log_2 n}{1024}\right\rfloor,
+     \left\lfloor\frac{\ln(1/\beta)}{100\beta}\right\rfloor
+             \right\},
+ \qquad
+ \ell=\left\lfloor\frac{\log_2 n}{b}\right\rfloor,
+ \qquad m=b\ell .
+\]
+Add isolated vertices to reach \(n\). For sufficiently large \(n\)
+and sufficiently small \(\beta\), we have \(b\ge e^{50}\) and
+\(\ell\ge1024\). Since \((\ln b)/b\) decreases for \(b>e\) and
+\(\ln(\ln(1/\beta)/(100\beta))\ge\tfrac12\ln(1/\beta)\),
+we have \((\ln b)/b\ge50\beta\). Together with
+\(\ln n\le2b\ell\ln2\) this gives \(n^\beta\le b^{\ell/20}\).
+Finally \(m=\Theta(\ln n)\) and \(\ln(1/\lambda)\ge\ln(10/9)\),
+so \(r\) is of order
+\(\min\{\ln n,\ln(1/\lambda)\ln(e/\beta)/\beta\}\)
+with absolute constants, as claimed.
+\end{proof}
+
+\section{A cubic obstruction near the top of the spectrum}\label{lo:section}
+
+Subdividing a cube edge into \(L\) steps reduces the squared change of a
+linearly interpolated feature by a factor \(L^2\). Disconnecting a fixed
+fraction of the original edges still costs a fraction of order \(1/L\).
+We keep the graph cubic by replacing the high-degree vertices with
+expanders.
+
+\begin{theorem}\label{lo:lower}
+Let \(0<\eta<1\), \(2\le R\le n\), \(M=n\sqrt{\eta}\) and
+\(\beta'=\ln R/\ln M\). Suppose \(M\) is sufficiently large and
+\(\beta'\) is at most a sufficiently small absolute constant.
+There is a connected simple cubic graph on at most \(n\) vertices in which
+every subgraph of positive threshold rank at most \(R\) per component at
+\(1-\eta\) loses a fraction at least
+\[
+ c\min\left\{1,\sqrt{\eta\min\left\{\ln M,
+                    \frac{\ln(1/\beta')}{\beta'}\right\}}\right\}
+\]
+of the original edge weight, for an absolute constant \(c>0\).
+Every original edge has weight one, and a subgraph may retain any weight
+in \([0,1]\) on each edge.
+\end{theorem}
+
+In particular, for fixed \(0<\xi<2\), \(\eta\ge n^{-2+\xi}\) and
+\(R=\lfloor n^\beta\rfloor\ge2\), this gives a loss of
+\[
+ \Omega_\xi\left(\min\left\{1,\sqrt{\eta\min\left\{\ln n,
+                 \frac{\ln(1/\beta)}{\beta}\right\}}\right\}\right)
+\]
+for all sufficiently small \(\beta>0\) depending on \(\xi\). Indeed,
+\(\ln M\ge(\xi/2)\ln n\) and \(\beta'\le 2\beta/\xi\).
+
+\subsection{The graph and its features}\label{lo:graph}
+
+Let \(m=b\ell\), where \(b\ge e^{50}\) and \(\ell\ge1024\) are integers.
+Take a simple cubic graph on \(2m\) vertices with combinatorial Laplacian
+gap at least \(1/8\). Such a graph exists for every sufficiently large
+\(m\) by Friedman's second eigenvalue theorem
+\cite[Theorem~1, p.~1394]{Bordenave}. Indeed, for any fixed
+\(\rho>0\), a uniformly random simple cubic graph on \(2m\) vertices
+has second adjacency eigenvalue at most \(2\sqrt2+\rho\) with
+probability tending to one, and \(3-2\sqrt2>1/8\).
+
+For every \(x\in\{-1,1\}^m\) take a copy of this graph, called the
+\emph{core} at \(x\), with vertex set \(C_x\). Subdivide any \(2m\)
+of its \(3m\) edges once each. The subdivision vertices are the
+\emph{ports}. Assign a distinct pair of ports to each of the \(m\)
+cube edges incident to \(x\), using all ports.
+
+For each cube edge \(xy\), join the corresponding pairs of ports by
+two disjoint paths of length \(L\ge1\), called \emph{rails}. Add an edge
+between the two interior vertices at each common distance along the
+rails from \(x\). There are no such edges when \(L=1\). The resulting
+graph \(G_{m,L}\) is connected, simple and cubic. Its vertex count \(N\)
+and edge count satisfy
+\begin{equation}\label{lo:counts}
+ N=(L+3)m2^m,\qquad |E|=3N/2,\qquad
+ \#\{\text{rails}\}=m2^m .
+\end{equation}
+
+Use the unit block tensors \(v_x\) from Lemma~\ref{hd:projector}, with
+\(\ell\) blocks of \(b\) signs. Give the core vertices and ports at
+\(x\) feature \(v_x\), and interpolate linearly along each rail.
+Write \(F(z)\) for the resulting feature at \(z\). A vertex \(z\)
+projects to \(x\) if it belongs to the core or ports at \(x\).
+An interior rail vertex may project to either cube endpoint, even by a
+randomized rule.
+
+\begin{lemma}\label{lo:features}
+For every vertex \(z\) projecting to \(x\) and every edge \(zw\),
+\[
+ 1-\frac1{4b}\le\|F(z)\|^2\le1,\qquad
+ \|F(z)-v_x\|^2\le\frac1b,\qquad
+ \|F(z)-F(w)\|^2\le\frac1{bL^2}.
+\]
+Let \(Z\) have any distribution on the vertices and \(X\) be a
+projection of \(Z\) to the cube. Suppose the law of \(X\) is within
+total variation distance \(1/20\) of a law with maximum point mass
+\(2^{-m}e^{m/256}\) or less. Then every orthogonal projector \(Q\)
+on feature space with rank at most \(b^{\ell/20}\) satisfies
+\(\E\|QF(Z)\|^2\le1/10\).
+\end{lemma}
+
+\begin{proof}
+Across a cube edge the tensors have inner product \(1-1/(2b)\),
+so their squared distance is \(1/b\). This gives the three pointwise
+bounds by interpolation. By Lemma~\ref{hd:projector} and the bound
+\(\|Qv_x\|^2\le1\), we have
+\(\E\|Qv_X\|^2\le e^{-\ell/100}+1/20\). Hence
+\[
+ (\E\|QF(Z)\|^2)^{1/2}
+ \le (e^{-\ell/100}+1/20)^{1/2}+1/\sqrt b<1/\sqrt{10}.
+ \qedhere
+\]
+\end{proof}
+
+\subsection{Rank and component weight}
+
+\begin{lemma}\label{lo:component}
+Suppose \(bL^2\eta\ge16\). Every retained component \(H\) of weight
+at least \(e^{-m/512}|E|\) in \(G_{m,L}\) has positive threshold rank
+greater than \(b^{\ell/20}\) at \(1-\eta\).
+\end{lemma}
+
+\begin{proof}
+Let \(Z\) follow the stationary law of the walk \(P_H\) on \(H\).
+Project to a cube vertex \(X\) as above. At most
+\(4m+2m(L-1)\) vertices can project to any given \(x\), each of
+retained degree at most three. By \eqref{lo:counts},
+\[
+ \Pr(X=x)\le 2\cdot 2^{-m}e^{m/512}
+               \le 2^{-m}e^{m/256}.
+\]
+Write \(\Pi\) for the orthogonal projection in the stationary inner
+product onto eigenfunctions with eigenvalues greater than \(1-\eta\).
+Applying it coordinatewise, Lemma~\ref{lo:features} gives
+\[
+ \eta\|(I-\Pi)F\|_2^2
+ \le \langle F,(I-P_H)F\rangle
+ \le \frac1{2bL^2}\le\frac{\eta}{32}.
+\]
+Here the middle expression is half the expected squared feature change
+in a stationary step. Thus \(\|\Pi F\|_2^2\ge1-1/(4b)-1/32\).
+For an orthonormal basis \((\psi_i)\) of the range of \(\Pi\), let
+\(Q\) project onto the span of \(\E[\psi_i(Z)F(Z)]\) in feature space.
+Bessel's inequality yields
+\[
+ \|\Pi F\|_2^2=\sum_i\|\E[\psi_i(Z)QF(Z)]\|^2
+           \le \E\|QF(Z)\|^2.
+\]
+Since \(\rank Q\le\rank\Pi\), Lemma~\ref{lo:features} implies
+\(\rank\Pi>b^{\ell/20}\).
+\end{proof}
+
+\subsection{Counting intact rails}
+
+\begin{lemma}\label{lo:rails}
+If every retained component in \(G_{m,L}\) has weight below
+\(e^{-m/512}|E|\), the deleted weight is \(\Omega(|E|/L)\).
+\end{lemma}
+
+\begin{proof}
+Write \(\delta\) for the deleted fraction. Color each vertex by its
+component of positive retained edges, giving isolated vertices distinct
+colors. Assign to each \(x\) a most frequent color on \(C_x\).
+Let \(t_x\) be the number of vertices in \(C_x\) outside this color,
+and \(q_x\) the number of original core edges with differently colored
+endpoints. Each such core edge requires a distinct deleted edge,
+so \(\sum_x q_x\le\delta|E|\). Applying the core gap to the color
+indicators, with counts \(n_i\) on \(C_x\), gives
+\[
+ 2q_x\ge \frac18\left(2m-\frac{\sum_i n_i^2}{2m}\right)
+       \ge \frac{t_x}{8}.
+\]
+A port outside the assigned color either has a core neighbor outside
+it or has lost an incident edge to a core neighbor. There are therefore
+at most \(3\sum_x t_x+\delta|E|\le49\delta|E|\) such ports.
+
+Call a rail intact if all its segments retain weight at least \(1/2\)
+and both its ports have the colors assigned to their respective cube
+endpoints. At most \(2\delta|E|\) rails violate the weight condition.
+Since each port belongs to one rail, the fraction intact is at least
+\[
+ 1-\frac{51\delta|E|}{m2^m}\ge1-306L\delta .
+\]
+Each intact rail belongs to a single component, whose color is the
+assigned color at both cube endpoints.
+
+Let \(S_i\) consist of the cube vertices assigned color \(i\).
+At most \(e^{m/1024}\) of these classes have size at least
+\(2^m e^{-m/1024}\). Their components have combined retained weight
+below \(e^{-m/1024}|E|\). Each intact rail contributes weight at
+least \(L/2\), so these classes account for at most a fraction
+\(12e^{-m/1024}\) of all rails.
+
+For smaller classes use the cube inequality
+\(2|E_{\mathrm{cube}}(S)|\le |S|\log_2|S|\), where the left hand
+side counts oriented cube edges within \(S\). Indeed, for \(Y\)
+uniform in nonempty \(S\), the mean number of its neighbors in \(S\)
+equals \(\sum_j H_2(Y_j\mid Y_{-j})\), where \(H_2\) is entropy in
+bits. Conditioning and the chain rule bound this by
+\(H_2(Y)=\log_2|S|\). Since each cube edge has two rails, the smaller
+classes account for at most a fraction \(1-1/(1024\ln 2)\) of all
+rails. Combining the bounds gives
+\[
+ 306L\delta\ge\frac1{1024\ln 2}-12e^{-m/1024}.
+ \qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lo:parameters}
+Under the assumptions of Theorem~\ref{lo:lower}, for any fixed \(A\ge1\)
+one may take
+\begin{align*}
+ b&=\min\left\{\left\lfloor\frac{\log_2 M}{4096}\right\rfloor,
+        \left\lfloor\frac{\ln(1/\beta')}{200\beta'}\right\rfloor\right\},
+ &\ell&=\left\lfloor\frac{\log_2 M}{2b}\right\rfloor,\\
+ m&=b\ell,
+ &L&=\left\lceil\frac{A}{\sqrt{b\eta}}\right\rceil .
+\end{align*}
+Then \(b\ge e^{50}\), \(\ell\ge1024\), \(N\le n\) and
+\(R\le b^{\ell/20}\) for sufficiently large \(M\) depending on \(A\).
+\end{lemma}
+
+\begin{proof}
+The first two inequalities follow from the parameter ranges. Also
+\(0.49\log_2 M\le m\le(\log_2 M)/2\), so
+\[
+ \frac{N}{n}\le (4+A)\frac{m}{\sqrt M}=o(1).
+\]
+Since \(u\mapsto(\ln u)/u\) decreases for \(u\ge e\) and
+\(\ln(\ln(1/\beta')/(200\beta'))\ge\frac12\ln(1/\beta')\)
+for sufficiently small \(\beta'\), we have \((\ln b)/b\ge100\beta'\).
+It follows that \((\ell/20)\ln b\ge5m\beta'\ge\ln R\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{lo:lower}]
+Use Lemma~\ref{lo:parameters} with \(A=4\). Lemma~\ref{lo:component}
+shows that every component satisfying the rank bound meets the weight
+condition of Lemma~\ref{lo:rails}. The deleted fraction is therefore
+\(\Omega(1/L)=\Omega(\min\{1,\sqrt{b\eta}\})\), as claimed.
+\end{proof}
+
+The same lower bound applies if each retained component is
+regularized by adding loops as in \cite{MS}. Indeed, let
+\(\mathcal L_H\) and \(D_H\) be its unnormalized Laplacian and degree
+matrix. A subspace on which
+\(f^\top\mathcal L_H f<\eta f^\top D_H f\) for all nonzero \(f\)
+still witnesses the strict inequality when the degrees on the right
+are increased to three. Adding loops leaves \(\mathcal L_H\) unchanged.
+The variational principle gives the claimed transfer.
+
+\section{Overlapping pieces near the top of the spectrum}\label{sf:sec}
+
+Allowing a vertex to occur in several pieces permits a split whose
+edge loss is a Dirichlet energy. Such a split also gives information
+about the location of a random edge. We charge the energy to this
+information and sum the charges using the entropy of the initial
+edge law.
+
+\subsection{The decomposition guarantee}
+
+Use the symmetric oriented edge law \(w\) and its vertex marginal
+\(\pi\). For a nonnegative vector \(a\), put
+\[
+ w_a(i,j)=w_{ij}a_i a_j,\qquad
+ B_a=\sum_{i,j}w_a(i,j),\qquad D_a=\sum_i\pi_i a_i^2 .
+\]
+Here \(D_a-B_a=\frac12\sum_{i,j}w_{ij}(a_i-a_j)^2\).
+If \(B_a>0\), write \(Q_a=w_a/B_a\), let \(\nu_a\) be its
+vertex marginal, and let \(P_a\) be its walk, omitting vertices of
+zero marginal. Write \(H_a=\supp\nu_a\) and \(K_a=(I+P_a)/2\)
+on \(H_a\). This is the full lazy walk of the piece with its
+own degrees.
+
+A \emph{soft decomposition} is a finite family \((c_a,a)\) with
+\(c_a>0,\ a\ge0,\ B_a>0\) and
+\(\sum_a c_a a_i^2\le1\) at every vertex. Its retained mass is
+\(\sum_a c_a B_a\). In particular,
+\begin{equation}\label{sf:dominate}
+ \sum_a c_a w_a(i,j)\le w_{ij},\qquad
+ \sum_a c_a(D_a-B_a)\le1-\sum_a c_a B_a .
+\end{equation}
+The first bound follows by Cauchy--Schwarz. The second uses
+\(\sum_a c_a D_a\le1\). Here the term soft describes overlap of
+the pieces. We impose a separate trace certificate of the type
+used for soft-threshold rank in~\cite[Chapter~5]{SteurerThesis}.
+
+\begin{theorem}\label{sf:upper}
+Let \(n\) bound the number of vertices, let \(2\le R\le n\) be
+an integer, and let \(n^{-2}\le\eta\le1/4\). Set
+\[
+ \beta_R=\frac{\ln R}{\ln n},\qquad
+ \theta=\eta\frac{\ln(16/\beta_R)}{\beta_R},\qquad
+ q=\lfloor\log_2 R\rfloor,\qquad T=\left\lfloor\frac q{16\eta}\right\rfloor .
+\]
+If \(\theta\le2^{-26}\), a deterministic polynomial-time algorithm
+gives a soft decomposition with at most \(n+2\) pieces and retained
+mass at least \(1-2^{21}\theta-3n^{-2}\). Each piece has
+\(\nu_a(i)\ge n^{-4}\) for all \(i\in H_a\) and
+\begin{equation}\label{sf:cert}
+       \tr K_a^{2T}\le 2^{q/2}\le R(1-\eta)^{2T}.
+\end{equation}
+For rational inputs the weights and vectors are rational and the time
+bound includes bit complexity.
+\end{theorem}
+
+The trace bounds the number of eigenvalues above \(1-\eta\) by \(R\).
+The same conclusion holds for the nonlazy
+walk by the transformation \(\lambda\mapsto(1+\lambda)/2\).
+When \(R=\lfloor n^\beta\rfloor\ge2\), the loss bound is
+\(O(\eta\ln(16/\beta)/\beta)\). We prove the theorem in three steps.
+
+\subsection{Localizing a walk with large trace}
+
+Before testing a piece, repeatedly set \(a_i=0\) at any vertex with
+\(a_i>0\) and \(\nu_a(i)<n^{-4}\), recomputing the marginal each time.
+Discard the piece if its mass becomes zero. Each removal costs at
+most \(2n^{-4}\) times the current mass, so the total cost of this
+trimming step is at most \(2n^{-3}\) times the starting mass.
+For a surviving piece we have \(H_a=\supp a\).
+Abbreviate \(Q_a,\nu_a,P_a,K_a\) to \(Q,\nu,P,K\). The stopping test
+is
+\begin{equation}\label{sf:test}
+              \tr K^{2T}\le 2^{q/2}.
+\end{equation}
+A passing piece satisfies~\eqref{sf:cert} because
+\[
+     2^{q/2}(1-\eta)^{-2T}
+       \le 2^{q/2}\exp(4\eta T)\le 2^{q/2}\exp(q/4)\le 2^q .
+\]
+The walk \(K\) is positive semidefinite in the stationary inner
+product by reversibility and laziness.
+
+Suppose~\eqref{sf:test} fails. Some \(i\in H_a\) satisfies
+\((K^{2T})_{ii}/\nu_i>2^{q/2}\), since
+\(\sum_{i\in H_a}\nu_i=1\). Set
+\[
+ f_j=K^j\one_{\{i\}}/\nu_i,\qquad
+ A_j=\|f_j\|_{L^2(\nu)}^2,\qquad u_j=\ln A_j .
+\]
+Each \(f_j\) is nonnegative with mean one and maximum at most \(n^4\).
+By reversibility \(A_T=(K^{2T})_{ii}/\nu_i\), and contraction gives
+\[
+           4\ln n\ge u_0\ge\cdots\ge u_T>q(\ln2)/2.
+\]
+Put \(d_j=1-A_{j+1}/A_j\). We have
+\begin{equation}\label{sf:telescope}
+ \sum_{j<T}\frac{d_j}{u_j}
+ \le\sum_{j<T}\frac{u_j-u_{j+1}}{u_j}
+ \le\ln\frac{u_0}{u_T}\le\ln(16/\beta_R).
+\end{equation}
+The last inequality uses \(q\ge(\log_2 R)/2\). Choose \(j<T\)
+minimizing \(d_j/\lfloor\log_2(A_j^2)\rfloor\). The denominator is
+positive, and rounding loses at most a factor two in minimizing
+\(d_j/u_j\). Suppressing \(j\), we obtain
+\begin{equation}\label{sf:d}
+ d\le\frac{2u\ln(16/\beta_R)}{T}
+   \le\frac{128\theta u}{\ln n}\le512\theta ,
+\end{equation}
+where \(T\ge q/(32\eta)\).
+The Dirichlet form of \(P\) satisfies
+\[
+ \mathcal E_P(f)=\tfrac12\sum_{x,y}Q(x,y)(f(x)-f(y))^2
+   =2\langle f,(I-K)f\rangle_\nu
+   \le2\langle f,(I-K^2)f\rangle_\nu=2dA.
+\]
+
+Truncate by \(v=(f-7A/8)_+\). This does not increase the
+Dirichlet form. We also have
+\begin{equation}\label{sf:localized}
+ \nu(\supp v)\le\frac{8}{7A}\le e^{-u/2},
+ \qquad \|v\|_{L^2(\nu)}^2\ge A/256 .
+\end{equation}
+The support bound follows from the mean and \(A\ge\sqrt2\).
+For the norm bound, \(\min\{f,7A/8\}\) has squared norm at most
+\(7A/8\), so \(\|v\|_{L^2(\nu)}\ge(1-\sqrt{7/8})\sqrt A\).
+
+\subsection{The split and its entropy charge}
+
+Set \(z=v/\|v\|_\infty\) on \(H_a\).
+For \(0\le z\le1\) use the nonnegative unit vector
+\[
+                     g=(g_1,g_2)=\frac{(2z,1-z^2)}{1+z^2}.
+\]
+Here \(g_1\ge z\), and the squared distance between the vectors at
+inputs \(s,t\) is \(4(s-t)^2/((1+s^2)(1+t^2))\).
+Replace \((c_a,a)\) by the two pairs \((c_a,a g_1)\) and
+\((c_a,a g_2)\), using pointwise products extended by zero.
+This preserves every vertex square sum. Crucially, both children
+have strictly smaller support. The first vanishes outside \(\supp v\),
+a proper subset of \(H_a\) by~\eqref{sf:localized}. The second
+vanishes wherever \(v\) attains its maximum.
+
+The conditional masses and loss are
+\[
+ r_j=\sum_{x,y}Q(x,y)g_j(x)g_j(y)\quad(j=1,2),
+ \qquad \alpha=1-r_1-r_2 .
+\]
+The unit-vector identity gives a quadratic loss
+\begin{align*}
+  \alpha
+   &=\tfrac12\sum_{x,y}Q(x,y)\|g(x)-g(y)\|^2
+       \le4\mathcal E_P(z)\le \frac{8d A}{\|v\|_\infty^2},\\
+  r_1
+   &=\|g_1\|_{L^2(\nu)}^2-\mathcal E_P(g_1)
+       \ge\frac{(1/256-8d)A}{\|v\|_\infty^2}
+       \ge\frac{A}{512\|v\|_\infty^2}.
+\end{align*}
+Here we used~\eqref{sf:d} and~\eqref{sf:localized}, and
+\(\mathcal E_P(g_1)\le\alpha\). In particular
+\(\alpha\le4096d\,r_1\).
+
+\paragraph{A rational entropy potential.}
+We use a piecewise quadratic function in order to conserve the
+potential exactly during compression. Write \(h(x)=-x\ln x\) and
+define
+\[
+ \psi(x)=x(j+1/2)-2^j x^2+2^{-j-1}
+       \qquad\bigl(2^{-j-1}<x\le2^{-j},\quad j=0,1,\ldots\bigr),
+\]
+with \(\psi(0)=h(0)=0\). This is continuous at zero and
+\(\psi(1)=0\). At an interior knot \(2^{-j}\) both pieces have
+value \(j2^{-j}\) and derivative \(j-3/2\). Between knots,
+\[
+                  1/x\le-\psi''(x)=2^{j+1}\le2/x.
+\]
+Thus \(\psi-h\) and \(2h-\psi\) are concave and vanish at the
+two endpoints. In particular, for a probability law \(\nu\) on
+at most \(n\) vertices and its Shannon entropy \(H(\nu)\) in
+natural units,
+\[
+       H(\nu)\le J(\nu):=\sum_i\psi(\nu_i)\le2H(\nu)\le2\ln n .
+\]
+Also \(J-H\) is concave.
+
+The law \(Q\) is the mixture of the normalized child laws \(Q_1,Q_2\) with
+weights \(r_1,r_2\), and the normalized discarded law \(Q_0\) with
+weight \(r_0=\alpha\). This last law comes from the nonnegative
+weights \(Q(x,y)(1-g(x)\cdot g(y))\). Omit any zero-weight term.
+Take first-endpoint marginals, so \(\nu=\sum_{j=0}^2r_j\nu_j\).
+By concavity of \(J-H\) and nonnegativity of \(J\), the drop satisfies
+\begin{align}
+ \Delta
+ &=J(\nu)-r_1 J(\nu_1)-r_2 J(\nu_2)\notag\\
+ &\ge H(\nu)-\sum_{j=0}^2 r_j H(\nu_j)
+ =\sum_{j=0}^2 r_j\,\operatorname{KL}(\nu_j\Vert\nu)
+   \ge r_1 u/2 . \label{sf:entropy}
+\end{align}
+Indeed \(\nu_1\) is supported on \(\supp v\), an event of
+\(\nu\)-probability at most \(e^{-u/2}\).
+Conditioning \(\nu\) on the event and using nonnegativity of relative
+entropy proves the bound. Substituting~\eqref{sf:d} in
+\(\alpha\le4096d\,r_1\) now gives the charge
+\begin{equation}\label{sf:charge}
+           \alpha\le\frac{2^{20}\theta}{\ln n}\Delta .
+\end{equation}
+
+\subsection{Keeping the family and the arithmetic polynomial}
+
+For a nonnegative matrix \(M\) on ordered vertex pairs with positive
+mass \(B=\sum_{i,j}M(i,j)\), put
+\[
+ \Phi(M)=B\,J\!\left(\left(\sum_j M(i,j)/B\right)_i\right),
+ \qquad \Phi(0)=0 .
+\]
+This function is homogeneous and superadditive. Indeed adding
+matrices mixes their normalized marginals in proportion to their
+masses, so superadditivity follows from concavity of \(J\).
+As \(\Phi\) is nonnegative, it is coordinatewise nondecreasing.
+At any stage use the potential
+\[
+                  \mathcal F=\sum_a c_a\Phi(w_a).
+\]
+Start from \(a\equiv1,\ c_a=1\), with \(\mathcal F\le2\ln n\).
+In an exact split the potential decreases by \(c_a B_a\Delta\), and
+the retained mass decreases by \(c_a B_a\alpha\). Thus
+\eqref{sf:charge} controls the loss if we can limit the family size
+while controlling the potential.
+
+Normalize a nonzero vector of maximum \(s\) by dividing it by \(s\)
+and multiplying its coefficient by \(s^2\). This preserves all vertex
+square sums, the mass and the potential. In a normalized family
+\[
+          \sum_a c_a\le\sum_i\sum_a c_a a_i^2\le n .
+\]
+At each round trim, normalize and test each piece awaiting a test.
+Keep those passing~\eqref{sf:test} and split each failing piece once.
+Normalize each new child and round its entries down to the grid of
+step \(b_0=n^{-8}\), retaining its maximum one. These children await
+testing at the next round. Discard zero-mass or zero-coefficient
+terms whenever they arise. Trimming and rounding only decrease the
+potential and the vertex square sums. Rounding decreases each
+unscaled mass \(B_a\) by at most \(2b_0\), hence the total mass by
+at most \(2nb_0\).
+
+After each round compress the family by preserving the weighted sum,
+with coefficients \(c_a\), of the following \(n+2\) coordinates
+\[
+                  \bigl((a_i^2)_i,\ B_a,\ \Phi(w_a)\bigr).
+\]
+When more than \(n+2\) columns remain, find a nonzero integer dependence
+\((t_a)_a\) among them. It has both signs since the vertex coordinates
+are nonnegative and nonzero as a vector. Replace \(c_a\) by
+\(c_a-t_a\min_{t_j>0}c_j/t_j\), then delete zero coefficients.
+This preserves nonnegativity and removes at least one column.
+The compression preserves the mass, the vertex square sums and
+the potential exactly.
+
+Compression only changes coefficients or drops terms. The tests are
+independent of the coefficients, so passing pieces stay certified.
+Every split strictly decreases the support of \emph{both} children,
+and no subsequent operation adds a vertex to a support. Hence there
+are at most \(n\) rounds. The total mass is at most one throughout.
+By~\eqref{sf:charge} the total loss from splitting, rounding and
+trimming is at most
+\[
+ \frac{2^{20}\theta}{\ln n}\cdot 2\ln n +2n^2 b_0+2n^{-2}
+ \le 2^{21}\theta+3n^{-2}.
+\]
+
+We give the bit bounds in detail because exact iteration of the splits
+could produce vectors with very large denominators.
+\begin{enumerate}
+\item A vector awaiting a test lies on the grid. After trimming and
+normalizing it has a common integer denominator at most \(n^8\),
+since normalization divides the remaining grid numerators by
+their maximum. All entries of \(w_a,Q_a,\nu_a,K\) therefore have
+polynomial bit length from the grid and the input. They are
+independent of \(c_a\).
+Clear one common denominator and power the resulting integer matrix.
+Up to exponent \(2T=O(n^2\ln n)\), the entry bit length is at most the
+exponent times the sum of the maximum input entry bit length and
+\(O(\log n)\), with the same polynomial bound for the denominator.
+Test~\eqref{sf:test} by squaring and compare powers of two for the
+walk index. The split, rescaling and rounding use rational arithmetic
+on numbers of polynomial bit length.
+\item For a positive rational \(x\le1\), find the index \(j\) in
+the definition of \(\psi\) by integer comparisons with powers of
+two. This index is bounded by the bit length of the denominator.
+Hence \(\psi(x)\), and in turn the sum defining \(\Phi(w_a)\),
+are exact rationals of polynomial bit length.
+\item Store the coefficients with one common integer denominator.
+Normalizing the trimmed vectors and their children multiplies this
+denominator by at most the product of \(3(n+2)\) denominators of the
+numbers \(s^2\), each of uniformly polynomial bit length.
+For compression, clear a common
+denominator for the matrix of columns. Choose independent columns
+and equally many pivot rows forming an invertible minor, and express
+one dependent column in this basis. Cramer's rule gives an integer
+dependence with polynomial bit length by the determinant bound.
+Each elimination multiplies the common coefficient denominator by
+at most \(|t_j|\) for the minimizing index \(j\). Thus the
+\emph{bit length} of the common denominator increases additively
+by a polynomial in each round. The numerators are bounded by \(n\)
+times the common denominator since every coefficient is in
+\([0,n]\).
+\end{enumerate}
+This finishes the proof of Theorem~\ref{sf:upper}.
+
+\subsection{A bound for the eigenvalue count alone}
+
+For very small rank budgets a second stopping rule improves the loss
+bound when only the number of large eigenvalues matters.
+
+\begin{proposition}\label{sf:cap}
+For \(n^{-2}\le\eta\le1/4\) and \(1\le R\le n\), a deterministic
+polynomial-time algorithm produces a soft decomposition with at most
+\(n+2\) pieces, each \(K_a\) having at most \(R\) eigenvalues above
+\(1-\eta\) and \(\nu_a(i)\ge n^{-4}\) for every \(i\in H_a\).
+Its loss is at most
+\[
+ O\!\left(\min\left\{1,\ \eta\ln n,\
+               \eta\frac{\ln(16/\beta_R)}{\beta_R}\right\}\right),
+\]
+where the last term is omitted for \(R=1\).
+\end{proposition}
+
+\begin{proof}
+It suffices to prove the \(O(\eta\ln n)\) bound with rank one.
+We can assume \(n\ge256\) and \(\eta\le1/64\). For a current piece,
+test for a nonzero function \(f\) supported on \(H_a\) with
+\(\nu\)-mean zero and
+\[
+             \mathcal E_P(f)<2\eta\|f\|_{L^2(\nu)}^2 .
+\]
+If none exists, \(K_a\) has at most one eigenvalue above \(1-\eta\),
+since any two-dimensional subspace contains a nonzero mean-zero
+function. This is an exact rational test on a quadratic form restricted
+to a rational linear subspace. For example diagonalize by congruence
+and take a vector from a negative pivot of
+\(\mathcal E_P(f)-2\eta\|f\|^2\). Symmetric elimination may use a
+nonsingular two-by-two pivot with zero diagonal when all available
+diagonal entries vanish. The remaining entries are ratios of bordered
+minors to pivot minors, and back substitution gives a witness of
+polynomial bit length.
+
+Given a witness, subtract a weighted median on the entire support of
+\(\nu\). Take the positive or negative part of the difference, choosing
+the nonnegative function \(v\) of larger \(L^2(\nu)\) norm. Then
+\[
+  \nu(\supp v)\le\tfrac12,\qquad
+  \|v\|_{L^2(\nu)}^2\ge\tfrac12\|f\|_{L^2(\nu)}^2,\qquad
+  \mathcal E_P(v)\le4\eta\|v\|_{L^2(\nu)}^2 .
+\]
+The norm bound holds because \(f\) has mean zero. The energy bound
+follows by contraction. Use the same split with
+\(z=v/\|v\|_\infty\). Both children again have strictly smaller
+support, and
+\[
+ \alpha\le16\eta\|z\|_{L^2(\nu)}^2,\qquad
+ r_1\ge\tfrac12\|z\|_{L^2(\nu)}^2 .
+\]
+As in~\eqref{sf:entropy}, \(\Delta\ge r_1\ln2\).
+Thus \(\alpha\le(32\eta/\ln2)\Delta\). The same trimming,
+compression and potential argument gives loss
+\(O(\eta\ln n)+3n^{-2}=O(\eta\ln n)\).
+
+For the combined guarantee we can always allow the empty family with
+loss one. Use Theorem~\ref{sf:upper} when its hypothesis holds, and
+keep the family with greatest retained mass. A comparison with the
+transcendental cutoff is unnecessary. For example, using
+\(q=\lfloor\log_2 R\rfloor,\ U=\ceil{\log_2 n}\), the rational quantity
+\[
+        \eta(U/q)\ceil{\log_2(16U/q)}
+\]
+is between \(\theta\) and an absolute constant times \(\theta\) for
+\(R\ge2\). If this upper estimate exceeds \(2^{-26}\), loss one
+is already \(O(\theta)\).
+\end{proof}
+
+\subsection{A lower bound allowing overlap}
+
+We return to the cubic graph of Section~\ref{lo:graph}. In a hard
+partition, a large component gives the pointwise density bound needed
+for the feature test. A soft piece can have arbitrarily small mass even
+if the family retains almost everything. Instead we find a piece whose
+vertex weights vary little along the graph. The averages on the cores
+then give a law on the cube with small entropy deficit.
+
+\begin{theorem}\label{sf:lower}
+Under the assumptions of Theorem~\ref{lo:lower}, there is a connected
+simple cubic graph on at most \(n\) vertices with the following
+property. Consider a soft decomposition, allowing in addition any
+reduction of its edge weights. In each piece, normalize the walk by
+the retained degrees, make it lazy, and kill any set of stationary
+mass at most \(n^{-3}\). If each such principal walk has at most
+\(R\) eigenvalues above \(1-\eta\), the loss before killing is at least
+\[
+ c\min\left\{1,\ \eta\min\left\{\ln M,
+                  \frac{\ln(1/\beta')}{\beta'}\right\}\right\},
+ \qquad M=n\sqrt{\eta},\qquad \beta'=\frac{\ln R}{\ln M},
+\]
+for an absolute constant \(c>0\). The same bound holds using
+nonlazy walks.
+\end{theorem}
+
+For fixed \(0<\xi<2\), \(\eta\ge n^{-2+\xi}\), and
+\(R=\lfloor n^\beta\rfloor\ge2\) with \(\beta\) sufficiently small
+depending on \(\xi\), the last display is of order
+\[
+       \min\left\{1,\ \eta\ln n,\
+                       \eta\frac{\ln(1/\beta)}{\beta}\right\}
+\]
+up to constants depending on \(\xi\).
+Thus Proposition~\ref{sf:cap} has the correct order in this range.
+Theorem~\ref{sf:upper} gives the same order with the trace certificate
+when \(\ln(1/\beta)/\beta\le\ln n\) and its small-loss hypothesis holds.
+
+\begin{proof}
+Take \(G_{m,L}\) from Lemma~\ref{lo:parameters} with \(A=4\).
+Write \(N=(L+3)m2^m\) for its number of vertices and \(w\) for
+its uniform oriented edge law. Absorb the coefficient of each piece
+into its vertex weights by a square root. Thus we have a finite
+family of functions \(h_s\ge0\) and symmetric edge weights \(B_s\)
+satisfying
+\[
+   \sum_s h_s(z)^2\le1,\qquad
+   0\le B_s(z,z')\le w_{zz'}h_s(z)h_s(z') .
+\]
+Let the total loss be \(\delta_0=1-\sum_{s,z,z'} B_s(z,z')\).
+We may assume \(\delta_0<1/2\). Write \(D_s\) for the mean of
+\(h_s^2\) over all vertices. Each piece has mass at most \(D_s\),
+and \(\sum_s D_s\le1\). Some piece therefore has positive mass
+at least \((1-\delta_0)D_s\). Divide its function by \(\sqrt{D_s}\)
+and its edge weights by \(D_s\) to obtain \(h,B\) with
+\[
+ \frac1N\sum_z h(z)^2=1,\qquad
+ B(z,z')\le w_{zz'}h(z)h(z'),\qquad
+ \sum_{z,z'}B(z,z')=1-\delta,\quad 0\le\delta\le\delta_0 .
+\]
+The desired conclusion follows from
+\(\delta L^2>10^{-12}\). Assume the reverse inequality.
+
+\paragraph{Comparison with the uniform graph.}
+The sum \(G\) of squared differences of \(h\) over unordered edges
+is at most \(3N\delta\), since
+\(\frac12\sum w_{zz'}(h(z)-h(z'))^2\le\delta\) and the graph
+is cubic. Write \(\nu\) for the stationary law of the selected piece.
+Then
+\begin{equation}\label{sf:marginal}
+      \sum_z\left|\nu(z)-\frac{h(z)^2}{N}\right|
+               \le\sqrt{2\delta}+2\delta .
+\end{equation}
+Indeed, changing \(h(z)^2/N\) to the endpoint marginal of
+\(w_{zz'}h(z)h(z')\) costs at most \(\sqrt{2\delta}\) by
+Cauchy--Schwarz. Reducing these weights to \(B\) and normalizing
+costs at most \(2\delta\).
+
+\paragraph{Comparison with the cube.}
+Let \(a_x\) be the mean of \(h\) on \(C_x\), the \(2m\) original
+core vertices at \(x\). Write \(G_x\) for the sum of squared
+differences on the edges of the core after subdivision, excluding
+rails and rungs. The core gap of \(1/8\), followed by
+\((s+t)^2\le2(s^2+t^2)\) on subdivided edges, gives
+\[
+                \sum_{z\in C_x}(h(z)-a_x)^2\le16G_x .
+\]
+Each port has a core neighbor. Charging the port's squared discrepancy
+to its edge and the discrepancy of one such neighbor costs at most
+\(2G_x+6\cdot16G_x\) in total, since each neighbor receives at most
+three charges. Hence the sum over the \(4m\) core vertices and
+ports at \(x\) is at most \(114G_x\).
+
+Sample a uniform cube vertex \(X\). With probability \(4/(L+3)\),
+take \(Z\) to be a uniform core vertex or port there. Otherwise take
+a uniform rail directed out of \(X\) and a uniform interior position
+on that rail. The latter case has probability zero if \(L=1\).
+This samples a uniform vertex \(Z\) of \(G_{m,L}\), and \(X\)
+is a projection of \(Z\) in the sense of Lemma~\ref{lo:features}.
+For \(Y\) a uniform cube neighbor of \(X\), we have
+\begin{equation}\label{sf:core}
+   \E (h(Z)-a_X)^2\le10^4L^2\delta,\qquad
+   \E (a_X-a_Y)^2\le10^4L^2\delta .
+\end{equation}
+Indeed the mean squared discrepancy at a uniform outgoing port is
+at most \(114G/(2m2^m)\le684L\delta\). At a uniform core vertex
+or port the bound is half as large. Along a uniform rail the mean
+sum of squared differences is at most \(G/(m2^m)\le12L\delta\).
+The mean squared change from an endpoint to any given position is
+therefore at most \(12L^2\delta\) by Cauchy--Schwarz. Combining
+two differences gives the first bound of~\eqref{sf:core}, and
+combining three gives the second.
+
+Put \(A_0=\E a_X^2\) in the uniform experiment, and set
+\(\mu(x)=2^{-m}a_x^2/A_0\). By~\eqref{sf:core},
+\(|\sqrt{A_0}-1|\le10^{-4}\). Now sample \(Z\) from \(\nu\)
+and use the same conditional distribution of \(X\) given \(Z\).
+The resulting law of \(X\) is within total variation distance
+\(1/1000\) of \(\mu\). Indeed first change the law of \(Z\)
+to \(h(z)^2/N\) using~\eqref{sf:marginal}. In the uniform experiment,
+the two reweightings of the joint law by \(h(Z)^2\) and by \(a_X^2/A_0\)
+differ in \(\ell^1\) distance by at most
+\[
+    \|h(Z)-a_X/\sqrt{A_0}\|_2\,
+    \|h(Z)+a_X/\sqrt{A_0}\|_2\le4\cdot10^{-4}.
+\]
+
+\paragraph{A density bound after discarding a small exceptional set.}
+Write \(U\) for the uniform cube law and \(U_1\) for a uniform bit.
+By the chain rule and conditioning,
+\begin{align*}
+  \operatorname{KL}(\mu\Vert U)
+   &\le\sum_{j=1}^m \E_\mu
+     \operatorname{KL}\bigl(\mathcal L_\mu(X_j\mid X_{-j})\Vert U_1\bigr)\\
+   &\le \frac{m}{A_0}\E_{X,Y}(a_X-a_Y)^2
+    \le 2\cdot10^{-8}m .
+\end{align*}
+The expectation in the second line uses a uniform oriented cube edge.
+For the scalar inequality use
+\(\operatorname{KL}((p,1-p)\Vert U_1)\le(2p-1)^2
+ \le2(1-2\sqrt{p(1-p)})\),
+where the first bound follows from \(\ln t\le t-1\).
+On each positive-mass fiber the two values \(s,t\) of \(a\)
+give \(p=s^2/(s^2+t^2)\). Multiplying by the fiber mass cancels
+the denominator and gives the displayed sum of squared differences.
+
+Let \(S=\{x:\mu(x)>2^{-m}e^{m/512}\}\). Since
+\(U(S)\le e^{-m/512}\), the relative entropy of the two laws on
+the binary event \(S\) gives
+\[
+       \mu(S)m/512-\ln2\le\operatorname{KL}(\mu\Vert U).
+\]
+Hence \(\mu(S)<1/1000\). Conditioning \(\mu\) off \(S\) produces
+point masses at most \(2^{-m}e^{m/256}\). The projected law from
+\(\nu\) thus meets the hypothesis of Lemma~\ref{lo:features}.
+
+\paragraph{The feature test.}
+Write \(P\) for the walk of \(B\). Let \(H\) be the set left after
+killing and \(\rho=\nu(H^c)\le n^{-3}\le\eta/16\), where the last
+inequality follows from \(M=n\sqrt\eta\) sufficiently large.
+Put \(f(z)=F(z)\one_H(z)\) for the features of
+Section~\ref{lo:graph}. By Lemma~\ref{lo:features},
+\[
+ \|f\|_{L^2(\nu)}^2\ge1-\rho-1/(4b),\qquad
+ \langle f,(I-P)f\rangle_\nu\le\frac{1}{2bL^2}+\rho
+                                      \le\eta/32+\eta/16 .
+\]
+Crossings of the killed set have probability at most \(2\rho\)
+and contribute at most \(\rho\) to the energy. The energy bound also
+holds for the lazy walk. Let \(\Pi\) project onto the eigenspaces
+of the applicable principal matrix above \(1-\eta\), extending by
+zero off \(H\). Thus \(\|\Pi f\|_2^2\ge1-\rho-1/(4b)-3/32>3/4\).
+As in Lemma~\ref{lo:component}, for an orthonormal basis
+\((\psi_j)\) of this space take the orthogonal projector \(Q\) onto
+the span of \(\E_\nu[\psi_j(Z)f(Z)]\) in feature space. Then
+\[
+    \E_\nu\|QF(Z)\|^2\ge\E_\nu\|Qf(Z)\|^2
+             \ge\|\Pi f\|_2^2>3/4 .
+\]
+But \(\rank Q\le R\le b^{\ell/20}\), contradicting the bound
+\(1/10\) in Lemma~\ref{lo:features}. This proves the required
+loss of order \(1/L^2\).
+\end{proof}
+
+\subsection{Trace certificates at small rank budgets}
+
+The cap at \(\ln n\) in Proposition~\ref{sf:cap} concerns the number
+of large eigenvalues. Requiring a trace certificate can increase the
+loss. Even one stationary vector limits the time available to damp
+the rest of the spectrum.
+
+\begin{corollary}\label{sf:trace}
+Under the assumptions of Theorem~\ref{lo:lower}, let
+\(0<\eta\le1/4\) and put
+\[
+                 L_*=\min\left\{1,\,
+                         \eta\frac{\ln(1/\beta')}{\beta'}\right\}.
+\]
+There is a connected simple cubic graph on at most \(n\) vertices
+with the following two properties. In the setting of
+Theorem~\ref{sf:lower}, requiring a trace certificate at \(1-\eta\)
+with budget \(R\) in each piece forces loss \(\Omega(L_*)\).
+For a subgraph as in Theorem~\ref{lo:lower}, requiring such a
+certificate for each component forces loss \(\Omega(\sqrt{L_*})\).
+In both statements the walk may be lazy or nonlazy, and the
+certificate time may vary among the positive-mass pieces or components.
+\end{corollary}
+
+Here the certificate for \(J\) means
+\(\tr J^{2T}\le R(1-\eta)^{2T}\) for some positive integer \(T\).
+An empty decomposition or removal of all edges has loss one.
+For the full nonlazy walk of a bipartite component the eigenvalues
+\(1,-1\) already require \(R(1-\eta)^2\ge2\). Theorem~\ref{sf:upper}
+uses the lazy walk for the overlapping decomposition.
+
+\begin{proof}
+Write \(x=\ln M,\ y=\ln R\) and define
+\[
+ R_0=\ceil{R^8 x},\qquad z=\ln R_0,\qquad
+ \eta_0=\min\left\{\frac14,\frac{\eta z}{8y}\right\}.
+\]
+Consider any walk \(J\) with the required certificate.
+Its largest eigenvalue is at least \(1-\eta/2\). Indeed it equals
+one for a full walk, and for
+killed mass \(\rho\le n^{-3}\) the indicator of surviving vertices
+has Rayleigh quotient at least \(1-\rho/(1-\rho)\ge1-\eta/2\).
+It follows that
+\[
+       R\ge\left(\frac{1-\eta/2}{1-\eta}\right)^{2T}
+           \ge \exp(\eta T),\qquad T\le y/\eta .
+\]
+The number of eigenvalues above \(1-\eta_0\) is therefore at most
+\[
+    R(1-\eta_0)^{-2T}\le R\exp(4\eta_0 T)
+        \le R e^{z/2}\le R_0 .
+\]
+
+We can now use the common cubic construction of
+Theorems~\ref{lo:lower} and~\ref{sf:lower} at parameters
+\((R_0,\eta_0)\). To check the hypotheses, put
+\(M_0=n\sqrt{\eta_0}\ge M\) and \(\beta_0=\ln R_0/\ln M_0\).
+Since \(y\ge\ln2\) and \((\ln y)/y\) is bounded above, for
+sufficiently large \(x/y=1/\beta'\) we have
+\[
+     \frac zy\le8+\frac{\ln x+\ln2}{y}
+              = O(1+\ln(x/y))\le\sqrt{x/y}.
+\]
+Thus \(\beta_0\le z/x\le\sqrt{\beta'}\), as small as needed, and
+\(R_0\le M_0\le n\).
+Since \(z\ge\ln x\), we have
+\[
+ \min\left\{\ln M_0,\frac{\ln(1/\beta_0)}{\beta_0}\right\}
+       \ge\frac{x}{z}\ln\frac{x}{z}
+       \ge\frac{x}{2z}\ln\frac{x}{y}.
+\]
+Multiplication by \(\eta_0\) gives the stated bounds when
+\(\eta_0=\eta z/(8y)\). When \(\eta_0=1/4\), both lower bounds
+are already constant.
+\end{proof}
+
+For example, let \(R=2\) and \(n^{-1}\le\eta\) with
+\(\eta\ln n\ln\ln n=o(1)\). The worst-case loss of a soft
+decomposition is \(\Theta(\eta\ln n)\) for the eigenvalue count
+and \(\Theta(\eta\ln n\ln\ln n)\) for the lazy trace certificate,
+by Theorems~\ref{sf:upper} and~\ref{sf:lower},
+Proposition~\ref{sf:cap} and Corollary~\ref{sf:trace}.
+
+\section{A positive semidefinite bound for lifted games}\label{ps:section}
+
+Let a loopless graph have a nonempty list of edge occurrences with
+nonnegative rational weights of positive total mass.  A variable at
+each vertex takes values in a common alphabet of size \(k\).
+An oriented occurrence \(e\) from \(i\) to \(j\) has a rational
+payoff matrix \(C_e\in[-1,1]^{k\times k}\).  The reverse orientation
+uses its transpose.  The value of an assignment is the weighted
+average payoff, and \(\OPT\) is the largest such value.  Let \(w_{ij}\)
+be the probability of the ordered pair \(ij\) on drawing an occurrence
+by weight and orienting it uniformly.  Write \(\pi_i=\sum_jw_{ij}\),
+omit zero-mass vertices, and let \(P_{ij}=w_{ij}/\pi_i\).
+Use \(\odot\) for entrywise multiplication.
+
+\begin{theorem}[Additive approximation]\label{ps:game}
+Let \(D\ge1\) and \(0<a<1\) be rational, with
+\[
+                 \|C_e\odot C_e\|_{\rm op}\le D
+                 \qquad\text{for every occurrence }e .
+\]
+Let \(r\) count the eigenvalues of \(P\) strictly above \(a^2/(25D)\).
+There is a deterministic algorithm returning an assignment of
+value at least \(\OPT-a\) in time
+\[
+                    (2k)^{O(rD/a^2)}\poly(\text{input length}).
+\]
+The input includes the explicit payoff tables and the binary
+encodings of the weights and the parameters.
+\end{theorem}
+
+For zero-one payoffs, \(C_e\odot C_e=C_e\). A bound \(d\) on the
+row and column sums allows \(D=d\).  For a \(d\)-to-one projection
+we may take \(D=\ceil{\sqrt d}\), since the columns in the
+forward orientation are orthogonal with squared norms at most \(d\).
+For general payoffs in the stated range one may always take \(D=k\).
+Parallel occurrences could first be averaged at each pair.
+
+For comparison, Barak, Raghavendra and Steurer~\cite[Theorem~1.2]{BRS}
+give an alphabet-independent cutoff for additive approximation of
+Unique Games via the Lasserre hierarchy.  For general binary
+constraints on regular graphs, the additive result of Guruswami
+and Sinop~\cite[Theorem~3]{GS} uses a cutoff \(a^2/(2k^2)\).
+Anderson et al.~\cite[Theorem~1.4]{ps:AHRS} obtain expected additive
+error \(O(bk)\) for zero-one predicates at cutoff \(b^2\), with
+near-linear dependence on graph size.  In Theorem~\ref{ps:game}
+the graph-size factor outside the exponential is polynomial.
+The general cutoff is \(a^2/(25k)\), and bounded-degree relations
+allow both the cutoff and the number of sampled labels to be
+independent of \(k\).
+
+The argument constructs a positive semidefinite upper bound for
+the interaction quadratic form. The upper bound admits accurate
+sampling at the cost of one unknown label per sampled vertex.
+A correction within each vertex block improves the dependence on
+the payoff matrices. This correction vanishes on every assignment.
+We control it on the product of simplices by fixing the labels on
+the few blocks with large diagonal entries.
+
+\subsection{Comparison with the scalar spectral projection}
+
+In this subsection use Euclidean coordinates. Let \(P\) be a real
+symmetric entrywise nonnegative contraction on \(n\) coordinates.
+For \(0\le\lambda<1\), let \(\Pi\) be its spectral projection onto
+the eigenvalues strictly above \(\lambda\), with \(p_i=\Pi_{ii}\)
+and \(r=\tr\Pi\).  Let \(A\) be a real symmetric matrix with
+\(k\times k\) blocks \(A_{ij}=P_{ij}C_{ij}\).  The blocks used here
+need only satisfy the norm assumption of the respective lemma.
+
+\begin{lemma}[Squared entries]\label{ps:majorant}
+Suppose \(\|C_{ij}\odot C_{ij}\|_{\rm op}\le D\) with \(D>0\).
+For every real \(\theta\) there are real symmetric matrices \(M,Z\)
+satisfying
+\begin{equation}\label{ps:bound}
+ \begin{gathered}
+     0\preceq M\preceq I,\qquad M_{ii}\preceq p_i I_k,\qquad
+     M+Z\succeq
+     \frac{2\theta A-(\theta^2+\lambda D)I}{D(1-\lambda)} .
+ \end{gathered}
+\end{equation}
+Here \(M_{ii}\) denotes a diagonal block. The only allowed
+nonzero entries of \(Z\) join distinct labels at the same vertex.
+\end{lemma}
+
+\begin{lemma}[Contraction blocks]\label{ps:contraction}
+Suppose \(\|C_{ij}\|_{\rm op}\le1\). For every real \(\theta\)
+the conclusion of Lemma~\ref{ps:majorant} holds with \(D=1\)
+and \(Z=0\).
+\end{lemma}
+
+\begin{proof}[Proof of both lemmas]
+Write \(Q\) for the right side of the last inequality in
+\eqref{ps:bound}. Take a positive semidefinite test matrix \(X\)
+of trace one. For Lemma~\ref{ps:majorant} require additionally
+that each diagonal block \(X_{ii}\) be diagonal. These are exactly
+the linear conditions that \(\tr(ZX)=0\) for all allowed \(Z\).
+
+Set \(U=X^{1/2}\). Let \(U_i\) be the block of its \(k\) output
+rows at vertex \(i\). Use the polar decomposition
+\(U_i=V_i F_i\), where \(F_i=(U_i^\top U_i)^{1/2}\),
+\(\|V_i\|_{\rm op}\le1\), and \(V_i^\top U_i=F_i\).
+Treat \(F\) as an array of matrices with the Hilbert--Schmidt
+inner product summed over vertices, and let \(P,\Pi\) act on
+the vertex index. Thus \(\|F\|^2=\sum_i\|U_i\|_{\rm HS}^2=1\).
+We claim
+\begin{equation}\label{ps:comparison}
+                   (\tr(AX))^2\le D\langle F,PF\rangle .
+\end{equation}
+
+For the first lemma, write \(u_{ia}\) for the rows of \(U_i\),
+regarded as column vectors. They are orthogonal at each fixed
+vertex, since \(U_iU_i^\top=X_{ii}\).  Hence
+\[
+ F_i=\sum_a\frac{u_{ia}u_{ia}^\top}{\|u_{ia}\|},\qquad
+ \tr(F_i F_j)=
+ \sum_{a,b}\frac{\langle u_{ia},u_{jb}\rangle^2}
+                        {\|u_{ia}\|\,\|u_{jb}\|},
+\]
+with zero summands at zero denominators. Put
+\(c_{ij}=\tr(U_i^\top C_{ij} U_j)\).
+Cauchy--Schwarz yields
+\[
+ c_{ij}^2
+ \le \tr(F_i F_j)
+       \sum_{a,b}(C_{ij})_{ab}^2\|u_{ia}\|\,\|u_{jb}\|
+ \le D\tr(F_i F_j)\|U_i\|_{\rm HS}\|U_j\|_{\rm HS}.
+\]
+
+For the second lemma, with no diagonality condition, put
+\(T=V_i^\top C_{ij}V_j\), a contraction.  Apply Hilbert--Schmidt
+Cauchy--Schwarz to \(F_i^{1/2}T F_j^{1/2}\) and
+\(F_i^{1/2} F_j^{1/2}\).  This gives
+\[
+ c_{ij}^2
+ =|\tr(F_i T F_j)|^2
+ \le \tr(F_i F_j)\tr(F_i T F_j T^\top)
+ \le \tr(F_i F_j)\|F_i\|_{\rm HS}\|F_j\|_{\rm HS}.
+\]
+In either case another application of Cauchy--Schwarz gives
+\[
+   (\tr(AX))^2
+     =\Big(\sum_{ij}P_{ij}c_{ij}\Big)^2
+     \le D\langle F,PF\rangle
+           \sum_{ij}P_{ij}\|U_i\|_{\rm HS}\|U_j\|_{\rm HS}.
+\]
+The final sum is at most one by contractivity of \(P\), proving
+\eqref{ps:comparison}.
+
+It follows that
+\[
+ \|\Pi F\|^2\ge
+ \frac{\langle F,PF\rangle-\lambda}{1-\lambda}
+ \ge\frac{(\tr(AX))^2/D-\lambda}{1-\lambda}
+ \ge \tr(QX).
+\]
+For this test \(X\) define the blockwise contraction \(L\) by
+\((Ly)_i=V_i^\top y_i\), and put
+\[
+                       M=L^\top(\Pi\otimes I)L .
+\]
+This is a positive contraction with
+\(M_{ii}=p_i V_i V_i^\top\preceq p_i I_k\). Since \(LU\)
+has blocks \(F_i\),
+\begin{equation}\label{ps:lift}
+          \tr(MX)=\|(\Pi\otimes I)LU\|_{\rm HS}^2
+                     =\|\Pi F\|^2\ge\tr(QX).
+\end{equation}
+
+To make the bound simultaneous, consider the convex set of
+matrices \(M+Z-Y\) with \(M\) satisfying the two contraction
+and block bounds, \(Z\) allowed in the respective lemma, and
+\(Y\succeq0\). This set is closed. Indeed on a convergent sequence
+of such sums, the matrices \(M\) are bounded and the diagonals
+of \(Y\) are bounded because \(Z\) has zero diagonal. Positivity
+then bounds all entries of \(Y\), hence also those of \(Z\).
+One can therefore pass to a convergent subsequence of all three
+terms. If \(Q\) were outside this set, strict separation would
+give a nonzero symmetric \(X\) with
+\(\tr(QX)>\sup_{M,Z,Y}\tr((M+Z-Y)X)\).
+Finiteness of the supremum forces \(X\succeq0\) and orthogonality
+to every allowed \(Z\). Normalizing the trace contradicts
+\eqref{ps:lift}.
+\end{proof}
+
+\begin{corollary}[Rank comparison]\label{ps:rank}
+Under the assumptions of Lemma~\ref{ps:contraction}, if
+\(0<t\le1\) and \(\lambda<t^2\), then each of the counts of
+eigenvalues of \(A\) in \([t,1]\) and \([-1,-t]\) is at most
+\[
+                          kr\,\frac{1-\lambda}{t^2-\lambda}.
+\]
+\end{corollary}
+\begin{proof}
+The norm of \(A\) is at most one by applying \(P\) to the vector of
+block norms. In Lemma~\ref{ps:contraction} use \(\theta=t\)
+or \(\theta=-t\), respectively. Each unit eigenvector counted
+on that side has quadratic form under \(M\) at least
+\((t^2-\lambda)/(1-\lambda)\). Sum over an orthonormal family
+and use \(\tr M\le k\sum_i p_i=kr\).
+\end{proof}
+
+In the scalar case the comparison for signings in
+Anderson et al.~\cite[Theorem~4.1]{ps:AHRS} has a squared
+dependence on \((1-\lambda)/(t^2-\lambda)\), with the base
+rank counted at and above the cutoff.  The case \(A=-P\)
+is related to the bottom-rank comparison of Buhai
+et al.~\cite[Corollary~4.2]{ps:BHSV}.  At \(\lambda=0\) both counts in Corollary~\ref{ps:rank}
+can equal the upper bound simultaneously.
+Take \(r\) disjoint copies of \(K_{m,m}\), with \(m=2^j\), \(j\ge1\),
+and let \(P\) be their normalized adjacency matrix.
+On each copy use the lift
+\[
+   A=\frac1m\begin{pmatrix}0&H\\H^\top&0\end{pmatrix}\otimes I_k,
+   \qquad H=\begin{pmatrix}1&1\\1&-1\end{pmatrix}^{\otimes j}.
+\]
+Each scalar copy has one positive eigenvalue, while \(HH^\top=mI_m\).
+At \(t=m^{-1/2}\) the two counts are both \(krm=kr/t^2\).
+
+\subsection{Rational computation of the bound}
+
+Return to the weighted coordinates \(\mathcal H=L^2(\pi;\mathbb R^k)\).
+The adjoint and semidefinite order refer to this inner product.
+For \(w_{ij}>0\) write \(C_{ij}\) for the conditional mean matrix
+at \(ij\). The lifted operator has blocks \(A_{ij}=P_{ij}C_{ij}\)
+and is zero on missing pairs.  It is self-adjoint, and
+\(\|C_{ij}\odot C_{ij}\|_{\rm op}\le D\) by entrywise convexity
+of squaring and monotonicity of the operator norm on entrywise
+nonnegative matrices.  Multiplication of the block at \(i\) by
+\(\sqrt{\pi_i}\) gives orthonormal coordinates. There the scalar
+matrix has entries \(w_{ij}/\sqrt{\pi_i\pi_j}\), and the lifted
+blocks are these same entries times \(C_{ij}\).
+The preceding results thus apply. All diagonal blocks of the
+operators are unchanged by the coordinate conversion.
+
+\begin{lemma}[Rational majorant]\label{ps:rational}
+Suppose that in the weighted coordinates a rational self-adjoint
+\(Q\) admits a bound
+\[
+ 0\preceq M\preceq I,\quad M_{ii}\preceq p_i I_k,\quad
+ \sum_i p_i\le r,\quad M+Z\succeq Q ,
+\]
+where \(r\ge1\) is an integer and \(Z\) has the prescribed pattern
+of either lemma. For rational \(0<\zeta<1\), one can deterministically
+find rational \(M,Z,p_i\) with
+\begin{equation}\label{ps:computed}
+ 0\preceq M\preceq I,\quad M_{ii}\preceq p_i I_k,\quad
+ \sum_i p_i\le2r,\quad M+Z\succeq Q-\zeta I
+\end{equation}
+and the same pattern, in polynomial bit complexity in the input.
+The algorithm need not know the original \(p_i\).
+\end{lemma}
+\begin{proof}
+All displayed constraints are rational linear matrix inequalities
+in the independent entries, since weighted semidefinite order is
+ordinary semidefinite order after multiplying on the left by
+\(\operatorname{diag}(\pi_i I_k)\).  Use the independent upper
+triangular entries for \(M\), and for \(Z\) the allowed strict
+upper triangular entries. Set \(m=nk\), \(\rho=\min_i\pi_i>0\),
+and \(B=1+m\max_{u,v}|Q_{uv}|/\rho\), so that \(B\ge\|Q\|_{\rm op}\).
+The original \(p_i\) may be capped at one. In orthonormal coordinates
+the entries of \(M\) are bounded by one, and the slack
+\(Y=M+Z-Q\succeq0\) has diagonal bounded by \(1+B\), hence every
+entry bounded by \(1+B\) in magnitude. Thus each entry of \(Z\)
+is bounded by \(2+2B\) in either coordinate system.  The original
+weighted entries of \(M\) have magnitude at most \(1/\rho\).
+Add a box of radius \(8B/\rho\) in every independent coordinate.
+
+To certify interior, take an exact feasible point and put
+\[
+       \gamma=\min\{\zeta/2,1/(4n)\},\qquad
+       M'=(1-\gamma)M+\gamma I/2,\qquad
+       p'_i=p_i+\gamma .
+\]
+Keep \(Z\) unchanged. The two bounds on \(M'\) and the diagonal
+block inequalities now have spectral slack at least \(\gamma/2\).
+The sum is at most \(r+1/4\) and the last inequality
+in \eqref{ps:computed} has slack at least \(\zeta/2\).
+Changing the independent coordinates by Euclidean norm \(\xi\)
+perturbs each of \(M',Z\) by weighted operator norm at most
+\(2\xi/\rho^2\). Indeed completion by weighted symmetry multiplies
+an entry by at most \(1/\rho\), and conversion to orthonormal
+coordinates costs at most another \(1/\rho\). The scalar sum changes
+by at most \(n\xi\). The resulting feasible set therefore contains
+a Euclidean ball of radius \(\gamma\rho^2/(32n)\), and the inner
+and outer radius bounds have polynomial bit lengths.
+
+A violated matrix inequality supplies a rational separating
+hyperplane by evaluating on a rational vector of negative quadratic
+form. Such a vector can be found by symmetric rational elimination,
+using a nonzero diagonal pivot when possible and otherwise a
+nonzero off-diagonal pair as a two-by-two pivot. A nonzero symmetric
+two-by-two pivot with both diagonals zero has one eigenvalue of
+each sign. Lifting the negative direction through the congruence
+amounts to solving rational linear systems. The bit sizes are
+polynomial in the input and query lengths, by the formulas for
+Schur complements as ratios of minors after clearing denominators.
+Apply the rational central-cut ellipsoid algorithm
+\cite[Theorem~3.2.1 and its proof]{ps:GLS} with this exact
+separator. Take the volume tolerance below the volume of the
+inner ball, for example \((r_0/s)^s\) for the inner radius
+\(r_0\) above and \(s\) independent coordinates. The enclosing
+ellipsoid cannot shrink below this volume. Consequently the
+algorithm reaches a rational center accepted by the exact oracle,
+which gives~\eqref{ps:computed}. The same elimination computes the desired
+scalar rank \(r\) by counting positive pivots, including the
+positive directions of paired pivots, in
+\(w-\lambda\operatorname{diag}(\pi)\). This is congruent to the
+symmetric normalized scalar matrix minus \(\lambda I\).
+\end{proof}
+
+\subsection{Sampling and concave optimization}
+
+\begin{proof}[Proof of Theorem~\ref{ps:game}]
+If \(k=1\), return the only assignment. We may take \(D\le k\)
+by capping it and recomputing the rank, which can only decrease.
+Write
+\[
+        \delta=a/5,\qquad \lambda=\delta^2/D,\qquad
+        Q=(2\delta A-2\delta^2 I)/D .
+\]
+The scalar rank at \(\lambda\) is at least one by stationarity.
+Apply Lemma~\ref{ps:majorant} with \(\theta=\delta\), and multiply
+both \(M,Z\) by \(1-\lambda\). This gives the hypothesis of
+Lemma~\ref{ps:rational} for the present \(Q\).
+Take \(\zeta=\delta^2/D\). The computed matrices obey
+\begin{equation}\label{ps:curvature}
+       A-\frac{D}{2\delta}Z\preceq
+            \frac32\delta I+\frac{D}{2\delta}M .
+\end{equation}
+
+Represent an assignment \(x\) by \(f_i=e_{x_i}\). It has norm
+one in \(\mathcal H\), and its value is \(\langle f,Af\rangle\).
+We enumerate labels at every vertex in
+\[
+                       J=\{i:p_i>\delta^2/D\}.
+\]
+There are at most \(2rD/\delta^2\) such vertices. For each choice
+let \(\mathcal P\) be the product of label simplices with the
+chosen coordinates fixed to the prescribed unit vectors. For
+\(i\notin J\), take the diagonal block in \eqref{ps:curvature}
+and use \(A_{ii}=0\) to get
+\[
+              Z_{ii}\succeq -M_{ii}-3\delta^2 I_k/D
+                      \succeq-4\delta^2 I_k/D .
+\]
+At \(i\in J\) the quadratic form of \(Z_{ii}\) on the selected
+unit vector is zero. Consequently
+\begin{equation}\label{ps:correction}
+        \frac{D}{2\delta}\langle y,Zy\rangle\ge-2\delta
+                            \qquad(y\in\mathcal P).
+\end{equation}
+
+\paragraph{A list of estimates.}
+Write \(\|u\|_M^2=\langle u,Mu\rangle\). We produce a list
+of vectors \(z\) such that for every assignment \(f\) some
+candidate satisfies
+\begin{equation}\label{ps:sample}
+                        \|z-f\|_M^2\le\delta^2/D .
+\end{equation}
+Take \(s=\ceil{4rD/\delta^2}\) pairwise independent draws with
+common probabilities \(q_i\ge\pi_i/2\) and an optional dummy.
+For the labels of \(f\), use the observation \(Y=e_{i,x_i}/q_i\)
+on drawing \(i\), and zero on the dummy. Here \(e_{i,x_i}\)
+is the unscaled coordinate vector. Thus \(\E Y=f\) and
+\[
+       \E\|Y\|_M^2
+       =\sum_i\frac{\pi_i}{q_i} M_{i x_i,i x_i}
+       \le 2\sum_i p_i\le4r .
+\]
+For the average \(z\) of the observations,
+\(\E\|z-f\|_M^2\le4r/s\), proving existence.
+
+For enumeration let \(q\) be the smallest power of two at least
+\(\max\{s,2n\}\). Allocate \(\ceil{q\pi_i/2}\) field elements
+of \(\mathbb F_q\) to vertex \(i\), and the rest to the dummy.
+These allocations fit since \(q/2+n\le q\). Their proportions
+give the law of the draws. Evaluate all affine maps of the field
+at the same \(s\) distinct arguments. Two different evaluations
+of a uniformly selected map are independent uniform field elements.
+A field presentation can be found in polynomial time in \(q\)
+by trial division for irreducible binary polynomials of degree
+\(\log_2 q\). Try all labels at all genuine sample positions,
+producing at most \(q^2 k^s\) estimates. The successful labels
+are included even when some positions repeat a vertex.
+
+\paragraph{Optimization.}
+For every choice of \(J\)-labels and every listed vector \(z\),
+maximize over \(\mathcal P\) to additive error \(\delta\) the function
+\[
+ F_z(y)=
+  \left\langle y,\left(A-\frac{D}{2\delta}Z\right)y\right\rangle
+            -\frac32\delta\|y\|^2
+            -\frac{D}{2\delta}\|y-z\|_M^2 .
+\]
+This quadratic is concave by \eqref{ps:curvature}. Choose for the
+analysis the branch containing an optimal \(f\) and an estimate
+satisfying \eqref{ps:sample} for it. The correction vanishes on
+\(f\), so \(F_z(f)\ge\OPT-2\delta\). For any \(y\in\mathcal P\),
+\eqref{ps:correction} gives
+\(\langle y,Ay\rangle\ge F_z(y)-2\delta\). Thus the approximate
+maximizer has fractional value at least \(\OPT-5\delta\).
+
+We include an explicit bit bound for this optimization.
+Write the quadratic part as \(-\langle y,Ty\rangle\),
+where \(T\succeq0\).  Since the graph has no loops, the diagonal
+entries of \(M+Z-Q+\zeta I\) are at most \(1+3\delta^2/D\le2\).
+In orthonormal coordinates its entries then have magnitude at most
+two by positivity. On different labels of a single vertex, \(Q\)
+vanishes, so the entries of \(Z\) have magnitude at most three.
+Hence \(\|Z\|_{\rm op}\le3k\) and \(\|A\|_{\rm op}\le k\), giving
+\(\|T\|_{\rm op}\le C=4kD/\delta\).
+Start at an integral point \(y_0\in\mathcal P\).
+At step \(t\ge0\) maximize the linearization at \(y_t\) by taking
+a best permitted label at each vertex, giving \(v_t\), and put
+\(y_{t+1}=y_t+2(v_t-y_t)/(t+2)\). For the optimization error
+\(b_t=\max_{\mathcal P}F_z-F_z(y_t)\), concavity and exact
+quadratic expansion give
+\[
+       b_{t+1}\le\frac{t}{t+2}b_t+
+                         \frac{16C}{(t+2)^2},
+\]
+since \(\|y_t-v_t\|\le2\). Induction gives
+\(b_t\le16C/(t+2)\) for \(t\ge1\).
+Thus \(\ceil{16C/\delta}\) steps suffice.
+The scores use rational operations, and the iterate denominators
+divide the product of the step denominators. All bit costs per
+candidate are polynomial in the input length and \(1/a\).
+
+Finally draw labels independently from the blocks of \(y\).
+The expected value is \(\langle y,Ay\rangle\) because there are
+no loops. Fix the labels successively by conditional expectations
+and keep the best assignment over the branches. The enumeration
+uses \(k^{O(rD/a^2)}\) label choices and polynomial factors in
+the input length and \(1/a\). Since \(rD\ge1\), the latter dependence
+on \(1/a\) is absorbed in the stated time bound.
+\end{proof}
+
+\section{Sharpness of the rank comparison at positive cutoffs}\label{ps:sharpsection}
+
+\begin{proposition}\label{ps:sharp}
+Fix \(0<\lambda<1\). For every sufficiently large even integer
+\(s\) there is a weighted bipartite walk \(P\) with just one
+eigenvalue strictly above \(\lambda\), and a symmetric signing
+\(A\) of \(P\) with eigenvalues \(t_s,-t_s\) of multiplicity
+at least \(s\) each, where
+\[
+      t_s^2=\lambda+\frac{1-\lambda}{s}-O_\lambda(s^{-2}).
+\]
+For a dense set of positive cutoffs there are examples attaining
+exact equality in Corollary~\ref{ps:rank} on both sides.
+\end{proposition}
+Taking \(r\) disjoint copies and tensoring the signing with \(I_k\)
+gives the factors \(r\) and \(k\). Thus for any fixed positive
+cutoff both counts can approach the bound with ratio tending to one.
+
+\begin{proof}
+On the binary cube \(\{-1,1\}^s\) let \(T_j\) flip a uniform set
+of \(j\) coordinates. For odd \(j<s/2\) put
+\[
+ P_j=(T_j+T_{s-j})/2,\qquad A_j=(T_j-T_{s-j})/2,\qquad
+ u_j=1-2j/s .
+\]
+Both layers cross the parity bipartition and their supports are
+disjoint. For a product of \(m\) distinct coordinate signs,
+the eigenvalue of \(T_j\) is
+\[
+ Q_m(j)=\E\prod_{i=1}^m Z_i ,
+\]
+where \(Z\) is uniform with \(j\) negative entries. These products
+form an orthogonal basis under the uniform law, since distinct
+products have mean-zero product. The eigenvalue of \(T_{s-j}\)
+is \((-1)^m Q_m(j)\). Also \(Q_{s-m}(j)=-Q_m(j)\) because \(j\)
+is odd. In particular \(A_j\) has eigenvalues \(u_j,-u_j\)
+on degrees \(1,s-1\), respectively.
+
+For \(j/s\) in a compact subinterval of \((0,1/2)\), we claim
+that uniformly for all sufficiently large even \(s\), the
+largest eigenvalue of \(P_j\) below the constant mode is
+\[
+                   \lambda_j=Q_2(j)=\frac{s u_j^2-1}{s-1}.
+\]
+Indeed, multiplying \(\sum_i Z_i=s u_j\) by the product on
+\(m\) coordinates and averaging gives
+\[
+ (s-m)Q_{m+1}(j)=s u_j Q_m(j)-m Q_{m-1}(j) .
+\]
+This gives the formula for \(Q_2(j)\).
+Since \(Q_3(j)=u_j^3+O(1/s)\) and \(Q_2(j)=u_j^2+O(1/s)\),
+we have \(|Q_3(j)|\le Q_2(j)\) uniformly. For \(m\le j\) one
+has \(s u_j+m\le s-m\). The recurrence therefore gives
+\(|Q_m(j)|\le Q_2(j)\) through degree \(j+1\), starting at
+degree two.
+
+For the remaining degrees up to \(s/2\), pair the \(j\) negative
+positions with \(j\) different positive positions. Equivalently,
+fix these pairs, give each an independent random orientation of
+its signs, and take a uniform subset of \(m\) positions.
+The expected product vanishes whenever the subset splits a pair,
+after averaging its orientation. Hence the absolute expectation
+is at most the probability of splitting no pair. To bound this,
+select positions independently with probability \(p=m/s\) and
+condition on selecting \(m\) positions. The conditioning event
+has probability at least \(1/(s+1)\), since \(m\) is a mode of
+the binomial law. It follows that
+\[
+       |Q_m(j)|\le(s+1)\big(p^2+(1-p)^2\big)^j .
+\]
+For \(j\le m\le s/2\) this tends uniformly to zero exponentially
+in \(s\). Reflection \(m\mapsto s-m\) bounds all other even
+degrees except degree \(s\), whose eigenvalue is \(-1\).
+The odd degrees of \(P_j\) vanish. This proves the claim.
+
+At cutoff \(\lambda_j>0\), the ratio
+\((1-\lambda_j)/(u_j^2-\lambda_j)\) equals \(s\) exactly.
+Such cutoffs are dense in \((0,1)\) by taking \(j/s\)
+arbitrarily close to \((1-\sqrt{\lambda})/2\).
+For the prescribed cutoff \(\lambda\), choose consecutive odd
+indices with \(\lambda_j,\lambda_{j+2}\) bracketing it.
+Their ratios to \(s\) converge to \((1-\sqrt{\lambda})/2\).
+Mix their matrices \(P_j,P_{j+2}\) using probabilities
+with \(\E\lambda_j=\lambda\), and mix their signings with the
+same probabilities. The four layers have disjoint supports
+for all sufficiently large \(s\), so the mixture remains a
+signing. The common eigenbasis proves the scalar rank claim.
+The two signed eigenvalues are \(\pm t_s\) with \(t_s=\E u_j\),
+and
+\[
+          t_s^2=\E u_j^2-\operatorname{Var}(u_j)
+            =\lambda+(1-\lambda)/s-\operatorname{Var}(u_j).
+\]
+The variance is at most \(4/s^2\) since the two values differ by
+\(4/s\). This proves the assertion.
+\end{proof}
+
+\section{Games of arbitrary completeness}\label{ga:arb}
+
+The retained fraction from Section~\ref{hd:section} suffices even
+if the satisfied edges of an optimal assignment have no overlap
+with the first retained subgraph. We take out whole subgraphs
+until their union captures nearly all the original mass.
+
+\begin{theorem}\label{ga:d}
+Let \(2\le R\le n\), \(\beta_R=\ln R/\ln n\) and
+\(0<\gamma\le1\) rational. Consider the game of Theorem~\ref{ps:game} on
+at most \(n\) vertices with payoffs in \([0,1]\), and let
+\(D\ge1\) be rational and satisfy its squared-entry condition. On inputs with
+\(\OPT\ge\gamma\), a deterministic algorithm returns an assignment
+of value at least
+\[
+ \frac{c\gamma}{\ln(4/\gamma)}
+ \exp\!\left(-C\min\left\{\ln n,\,
+             \frac{\ln(2D/\gamma)\ln(e/\beta_R)}{\beta_R}
+                         \right\}\right)
+\]
+for absolute \(c,C>0\). Its running time on rational inputs is
+\[
+                 (2k)^{O(RD/\gamma^2)}\poly(\text{input length}).
+\]
+\end{theorem}
+\begin{proof}
+We may replace \(n\) by the number of active vertices and
+cap \(R\) at this number, handling one vertex directly.
+This can only decrease the exponent in the loss bound.
+Take \(a=\gamma/4\) in Theorem~\ref{ps:game}. In the current graph
+apply Theorem~\ref{hd:upper} with \(\lambda=a^2/(25D)\)
+and the same \(n,R\) throughout. By that theorem the fraction
+of the remaining mass captured is bounded below by the
+exponential in the statement, denoted by \(\rho\), taking \(C\)
+sufficiently large. Approximate the game on the returned subgraph
+component by component to additive error \(a\). Extend arbitrarily
+elsewhere, and evaluate this candidate on the entire original game.
+Remove all edges of the returned subgraph and continue until
+less than \(\gamma/4\) of the starting mass remains. The number
+of iterations is at most \(1+\ln(4/\gamma)/\rho\), and is also
+bounded by the number of positive-weight vertex pairs.
+
+The total contribution of a single optimum to the removed graphs,
+in original units, is at least \(3\gamma/4\). The sum of the additive
+errors in these units is at most \(a\). Nonnegativity implies that
+the best candidate evaluated on the entire game has value at
+least \(\gamma/2\) divided by the number of iterations. This proves
+the result without any dependence between the assignments from
+different iterations.
+\end{proof}
+
+\begin{corollary}\label{ga:exponent}
+Suppose the accepting relation at each edge has at most \(d\)
+partners for each label on either side, where \(d\ge1\).
+Let \(0<t\le1/4\) be rational and put \(h=\ln(1/t)/\ln(2d)\).
+One can deterministically distinguish value at least \(1/2\)
+from value at most \(t\) in time
+\[
+     (2k)^{O(d)\, n^{O(\ln(e+h)/h)}} \poly(\text{input length}).
+\]
+In particular, for fixed \(d\) the power of \(n\) in the exponent
+is \(O(\ln\ln(1/t)/\ln(1/t))\) as \(t\) decreases.
+\end{corollary}
+\begin{proof}
+Take \(D=d\). For \(h\) above an absolute constant, use
+\(\beta=K\ln(e+h)/h\le1/2\) and
+\(R=\max(2,\ceil{n^\beta})\), with sufficiently large fixed \(K\).
+The loss in the exponent of Theorem~\ref{ga:d} with \(\gamma=1/2\)
+is at most \(\frac12\ln(1/t)\). Its guarantee then exceeds \(t\).
+For bounded \(h\), take \(R=n\) and directly apply
+Theorem~\ref{ps:game} with additive error \(1/8\).
+For an integer implementation write \(t=u/v\) in positive
+integers and let \(\ell(\cdot)\) denote binary length.
+The difference \(\ell(v)-\ell(u)\) is within one of
+\(\log_2(1/t)\). Use the integer
+\(h'=\max(1,\ceil{(\ell(v)-\ell(u))/\ell(2d)})\),
+which is within constant factors of \(\max(1,h)\).
+Take the least power of two \(R\ge2\) with
+\(\log_2 R\ge K'\ell(2+h')\ell(n)/h'\), capping at \(n\)
+and using the direct algorithm at that cap. A sufficiently
+large absolute integer \(K'\) suffices for both regimes above.
+\end{proof}
+
+The constant \(1/2\) can be replaced by any fixed positive
+completeness for sufficiently small \(t\). The comparison with
+the bound of~\cite[Theorem~2.5]{SteurerD} concerns the dependence
+on the target value. The graph lower bound of Theorem~\ref{hd:lower}
+bears on the use of disjoint low-rank subgraphs. It places no
+restriction on the running time of other algorithms for the game.
+
+\section{Near-satisfiable Unique Games}\label{ga:near}
+
+In a Unique Game each oriented occurrence has a permutation
+\(\sigma_{ij}\) taking labels at \(j\) to labels at \(i\).
+A labeling \(x\) satisfies the occurrence if
+\(x_i=\sigma_{ij}(x_j)\). We suppress the occurrence index in sums,
+always averaging over occurrences of a pair. The reverse permutation
+is the inverse. We use the same notation for a permutation and its
+linear action on label coordinates.
+
+\begin{theorem}\label{ga:ug}
+Let \(n\ge2\) be the number of vertices of a loopless Unique Game
+with \(k\) labels and nonnegative rational weights of positive total.
+For each integer \(2\le R\le n\), put
+\[
+ \beta_R=\frac{\ln R}{\ln n},\qquad
+ B=\min\left\{\ln n,\,\frac{\ln(16/\beta_R)}{\beta_R}\right\}.
+\]
+If the minimum violated fraction is \(\epsilon\), there is a
+deterministic algorithm achieving violated fraction
+\[
+                        O\bigl(\sqrt{\epsilon B}\bigr)
+\]
+in time \((2k)^{O(R)}\poly(\text{input length})\).
+The algorithm does not require \(\epsilon\).
+\end{theorem}
+
+The proof combines the overlapping decomposition with the
+matrix bound. We need an approximate vector only on one useful
+piece. A sweep turns it into a partial labeling with few mistakes
+among incident edges, including edges crossing the sweep set.
+
+\subsection{Sampling a label vector of small energy}
+
+Let \(\nu\) be the vertex marginal of a weighted game on one
+piece, with walk \(P\) and lazy walk \(K=(I+P)/2\).
+Use the weighted inner product on the label coordinates as in
+Section~\ref{ps:section}. Write \(A\) for the lift of \(K\)
+obtained from the permutations on the moving half and the identity
+on the staying half. Its spectrum is in \([0,1]\).
+For a vector \(u\) of label blocks define
+\[
+ \mathcal E(u)=\langle u,(I-A)u\rangle
+             =\frac14\E_{ij}\|u_i-\sigma_{ij}u_j\|^2 ,
+\]
+where \(ij\) is drawn by the oriented edge law before laziness.
+For the one-hot representation of a labeling, \(\mathcal E\)
+is half its violated fraction.
+
+\begin{lemma}\label{ga:sample}
+Suppose \(0<\eta<1\) is rational and \(K\) has at most \(R\)
+eigenvalues above \(1-\eta\). In time
+\((2k)^{O(R)}\poly(\text{input length})\) one can list rational
+vectors such that, for every one-hot vector \(f\) with
+\(\mathcal E(f)\le 2^{-24}\eta\), some listed \(g\) satisfies
+\[
+             \|g-f\|^2\le 10^{-3},\qquad
+             \mathcal E(g)\le10^{-3}\eta .
+\]
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{ps:contraction} with scalar matrix \(K\)
+in orthonormal coordinates, \(\lambda=1-\eta\)
+and \(\theta=1\). The lift uses contractions, including the
+diagonal blocks, so \(Z=0\). Lemma~\ref{ps:rational} gives a
+rational positive contraction \(M\) in weighted coordinates with
+\(M_{ii}\preceq p_i I_k,\ \sum p_i\le2R\) and
+\[
+           I-M\preceq 2(I-A)/\eta + 2^{-24}I .
+\]
+In particular \(\|(I-M)f\|^2\le 3\cdot2^{-24}\).
+Use the pairwise independent enumeration in the proof of
+\eqref{ps:sample} with \(s=\ceil{2^{24}R}\) samples. Some
+estimate \(z\) then has \(\|z-f\|_M^2\le4\cdot2^{-24}\).
+Consequently \(u=Mz\) obeys \(\|u-f\|^2\le14\cdot2^{-24}\),
+since \(M^2\preceq M\).
+
+For every estimate output
+\(g=Ju\), with \(J=\eta(\eta I+I-A)^{-1}\). This smoothing
+preserves the approximation and controls its energy. Indeed
+on an eigenvector of \(I-A\) with eigenvalue \(t\ge0\),
+\[
+  (1-\eta/(\eta+t))^2\le t/\eta,\qquad
+             t(\eta/(\eta+t))^2\le\eta .
+\]
+Use \(g-f=J(u-f)+(J-I)f\) to bound squared error by
+\(2\|u-f\|^2+2\mathcal E(f)/\eta\), and use
+\(g=J(u-f)+Jf\) to bound energy by \(2\eta\|u-f\|^2+
+2\mathcal E(f)\). These are the claimed estimates.
+The inverse is a rational linear solve with polynomial bit length
+by the determinant bound for its minors.
+\end{proof}
+
+\subsection{Returning to the full graph}
+
+\begin{proof}[Proof of Theorem~\ref{ga:ug}]
+First suppose a global upper bound \(e\) on the optimum error
+is given, with \(n^{-4}\le e\le1\).
+At some stage let \(m>0\) be the remaining fraction of the
+original edge weight. Normalize these remaining edges to total
+weight one and use their oriented law \(w\) with marginal \(\pi\).
+One labeling violates at most \(e'=e/m\) of their weight.
+We show how to label a set of vertices so the fraction of bad
+edges among those incident to the set is \(O(\sqrt{e' B})\).
+All edges crossing the set count as bad. Within the set exactly
+the violated edges do.
+
+Set \(\eta=2^{32}e'\). If \(\eta>1/4\), label the entire
+remainder arbitrarily. Otherwise apply Proposition~\ref{sf:cap}
+with ambient size \(n^2\), so \(\eta\ge(n^2)^{-2}\).
+With the same budget \(R\), its logarithmic factor is \(O(B)\).
+Write \(l=1-\sum_a c_a B_a\) for the loss. If \(l\) exceeds
+\(10^{-4}\), the arbitrary answer again suffices because
+\(l=O(\eta B)\). In the other case consider the distribution
+proportional to \(c_a B_a\) on the pieces. Equation~\eqref{sf:dominate}
+and two applications of Markov's inequality give a piece with
+\[
+             D_a-B_a\le 8l B_a,\qquad
+       \sum_{ij\ \mathrm{violated}} w_{ij}a_i a_j\le 8e' B_a
+\]
+for the same reference labeling. The algorithm tries every piece.
+For analysis normalize the selected \(a\) to make \(B_a=1\).
+This normalization is unnecessary in the computation below.
+
+Apply Lemma~\ref{ga:sample} on this piece. The reference energy
+there is at most \(4e'\le2^{-24}\eta\).
+Try all resulting vectors \(g\). For each label \(b\) put
+\[
+  u_i(b)=\min\{1,\,
+          (g_i(b)-\max(\{0\}\cup\{g_i(c):c\ne b\}))_+\}.
+\]
+At most one coordinate is positive. This map commutes with
+permutations and fixes unit coordinate vectors. It is
+\(2\)-Lipschitz in Euclidean distance, since each margin changes
+by at most \(\sqrt2\) times the distance and the difference
+has at most two nonzero entries. Extend \(u\) by zero off
+\(H_a\). For the successful estimate,
+\[
+        \sum_i\nu_a(i)\|u_i\|^2\ge1/2,\qquad
+        \sum_{ij} w_{ij}a_i a_j
+                    \|u_i-\sigma_{ij}u_j\|^2=O(\eta).
+\]
+
+Set \(z_i=a_i u_i\). Its mass in the full graph differs from
+the first sum by at most
+\[
+ \left|\sum_{ij}w_{ij}a_i(a_i-a_j)\|u_i\|^2\right|
+      \le\sqrt{2D_a(D_a-1)} < 1/4 .
+\]
+Its disagreement energy satisfies
+\[
+ \sum_{ij} w_{ij}\|z_i-\sigma_{ij}z_j\|^2
+ \le 2\sum_{ij}w_{ij}(a_i-a_j)^2+
+      2\sum_{ij}w_{ij}a_i a_j\|u_i-\sigma_{ij}u_j\|^2
+    =O(\eta B).
+\]
+For the inequality subtract the smaller of \(a_i,a_j\)
+times the difference of the unit-ball vectors and use
+\(\min(a_i,a_j)^2\le a_i a_j\).
+
+Sweep \(S_t=\{i:\|z_i\|^2\ge t\}\) at all positive levels,
+assigning the nonzero labels. The integral over \(t>0\)
+of the incident mass is at least \(\sum_i\pi_i\|z_i\|^2\).
+The integral of the bad indicator of an occurrence is at most
+\[
+       \|z_i-\sigma_{ij}z_j\|(\|z_i\|+\|z_j\|).
+\]
+This bounds the length of the crossing interval. In case of
+inconsistent labels it even bounds the longer squared norm,
+by orthogonality. The sum of the integrals of bad mass is
+\(O(\sqrt{\eta B})\) by Cauchy--Schwarz and
+\(\sum_i\pi_i\|z_i\|^2\le D_a\). Some set of positive incident
+mass therefore has the required bad fraction. Compare the
+observable ratios of all nonempty sweeps of all candidates
+and use the best one. If no sweep has positive incident mass,
+finish the current trial arbitrarily. This cannot happen with
+a successful estimate.
+
+Remove the chosen vertices and all edges incident to them.
+A step removing original mass \(\Delta m\) charges at most
+\(O(\sqrt{eB})\,\Delta m/\sqrt m\) bad mass. The sum of
+\(\Delta m/\sqrt m\) is at most \(\int_0^1 x^{-1/2}\,dx=2\).
+This charges each original violation at most once in the bound,
+including possible violations on crossing edges.
+
+Try dyadic \(e\) from one down to the last power at least
+\(n^{-4}\). If \(\epsilon\ge n^{-4}\), a guess satisfies
+\(\epsilon\le e\le 2\epsilon\). For smaller errors add the
+following candidates. Sort unordered vertex pairs by nonincreasing total
+weight, and try every prefix. On a spanning tree of each prefix
+component enumerate the \(k\) possible starting labels at
+the root. From a fixed parent label propagate the child label
+of largest compatible occurrence weight on that pair.
+Keep the best choice per component, evaluating all prefix
+pairs there. Some prefix contains exactly the pairs of
+original mass greater than \(2\epsilon\). On each such pair
+the optimal parent label forces the optimal child by strict
+majority. Thus the error on this prefix is at most
+\(\epsilon\) in original units. The omitted mass is at most
+\(n^2\epsilon\). For \(\epsilon<n^{-4}\) this gives
+\(O(\sqrt\epsilon)\), including zero at exact satisfiability.
+Isolated vertices get arbitrary labels. Taking the best of
+all candidates proves the theorem. All sweeps involve rational
+numbers, and each deletion starts from an induced subgraph of
+the original instance. The trials and deletions add only a
+polynomial factor.
+\end{proof}
+
+\section{Near-linear dependence on graph size}\label{fx:section}
+
+Consider the games of Theorem~\ref{ps:game}. The input is the
+edge list with endpoints, nonnegative rational weights of positive
+total mass, and explicit rational payoff tables in \([-1,1]\).
+Discard zero-weight occurrences and then isolated vertices,
+assigning arbitrary labels at discarded vertices. Use \(n\)
+for the number of active vertices and \(m\) for the number of
+edge occurrences, or upper bounds including the discarded inputs
+when stating time bounds. Let \(B\) bound the binary lengths of
+individual numerical entries, including the parameters. Random
+bits are fair and independent. We count bit operations on a
+random-access machine, charging also for the binary length of
+each address. The algorithm uses no oracle for the matrices.
+
+\begin{theorem}\label{fx:game}
+Suppose \(0<a<1\) and \(D\ge1\) are rational and
+\(\|C_e\odot C_e\|_{\rm op}\le D\) for every occurrence. Put
+\[
+   \delta=a/10,\qquad \sigma=\delta^2/D,\qquad
+   \alpha=\sigma/2 .
+\]
+Let \(r\) count the eigenvalues of the normalized adjacency
+strictly above \(\alpha\). There is a randomized algorithm with probability at least \(1-a/8\)
+of returning an assignment of value at least \(\OPT-a/2\).
+In particular the expected value is at least \(\OPT-a\).
+Given an integer upper bound \(g\ge r\), its worst-case bit cost is
+\begin{equation}\label{fx:time}
+       (n+m)(2k)^{O(gD/a^2)}\poly(B,\log(n+m+2)).
+\end{equation}
+Without an upper bound, \eqref{fx:time} with \(g=r\) holds in
+expectation and also with probability at least \(1-a/8\).
+\end{theorem}
+
+\begin{corollary}\label{fx:tradeoff}
+For rational \(0<b<1\), write \(r_b\) for the number of eigenvalues
+of the normalized adjacency at least \(b^2\).
+Up to a factor \((n+m)\poly(B,k,\log(n+m+2))\), the following
+expected running times suffice for the indicated expected additive
+losses.
+\[
+\begin{array}{c|c}
+\text{expected time multiplier}&\text{expected additive loss}\\ \hline
+ \exp(O(r_b/b^2)) & O(b\sqrt{D\log(2k)})\\
+ (2k)^{O(r_b/b^2)} & O(b\sqrt{D}) .
+\end{array}
+\]
+\end{corollary}
+\begin{proof}
+Use \(a=16b\ceil{\sqrt{D\ceil{\log_2(2k)}}}\) or
+\(a=16b\ceil{\sqrt D}\), respectively.
+In each case \(\alpha\ge b^2\) if the theorem is invoked.
+When \(a\ge1\), any assignment suffices up to the stated constants.
+\end{proof}
+
+For general zero-one predicates we can put \(D=k\). In the notation
+of the corollary, Anderson et al.~\cite[Theorem~1.4]{ps:AHRS}
+state an expected additive loss \(O(bk)\) with a time multiplier
+\((1/b)^{O(r_b/b^4)}\) for nonzero predicates.
+The first line above gives loss \(O(b\sqrt{k\log(2k)})\)
+with multiplier \(\exp(O(r_b/b^2))\).
+
+We use randomized subspace iteration as in
+Halko, Martinsson and Tropp~\cite{fx:HMT}, and a matrix
+multiplicative weights update as in Arora and Kale~\cite{fx:AK}.
+We give the required estimates, including the precision used in
+each procedure. The main additional step is an efficient response
+to a positive semidefinite test. Its defining matrix can depend on
+the random projection of that very test, so an estimate valid for
+a fixed response alone would be insufficient.
+
+\subsection{Two elementary random matrix estimates}\label{fx:signs}
+
+We record the estimates used to avoid any exact eigenvalue or matrix
+exponential oracle. For a random vector \(\omega\) of independent signs, any
+unit vector \(u\) gives
+\(\E e^{t\langle u,\omega\rangle}\le e^{t^2/2}\) by multiplying
+\(\cosh(tu_i)\le e^{t^2u_i^2/2}\). Hence for \(Z=\langle u,\omega\rangle\),
+\[
+   \Pr\{|Z|\ge b\}\le2e^{-b^2/2},\qquad
+   \E |Z|^{2j}\le 2^{j+1} j!
+\]
+by integration. Since \(\E Z^2=1\), expanding the moment generating function
+of \(Z^2-1\) using \(\E |Z^2-1|^j\le8^j j!\) gives
+\(\E e^{t(Z^2-1)}\le e^{128t^2}\) for \(|t|\le1/16\). Exponential Markov
+bounds at \(t=\pm b/256\) consequently give, for \(0<b\le1\) and \(l\)
+independent columns of signs in a matrix \(\Omega\),
+\begin{equation}\label{fx:sign}
+ \Pr\{|\|\Omega^\top u\|^2/l-1|>b\}\le 2e^{-b^2 l/512}.
+\end{equation}
+
+For a fixed subspace of dimension at most \(g\), a \(1/8\)-net on its unit
+sphere has size at most \(17^g\), by packing disjoint balls of radius
+\(1/16\) inside one ball of radius \(17/16\). Apply \eqref{fx:sign} with
+\(b=1/4\). A symmetric form bounded by \(1/4\) on that net has operator norm
+at most \((1/4)/(1-2/8)=1/3\) on the subspace, by approximating a unit
+eigenvector. Therefore \(l=C_0g\) for an absolute integer \(C_0\) suffices
+to ensure, with probability at least \(7/8\), that \(\Omega^\top\) has every
+singular value on the subspace at least \(\sqrt{l/2}\).
+
+For any finite collection of \(N\) row vectors \(b_i\), the same estimate
+applied to the normalized sums and differences of pairs of unit row
+directions gives simultaneously
+\begin{equation}\label{fx:jl}
+ \left|\frac{(b_i\Omega)(b_j\Omega)^\top}{l}-b_i b_j^\top\right|
+        \le \epsilon\|b_i\|\|b_j\|
+\end{equation}
+with probability \(1-\omega_0\) for \(l=O(\epsilon^{-2}\log(2N/\omega_0))\).
+This follows by polarization, including the single directions, and zero rows
+require no estimate. Ceilings and conservative integer logarithms can be
+used throughout.
+
+\subsection{Obtaining a low-rank scalar bound}\label{fx:scalar}
+
+Work in orthonormal coordinates for the rest of the section.
+Write \(P_{ij}=w_{ij}/\sqrt{\pi_i\pi_j}\) and
+\(A_{ij}=P_{ij}C_{ij}\), with \(w,\pi\) as in
+Section~\ref{ps:section} and \(C_{ij}\) the conditional mean
+payoff. Use zero blocks on missing pairs.
+By convexity of squaring,
+\(C_{ij}\odot C_{ij}\le \E[C_e\odot C_e\mid ij]\) entrywise,
+so the operator norm is at most \(D\) by nonnegativity and the
+triangle inequality. Also \(\|A\|_{\rm op}\le k\).
+We may cap \(D\) by \(k\), which can only reduce the required
+rank. An assignment has blocks \(f_i=\sqrt{\pi_i}e_{x_i}\)
+and value \(f^\top Af\).
+
+For a proposed rank \(g\), we need a rational symmetric positive contraction
+\(R\) with rank at most \(l=C_0g\) satisfying
+\begin{equation}\label{fx:R}
+                          P\preceq\sigma I+2R .
+\end{equation}
+Its representation is a product of an \(n\times l\) matrix, an \(l\times l\)
+matrix, and the transpose of the first matrix. Use a symmetric sparse dyadic
+approximation \(\widehat P\) within \(\alpha/32\) of \(P\) in operator norm.
+Let
+\[
+ K=(I+\widehat P)/2,\qquad \gamma=(1+9\alpha/8)/2,\qquad
+ h=\lceil 512/\alpha\rceil\,\lceil\log_2(2n/\alpha)\rceil .
+\]
+For independent signs in an \(n\times l\) matrix \(\Omega\), form
+\[
+ Y=K^h\Omega,\qquad R=Y(Y^\top Y+\gamma^{2h} I)^{-1}Y^\top .
+\]
+This is always a positive contraction of rank at most \(l\), including on
+failed trials. Take \(E\) the space for \(\widehat P\) above \(9\alpha/8\),
+of dimension at most \(r\) by the min-max principle. Take \(E'\) the smaller
+space above \(3\alpha/2\). For \(g\ge r\), suppose the subspace estimate
+from Section~\ref{fx:signs} holds on \(E\). Given a unit vector \(u\in E'\),
+solve
+\[
+            \Pi_E\Omega v=(K|_E)^{-h}u .
+\]
+Here \(\Pi_E\) denotes orthogonal projection. There is a solution of norm at
+most \(\sqrt{2/l}\,[(1+3\alpha/2)/2]^{-h}\). On the orthogonal complement of
+\(E\) the absolute eigenvalues of \(K\) are at most \(\gamma\), including
+any negative eigenvalues. Since \(\|\Omega\|\le\sqrt{nl}\), the ridge
+regression identity gives
+\[
+ \begin{aligned}
+ u^\top (I-R)u
+   &=\min_v\big(\|u-Yv\|^2+\gamma^{2h}\|v\|^2\big)\\
+   &\le 2(n+1)\left(\frac{1+9\alpha/8}{1+3\alpha/2}\right)^{2h}
+    \le\alpha/128 .
+ \end{aligned}
+\]
+The identity follows by minimizing the displayed quadratic. Thus
+\(\|\Pi_{E'}(I-R)^{1/2}\|_{\rm op}^2\le\alpha/128\).
+Splitting \(x=Rx+(I-R)x\) shows
+\[
+   \|\Pi_{E'}x\|^2\le 2 x^\top R x+(\alpha/64)\|x\|^2 .
+\]
+Using \(\widehat P\preceq(3\alpha/2)I+(1+\alpha/32-3\alpha/2)\Pi_{E'}\)
+yields \(\widehat P-2R\preceq(13\alpha/8) I\).
+
+\paragraph{Checking a proposed bound.}
+We verify a trial by independent sign vectors \(z\). Test whether
+\[
+       \|(4I+\widehat P-2R)^h z\|\le(4+7\alpha/4)^h .
+\]
+Every trial satisfying the preceding \(13\alpha/8\) bound passes every test,
+by \(\|z\|=\sqrt n\) and the choice of \(h\). The shifted matrix is positive
+definite. If \(\widehat P-2R\) has an eigenvalue above \(15\alpha/8\), then
+a unit top eigenvector has inner product of magnitude at least \(1/2\) with
+a random sign vector with probability at least \(3/16\), by the
+second-moment method on its squared inner product and the fourth-moment
+bound \(3\) from expansion. This event fails the test by the same choice of
+\(h\). In both comparisons the ratio of consecutive bases \(4+c\alpha\) in
+increasing order is at least \(1+\alpha/48\). Thus \(O(\log(1/\omega_0))\)
+independent tests suffice for a false acceptance probability at most
+\(\omega_0\). In the absence of a false acceptance the certified \(R\)
+satisfies \eqref{fx:R}. No numerical eigenvectors are computed. The
+rank search is specified in Section~\ref{fx:cost}.
+
+\subsection{A low-rank response to a test matrix}\label{fx:response}
+
+Use \(Q=(2\delta A-2\delta^2 I)/D\) and \(p_i=R_{ii}\). We have \(\sum_i
+p_i\le l\). For any positive semidefinite \(X\), given as \(U U^\top\) with
+\(U\) of \(b\) columns, we can construct
+\begin{equation}\label{fx:test}
+ M=L^\top(R\otimes I)L,\qquad
+ \tr((2M+Z-Q)X)\ge0.
+\end{equation}
+Here \(Z\) is symmetric and supported on distinct labels at the same vertex, and \(L\) is
+block diagonal with each \(L_i:\mathbb R^k\to\mathbb R^{b+\binom k2}\) a
+contraction. Thus \(0\preceq M\preceq I\) and \(M_{ii}\preceq p_i I_k\). All
+entries of \(Z\) have magnitude at most \(4k\).
+
+To see this, append one column to \(U\) for each unordered pair of distinct
+labels \(a,b\), \(a<b\). In the column of a pair, set at vertex \(i\) the
+two entries
+\[
+ \sqrt{|X_{ia,ib}|},\qquad
+ -\operatorname{sgn}(X_{ia,ib})\sqrt{|X_{ia,ib}|}
+\]
+at those labels, respectively, and zero at other labels. Denote these new
+columns by \(W\). At each vertex the rows of \(U'=[U,W]\) are orthogonal.
+Also
+\[
+      X'=U'U'^\top=X+WW^\top,\qquad
+      \tr(WW^\top)=\sum_i\sum_{a\ne b}|X_{ia,ib}|=:e.
+\]
+Choose \(L_i\) with columns the transposed normalized rows of \(U'_i\),
+using zero at a zero row. Then \(L_i U'_i=F_i=|U'_i|\). For \(X'\ne0\) the
+squared-entry comparison in Lemma~\ref{ps:majorant}, before normalization,
+gives
+\[
+  \frac{(\tr AX')^2}{D\,\tr X'}
+     \le\langle F,PF\rangle
+     \le\sigma\tr X'+2\tr(M X').
+\]
+Only orthogonality of each group of \(k\) rows was needed there. The tangent
+inequality \(u^2\ge 2\delta u-\delta^2\) now gives \(\tr((2M-Q)X')\ge0\),
+also true if \(X'=0\). Therefore \(\tr((2M-Q)X)\ge-(2+\|Q\|)e\). The choice
+\(Z_{ia,ib}=4k\,\operatorname{sgn}(X_{ia,ib})\) for \(a\ne b\) proves
+\eqref{fx:test}, since \(2+\|Q\|\le4k\).
+
+We need an estimate uniform over responses chosen using a random sketch.
+Write \(N=nk\). Suppose \(X\) has trace one and a positive semidefinite
+matrix \(\widetilde X\) satisfies
+\[
+ |\widetilde X_{ia,jb}-X_{ia,jb}|
+       \le\epsilon\sqrt{X_{ia,ia}X_{jb,jb}}.
+\]
+Let \(x_i=\sqrt{\tr X_{ii}}\). For every response \(M,Z\)
+of the form in \eqref{fx:test}, even if chosen using
+\(\widetilde X\), we have
+\begin{equation}\label{fx:adapt}
+ \begin{aligned}
+ |\tr(M(\widetilde X-X))|
+   &\le\epsilon k\sum_{ij}|R_{ij}|x_i x_j
+     \le \epsilon k\sqrt l,\\
+ |\tr(Z(\widetilde X-X))|&\le 4\epsilon k^2,\\
+ |\tr(Q(\widetilde X-X))|&\le 2\epsilon k .
+ \end{aligned}
+\end{equation}
+Indeed \(|M_{ia,jb}|\le |R_{ij}|\), and the absolute entrywise matrix of
+\(R\) has Frobenius norm at most \(\sqrt l\). For \(Q\) use \(|A_{ia,jb}|\le
+P_{ij}\) and \(\|P\|\le1\). These estimates remove any need for a union
+bound over all responses.
+
+\subsection{Repeated responses}\label{fx:mw}
+
+Compute a sparse rational symmetric \(\widehat Q\) within \(\sigma/64\) of
+\(Q\) in operator norm. Define a width bound \(B_0=16k^2\), a step size
+\(\eta=\sigma/(8B_0^2)\), and an integer
+\[
+       T=\left\lceil 128 B_0^2/\sigma^2\right\rceil
+               \left\lceil\log_2(2N)\right\rceil .
+\]
+At round \(t=1,\ldots,T\), write
+\[
+ S_t=-\eta\sum_{j<t} H_j,\qquad
+ X_t=\frac{\exp(S_t)}{\tr\exp(S_t)},\qquad
+ H_t=2M_t+Z_t-\widehat Q .
+\]
+Here \(H_t\) is produced from a sketch of \(X_t\) as follows. Independently
+draw a fresh \(N\times b\) sign matrix \(\Omega_t\), with
+\[
+   \epsilon=\frac{\sigma}{1024 k^2(l+1)},\qquad
+   b=O\!\left(\epsilon^{-2}\log(2NT/a)\right).
+\]
+Choose the absolute constant so that \eqref{fx:jl} fails with probability at
+most \(a/(64T)\) on the rows of \(\exp(S_t/2)\), conditional on the past. In
+exact arithmetic, apply \eqref{fx:test} to the Gram matrix of
+\(\exp(S_t/2)\Omega_t\). Scaling this Gram matrix by the unknown positive
+factor \(1/(b\tr\exp(S_t))\) makes no difference to the construction. For
+this rescaled matrix the hypothesis of \eqref{fx:adapt} holds. The right
+side of \eqref{fx:adapt}, with coefficient two for the first term, sums to
+at most \(\sigma/64\). Thus in exact arithmetic one obtains \(\tr(H_t
+X_t)\ge-\sigma/32\).
+
+Here is a rational implementation with explicit room for rounding. We will
+maintain \(M_t\) of the prescribed form and \(\|H_t\|\le B_0\), automatic
+for contractive \(L_i\) and \(|Z_{ia,ib}|\le4k\). Let \(K_0=\lceil\eta T
+B_0\rceil+1\). We have \(\|S_t\|\le K_0\). Approximate \(\exp(S_t/2)\) by
+its Taylor polynomial with operator error at most
+\[
+              \tau=\frac{\sigma\,2^{-8K_0}}{4096 B_0 N}.
+\]
+It suffices to take degree \(\lceil 8K_0\rceil+\lceil
+4\log_2(1/\tau)\rceil\) by bounding the series tail with \(j!\ge(j/e)^j\).
+Apply this polynomial to \(\Omega_t\) by repeated matrix products. With the
+same conceptual normalization, the nuclear norm error in the resulting Gram
+matrix is at most
+\[
+   \frac{N(2 e^{K_0/2}+\tau)\tau}{\tr\exp(S_t)}
+          \le N(2e^{K_0/2}+\tau)e^{K_0}\tau
+          \le \frac{\sigma}{256 B_0}.
+\]
+Here \(\|\cdot\|_*\) denotes nuclear norm. The bound follows
+from \(\|\Omega_t\|_{\rm HS}^2=Nb\) and
+\(\|U V^\top\|_*\le\|U\|_{\rm HS}\|V\|_{\rm HS}\), by applying
+Cauchy--Schwarz after a singular value decomposition. Apply \eqref{fx:test} to
+the rational polynomial sketch, initially with the exact square roots in
+Section~\ref{fx:response}. To transfer the inequality back to \(X_t\), first replace the
+polynomial Gram matrix by the exponential Gram matrix with the
+same normalization. The displayed nuclear norm error costs at most
+\(\sigma/256\) since \(\|2M_t+Z_t-Q\|\le B_0\).
+Then apply \eqref{fx:adapt} to this response and replace \(Q\)
+by \(\widehat Q\), at combined cost at most \(\sigma/32\). In the last step replace \(L\) by
+a rational block contraction within \(\nu=\sigma/1024\) in operator norm.
+Such a replacement is obtained by approximating the entries in each block to
+Frobenius error at most \(\nu/4\) and multiplying the block by \(1-\nu/2\).
+This incurs at most \(4\nu\) in the test against \(X_t\), since \(R\) is a
+contraction. The comparison against \(X_t\) has already removed the sketch,
+so no continuity of the choice of the best response is being assumed.
+Altogether with probability at least \(1-a/64\) all rounds satisfy
+\begin{equation}\label{fx:loss}
+                          \tr(H_t X_t)\ge-\sigma/8.
+\end{equation}
+
+For clarity we give the matrix-exponential estimate. For real symmetric
+\(U,V\), \(F(z)=\log\tr\exp(U+zV)\) has
+\[
+      F'(0)=\frac{\tr(V e^U)}{\tr(e^U)},
+      \qquad F''(z)\le\|V\|^2 .
+\]
+The first derivative of the trace follows by expanding the exponential
+series and cycling the trace. Its second derivative at zero is
+\[
+ \int_0^1\tr(V e^{sU}V e^{(1-s)U})\,ds
+ \le \tr(V^2 e^U).
+\]
+The integral identity follows by the series expansion, integrating each
+monomial \(s^i(1-s)^j/(i!j!)\) to \(1/(i+j+1)!\). For the inequality
+diagonalize \(U\) and use convexity of the scalar exponential at each pair
+of eigenvalues. Replacing \(U\) by \(U+zV\) proves the stated derivative
+bound.
+
+Apply it with \(U=S_t,V=-\eta H_t\), sum over time, and lower bound the
+final log trace by the largest eigenvalue of \(S_{T+1}\). For the average
+\(\overline H\) this gives
+\[
+   \lambda_{\min}(\overline H)
+      \ge T^{-1}\sum_t \tr(H_t X_t)
+           -\frac{\log N}{\eta T}-\frac{\eta B_0^2}{2}
+      \ge -\sigma/4 .
+\]
+Returning to \(Q\) and allowing slack, write \(M=2\overline M,\ Z=\overline
+Z\), where the bars mean the averages of \(M_t,Z_t\) respectively. We obtain
+\begin{equation}\label{fx:major}
+    M+Z\succeq Q-\sigma I,\qquad
+    0\preceq M\preceq 2I,\qquad
+    M_{ii}\preceq 2p_i I,\qquad \sum_i p_i\le l .
+\end{equation}
+Every matrix-vector product with the averages is computed from the \(T\)
+pairs of factors \(L_t,R\) and the within-vertex blocks of \(Z_t\).
+
+\subsection{Sampling and optimizing in near-linear time}\label{fx:rounding}
+
+We now use \eqref{fx:major} to find an assignment. First note that
+\[
+         A-\frac{D}{2\delta}Z\preceq\frac32\delta I+\frac{D}{2\delta}M.
+\]
+Enumerate the labels at \(J=\{i:2p_i>\sigma\}\), of size at most
+\(2l/\sigma\). A point \(y\) of the current product of simplices has blocks
+\(y_i=\sqrt{\pi_i}u_i\), where \(u_i\) is a probability vector and is the
+chosen unit label at \(i\in J\). On \(i\notin J\), \eqref{fx:major} yields
+\(Z_{ii}\succeq-4\sigma I\) since the game is loopless. Thus
+\[
+         \frac{D}{2\delta}y^\top Zy\ge-2\delta .
+\]
+This term vanishes on every integral assignment.
+
+Take \(s=\lceil16l/\sigma\rceil\) independent vertex samples with
+\(q_i\ge\pi_i/2\), allowing a dummy. Obtain this law by choosing the least
+power of two \(q\ge4n\), computing dyadic upper bounds
+\(\pi_i\le\bar\pi_i\le\pi_i+1/(4n)\), and assigning \(\lceil
+q\bar\pi_i/2\rceil\) of the \(q\) equal bins to \(i\), with residual bins to
+the dummy. Since the assigned total is at most \(5q/8+n\), this fits and
+\(1/q_i\le8n\). For the unknown witness \(f\), the observation at \(i\) is
+\(\sqrt{\pi_i}e_{i,x_i}/q_i\), and is zero at the dummy. It is unbiased for
+\(f\). Its expected squared \(M\)-seminorm is
+\(\sum_i(\pi_i/q_i)M_{ix_i,ix_i}\le4\sum_i p_i\le4l\). Thus its
+average \(z\) obeys
+\[
+             \Pr\{\|z-f\|_M^2>\sigma\}\le \frac{4l}{s\sigma}\le1/4 .
+\]
+Repeat independently \(\lceil\log_2(64/a)\rceil\) times, enumerating all
+labels at the genuine sample positions in each trial. The failure
+probability for an optimal \(f\) is at most \(a/64\).
+
+For each branch maximize to error \(\delta/2\) the concave quadratic
+\[
+    F_z(y)=y^\top\left(A-\frac{D}{2\delta}Z\right)y
+             -\frac32\delta\|y\|^2-\frac{D}{2\delta}\|y-z\|_M^2.
+\]
+At the successful branch \(F_z(f)\ge\OPT-2\delta\). The fractional payoff
+\(y^\top Ay\) is at least \(F_z(y)-2\delta\), ensuring payoff at least
+\(\OPT-4.5\delta\) before rounding. These optimization and rounding steps
+can be carried out with near-linear work per branch, as follows.
+
+Write \(F_z(y)=-y^\top T_0 y + (D/\delta)y^\top M z+\text{constant}\), with
+\(0\preceq T_0\) of norm at most \(C=5k^2D/\delta\) by \(\|Z\|\le4k^2\). Start
+at an integral point. At step \(t\ge0\), choose a point \(v_t\) maximizing
+the linearization to additive error at most \(\delta/4\), by taking one best
+permitted label per vertex for approximated scores. Move \(2/(t+2)\) of the
+way towards \(v_t\). The same quadratic expansion as in
+Theorem~\ref{ps:game} gives
+\[
+    b_{t+1}\le (t/(t+2)) b_t+
+                 \frac{2}{t+2}\frac{\delta}{4}+\frac{16 C}{(t+2)^2},
+\]
+for the gap to the maximum. Hence \(b_t\le\delta/4+16 C/(t+2)\) for
+\(t\ge1\), so \(\lceil64C/\delta\rceil\) steps suffice. Store the exact
+rational simplex probabilities \(u_i\). All such denominators divide the
+product of the step denominators.
+
+To see the claimed tolerances, take \(\chi=\delta/(10^5 C n)\). Use dyadic
+approximations to the entries \(\sqrt{\pi_i}\) with absolute error at most
+\(\chi/\sqrt n\), and approximate \(A\) to operator error \(\chi\). These
+change any \(y,v_t\) by norm at most \(\chi\) and \(z\) by at most
+\(8n\chi\). The true gradient has norm at most \(34 C n\) since
+\(\|z\|\le8n\). The gradient computed with these replacements has error at
+most \(40 C n\chi\) by the displayed formula. The linear score on any
+feasible vertex choice changes by at most \(120 C n\chi\), so maximizing the
+approximate score over the product face suffices for the stated tolerance.
+Each such maximization uses one product with the sparse lift, the stored
+factors of \(M\), and the vertex blocks of \(Z\). There are no dense
+\(N\times N\) products.
+
+The original fractional payoff is the expected payoff under independent
+draws from the \(u_i\). Replace the weighted contribution table of each
+unoriented occurrence, already divided by total weight, by a common dyadic
+approximation with error at most \(\delta/(64m)\) per entry. This changes
+every fractional or integral payoff by at most \(\delta/64\). Derandomize by
+conditional expectation on these tables. At a vertex one computes the
+expected incident payoff for each available label, given the already fixed
+labels and the remaining independent probabilities. Each occurrence is thus
+inspected at most twice, and exact arithmetic on the approximated tables
+suffices. Select the best rounded assignment over all branches by the same
+tables. Passing to and from the approximated objective costs at most
+\(2\delta/64\) altogether. In particular the true payoff exceeds
+\(\OPT-5\delta\) on the good event.
+
+\subsection{Rank search and bit costs}\label{fx:cost}
+
+\paragraph{Rank search}
+If an upper bound \(g\ge r\) is supplied, use \(O(\log(64/a))\) independent
+trials in Section~\ref{fx:scalar} and return an arbitrary assignment if none
+passes. This last event has probability at most \(a/64\) by choosing the
+constant large enough. For the version without a supplied rank, take
+\(g=1,2,4,\ldots\) up to the first power at least \(n\), using the first
+passing matrix. At \(g\ge n\) one may use \(R=I\) directly. Define
+\(K_1=(D/a^2)\lceil\log_2(2k)\rceil\). For each smaller guess try
+\[
+            L_g=\lceil C_1(g K_1+\log_2(64/a))\rceil
+\]
+independent candidates, where \(C_1\) is an absolute constant chosen below.
+Let \(U\) be a deterministic upper bound for the total trial count in the
+chosen version. Take the false acceptance parameter of each test to be
+\(a/(64U)\). This uses \(O(\log(2U/a))\) sign vectors since \(U\) is
+polynomial in \(n,k,1/a\). The probability of any false acceptance is at
+most \(a/64\), including under adaptive stopping.
+
+Once \(g\ge r\), the probability of continuing to the next guess is at most
+\(8^{-L_g}\), even conditional on the past. The rank search cost at each
+\(g\) is near-linear times a fixed polynomial in \(g,k,1/a\), and the work
+after accepting a candidate at \(g\) is bounded by
+\[
+       (n+m)\poly(B,\log(n+m+2))\, 2^{C_2 g K_1}
+\]
+for an absolute \(C_2\) independent of \(C_1\). The latter only affects the
+polynomial rank search factors. Choose \(C_1>2C_2+2\). For guesses beyond
+the first \(g\ge r\), multiply this work bound by \(8^{-L_{g/2}}\) and sum
+the geometric tail. For the initial guesses use \(g<2r\) and at most
+\(O(\log(2n))\) stages. This proves the claimed expected time. With
+probability at least \(1-a/64\) the algorithm stops at or before the first
+\(g\ge r\). Adding the possible failures of the rank check, \eqref{fx:loss}
+and \eqref{fx:major}, and the samples in Section~\ref{fx:rounding} gives
+both stated probability bounds, with room to spare. The return value always
+lies in \([-1,1]\), so the expectation claim follows as well.
+
+\paragraph{Input processing}
+We spell out bit costs to distinguish \eqref{fx:time} from a dense-matrix
+arithmetic estimate. In a trial at bound \(g\), use the phrase polynomial
+length to mean
+\(\poly(B,k,g,1/a,\log(n+m+2))\) bits, with absolute exponents. Every
+approximation below has at least inverse-exponential tolerance in these
+parameters. In particular \(\log(2U/a)\) has this length. The normalized
+sparse matrices \(\widehat P,\widehat Q\) in Sections~\ref{fx:scalar}
+and~\ref{fx:mw} and the payoff and square-root approximations in
+Section~\ref{fx:rounding} can be formed by reading the edge list. Group
+pairs by sorting, using shared dyadic grids for sums of input weights and
+weight times payoff. Each positive original weight is at least \(2^{-B}\),
+the total is at most \(m2^B\), and the same bounds apply to the nonzero
+degrees up to an absolute factor. The formulas for the symmetric entries
+divide the weighted sums on a pair by the square root of a degree product.
+Thus with \(O(B+\log(2m)+p)\) fractional bits, increasing the absolute
+constant if necessary, one obtains certified dyadic entry errors at most
+\(2^{-p}\) by interval arithmetic. Indeed errors in the sums are at most
+\(m\) times the grid unit, and the derivatives of products, reciprocals and
+square roots in these formulas are bounded by \(m^{O(1)}2^{O(B)}\) when
+positive degrees are kept above \(2^{-B-1}\). Square roots can be enclosed
+by bisection. Choose \(p\) with \(N2^{-p}\) at most the required operator
+error. Preserve symmetry by copying the rounded entry. The work is \((n+m)\)
+times a polynomial in the stated parameters.
+
+\paragraph{Matrix arithmetic}
+In Section~\ref{fx:scalar} the exponents are polynomially bounded in those
+parameters. Use a common dyadic denominator for each sparse input matrix.
+Powers applied to sign vectors therefore have polynomial length by clearing
+denominators and bounding the growth of numerators by the matrix size times
+the maximum entry at each multiplication. Form the \(l\times l\) Gram matrix
+of \(Y\) by summation and invert the shifted matrix over the rationals,
+using one common denominator for the inverse. Determinant bounds give
+polynomial length, since \(l=C_0 g\). Products with \(R\) thus use only
+near-linear work in \(n\), with the claimed polynomial factors.
+Certification powers use the same common denominators, with squared norms
+compared exactly.
+
+Each matrix \(M_t=L_t^\top(R\otimes I)L_t\) of Section~\ref{fx:mw} is
+represented by the two factors of \(R\) and a list of \(n\) local matrices
+of size \((b+\binom k2)\times k\). The common dyadic grid for the entries of
+\(L_t\) can be fixed in advance finer than \(\nu/(8\sqrt{k(b+\binom k2)})\),
+followed by the stated rational scaling. A common denominator of polynomial
+length for all entries of every \(H_t\) is therefore fixed independently of
+the past. Before normalization the rows in
+Section~\ref{fx:response} have rational squared norms, and all
+sign and zero tests use rational quantities. The nonzero quantities have inverse-exponential lower bounds from
+their rational bit lengths. The desired square roots and divisions can be
+approximated by bisection to the specified grid error with polynomial work.
+Rounding at this step prevents growth of denominators between successive
+responses.
+
+The Taylor polynomial in Section~\ref{fx:mw} has polynomial degree. Its
+application needs sparse products with \(\widehat Q\), within-vertex
+products, and application of earlier matrices using their factors. All these
+are \((n+m)\) times polynomial work per product. For precision one may use
+exact rational powers applied to the \(b\) sign columns with the fixed
+common denominator just discussed and the factorial denominators from the
+Taylor series. Intermediate integers still have polynomial length. Entries
+of the resulting Gram matrix are needed only within the same vertex,
+requiring no dense storage. The conceptual exponential trace normalizer is
+never evaluated. In Section~\ref{fx:rounding} the matrices are fixed, the
+step denominators are controlled explicitly, and sampling proportions have
+inverses with common denominators on each branch of length \(O(s\log(2n))\).
+Rounding uses the same shared dyadic grids. Sorting and arithmetic on
+integers of the stated lengths now give \eqref{fx:time} after absorbing the
+polynomial factors in \(k,g,1/a\) into the exponential. Processing
+one branch at a time keeps the address lengths within the same
+polynomial bit bound. This completes the proof of
+Theorem~\ref{fx:game}. \hfill\(\square\)
+
+\section{Relative error for Unique Games in near-linear time}\label{re:section}
+
+Use the edge-list input, bit costs and conventions of
+Section~\ref{fx:section}. The constraints here are permutations.
+We measure the weight of the violated edges divided by the total
+weight, and denote its minimum by \(\epsilon\).
+
+\begin{theorem}\label{re:game}
+Let \(0<\eta\le1\) be rational, and let \(r\) count the eigenvalues
+of the normalized adjacency matrix strictly above \(1-\eta\).
+There is a randomized algorithm with expected violated fraction
+\(O(\epsilon/\eta)\), achieving this bound also with probability
+at least \(1-1/(2n)\). Its expected bit cost is
+\begin{equation}\label{re:time}
+   (n+m)(2k)^{O(r)}\poly(B,1/\eta,\log(n+m+2)).
+\end{equation}
+This time bound also holds with probability at least \(1-1/(2n)\).
+If an integer \(g\ge r\) is supplied, the corresponding bound with
+\(g\) replacing \(r\) holds in the worst case. The algorithm does
+not require \(\epsilon\), and always solves satisfiable instances
+exactly.
+\end{theorem}
+
+Guruswami and Sinop~\cite[Theorem~6.7 and Remark~6.8]{re:GS}
+give the explicit factor \(1+(2+s)/\lambda_{r+1}\)
+for \(0<s<1\), in time \(k^{O(r/s)}n^{O(1)}\), using their
+faster hierarchy solver~\cite{GS}. Here \(\lambda_{r+1}\) is
+the \((r+1)\)st smallest normalized Laplacian eigenvalue when
+that eigenvalue exists. Our result concerns the dependence on
+graph size for an \(O(1/\eta)\) factor. The constants in our
+estimate are larger.
+
+The proof uses spectral subspaces of both the graph and its
+permutation lift. The latter may have dimension of order \(kr\).
+We use that space for polynomial-time matrix computations.
+The label guesses come from a scalar space of dimension \(O(r)\).
+A change of coordinates based on the energy makes the number of
+matrix updates independent of the optimum violation.
+
+\subsection{Two spaces of small dimension}\label{re:spaces}
+
+A perfectly satisfying assignment can be found or ruled out by
+propagating each possible root label on a spanning tree of each
+positive-weight component and checking its remaining edges.
+Do this first. In the remaining case put
+\[
+                \rho=\frac{2^{-2B}}{16m},\qquad
+                \omega=\frac{\rho}{32n}.
+\]
+Each positive weight lies in \([2^{-B},2^B]\), so
+\(\epsilon\ge16\rho\). We can thus tolerate additive errors of
+order \(\rho\) in energies and failure probabilities of order
+\(\omega\). The logarithms
+\(\log(1/\rho)\) and \(\log(1/\omega)\) are polynomial in the
+input bit bound and \(\log(n+m+2)\).
+
+Use orthonormal coordinates. Let \(P\) be the symmetric normalized
+adjacency and \(K=(I+P)/2\). Let \(A\) be the permutation lift of
+\(K\), using the identity on the lazy half and averaging the
+permutations with their conditional edge probabilities on the
+other half. Both \(K,A\) are positive contractions. Write \(L=I-A\).
+For a normalized assignment \(f_i=\sqrt{\pi_i} e_{x_i}\),
+\(\|f\|=1\) and \(f^\top L f\) is half its violated fraction.
+The matrix \(K\) has \(r\) eigenvalues above \(1-\eta/2\).
+Corollary~\ref{ps:rank} with \(t=1-\eta/8\) and
+\(\lambda=1-\eta/2\) shows that \(A\) has at most \(2kr\)
+eigenvalues above \(1-\eta/8\).
+
+We describe a common procedure for a positive contraction \(H\)
+of order \(N\), used for \((H,\kappa)=(K,\eta/2)\) and
+\((A,\eta/8)\). Compute a sparse rational symmetric
+\(\widehat H\) satisfying
+\begin{equation}\label{re:roundH}
+     0\preceq H-\widehat H\preceq(\rho\kappa/64) I .
+\end{equation}
+For instance approximate to operator error \(\rho\kappa/128\)
+as in Section~\ref{fx:cost}, then subtract \((\rho\kappa/128)I\).
+For a proposed upper bound \(g_H\) on the rank above \(1-\kappa\),
+let \(l=C_0g_H\), with \(C_0\) from Section~\ref{fx:signs}, and set
+\[
+      h=\ceil{64/\kappa}\ceil{\log_2(8N/\rho)},\qquad
+      Y=\widehat H^{\,h}\Omega ,
+\]
+where \(\Omega\) has \(l\) independent random sign columns.
+Use the exact orthogonal projection \(J\) onto the columns of
+\(Y\), represented by a rational basis and its inverse Gram
+matrix. For rank zero take \(J=0\). The property to certify is
+\begin{equation}\label{re:capture}
+     \|(I-J)u\|\le\sqrt{\rho}\,\|u\|
+    \quad\text{on the eigenspace sum of \(\widehat H\) above }1-\kappa/2 .
+\end{equation}
+
+Indeed let \(E\) denote the eigenspace sum of \(\widehat H\)
+above \(1-\kappa\), with projection \(\Pi_E\).
+Under the subspace estimate of Section~\ref{fx:signs}, each unit
+vector \(x\) admits \(v\) with
+\(\Pi_E\Omega v=\Pi_E x\) and \(\|v\|\le\sqrt{2/l}\).
+Since \(\|\Omega\|\le\sqrt{Nl}\) and the absolute eigenvalues
+off \(E\) are at most \(1-\kappa\), we obtain
+\[
+     \|(I-J)\widehat H^{\,h}x\|
+       \le\|\widehat H^{\,h}(x-\Omega v)\|
+       \le (1+\sqrt{2N})(1-\kappa)^h .
+\]
+When \(g_H\) is valid, this event has probability at least \(7/8\).
+
+For verification put \(B_J=(I-J)\widehat H^{\,h}\).
+Test independent sign vectors \(z\) for
+\[
+            \|B_J z\|\le 4N(1-\kappa)^h .
+\]
+The preceding bound passes every test. If
+\(\|B_J\|>8N(1-\kappa)^h\), a test fails with probability at
+least \(3/16\), by applying the sign estimate of
+Section~\ref{fx:scalar} to a top right singular vector.
+Use \(O(\log(2/\omega_0))\) tests for false acceptance
+probability at most \(\omega_0\). When the operator bound
+holds, write \(u=\widehat H^{\,h}x\) on the space in
+\eqref{re:capture} with
+\(\|x\|\le (1-\kappa/2)^{-h}\|u\|\).
+This proves \eqref{re:capture} by the chosen \(h\).
+
+Let \(S\) and \(J\) denote the resulting projections for \(K\)
+and \(A\), respectively. Use the two guesses \(g\) and \(2kg\).
+Their dimensions are at most \(C_0 g\) and \(2C_0kg\). For now
+assume both certificates are good.
+For any vector \(x\), splitting it into its two spectral parts for
+\(\widehat H\) at \(1-\kappa/2\) shows that
+\[
+ \|(I-J_H)x\|^2\le
+     2\rho\|x\|^2+(4/\kappa)x^\top(I-\widehat H)x ,
+\]
+where \(J_H\) is the corresponding projection.
+In particular
+\begin{equation}\label{re:scalar}
+ \|(I-S)x\|^2\le 3\rho\|x\|^2+
+                     (8/\eta)x^\top(I-K)x .
+\end{equation}
+For the lifted problem we use a more specific consequence.
+For any optimal \(f\), let \(u\) be its projection onto the
+eigenspace sum of \(\widehat A\) above \(1-\eta/16\) and put
+\(v=Ju\). These vectors are only used in the analysis. Then
+\begin{equation}\label{re:target}
+ \|f-v\|^2=O((\epsilon+\rho)/\eta),\qquad
+ v^\top(\widehat L+\rho I)v=O(\epsilon+\rho),\qquad
+ \widehat L=I-\widehat A .
+\end{equation}
+In fact \(\|f-u\|^2\le(16/\eta)f^\top\widehat L f\),
+\(u^\top\widehat L u\le f^\top\widehat L f\le\epsilon/2+\rho\),
+and \(\|u-v\|^2\le\rho\). Use \(\|\widehat L\|\le2\)
+and the squared triangle inequality for its seminorm.
+Projecting the low-energy part \(u\) in this argument keeps the
+energy bound in \eqref{re:target} independent of \(1/\eta\).
+
+\subsection{A family of maps into the scalar space}\label{re:family}
+
+Let \(d=\rank J\). In case \(d=0\), \eqref{re:target} with
+\(v=0\) makes the claimed approximation immediate. Otherwise
+choose a rational basis matrix \(U\) for \(\operatorname{im}J\)
+with
+\begin{equation}\label{re:normalize}
+         I\preceq U^\top(\widehat L+\rho I)U\preceq4I .
+\end{equation}
+To obtain it, perform rational orthogonalization of a basis in the
+positive definite form \(\widehat L+\rho I\), and rescale the
+columns by powers of two to put their norms in \([1,2)\).
+In particular \(\|U\|\le2/\sqrt{\rho}\).
+
+We will construct block contractions \(D_j\), with block
+\(D_{ji}:\mathbb R^k\to\mathbb R^{2d}\) at vertex \(i\),
+and put
+\[
+   M_j=D_j^\top(S\otimes I_{2d})D_j,\qquad
+   H_j=U^\top(I-M_j)U .
+\]
+The goal is that the average of \(H_j\) has norm \(O(1/\eta)\).
+It is important that the individual positive semidefinite
+\(H_j\) satisfy a polynomial norm bound independent of \(1/\rho\).
+
+\paragraph{Absolute values and energy.}
+For any \(W\) with block rows \(W_i\) of size \(k\times 2d\),
+write \(F_i=|W_i|=(W_i^\top W_i)^{1/2}\).
+With scalar matrices acting on the vertex index of \(F\), we have
+\begin{equation}\label{re:absolute}
+ \|F\|_{\rm HS}^2=\|W\|_{\rm HS}^2,\qquad
+ \langle F,(I-K)F\rangle\le2\tr(W^\top L W).
+\end{equation}
+To prove the second bound, for two symmetric matrices \(R,T\)
+use \(\||R|-|T|\|_{\rm HS}^2\le\|R-T\|_{\rm HS}^2\).
+In orthonormal eigenbases \(u_i,v_j\) the right side is the sum
+of \((r_i-t_j)^2|\langle u_i,v_j\rangle|^2\), which can only
+decrease on replacing both eigenvalues by their absolute values.
+Apply this to the symmetric dilations with off-diagonal blocks
+\(B,B^\top\) and \(C,C^\top\), respectively. Keeping the block
+of the resulting inequality for \(|B|,|C|\) gives
+\[
+              \||B|-|C|\|_{\rm HS}^2
+                      \le2\|B-C\|_{\rm HS}^2 .
+\]
+For an oriented occurrence take \(B=W_i/\sqrt{\pi_i}\) and
+\(C=\sigma_{ij}W_j/\sqrt{\pi_j}\), with \(\sigma_{ij}\) its
+permutation. The matrix absolute value is invariant under this
+left permutation. Average the inequalities by the oriented edge
+law and divide by four to get \eqref{re:absolute}.
+
+\paragraph{A response of bounded norm.}
+Given a positive definite rational \(d\times d\) matrix \(R\),
+let \(p=2d+1\) and define
+\[
+ X=\frac{R^{2d}}{\tr(R^{2d})},\qquad
+ Z=\big[cR^d\ \ \ceil{\sqrt d}^{-1} I_d\big],\qquad W=U Z .
+\]
+Here \(c\) is a power of two with
+\(1/4\le c^2\tr(R^{2d})\le1\). Consequently
+\[
+ ZZ^\top\succeq X/4,\qquad ZZ^\top\succeq I/(4d),\qquad
+         \tr(ZZ^\top)\le2 .
+\]
+By \eqref{re:normalize} we have
+\(\tr(W^\top(L+\rho I)W)\le8\).
+Equations~\eqref{re:scalar} and~\eqref{re:absolute}, applied
+entrywise, give
+\begin{equation}\label{re:cost}
+ \|(I-S)F\|_{\rm HS}^2
+  \le 3\rho\|W\|_{\rm HS}^2+(16/\eta)\tr(W^\top L W)
+  \le 128/\eta .
+\end{equation}
+
+In exact arithmetic take \(D_i\) to be the transpose of the
+partial isometry in the polar decomposition of \(W_i\), so
+\(D_iW_i=F_i\). We will use rational block contractions with
+\begin{equation}\label{re:polar}
+             \|DW-F\|_{\rm HS}\le\sqrt{\rho}/100 .
+\end{equation}
+For \(M=D^\top(S\otimes I_{2d})D\), this gives
+\[
+ \tr(W^\top(I-M)W)=
+    \|W\|_{\rm HS}^2-\|S(DW)\|_{\rm HS}^2
+        \le\|(I-S)F\|_{\rm HS}^2+1
+\]
+by \(\|W\|_{\rm HS}\le\sqrt{8/\rho}\).
+Write \(H=U^\top(I-M)U\) and \(\Gamma=1024/\eta\).
+Since \(H\succeq0\) and
+\(\tr(H ZZ^\top)\le129/\eta\), the two lower bounds on \(ZZ^\top\)
+yield
+\begin{equation}\label{re:width}
+             \tr(XH)\le\Gamma,\qquad \|H\|\le d\Gamma .
+\end{equation}
+The second block of \(Z\) ensures the norm bound even in directions
+where \(X\) has arbitrarily little mass.
+
+\paragraph{A rational trace-power update.}
+Let \(T=4p d^3\), \(b=T\Gamma\), and for \(j=1,\ldots,T\)
+use the preceding response with
+\[
+                       R_j=b I+\sum_{i<j} H_i .
+\]
+We claim
+\begin{equation}\label{re:average}
+                   \left\|\frac1T\sum_{j=1}^T H_j\right\|
+                        \le6\Gamma .
+\end{equation}
+Write \(R=R_j\), \(H=H_j\) and \(B_0=d\Gamma\).
+In expanding \(\tr((R+H)^p)\), the terms containing \(H\)
+exactly once give \(p\tr(R^{p-1}H)\le p\Gamma\tr(R^{p-1})\)
+by \eqref{re:width}. Each word with \(i\) copies of \(H\)
+has trace of absolute value at most \(d\|R\|^{p-i} B_0^i\).
+As \(pB_0/\|R\|\le1/4\), the terms with two or more copies
+contribute at most
+\[
+   2 d p^2 B_0^2\|R\|^{p-2}
+         \le p\Gamma\tr(R^{p-1}),
+\]
+using \(\|R\|\ge b\). Hölder gives
+\(\tr(R^{p-1})\le d^{1/p}\tr(R^p)^{1-1/p}\).
+Thus by concavity of the \(p\)th root each step increases
+\(\tr(R^p)^{1/p}\) by at most \(2d^{1/p}\Gamma\le4\Gamma\).
+Its initial value is \(d^{1/p}b\le2T\Gamma\).
+The final value dominates \(\|\sum_j H_j\|\), as claimed.
+
+For the vector \(v\) of \eqref{re:target}, write \(v=Uz\).
+Then \(\|z\|^2\le v^\top(\widehat L+\rho I)v=O(\epsilon+\rho)\).
+By \eqref{re:average} some \(j\) satisfies
+\(v^\top(I-M_j)v=O((\epsilon+\rho)/\eta)\).
+Use \(0\preceq I-M_j\preceq I\), \eqref{re:target}, and
+\(\epsilon\ge16\rho\) to conclude
+\begin{equation}\label{re:good}
+                       f^\top(I-M_j)f=O(\epsilon/\eta).
+\end{equation}
+We try all \(T\) indices, so the algorithm need not know this \(j\).
+
+\paragraph{Computing the polar factors.}
+Here is a rational construction for \eqref{re:polar}. Put
+\(N=nk\), \(C=4/\rho\), and
+\(\xi=\rho^2/(2^{16}Nd)\).
+For each block start at \(V_0=W_i/C\) and consider
+\[
+             V_{t+1}=\tfrac32 V_t-\tfrac12 V_t V_t^\top V_t .
+\]
+The starting operator norm is at most one. In exact arithmetic
+each singular value follows \(z\mapsto(3z-z^3)/2\), which
+preserves \([0,1]\). Until reaching \(1/2\) a positive value
+increases by a factor of at least \(11/8\). Above \(1/2\)
+the distance to one contracts by a factor of at most \(5/8\),
+since \(1-(3z-z^3)/2=(1-z)^2(2+z)/2\).
+Thus after \(h_0=8\ceil{\log_2(2/\xi)}\) steps each singular
+value initially at least \(\xi\) is within \(\xi\) of one.
+In the smaller directions the corresponding singular value of
+\(W_i\) is at most \(C\xi\). In either case the singular-coordinate
+error of \(V_{h_0}^\top W_i\) relative to \(F_i\) is at most
+\(C\xi\).
+
+To control bit lengths, after each update round on a shared
+dyadic grid to Frobenius error at most \(\xi\,16^{-h_0}/4\)
+per block. The update is \(8\)-Lipschitz in Frobenius norm on
+the operator-norm ball of radius two, by telescoping the three
+factors of the cubic. Induction therefore keeps the rounded
+iterates within \(\xi\) of the exact ones, and inside that ball.
+Multiply the last iterate by \(1-\xi\) before transposing
+to form \(D_i\). The resulting block is a contraction, within
+\(3\xi\) in operator norm of the exact transpose.
+Summing the squared coordinate errors before rounding and then
+using the triangle inequality gives
+\[
+      \|DW-F\|_{\rm HS}
+          \le C\xi\sqrt{N}+3\xi \sqrt{8/\rho}
+          \le\sqrt{\rho}/100 .
+\]
+
+\subsection{Sampling only scalar rows}\label{re:rows}
+
+We use a one-sided form of spectral sparsification, following the
+barrier method of Batson, Spielman and Srivastava~\cite{re:BSS}.
+The need for a sparse regression sample with controlled expected
+weights also appears in the work of Chen and Price~\cite{re:CP}.
+We give a short proof with rational computations.
+
+\begin{lemma}\label{re:sample}
+Let \(S\) project onto a scalar subspace of dimension \(q\ge1\).
+Given a rational basis, one can choose random nonnegative weights
+\(w_i\) supported on at most \(6q\) rows such that
+\[
+       \sum_i w_i y_i^2\ge\|y\|^2
+                     \quad(y\in\operatorname{im}S),
+       \qquad \E w_i\le18\quad\text{for every }i.
+\]
+For basis entries with a common denominator and numerators and
+denominator of at most \(b_0\) bits, the cost is
+\(n\poly(q,b_0,\log(2n))\) bit operations.
+\end{lemma}
+
+\begin{proof}
+Let \(V\) be a matrix with orthonormal columns spanning the
+subspace, and \(v_i^\top\) its rows. Start with a \(q\times q\)
+zero matrix \(A_0\), barrier \(a=-q\), and potential
+\(\tr((A_0-aI)^{-1})=1\).
+Each step preserves the conditions that the matrix \(A_0\) is
+strictly above \(aI\) and the potential at most one.
+The eigenvalue gaps are therefore at least one. Write
+\[
+ B_1=A_0-(a+1/3)I,\qquad
+ \Delta=\tr(B_1^{-1})-\tr((A_0-aI)^{-1}),\qquad
+ l_i=\frac{v_i^\top B_1^{-2}v_i}{\Delta}-v_i^\top B_1^{-1}v_i .
+\]
+All eigenvalues of \(B_1\) are at least \(2/3\).
+For any such eigenvalue \(x\), the difference
+\(1/x-1/(x+1/3)\) lies between \((2/9)x^{-2}\)
+and \(x^{-2}/3\). Also \(\tr(B_1^{-1})\le3/2\).
+Since \(\sum_i v_i v_i^\top=I\), it follows that
+\[
+                   \sum_i l_i\ge3/2,\qquad
+                   \sum_i (l_i)_+\le 9/2 .
+\]
+Retain indices with \(l_i\ge1/(4n)\). Round each retained
+\(l_i\) down to the nearest power of two \(s_i\). Then
+\(s_i\ge1/(8n)\) and the sum of the retained \(s_i\) is at
+least \(5/8\).
+Choose one retained \(i\) with probabilities at most \(3s_i\).
+For example, take the least power of two \(Q\ge8n\), give each
+retained index \(\ceil{Qs_i/\sum_j s_j}\) bins and discard
+excess bins in a fixed order until exactly \(Q\) remain.
+Uniform bin selection gives the claimed bound.
+
+Add \(v_i v_i^\top/s_i\) to \(A_0\) and increase \(a\) by
+\(1/3\). The inverse of \(B_1+v_i v_i^\top/s_i\) is
+\[
+     B_1^{-1}-
+      \frac{B_1^{-1} v_i v_i^\top B_1^{-1}}{s_i+v_i^\top B_1^{-1}v_i},
+\]
+as is verified by multiplication.  The trace subtracted from
+\(\tr(B_1^{-1})\) is at least \(\Delta\) because \(s_i\le l_i\).
+This verifies both invariants. After \(6q\) steps the barrier
+equals \(q\). Return, for each row, the sum of its selected
+increments \(1/s_i\) divided by \(q\). These weights have the
+desired lower bound and each row has expected increment at most
+three per step, giving the expectation claim.
+
+For the bit bound let \(Y\) be the rational basis, \(G=Y^\top Y\)
+and \(V=Y G^{-1/2}\) for analysis only. If \(C_1\) is the diagonal
+matrix of increments so far, put
+\[
+                 B_2=Y^\top C_1 Y-(a+1/3)G .
+\]
+Then \(B_1=G^{-1/2} B_2 G^{-1/2}\).
+To evaluate the scores use \(\tr(B_1^{-1})=\tr(G B_2^{-1})\),
+\(v_i^\top B_1^{-1}v_i=y_i^\top B_2^{-1}y_i\) and
+\(v_i^\top B_1^{-2}v_i=y_i^\top B_2^{-1}G B_2^{-1}y_i\),
+where \(y_i^\top\) is row \(i\) of \(Y\).
+The old potential has the same formula with the old barrier.
+All increments are dyadic of \(O(\log(2n))\) bits.
+Small matrix inversions have polynomial bit lengths by determinant
+bounds, and the new score computations need only a linear scan of
+the rows per step.
+\end{proof}
+
+\subsection{Recovery from guessed labels}\label{re:recover}
+
+For an index \(j\) satisfying \eqref{re:good} write \(D=D_j\),
+\(g_0=(S\otimes I)Df\), and \(e=f^\top(I-M_j)f\).
+Then
+\begin{equation}\label{re:recover0}
+ \|Df-g_0\|^2\le e,\qquad
+ \|f-D^\top g_0\|^2=\|(I-M_j)f\|^2\le e .
+\end{equation}
+Use Lemma~\ref{re:sample} with \(q=\rank S\).
+If \(q=0\), return an arbitrary assignment, since \(M_j=0\)
+and \eqref{re:good} already gives the guarantee. Otherwise enumerate every labeling of the rows of positive weight. This costs \(k^{O(g)}\) since \(q\le C_0g\).
+At those rows form the blocks of \(D\widetilde f\) from the
+guessed labels, where \(\widetilde f\) uses a dyadic approximation
+to \(\sqrt{\pi_i}\) within \(\rho/n\) for each vertex.
+On the correct branch we can regard \(\widetilde f\) as defined
+everywhere with \(\|\widetilde f-f\|\le\rho\).
+
+Find the weighted least-squares fit \(\widehat g\) to the
+observations among arrays with each column in \(\operatorname{im} S\).
+This is an ordinary linear solve with the scalar weighted Gram
+matrix, invertible by Lemma~\ref{re:sample}. Denote the row-weighted
+squared norm by \(\|\cdot\|_w^2\).
+The lower bound on the sampled Gram matrix and orthogonal
+projection for the weighted fit give
+\[
+         \|\widehat g-g_0\|^2
+             \le \|\widehat g-g_0\|_w^2
+             \le \|D\widetilde f-g_0\|_w^2 .
+\]
+Taking expectations gives at most \(36(e+\rho^2)\)
+by Lemma~\ref{re:sample} and \eqref{re:recover0}. With probability
+at least \(1/2\) the correct branch thus gives
+\[
+                \|D^\top\widehat g-f\|^2=O(e+\rho^2).
+\]
+At each vertex take a largest coordinate of the resulting block
+of \(D^\top\widehat g\). Whenever this label differs from the
+witness, the squared distance to its block of \(f\) is at least
+\(\pi_i/2\). Hence the total probability of an oriented edge
+having a changed endpoint is at most four times the total squared
+error. The violated fraction is \(O(\epsilon/\eta)\) by
+\eqref{re:good}.
+
+Try every index \(j\) and repeat row selection independently
+\(\ceil{\log_2(1/\omega)}\) times per index. Except with
+probability at most \(\omega\), one candidate has the desired
+bound when the spectral certificates hold. Keep the least-cost
+candidate using common dyadic approximations to the original
+positive edge weights within a factor of two. This loses at
+most a factor of four in the total violated weight, even if
+that weight is very small.
+
+\subsection{Cost and confidence}\label{re:runtime}
+
+We give details for the bit model of Section~\ref{fx:section}.
+At a guess \(g\) it suffices to bound the work before label
+enumeration, and the work per assignment branch, by
+\[
+               (n+m)\poly(B,k,g,1/\eta,\log(n+m+2)).
+\]
+In particular no polynomial in \(1/\rho\) is permitted.
+All occurrences of polynomial length below are with respect
+to the five parameters in this display.
+
+Compute \eqref{re:roundH} using common dyadic grids as in
+Section~\ref{fx:cost}. Each power in Section~\ref{re:spaces}
+has polynomial exponent. Clearing a common denominator shows that
+its application to a sign vector has polynomial bit length at
+all steps. An independent basis of the columns of \(Y\) can be
+selected from its small Gram matrix by elimination. No bound
+on its numerical condition number is needed. Computing projections
+uses the inverse Gram matrix on this basis. For \eqref{re:normalize}
+form the small Gram matrix in the indicated energy form by a sparse
+product and summation. The coefficients that remove the projections
+onto earlier basis vectors solve linear systems in leading principal
+minors. Determinant bounds therefore give polynomial bit lengths,
+including the rescalings by powers of two. The rational basis \(U\)
+has a common denominator of polynomial bit length, since the only
+changes to the starting basis use matrices of order \(d=O(kg)\).
+
+For each \(D_j\), the common grid in the polar iteration is fixed
+before the responses are computed, and its exponent has polynomial
+length and magnitude. The scalar projector \(S\) is always used in
+its factored representation. To compute \(H_j\), apply \(D_j\)
+to \(U\), project the resulting array column by column with \(S\),
+and subtract its Gram matrix from \(U^\top U\). Thus all \(H_j\) have a common denominator
+of polynomial length independent of earlier iterations.
+Even on a failed spectral certificate the responses are contractions
+and \(\|H_j\|\le\|U\|^2\le4/\rho\) by construction.
+It follows that the entries of \(R_j\), its powers of degree
+at most \(2d\), and the scaling exponent for \(c\) all have
+polynomial bit lengths. The exponent has polynomial magnitude
+as well. The iteration count \(4pd^3\) is fixed.
+Forming one response, including all local polar computations
+and the products with the scalar projector, requires only
+\(n\) times polynomial work. Degenerate spaces of dimension zero
+return an arbitrary assignment as specified above.
+
+The row sampling lemma has the required bit bound. Weighted
+least squares uses the fixed rational scalar basis, the sampled
+weights, rational \(D_j\) and the dyadic vertex scalings.
+The linear systems have order \(q\), and evaluating the fitted
+vectors takes one pass over the basis. The common dyadic scale for
+the final weight comparison can be chosen using \(B+2\) fractional
+bits since positive weights are at least \(2^{-B}\). There are
+at most \(k^{6q}\) branches per sample. These bounds also pay for
+address lengths when processing one branch at a time.
+
+For a supplied \(g\), repeat the two range constructions together
+\(O(\log(2/\omega))\) times, accepting the first pair passing the
+two checks. A trial passes with probability at least \(3/4\)
+by Section~\ref{re:spaces}. Take enough trials to make the
+probability of exhausting them at most \(\omega\), returning
+an arbitrary assignment on exhaustion. Without a supplied bound
+use doubling guesses through the first power of two at least \(n\),
+where one can take the full spaces. As in Section~\ref{fx:cost},
+at each smaller \(g\) use
+\[
+            \ceil{C_1(g\ceil{\log_2(2k)}+\log_2(2/\omega))}
+\]
+independent pairs of trials. Set the false acceptance parameter
+\(\omega_0\) for each individual check to \(\omega\) divided by
+an upper bound on the total number of checks. Its inverse has
+logarithm polynomial in \(B,\log(2k),\log(n+m+2)\).
+Thus the probability of any false acceptance is at most \(\omega\).
+The probability of going beyond the first \(g\ge r\) is at most
+\(\omega\). The same geometric-tail calculation as in
+Section~\ref{fx:cost} gives the expected time
+\eqref{re:time}, taking the absolute trial constant \(C_1\)
+sufficiently large compared with \(6C_0\). In particular, paying
+for all branches at a later guess \(g\) is discounted by the
+probability of exhausting the trials at \(g/2\), at most
+\(4^{-C_1(g/2)\ceil{\log_2(2k)}}\) once \(g/2\ge r\).
+
+Combining the checks, the trial and sampling bounds gives the
+claimed probabilities, since \(4\omega\le1/(2n)\).
+Even a failed trial returns an assignment of violated fraction
+at most one. The total failure contribution to the expected
+violation is \(O(\rho)=O(\epsilon)\).
+This proves Theorem~\ref{re:game}. \hfill\(\square\)
+
+\section{Vertex deletion in the presence of outliers}\label{sg:section}
+
+In \emph{Strong Unique Games} we delete vertices so that a single
+labeling satisfies every remaining constraint. The objective is
+the total cost of the deleted vertices. High-degree vertices can
+be inexpensive to delete, so a bound on the weight of violated
+edges need not give a useful answer.
+
+Let \(V\) have \(n\) vertices with positive rational costs \(c_i\),
+and write \(c(D)=\sum_{i\in D}c_i\).
+The loopless input explicitly lists the alphabet \([k]\) and its constraints.
+For Strong Unique Games they are permutations. We also allow arbitrary
+additional unary and binary predicates. Call a binary constraint
+\emph{matching} if each label has at most one partner in either
+direction. Complete each such partial matching to a permutation,
+arbitrarily but once and for all. Let \(G_0\) have the pairs
+carrying at least one matching constraint as edges.
+Feasibility of a deletion set \(D\) requires satisfaction of all
+original constraints whose vertices lie in \(V\setminus D\).
+Let \(B\) denote the minimum cost of a feasible \(D\).
+
+\begin{theorem}\label{sg:main}
+Given the instance and \(1\le r\le n\), a deterministic algorithm
+returns a feasible deletion set and a labeling in time
+\[
+                   (k+1)^{2r}\poly(\text{input length}).
+\]
+Its cost satisfies the following guarantee simultaneously for
+every choice of the data below.
+Let \(w_{ij}=w_{ji}\ge0\) be conductances supported on edges
+of \(G_0\), with \(\nu_i=\sum_j w_{ij}\),
+\(U=\{i:\nu_i>0\}\ne\varnothing\) and \(h=c(V\setminus U)\).
+Suppose that after a common rescaling,
+\[
+           c_i\le \nu_i\le\Lambda c_i\quad(i\in U).
+\]
+If the matrix \((w_{ij}/\sqrt{\nu_i\nu_j})_{i,j\in U}\)
+has at most \(r\) eigenvalues strictly above \(1-\eta\),
+where \(0<\eta\le1\), the returned cost is
+\[
+                          O(\Lambda B/\eta+h).
+\]
+The algorithm receives none of the conductances, their support,
+\(B,\Lambda,\eta\) or \(h\). For permutation constraints alone
+it always detects and solves the case \(B=0\) exactly.
+\end{theorem}
+
+In particular, for unit costs it suffices that the constraint
+graph contain a regular subgraph of positive degree on all but
+\(h\) vertices with the given eigenvalue bound. Its vertex set and
+an optimum satisfiable set can differ. If a satisfiable set omits
+at most \(b\) vertices and \(h\le b\), we delete \(O(b/\eta)\)
+vertices. This gives an \(O(1/\eta)\) approximation to the deletion
+minimum when \(h=O(B)\).
+
+Ghoshal and Louis~\cite[Definition~4 and Theorem~5]{sg:GL}
+assume a regular \emph{induced} satisfiable set of size at least
+\((1-\delta)n\), with at most \(\eta^{-10}\) eigenvalues at
+or above \(1-\eta\) and \(\delta\le\eta^{100}\). They obtain
+at most \(\delta^{1/12}n\) deletions in randomized time
+\(n^{\poly(k/\delta)}\). Their full version also discusses
+irregular graphs with a volume objective~\cite[full version, Remark~1.9]{sg:GL}.
+On their stated unit-cost promise our bound is \(O(\delta n/\eta)\),
+at most \(O(\delta^{99/100}n)\) in that range, and linear in
+\(\delta\) for fixed \(\eta\). Theorem~\ref{sg:main} separates
+the rank parameter from the threshold and imposes no relation
+between the threshold and the number of outliers.
+
+We use the tensor embedding of Guruswami and Sinop
+\cite[Theorem~6.9]{re:GS} and their column selection guarantee
+\cite[Theorem~1.1]{sg:columns}. The conductances enter only in
+bounding the error of this selection. In particular, we never
+need to extract a subgraph of low threshold rank. In the spirit
+of the local rounding algorithms of~\cite{GS}, we choose a small
+set of labels to guess after inspecting a matrix. Here a failed
+rounding gives a single linear cut from a regression on the
+selected vertices.
+
+\subsection{Local tests and the hidden spectral bound}\label{sg:tests}
+
+For pure Unique Games, test exact satisfiability by propagating
+each possible root label on a spanning tree of each component
+and checking all constraints there. For the more general problem
+we include the following candidate to handle \(B=0\).
+Take the \(r\) most expensive components of \(G_0\), or all of
+them if fewer. Guess a root label per component and propagate
+along spanning trees using the completed permutations. Check all
+original predicates on the union and keep successful labelings,
+deleting the other vertices. Each connected component of the
+positive conductances contributes an eigenvalue one, so at most
+\(r\) components of \(G_0\) meet \(U\). The selected components
+therefore omit cost at most \(h\). If \(B=0\), one guess agrees
+with a fully satisfying assignment on their union.
+
+Scale costs to minimum one, and put \(W=c(V)\), \(p=k+1\),
+\(m=np\) and \(\gamma=1/(pW)\). For \(B>0\), one of the powers
+of two \(b\) from one through the first at least \(W\) satisfies
+\(B\le b<2B\). Try all these budgets and keep the cheapest
+feasible candidate, including the option of deleting everything.
+A \emph{witness} at budget \(b\) is a concatenation
+\(f=(f_i)_{i\in V}\) of coordinate unit vectors in
+\(\mathbb R^p\), encoding a feasible labeling with deleted vertices
+assigned the extra symbol \(\bot\), of total deletion cost at most
+\(b\). Extend each completed permutation by fixing \(\bot\).
+
+Search in the affine space of real symmetric \(m\times m\)
+matrices \(C\) with diagonal within-vertex blocks \(C_{ii}\) of
+trace one. For any symmetric matrix \(Q\) write
+\(d_i(Q)=Q_{i\bot,i\bot}\).
+For each matching occurrence from \(j\) to \(i\) with extended
+permutation \(\sigma\), let \(E_{ij}(Q)\) be the linear form
+\[
+  \tr Q_{ii}+\tr Q_{jj}-2\tr(\sigma^\top Q_{ij}).
+\]
+It equals \(\|Y_i-\sigma Y_j\|_{\rm HS}^2\) for \(Q=YY^\top\),
+where \(Y_i\) consists of the rows at \(i\).
+At a rational search center \(C\) test
+\begin{equation}\label{sg:local}
+ \begin{gathered}
+      C+\gamma I\succeq0,\qquad
+      \sum_i c_i d_i(C)\le b+1,\\
+      E_{ij}(C)\le 2(d_i(C)+d_j(C))+1/W
+          \quad\text{for every matching occurrence}.
+ \end{gathered}
+\end{equation}
+Every witness matrix \(ff^\top\) passes, even without the three
+slacks \(\gamma,1,1/W\). Indeed a retained edge has zero distance
+and a deleted endpoint allows squared distance two.
+
+If all tests pass, put \(X=C+2\gamma I\).
+Then \(X\succeq\gamma I\), every diagonal block has trace
+\(1+2/W\), and writing \(d_i=d_i(X)\) we have
+\begin{equation}\label{sg:shift}
+     d_i\ge0,\qquad \sum_i c_i d_i\le b+2,\qquad
+     E_{ij}(X)\le2(d_i+d_j)+5/W .
+\end{equation}
+The shift adds \(4p\gamma\) to each edge energy.
+Factor \(X=YY^\top\) with \(Y\) square for analysis.
+Regard its rows \(y_{ia}\) as column vectors. At each vertex
+they are nonzero and mutually orthogonal. Put
+\[
+              F_i=\sum_a\frac{y_{ia}y_{ia}^\top}{\|y_{ia}\|}.
+\]
+Then \(F_i^2=Y_i^\top Y_i\), and hence
+\(\|F_i\|_{\rm HS}^2=1+2/W\).
+For \(\phi(x)=xx^\top/\|x\|\) one has
+\(\|\phi(x)-\phi(y)\|_{\rm HS}^2\le2\|x-y\|^2\).
+Indeed subtracting the left side from the right gives
+\[
+ (\|x\|-\|y\|)^2+
+     2\|x\|\|y\|\left(1-\frac{\langle x,y\rangle}
+                                   {\|x\|\|y\|}\right)^2 .
+\]
+Within a vertex the summands are orthogonal, while all their
+cross-vertex inner products are nonnegative. Keeping the
+cross-vertex terms matched by \(\sigma\) therefore gives
+\(\|F_i-F_j\|_{\rm HS}^2\le2E_{ij}(X)\).
+
+For an array of row features \(F\), denote the least sum of
+squared distances of the rows to one linear space of dimension
+at most \(r\), weighted by \(c_i\), by \(\mathcal T_r(F)\).
+Take any conductances as in Theorem~\ref{sg:main}.
+By~\eqref{sg:shift},
+\[
+ \frac12\sum_{ij}w_{ij}\|F_i-F_j\|_{\rm HS}^2
+      \le4\sum_i\nu_i d_i+\frac5W\sum_i\nu_i
+      \le17\Lambda b .
+\]
+Flatten the matrices \(F_i\) into rows. On \(U\) project each
+column onto the top scalar modes above \(1-\eta\) of the walk
+\(w_{ij}/\nu_i\) in the inner product weighted by \(\nu_i\).
+The squared error in that norm, summed over columns, is at most
+the displayed energy divided by \(\eta\). The resulting matrix
+has rank at most \(r\), and replacing \(\nu_i\) by \(c_i\)
+only decreases this error. Extending by zero outside \(U\) gives
+\begin{equation}\label{sg:tail}
+                \mathcal T_r(F)\le 17\Lambda b/\eta+3h .
+\end{equation}
+
+\subsection{Selecting vertices and testing a predictor}\label{sg:predict}
+
+The algorithm uses only rational operations on \(X\).
+Round \(\sqrt{X_{ia,ia}}\) upward to a positive dyadic \(q_{ia}\)
+within \(\gamma\), by bisection. Replace the denominators in
+\(F_i\) by \(q_{ia}\) to define \(\widetilde F_i\).
+Each summand changes by at most \(\gamma\) in Hilbert--Schmidt
+norm, so orthogonality gives
+\[
+   \sum_i c_i\|F_i-\widetilde F_i\|_{\rm HS}^2
+       \le Wp\gamma^2=\gamma,\qquad
+   \mathcal T_r(\widetilde F)\le 2\mathcal T_r(F)+2\gamma .
+\]
+The Gram entries
+\[
+     G_{ij}=\langle\widetilde F_i,\widetilde F_j\rangle
+            =\sum_{a,b'}\frac{X_{ia,jb'}^2}{q_{ia}q_{jb'}}
+\]
+are rational. These features are linearly independent, since they
+are congruences by the same invertible \(Y\) of nonzero diagonal
+matrices on disjoint blocks.
+
+Choose \(s=\min(n,2r)\) vertices \(S\) so that the total weighted
+squared distance of \(\widetilde F_i\) to the span of the selected
+features is at most \(2\mathcal T_r(\widetilde F)\).
+We detail the volume argument to make the bit costs explicit.
+If \(s=n\) take all vertices. Otherwise put
+\(G_c=\operatorname{diag}(c_i)G\). Its principal determinants
+equal those of the Gram matrix of the rows
+\(\sqrt{c_i}\widetilde F_i\). Let \(e_j\) be the sum of the
+order-\(j\) principal determinants, equivalently the \(j\)th
+elementary symmetric polynomial in the eigenvalues of that
+weighted Gram matrix. Weight each size-\(s\) set \(S\) by
+\(\det G_c[S,S]\). The average weighted squared residual is
+\[
+       \frac{(s+1)e_{s+1}}{e_s}
+          \le\frac{s+1}{s+1-r}\,\mathcal T_r(\widetilde F)
+          \le 2\mathcal T_r(\widetilde F).
+\]
+Indeed adjoining an unselected row multiplies its principal
+determinant by that row's weighted squared distance, by the
+Schur complement. Each enlarged set occurs \(s+1\) times.
+Every eigenvalue product in \(e_{s+1}\) contains at least
+\(s+1-r\) factors from beyond the largest \(r\). Their tail sum
+is \(\mathcal T_r(\widetilde F)\) by singular value decomposition,
+which proves the inequality.
+
+Decide the rows successively by conditional expectation.
+For forced rows \(I\) and forbidden rows \(J\), the total weight
+of admissible sets is the coefficient of \(t^s u^{|I|}\) in
+\[
+       \det(I_n+\operatorname{diag}(z_i)G_c),\qquad
+       z_i=\begin{cases}
+                tu&i\in I,\\
+                0&i\in J,\\
+                t&\text{otherwise}.
+             \end{cases}
+\]
+For the residual numerator sum over \(i\notin I\) the corresponding
+order-\((s+1)\) weight with forced set \(I\cup\{i\}\) and forbidden
+set \(J\setminus\{i\}\). This counts precisely the terms obtained by
+adjoining \(i\). Take the child of smaller conditional average among
+those of positive weight. These polynomials have degree at most \(n\)
+in each variable. Interpolation on \(\{0,\ldots,n\}^2\) uses
+polynomial bit complexity by determinant bounds, including for the
+two univariate interpolation systems.
+
+Let \(J_S\) index all label coordinates of \(S\).
+Compute the rational matrix
+\[
+       T_{\cdot J_S}=X_{\cdot J_S}X_{J_S J_S}^{-1},\qquad
+       T_{\cdot J_S^c}=0 .
+\]
+If \(P\) is orthogonal projection onto the selected rows of \(Y\),
+then \(TY=YP\). Write \(D_c=\operatorname{diag}(c_i I_p)\),
+\(\|x\|_c^2=x^\top D_c x\) and \(A_T=(I-T)^\top D_c(I-T)\).
+The computed residual \(R=\tr(A_T X)\) satisfies
+\begin{equation}\label{sg:reg}
+ \begin{aligned}
+ R&=\sum_i c_i\|Y_i(I-P)\|_{\rm HS}^2
+   =\sum_i c_i\|F_i(I-P)\|_{\rm HS}^2\\
+  &\le 2\gamma+4\mathcal T_r(\widetilde F)
+   \le8\mathcal T_r(F)+10\gamma .
+ \end{aligned}
+\end{equation}
+The second equality uses \(F_i^2=Y_i^\top Y_i\). Right multiplication
+by \(I-P\) kills every selected \(\widetilde F_j\) and is contractive,
+giving the first inequality.
+
+Try all \(p^s\) label guesses on \(S\), including \(\bot\).
+Form the corresponding predictions by \(T\) and round each block
+to a nearest coordinate unit vector. Delete predicted \(\bot\)
+vertices. On the remaining violated constraints take a vertex
+cover of cost at most twice the minimum, and delete that cover.
+For clarity, put a price initially zero on each violation. While
+a violation has no selected endpoint, increase its price until
+the total price incident to an endpoint reaches its cost and
+select every newly tight vertex. Every cover costs at least
+the sum of the prices, and the selected vertices cost at most
+twice that sum. This also handles unary violations.
+
+Fix any witness \(f\). On the branch agreeing with \(f\) on \(S\),
+let \(a_0\) be the cost of disagreements predicted as \(\bot\)
+and \(a_1\) the cost of other disagreements, both before the cover
+step. A wrong nearest label requires squared error at least \(1/2\),
+so \(a_0+a_1\le2\|(I-T)f\|_c^2\).
+The first deletions cost at most \(b+a_0\).
+Every remaining violation meets the disagreements counted by
+\(a_1\), since agreement at all its vertices would give a
+constraint retained and satisfied by \(f\). The final cost is
+therefore at most
+\begin{equation}\label{sg:branch}
+     b+a_0+2a_1\le b+4\|(I-T)f\|_c^2 .
+\end{equation}
+
+Accept a candidate of cost at most \(b+4(R+1)\) if one exists.
+By~\eqref{sg:tail} and~\eqref{sg:reg} this costs
+\(O(\Lambda b/\eta+h)\) for every choice of the hidden
+conductances. Otherwise~\eqref{sg:branch} implies, for
+\emph{every} witness at this budget,
+\begin{equation}\label{sg:cut}
+           \tr(A_T ff^\top)>R+1,\qquad \tr(A_T C)\le R .
+\end{equation}
+The latter inequality holds because \(A_T\succeq0\) and
+\(C\preceq X\). This gives a central cut towards increasing
+\(\tr(A_T C)\). The test need not determine whether a witness
+at budget \(b\) exists.
+
+\subsection{The search with adaptive cuts}\label{sg:search}
+
+Use as free coordinates the upper off-block entries and \(p-1\)
+diagonals per block. Write \(d\) for their number. Assume \(n\ge2\),
+the remaining case being immediate. Then \(d\ge2\).
+The affine parametrization multiplies Euclidean perturbations by
+at most \(m\) in Frobenius norm. A failed test in~\eqref{sg:local}
+gives a central cut towards feasibility. For a failed matrix test
+take a rational vector \(v\) of negative quadratic form for
+\(C+\gamma I\), using the symmetric elimination described in
+Lemma~\ref{ps:rational}. Use the linear form
+\(v^\top C v/\|v\|^2\).
+
+All cuts retain every witness matrix with a margin of at least
+\(\gamma\) in the value of the linear form. This includes
+\eqref{sg:cut}, even though \(T\) depends on the center.
+For the latter cut,
+\[
+         \|X\|_{\rm op}\le\tr X\le 3n,\qquad
+         \|T\|_{\rm op}\le 3n/\gamma,\qquad
+         \|A_T\|_{\rm HS}\le \sqrt m\, W(1+3n/\gamma)^2 .
+\]
+The linear forms in the local tests have coefficient matrices of
+Hilbert--Schmidt norm at most \(4p+W\). Thus in the free coordinates
+every normal has norm at most \(L=64m^4W/\gamma^2\).
+A zero normal on rejection rules out the budget.
+Every ball of radius \(a=\gamma/(2L)\) about a witness lies inside
+the initial ball of radius \(2m\) about zero and survives every
+cut. The same ball survives even if the selected rows change at
+every step.
+
+We detail the rational central-cut implementation, following
+\cite[Theorem~3.2.1]{ps:GLS}. Put
+\[
+    N=8d^2\ceil{\log_2(4m/a)},\qquad \xi=1/(100d^2).
+\]
+For an ellipsoid of center \(z\) and positive definite shape
+matrix \(H\), the points are \(z+H^{1/2}u\) for \(\|u\|\le1\).
+If the retained half is \(v^\top(x-z)\le0\), put
+\[
+       t=\frac{Hv}{\sqrt{v^\top H v}},\qquad
+       z'=z-\frac{t}{d+1},\qquad
+       H'=\frac{d^2}{d^2-1}
+                 \left(H-\frac{2tt^\top}{d+1}\right).
+\]
+This ellipsoid contains the retained half of the old one.
+In unit-ball coordinates with first axis along \(H^{1/2}v\),
+the squared ellipsoid norm at first coordinate \(x\in[-1,0]\)
+is at most
+\[
+  \frac{((d+1)x+1)^2+(d^2-1)(1-x^2)}{d^2}
+               =1+\frac{2(d+1)}{d^2}x(x+1)\le1 .
+\]
+Its log volume ratio is
+\[
+    \frac d2\log\frac{d^2}{d^2-1}
+                 +\frac12\log\frac{d-1}{d+1}
+       \le\frac d{2(d^2-1)}-\frac1d\le-\frac1{3d}.
+\]
+Also \(H/4\preceq H'\preceq(4/3)H\).
+
+Take a dyadic mesh \(u\) of order \(\xi\,4^{-N}/(16d)\),
+at most that quantity. Approximate each entry of \(z'\) and
+each symmetric entry of the rational \(H'\) on this mesh to
+error at most \(u\). Use the new center so obtained. Add
+\(du I\) to the rounded shape and multiply by \((1+\xi)^2\).
+Indeed \(\lambda_{\min}(H')\ge4^{-N}\) throughout the first
+\(N\) steps, by induction from the initial shape \(4m^2 I\).
+Before the multiplication the enlarged shape lies between
+\(H'\) and \((1+\xi)H'\), since rounding has operator error
+at most \(du\). The center error in the norm of \(H'^{-1}\)
+is at most \(2^N\sqrt d\,u\le\xi\), so the final ellipsoid
+contains the exact update. The log volume change remains at most
+\(-1/(4d)\). Its largest squared radius increases by at most a
+factor two per step. All centers and shapes thus have polynomial
+bit lengths, since the mesh uses \(O(N+\log d)\) fractional bits
+and the sum of the center movements is at most
+\(N(2m\,2^{N/2}+1)\). Computing the center to this accuracy uses
+rational arithmetic and bisection for the single square root.
+The nonzero rational radicand has an inverse-exponential lower
+bound in its encoding length.
+
+After \(N\) rejections the volume would be smaller than the
+volume of a radius-\(a\) ball. Thus a budget admitting a witness
+succeeds before this limit. Abandon other trials at the same
+limit. The logarithms of all radius bounds are polynomial in the
+input length, even for costs of very different magnitudes.
+At every center the rational inversions, interpolations and
+linear tests have polynomial bit cost by clearing denominators
+and using the determinant bounds for minors. In the cover step
+prices are multiples of the reciprocal of a common denominator
+of the input costs and are bounded by \(W\). Each branch therefore
+takes polynomial bit cost. The guessed labels are the only
+exponential factor, proving Theorem~\ref{sg:main}.
+\hfill\(\square\)
+
+\subsection{Bipartization and vertex separators}\label{sg:consequences}
+
+With two labels and a flip constraint on every edge, deletion is
+Odd Cycle Transversal, the task of making the graph bipartite.
+In particular Theorem~\ref{sg:main} applies with \(k=2\).
+A second consequence addresses the balanced separator setting
+of~\cite[Theorem~7]{sg:GL}.
+
+\begin{corollary}\label{sg:balance}
+In a graph with unit costs let \(n_1,n_2\) be given nonnegative
+integers with \(b=n-n_1-n_2\ge0\). Suppose that deleting \(b\)
+vertices leaves two parts of sizes \(n_1,n_2\) with no edge
+between them. For any hidden regular subgraph on \(n-h\)
+vertices of positive degree satisfying the rank condition
+in Theorem~\ref{sg:main}, one can deterministically delete
+\(O(b/\eta+h)\) vertices and partition the remainder into two
+parts with no edge between them, with each size within
+\(O(b/\eta+h)\) of its target. The time is \(2^{O(r)}\poly(n)\).
+\end{corollary}
+\begin{proof}
+Use two labels and identity constraints. When \(b=0\), find a
+union of components of size \(n_1\) by the usual subset-sum
+recursion on component sizes. Otherwise use the given budget
+and keep as witnesses only the assignments with the target
+counts. On the correct branch the final labeling including
+deletions differs from that witness on at most
+\(a_0+a_1+2a_1\le6\|(I-T)f\|^2\) vertices.
+Require both the deletion count and the two absolute size
+errors to be at most \(b+6(R+1)\). Failure again implies
+\eqref{sg:cut}. The search and the bound on \(R\) are unchanged.
+\end{proof}
+If the desired counts are unspecified, trying all pairs gives
+a polynomial-sized list containing the guarantee for each feasible
+target. Trimming either part down to its target if necessary also
+enforces the two upper capacities at the same order of deletion cost.
+
+\subsection{A factor approaching two and a reduction from Vertex Cover}
+\label{sg:endpoints}
+
+Here we use unit costs. Write \(\lambda_+=\max(0,\lambda_2)\),
+where \(\lambda_2\) is the second largest eigenvalue of the
+normalized adjacency matrix of the graph in question.
+
+\begin{proposition}\label{sg:majority}
+For unit costs there is a deterministic polynomial-time algorithm
+with the following simultaneous guarantee. Let \(U\subseteq V\)
+support a regular subgraph of \(G_0\) of positive degree on \(U\),
+with \(\lambda_+\le1/2\) for this subgraph. Suppose a feasible
+labeling keeps \(n-b\) vertices, all in \(U\). Then the algorithm
+deletes at most
+\[
+                    \bigl(2+O(\lambda_++b/n)\bigr)b
+\]
+vertices. It receives neither \(U\) nor the subgraph nor \(b\).
+\end{proposition}
+
+This includes a spanning hidden support with \(b=B\), as well
+as a satisfiable hidden support with \(b=n-|U|\).
+In the latter case vertices outside \(U\) may have arbitrary
+degrees. The proof fits edge weights on the visible graph to
+decide which neighbors to trust. Low fitted degrees also guide
+the choice of vertices to delete before repairing violations.
+
+\begin{proof}
+Use the search with \(r=1\) and \(\eta=1/2\) in the analysis.
+If \(b=0\), \(G_0\) is connected and the root-label test suffices.
+Try all integers \(1\le b\le n\) and
+\(\xi\in\{0,1/n,\ldots,1\}\). Fix a hidden support and consider
+the trial at the correct \(b\) and \(\xi=\ceil{n\lambda_+}/n\).
+Write \(D\supseteq V\setminus U\) for the deletions of the
+reference labeling, and \(f\) for its witness.
+
+\paragraph{Fitting edge weights.}
+With \(\Pi=I-\one\one^\top/n\) and \(\theta=\xi+b/n\),
+consider symmetric nonnegative matrices \(M\) supported on
+\(G_0\), with
+\[
+          d=M\one\le\one,\qquad \Pi M\Pi\preceq\theta I .
+\]
+The hidden normalized adjacency \(M_*\), extended by zeros, is
+feasible. Indeed \(M_*\one=\one_U\), and
+\[
+ M_*\preceq \frac{\one_U\one_U^\top}{|U|}+\lambda_+ I,
+ \qquad \frac{\|\Pi\one_U\|^2}{|U|}
+                  =\frac{n-|U|}{n}\le b/n .
+\]
+Compute a feasible rational \(M\) minimizing, to additive error
+\(2/n^4\), the convex function
+\[
+      \Phi(M)=\sum_i (1-2d_i)_+^2 .
+\]
+We give the bit details below. Put \(p_i=(1-2d_i)_+\).
+Since \(\Phi(M_*)=n-|U|\), we have
+\(\sum_i p_i^2\le b+2/n^4\). Furthermore, with \(s=n^{-2}\),
+\[
+ \Phi((1-s)M+sM_*)\le
+     \Phi(M)-4s\sum_i p_i(\one_U(i)-d_i)+4ns^2 .
+\]
+This follows from the Lipschitz constant eight of the derivative
+of \((1-2x)_+^2\). Approximate minimality gives
+\(\sum_i p_i(\one_U(i)-d_i)\le2/n\).
+Since \(p_i(1-d_i)\ge p_i/2\) and \(D\) contains the
+complement of \(U\), it follows that
+\begin{equation}\label{sg:overlap}
+                \sum_i p_i-2\sum_{i\in D}p_i\le4/n .
+\end{equation}
+
+\paragraph{Voting and deletion.}
+At each search center use the predictions on each branch as
+before. At vertex \(i\), each neighbor \(j\) whose prediction
+is a proper label \(a\) votes with weight \(M_{ij}\) for
+\(\sigma_{ij}(a)\), using one fixed completed matching on
+that pair. Neighbors predicted as \(\bot\) abstain.
+Use the proper label receiving strictly more than \(d_i/2\)
+in votes if one exists, and any proper label otherwise.
+
+Suppose \(\|(I-T)f\|^2\le R+1\). On the branch guessing \(f\)
+correctly, let \(E\) consist of \(D\) and the initial prediction
+errors. Then
+\[
+                     |E|\le b+2(R+1)=:u .
+\]
+Let \(Z\) consist of the vertices outside \(D\) with wrong
+labels after voting. For each \(i\in Z\) at least \(d_i/2\)
+of its incident weight goes into \(E\), since every neighbor
+outside \(E\) votes correctly. Thus \(\sum_{i\in Z}d_i\le2u\).
+At most \(4(b+1)\) vertices have \(d_i<1/4\) by the bound on
+\(\Phi\). Therefore \(|Z|\le4(b+1)+8u\le12u\).
+Putting \(H=Z\cup E\) gives
+\[
+ \frac12\sum_{i\in Z}d_i
+   \le \one_H^\top M\one_H
+   \le |H|\bigl(\theta+2|H|/n\bigr)
+   \le13u(\theta+26u/n).
+\]
+The middle bound follows by expanding the quadratic form at
+\(\Pi\one_H=\one_H-(|H|/n)\one\) and using \(d\le\one\).
+
+First delete vertices with \(p_i\ge t\), then take a factor-two
+cover of the remaining violations. For a uniform \(t\in(0,1)\)
+the expected cost is at most
+\[
+ \begin{aligned}
+   \sum_i p_i+2\sum_{i\in D}(1-p_i)+2\sum_{i\in Z}(1-p_i)
+     &\le 2b+4/n+4\sum_{i\in Z}d_i\\
+     &\le 2b+4/n+104u(\theta+26u/n).
+ \end{aligned}
+\]
+Indeed every violation meets \(D\cup Z\). Use~\eqref{sg:overlap}
+and \(1-p_i\le2d_i\). Enumerate all threshold outcomes, and use
+the final expression as the acceptance threshold.
+On the trial under consideration failure implies~\eqref{sg:cut}
+for the fixed witness \(f\). This one witness suffices for
+the common ball argument. Stop other trials after the same
+iteration limit and keep the cheapest feasible output.
+By~\eqref{sg:tail} and~\eqref{sg:reg} with \(h\le b\) we have
+\(u=O(b)\). Since \(1/n\le b/n\), the claimed bound follows.
+
+\paragraph{Rational optimization.}
+In the independent edge entries of \(M\), try successive objective
+upper bounds \(j/n^4\), \(0\le j\le n^5+2\), stopping at the
+first feasible point found. The tests above and the gradient of
+\(\Phi\) at a point violating the objective bound supply rational
+cuts. Use the central-cut procedure of Section~\ref{sg:search},
+with outer radius \(2n\) and inner radius \(1/(128n^{12})\).
+In one dimension one can bisect and in dimension zero there is
+only the zero matrix.
+
+To verify the radius, let \(M_0\) put weight \(1/(4n^2)\) on
+every available edge. The degree bounds have slack at least
+\(1/2\), and the matrix bound has slack at least \(3/(4n)\)
+because \(\theta\ge1/n\). Mix a minimizer with a fraction
+\(1/(8n^5)\) of \(M_0\). This costs at most \(1/(8n^4)\)
+in the objective by convexity and gives every available edge
+weight at least \(1/(32n^7)\). An edge-coordinate perturbation
+of Euclidean norm \(a\) changes each degree and the matrix in
+operator norm by at most \(na\). Hence the ball of the stated
+radius stays feasible for all linear and matrix bounds, and
+the additional objective change is at most \(4n^2 a\) there.
+Thus every level at least \(1/n^4\) above the minimum admits
+the required ball. The search finds a point within \(2/n^4\)
+of optimum in polynomial bit complexity.
+\end{proof}
+
+There is also an exact factor two at one endpoint of the
+\emph{hidden} support condition. Suppose that a spanning regular
+support of positive degree has just one positive eigenvalue.
+Its normalized adjacency has the form \(P=vv^\top-LL^\top\)
+with \(v=\one/\sqrt n\). Zero diagonals give row norms
+\(1/\sqrt n\) for \(L\). Thus two distinct vertices are
+nonadjacent in the support exactly when their rows of \(L\)
+are equal. The support is complete multipartite. Each part has
+at most \(n/2\) vertices, by comparing its total degree with
+that of its complement.
+
+If an optimum keeps vertices of only one part, deleting all
+costs at most \(2B\). Otherwise some surviving support edge
+has endpoints in different parts, and every other vertex is
+adjacent to at least one of them in \(G_0\).
+Try every edge of \(G_0\) and both endpoint labels in all
+combinations. For every other vertex adjacent to an endpoint
+predict its label using any one such adjacency and its completed
+matching. Fill in other labels arbitrarily. For the correct
+edge and guesses the predictions agree with the optimum wherever
+it keeps a vertex. Thus the violations have a cover of size
+at most \(B\), giving cost at most \(2B\). The same argument on a
+hidden satisfiable set \(U\) with a regular support of positive
+degree and just one positive eigenvalue gives at most
+\(2|V\setminus U|\) deletions. Correct predictions on \(U\)
+alone suffice.
+
+\begin{proposition}\label{sg:hard}
+For every fixed \(0<\zeta<1/2\), Vertex Cover reduces in
+polynomial time, preserving approximation ratios, to Odd Cycle
+Transversal on graphs where some optimum deletes at most
+\(\zeta n\) vertices and leaves an induced regular complete
+bipartite graph. The reduction works with either of two
+additional promises.
+\begin{enumerate}
+  \item The input has a spanning regular complete bipartite
+        subgraph.
+  \item The input itself is regular with \(\lambda_+\le\zeta\).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Let \(G\) be an instance with
+\(t\ge1\) vertices and minimum cover size \(\tau\).
+Pad it with isolated vertices to size \(N\ge\max(5t,2t/\zeta)\),
+using \(N=O_\zeta(t)\), and take two copies.
+In the first construction join them completely. In the second
+use the cross pairs corresponding to nonedges of the padded
+graph, including all pairs of equal indices. Both constructions retain all edges internal to each
+copy.
+
+Deleting a minimum cover in each copy at the same indices leaves
+\(K_{N-\tau,N-\tau}\). Conversely any deletion of size less than
+\(2t\) leaving a bipartite graph leaves a padding vertex in each
+copy. Each such vertex sees the entire surviving opposite side,
+so each side must be independent. The cheaper of the two sets
+of original vertices deleted from a side is a cover of \(G\)
+of size at most half the deletion count. For at least \(2t\)
+deletions simply take all \(t\) original vertices.
+Thus the optimum is \(2\tau\), and the conversion preserves
+approximation ratios.
+
+In the second construction let \(A\) be the padded adjacency
+and \(J\) the all-ones matrix of order \(N\). The adjacency
+is
+\[
+                \begin{pmatrix} A&J-A\\ J-A&A\end{pmatrix}.
+\]
+It is \(N\)-regular and acts on the symmetric and antisymmetric
+subspaces by \(J\) and \(2A-J\), respectively. As
+\(\lambda_{\max}(2A-J)\le2\|A\|_{\rm op}\le2t\), we obtain
+\(\lambda_+\le 2t/N\le\zeta\). Both the deletion fraction and
+this spectral upper bound can also tend to zero by polynomial
+padding.
+\end{proof}
+
+The published Vertex Cover hardness results of Dinur and Safra
+\cite[Theorem~1.1]{sg:DS} and Khot, Minzer and Safra
+\cite[p.~595]{sg:KMS} therefore give NP-hardness for fixed
+factors below \(10\sqrt5-21\) and below \(\sqrt2\), respectively,
+on both classes in Proposition~\ref{sg:hard}.
+
+\paragraph{Consequence of the explicit factor-two gap.}
+Using the separate Vertex Cover gap theorem of
+OpenAI~\cite[Theorem~1.1]{sg:VC}, the same reduction gives
+NP-hardness for every fixed factor \(\alpha<2\) on both classes.
+Indeed choose a fixed integer \(m\ge4\) with
+\(\alpha(1/2+1/m)<1-1/m\). That theorem gives a polynomial-time
+reduction from \(3\)-SAT to explicit simple unweighted graphs
+on \(t\) vertices with cover number below \((1/2+1/m)t\) in
+the satisfiable case and above \((1-1/m)t\) in the unsatisfiable
+case. Both constructions double the cover number, so the same
+strict gap separates the possible outputs of an
+\(\alpha\)-approximation. The Lean declaration
+\texttt{OAI.VertexCover.explicit\_cover\_gap}
+in~\cite{sg:VC} concerns the input gap theorem.
+The transfer to the two restricted graph classes is proved here.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{ABS}
+S.~Arora, B.~Barak and D.~Steurer.
+\href{https://doi.org/10.1145/2775105}
+{Subexponential algorithms for Unique Games and related problems}.
+\emph{Journal of the ACM} 62, 2015.
+\href{https://www.dsteurer.org/paper/subexpug.pdf}{Author version}.
+
+\bibitem{BRS}
+B.~Barak, P.~Raghavendra and D.~Steurer.
+\href{https://arxiv.org/abs/1104.4680}
+{Rounding semidefinite programming hierarchies via global correlation}.
+FOCS, 2011.
+
+\bibitem{GS}
+V.~Guruswami and A.~K.~Sinop.
+\href{https://arxiv.org/abs/1207.4372}
+{Faster SDP hierarchy solvers for local rounding algorithms}.
+FOCS, 2012.
+
+\bibitem{HST}
+S.~B.~Hopkins, T.~Schramm and L.~Trevisan.
+\href{https://arxiv.org/abs/1911.10304}
+{Subexponential LPs approximate Max-Cut}.
+FOCS, 2020.
+
+\bibitem{MS}
+G.~Moshkovitz and A.~Shapira.
+\href{https://doi.org/10.1002/rsa.20727}
+{Decomposing a graph into expanding subgraphs}.
+\emph{Random Structures \& Algorithms}.
+See also the \href{https://www.math.tau.ac.il/~asafico/cube.pdf}
+{author version} and the \href{https://arxiv.org/abs/1502.00409}
+{2015 preprint}.
+
+\bibitem{SteurerD}
+D.~Steurer.
+\href{https://www.dsteurer.org/paper/dgames.pdf}
+{Subexponential algorithms for \(d\)-to-1 two-prover games and for
+certifying almost perfect expansion}.
+Unpublished manuscript, November 2010.
+
+\bibitem{SteurerThesis}
+D.~Steurer.
+\href{https://www.dsteurer.org/paper/thesis.pdf}
+{\emph{On the Complexity of Unique Games and Graph Expansion}}.
+PhD thesis, Princeton University, 2010.
+
+\bibitem{hd:ODonnell}
+R.~O'Donnell.
+\href{https://www.cs.cmu.edu/~odonnell/papers/Analysis-of-Boolean-Functions-by-Ryan-ODonnell.pdf}{\emph{Analysis of Boolean Functions}}.
+Cambridge University Press, 2014. May 2021 arXiv edition.
+
+\bibitem{Bordenave}
+C.~Bordenave.
+\href{https://doi.org/10.24033/asens.2450}{A new proof of Friedman's second eigenvalue theorem and its extension to random lifts}.
+\emph{Annales Scientifiques de l'\'Ecole Normale Sup\'erieure},
+53(6), 1393--1439, 2020.
+
+\bibitem{ps:AHRS}
+P.~Anderson, S.~B.~Hopkins, A.~Rajaraman and D.~Steurer.
+\href{https://arxiv.org/abs/2511.11499}{Faster MAX-CUT on bounded threshold rank graphs}.
+arXiv:2511.11499, 2025.
+
+\bibitem{ps:BHSV}
+R.-D.~Buhai, Y.~Hua, D.~Steurer and A.~V\'ari-Kakas.
+\href{https://doi.org/10.1109/FOCS63196.2025.00054}{Finding colorings in one-sided expanders}.
+\emph{FOCS}, 1029--1058, 2025.
+\href{https://arxiv.org/abs/2508.02825}{Full version}.
+
+\bibitem{ps:GLS}
+M.~Gr\"otschel, L.~Lov\'asz and A.~Schrijver.
+\href{https://doi.org/10.1007/978-3-642-78240-4}{Geometric Algorithms and Combinatorial Optimization}.
+Second edition, Springer, 1993.
+
+\bibitem{fx:AK}
+S.~Arora and S.~Kale.
+\href{https://doi.org/10.1145/2837020}{A combinatorial, primal-dual approach to semidefinite programs}.
+\emph{Journal of the ACM} 63(2), article 12, 2016.
+
+\bibitem{fx:HMT}
+N.~Halko, P.-G.~Martinsson and J.~A.~Tropp.
+\href{https://doi.org/10.1137/090771806}{Finding structure with randomness: Probabilistic algorithms for constructing approximate matrix decompositions}.
+\emph{SIAM Review} 53(2), 217--288, 2011.
+
+\bibitem{re:GS}
+V.~Guruswami and A.~K.~Sinop.
+\href{https://arxiv.org/abs/1312.3024}{Rounding Lasserre SDPs using column selection and spectrum-based approximation schemes for graph partitioning and Quadratic IPs}.
+Full version, 2013.
+
+\bibitem{re:BSS}
+J.~Batson, D.~A.~Spielman and N.~Srivastava.
+\href{https://doi.org/10.1137/130949117}{Twice-Ramanujan sparsifiers}.
+\emph{SIAM Review} 56(2), 315--334, 2014.
+
+\bibitem{re:CP}
+X.~Chen and E.~Price.
+\href{https://proceedings.mlr.press/v99/chen19a.html}{Active regression via linear-sample sparsification}.
+\emph{COLT}, 663--695, 2019.
+
+\bibitem{sg:GL}
+S.~Ghoshal and A.~Louis.
+\href{https://doi.org/10.4230/LIPIcs.APPROX/RANDOM.2022.43}{Approximating CSPs with outliers}.
+\emph{APPROX/RANDOM}, LIPIcs 245, article 43, 2022.
+\href{https://arxiv.org/abs/2205.11328}{Full version}.
+
+\bibitem{sg:columns}
+V.~Guruswami and A.~K.~Sinop.
+\href{https://doi.org/10.1137/1.9781611973099.95}{Optimal column-based low-rank matrix reconstruction}.
+\emph{SODA}, 2012.
+\href{https://arxiv.org/abs/1104.1732}{Author version}.
+
+\bibitem{sg:DS}
+I.~Dinur and S.~Safra.
+\href{https://annals.math.princeton.edu/2005/162-1/p08}{On the hardness of approximating vertex cover}.
+\emph{Annals of Mathematics} 162(1), 439--485, 2005.
+
+\bibitem{sg:KMS}
+S.~Khot, D.~Minzer and M.~Safra.
+\href{https://doi.org/10.1109/FOCS.2018.00062}{Pseudorandom sets in Grassmann graph have near-perfect expansion}.
+\emph{FOCS}, 592--601, 2018.
+
+\bibitem{sg:VC}
+OpenAI.
+\href{https://github.com/openai/math/blob/main/preprints/The-Factor-Two-Hardness-Threshold-for-Vertex-Cover-September-23-2026/paper.pdf}{The factor-two hardness threshold for Vertex Cover}.
+Preprint, 2026.
+\href{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/VertexCover.lean}{Lean statement} and
+\href{https://github.com/openai/math/blob/main/lean/OAI/Computability/VertexCover/Main.lean}{proof}.
+\end{thebibliography}
+\end{document}

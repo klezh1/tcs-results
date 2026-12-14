@@ -1,0 +1,997 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usetikzlibrary{calc,positioning}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Two-to-one games with a polynomial alphabet},pdfsubject={Imperfect completeness, polynomial alphabet size and an elementary soundness proof}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlist[itemize]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parindent}{1.3em}
+\raggedbottom
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\poly}{\operatorname{poly}}
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink} Two-to-one games with a polynomial alphabet\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+For every sufficiently small fixed \(t>0\), it is NP-hard to
+distinguish two-to-one games of value at least \(1-t\) from
+games of value at most \(t\), with a large alphabet of size
+\(O(t^{-12})\). The completeness error can be made arbitrarily
+small at the same alphabet size. The games are simple, unweighted
+and bipartite. The reduction is uniform in the error parameters.
+Its soundness proof uses a parallelogram count and a bound on
+the number of triangles in a graph with one edge per direction.
+These turn agreement between a point and an affine line into
+correlation of three scalar functions. A mask determined by
+the projected matrix leaves precisely the coefficients needed
+for Fourier decoding. Starting with a fixed satisfiability gap
+and parallel repetition, the proof uses no expansion theorem
+for Grassmann or matrix graphs.
+\end{abstract}
+
+\section{Two-to-one constraints}\label{eqg:intro}
+
+A \emph{two-to-one game} has a bipartite graph, label sets
+\(\Lambda,\Sigma\) on the two sides and a map
+\(\pi_e:\Lambda\to\Sigma\) for each edge \(e\). Every element
+of \(\Sigma\) has exactly two preimages under each map. An edge
+is satisfied when its left label projects to its right label.
+The value is the maximum fraction of satisfied edges.
+A projection game allows general maps. Our auxiliary games
+may have parallel edge occurrences, sampled uniformly.
+In the two-player description the verifier samples an edge
+and sends each endpoint as a question to the corresponding
+player. The players agree on their strategies in advance.
+Each player answers with a label using only its own question
+and any specified public randomness.
+
+\begin{theorem}\label{eqg:main}
+Let \(m,\ell\) be integers with \(m\ge2\) and \(\ell\ge12m+16\).
+Set \(t=2^{-m}\). There is a deterministic reduction
+from \(3\)-SAT of encoding length \(n\) to an explicitly listed
+two-to-one game on a simple unweighted bipartite graph, with
+\[
+       |\Lambda|=2^\ell,\qquad |\Sigma|=2^{\ell-1}.
+\]
+The graph is left regular. Satisfiable formulas give value at
+least \(1-t\). In fact one labeling satisfies every incident
+edge at a fraction at least \(1-t\) of the left vertices.
+Unsatisfiable formulas give value at most \(t\).
+The reduction is uniform in \(m,\ell\) and takes time
+\[
+             n^{O(\ell^2 2^{2\ell})}\,2^{2^{O(\ell)}} .
+\]
+For any integer \(s\ge m\), completeness can instead be
+at least \(1-2^{-s}\) with the same soundness and alphabets,
+in time \(n^{O((s+\ell)\ell 2^{2\ell})}\,2^{2^{O(s+\ell)}}\).
+\end{theorem}
+
+Taking \(\ell=12m+16\) gives large alphabet \(2^{16}t^{-12}\)
+and time \(n^{O(m^2 t^{-24})}2^{(1/t)^{O(1)}}\) at \(s=m\).
+Rounding down to a dyadic \(t\) changes the alphabet bound for
+a prescribed error by at most a constant factor. Thus, for every
+sufficiently small fixed soundness error, the same alphabet works
+for every positive fixed completeness error. All exponents in the
+running times are absolute. Polynomial time in \(n\) alone is
+asserted for fixed errors.
+
+\subsection{Related work and proof idea}
+
+Khot~\cite{eqg:Khot} proposed games with a fixed number of
+preimages per label. Ordinary parallel repetition makes the
+soundness small, but \(j\) repetitions of a two-to-one game
+give \(2^j\) preimages. The first difficulty is thus to keep
+the number of preimages at two. A second difficulty is the
+number of labels required for a given soundness error.
+A uniform random labeling has expected value \(2/|\Lambda|\).
+In particular a NO instance of value at most \(t\) requires
+\(|\Lambda|\ge 2/t\).
+
+The imperfect-completeness two-to-one theorem already gives
+NP-hardness at every fixed error. The proof grew out of the
+Grassmann graph reduction of Khot, Minzer and
+Safra~\cite{eqg:KMS17}. Dinur, Khot, Kindler, Minzer and
+Safra~\cite[Theorem~1.8]{eqg:DKKMS} obtained the edge-value
+gap conditional on an agreement hypothesis.
+Barak, Kothari and Steurer~\cite{eqg:BKS} connected the
+agreement and expansion questions through a matrix test.
+Khot, Minzer and Safra~\cite{eqg:KMS23} established the
+expansion theorem. The resulting statement specifies a
+sufficiently large constant alphabet for each fixed error.
+For the binary matrix graph, the quantitative expansion result
+of Ellis, Kindler and Lifshitz~\cite[Theorem~1.6]{eqg:EKL}
+relates retention \(2^{-r}\) under a rank-one step to a density
+bound of the form \(2^{-O(r^2)}\) on a restriction. Here
+retention means the probability of staying in a set after
+one step from a uniform point in the set. Our proof bypasses
+the extraction of a dense restriction. It uses the actual
+right answer to obtain agreement of two decoded assignments.
+
+For general projection games, Minzer and
+Zheng~\cite[Theorem~1.3]{eqg:MZ} obtain soundness
+\(R^{-1+\varepsilon}\) at total alphabet size \(R\), for
+any fixed \(\varepsilon>0\) and sufficiently large \(R\).
+Their subspace test takes a fixed positive fractional reduction
+in dimension~\cite[Section~1.2]{eqg:MZ}. Here each edge loses
+exactly one binary dimension. We retain imperfect completeness.
+For perfect completeness, Fei, Minzer and Wang~\cite{eqg:FMW}
+give a four-to-one theorem, and a September 2026
+preprint~\cite{eqg:PC} reports a two-to-one theorem.
+The main theorems of those works and of the September 2026
+Unique Games preprint~\cite{eqg:UG} are not inputs to our proof.
+
+\paragraph{From a point and a line to three signs.}
+A right label in our game determines a two-point line of
+acceptable left answers. The left player receives a uniform
+binary matrix \(M\), and the right player sees information
+derived from its projection along a uniform nonzero column
+\(b\). Adding a matrix \(b h\) of rank at most one preserves
+the right question and the line. Two independent completions
+often give the same successful left answer. A second-moment
+count extends this to the four matrices indexed by a
+parallelogram with directions \(b,c,d\), where \(c+d=b\).
+
+The responses at two of the other corners now define lines
+of directions \(c,d\) concurrent with the original right line.
+We detect concurrency by a product of three signs. A triangle
+of three distinct intersection points gives the opposite sign,
+but each direction contributes only one edge to a graph on
+the label space. There are too few such triangles to cancel
+the contribution from parallelograms. The exponent \(12\)
+comes from comparing a contribution of order \(t^6\) with
+a loss of order \(|\Lambda|^{-1/2}\).
+
+\paragraph{From three signs to independent equations.}
+Holding part of the matrix fixed makes the sign product a
+correlation of functions of \(X\), \(Z\) and \(X+Z\) for
+independent binary rows \(X,Z\). The matrix itself determines
+when one side of the game sees a single variable instead of
+a whole parity equation. The condition for hiding the equation
+leaves one uniform coefficient on the visible variable. Thus
+an ordinary Fourier transform on the remaining bits converts
+the correlation into agreement between two assignments.
+
+The repeated equation-versus-variable game and its use of
+zero advice follow Khot, Minzer and Safra~\cite[Sections~3.3--3.4,
+especially Remark~3.2]{eqg:KMS17} and the subsequent
+reduction~\cite[Sections~4--5]{eqg:DKKMS}. Fourier decoding
+of projected tables has a precedent in Khot and
+Safra~\cite[Section~1.1]{eqg:KS13}. The use of affine
+coordinates on the solution planes, the two-response
+conditioning, and the local views in the decoding experiment
+are also informed by the matrix and repetition arguments
+in~\cite{eqg:UG,eqg:PC}. Here the projection itself decides
+which equations to hide. All triangle and Fourier estimates
+are proved below.
+
+\subsection{Two consequences}
+
+A \emph{unique game} requires each edge map to be a
+permutation of a common alphabet. The usual half-completeness
+consequence of the two-to-one gap
+(see, for example,~\cite[Section~1]{eqg:FMW}) inherits the
+polynomial alphabet bound.
+
+\begin{corollary}\label{eqg:unique}
+For every sufficiently small fixed \(t>0\) it is NP-hard
+to distinguish unique games of value at least \(1/2\) from
+those of value at most \(t\). The graph is simple and
+bipartite, the alphabet has size \(O(t^{-12})\), and all
+permutations are translations of a binary vector space.
+\end{corollary}
+\begin{proof}
+Take dyadic \(t\) and apply Theorem~\ref{eqg:main} at error
+\(t/2=1/D\) with the smallest stated alphabet. Every edge map
+in~\eqref{eqg:edge} has form \(y\mapsto p_b y+w_e\),
+with \(p_b:K\to K/\langle b\rangle\) and \(b\) fixed by the
+right vertex. Choose a section \(s_b\) of \(p_b\) and replace
+the edge map by \(y\mapsto y+s_b(w_e)\) on \(K\).
+Projecting each new right answer by \(p_b\) shows that NO
+value cannot increase. In YES, the previously satisfied edges
+at each right vertex require one of two lifts of its old answer.
+Choose the more frequent lift, breaking ties arbitrarily.
+This preserves at least half the satisfied edges.
+
+Take \(D\) disjoint copies of the resulting graph and add as
+many isolated identity edges as there were edges in a single
+copy. The new YES value is at least
+\((D(1-1/D)/2+1)/(D+1)=1/2\), while the NO value is at most
+\(2/(D+1)\le t\). For other \(t\) round down to a dyadic value.
+\end{proof}
+
+The dependence on the input length in Theorem~\ref{eqg:main}
+also permits a gap that grows with the length of the output.
+We give one consequence stated directly for games.
+
+\begin{corollary}\label{eqg:time}
+For each \(\epsilon>0\) there exists \(\alpha>0\) with the
+following property. Suppose a polynomial-time algorithm
+distinguishes, for all sufficiently large bit lengths \(B\),
+two-to-one games with
+\[
+       \val\ge 1-(\log_2 B)^{-\alpha}
+       \qquad\text{from those with}\qquad
+       \val\le(\log_2 B)^{-\alpha}.
+\]
+Then \(\mathrm{NP}\subseteq
+\mathrm{DTIME}(n^{(\log n)^\epsilon})\).
+It suffices that the algorithm work on simple unweighted
+instances with \(|\Lambda|\le\sqrt{\log_2 B}\).
+\end{corollary}
+\begin{proof}
+On input length \(n\) take
+\(m=\lceil a\lceil\log_2\lceil\log_2 n\rceil\rceil\rceil\)
+and \(\ell=12m+16\)
+with a sufficiently small fixed rational \(a>0\).
+By the time bound in Theorem~\ref{eqg:main}, both construction
+time and \(B\) are at most \(n^{(\log n)^{\epsilon/2}}\)
+for large \(n\). Indeed \(m^2 2^{24m}\le
+(\log n)^{24a+o(1)}\) and \(2^{O(m)}\le(\log n)^{O(a)}\).
+The explicit left questions alone give at least
+\(2^{2k\ell}\) vertices, so \(\log_2 B\ge2k\ell\ge2^{2\ell}\)
+by~\eqref{eqg:parameters}. Choose
+\(\alpha<a/(1+\epsilon)\), so that
+\(2^{-m}\le(\log_2 B)^{-\alpha}\) for large \(n\).
+Applying the algorithm and absorbing polynomial factors,
+including a polynomial reduction to \(3\)-SAT, gives the
+claimed containment.
+\end{proof}
+
+
+\section{A projected matrix test}\label{eqg:experiment}
+
+Write \(\F=\{0,1\}\), with addition modulo two. All vector
+spaces below are over \(\F\) unless indicated otherwise.
+If \(H\) is a space of row vectors, \(K\otimes H\) consists
+of matrices with rows in \(H\) and columns in \(K\), in fixed
+bases. We write \(c x\) for \(c\otimes x\). Thus \(c x\)
+is the matrix with entry \(c_i x_j\) at \((i,j)\). A column
+of bits is also viewed as a linear functional on rows. We
+identify a space with its double dual.
+
+\subsection{The source}
+
+We use ordered equations \(x_1+x_2+x_3=r\) with three distinct
+variable IDs. In the \emph{equation-versus-variable game}, sample
+a uniform equation occurrence and a uniform slot. The first
+player sees the equation and supplies any three slot values
+satisfying its parity. The second sees only the variable ID
+in the chosen slot and supplies one bit. They must agree at
+that slot. The first player can give different values to the
+same variable in different equations.
+
+\begin{lemma}\label{eqg:source}
+For any power of two \(P\ge8\) one can reduce \(3\)-SAT to a
+list of equally weighted parity equations, each on three
+distinct variables, in time
+\(n^{O(\log P)}2^{P^{O(1)}}\). In the YES case a global assignment
+satisfies at least \(1-P^{-2}\) of the equations. In the NO case
+the equation-versus-variable game has value at most \(1-1/30\).
+\end{lemma}
+
+We give the parameter calculation and the folded three-bit test
+in Section~\ref{eqg:sourceproof}. The other external input is
+the projection-game repetition bound of Dinur and
+Steurer~\cite[Corollary~1.2]{eqg:DS}. A projection game of value at most
+\(1-\varepsilon\) has value at most
+\((1-\varepsilon^2/16)^j\) in \(j\) independent repetitions
+requiring success in every coordinate. The questions are the
+two tuples and either player can use its entire tuple in answering.
+The distribution on triples of two questions and a constraint
+allows parallel edges~\cite[Section~2]{eqg:DS}.
+
+Set
+\begin{equation}\label{eqg:parameters}
+     K=\F^\ell,\qquad N=2^\ell,\qquad
+     k=2^{12}\ell N^2,\qquad
+     P=2^{\lceil\log_2 k\rceil+s}.
+\end{equation}
+Take the list from Lemma~\ref{eqg:source} at this \(P\).
+Sample a tuple \(U\) of \(k\) independent equation occurrences.
+Each equation has four solutions on its separate slots, which
+we parametrize by two bits \(\lambda_i=(x_i,y_i)\) as
+\[
+                   (x_i,\ y_i,\ x_i+y_i+r_i).
+\]
+In the row space \(H=(\F^2)^k\), let \(v_1=(1,0)\),
+\(v_2=(0,1)\), \(v_3=(1,1)\) denote the three possible
+forms on one block. The bit in slot \(j\) of equation \(i\)
+is
+\begin{equation}\label{eqg:slot}
+           \lambda_i(v_j)+\kappa_{ij},
+               \qquad \kappa_{ij}=r_i\ind_{\{j=3\}} .
+\end{equation}
+Here \(\lambda=(\lambda_i)\in H^*\) denotes the entire tuple
+of solution parameters. In particular every \(\lambda\)
+gives a valid solution on the slots of \(U\).
+
+\subsection{The two questions}
+
+Draw \(M\in K\otimes H\) uniformly, and independently choose
+\(b\in K\setminus\{0\}\) uniformly. Write
+\(p_b:K\to K_b=K/\langle b\rangle\) for the quotient map.
+The left question is \((U,M)\) and its answer is in \(K\).
+The right answer is in \(K_b\), with a fixed identification
+with a common alphabet for each \(b\).
+
+Choose independent uniform candidate slots \(j_i\in\{1,2,3\}\)
+for all \(i\), independently of the other draws. Write \(M_i\)
+for the two columns in block \(i\). The right question includes
+\(b\) and the following record at each position, with its type.
+\begin{itemize}
+\item If \(p_b M_i=g_i v_{j_i}\) for some \(g_i\in K_b\),
+send only the ID of the variable at slot \(j_i\) and \(g_i\).
+Call this position \emph{masked}. The coefficient \(g_i\)
+is unique, including when both projected columns vanish.
+\item Otherwise send the full equation, the candidate index
+\(j_i\) and the two columns \(p_b M_i\).
+\end{itemize}
+In particular a masked record omits the slot index. A full record
+includes it to make the graph simple. Let \(O_b(M)\) denote
+the entire right question for the given tuple and candidates,
+and \(I\) the set of masked positions.
+For a left answer \(y\in K\), the required right answer is
+\begin{equation}\label{eqg:edge}
+                  p_b y+\sum_{i\in I}\kappa_{i j_i}g_i .
+\end{equation}
+This is a two-to-one map. Every outcome of the experiment
+gives a distinct pair of questions. The left question fixes
+\(U,M\), and the right fixes \(b\). On a masked record, the
+variable ID determines the candidate given the equation,
+since its three variables are distinct. On a full record the
+candidate is displayed. Thus the graph is simple, unweighted,
+and left regular of degree \((N-1)3^k\). Here and throughout,
+the ID of an equation occurrence is part of the full equation.
+
+\begin{proposition}\label{eqg:complete}
+In the YES case one labeling satisfies every edge incident
+to a set of at least a \(1-2^{-s}\) fraction of the left vertices.
+\end{proposition}
+\begin{proof}
+Fix the global assignment supplied by Lemma~\ref{eqg:source}.
+Except with probability at most \(k/P^2\le 2^{-s}\), all
+equations in \(U\) are satisfied. The left answer on these
+tuples is \(M\lambda\), using their solution parameters. The
+right player adds the contributions of its records. For a full
+record it multiplies the displayed columns by the two
+parameters. For a masked record it multiplies \(g_i\) by the
+global bit of the displayed variable. Equation~\eqref{eqg:slot}
+then gives exactly~\eqref{eqg:edge} for every direction and
+choice of candidates at each of these left vertices.
+\end{proof}
+
+\section{From game value to three lines}\label{eqg:panel}
+
+Fix deterministic strategies and write \(f(M)\) for the left
+answer at \((U,M)\) and \(g(O)\) for the right answer.
+Suppressing the dependence on \(U\) and the candidates, put
+\[
+        Y_b(M)=g(O_b(M))+\sum_{i\in I}\kappa_{i j_i}g_i,\qquad
+        S_b(M)=\ind_{\{p_b f(M)=Y_b(M)\}} .
+\]
+The lifted right answer \(p_b^{-1}(Y_b(M))\) is an affine
+line of direction \(b\) in \(K\). Once \(U\) and the candidates
+are fixed, it depends only on \(b,p_b M\). In particular
+\begin{equation}\label{eqg:invariance}
+                       Y_b(M+b h)=Y_b(M)\qquad(h\in H).
+\end{equation}
+
+\subsection{Parallelograms of successful answers}
+
+Write \(\sigma=\E S_b(M)\) for the value achieved by the
+strategies. Draw \(h\) uniformly in \(H\) and \(c\) uniformly
+in \(K\), independently of one another and the game. Let
+\(d=b+c\).
+
+\begin{lemma}\label{eqg:four}
+With probability at least \(\sigma^6/16\), the four matrices
+\[
+                M,\quad M+b h,\quad M+c h,\quad M+d h
+\]
+all have the same left answer and are all successful at
+direction \(b\), using the same tuple and candidates.
+\end{lemma}
+\begin{proof}
+First condition on \(U\), the candidates, \(b\) and \(p_b M\).
+Then \(M,M+b h\) are independent uniform completions of the
+projected matrix. By~\eqref{eqg:invariance}, any successful
+left answer belongs to a fixed pair. If the masses of those
+two answers are \(p_1,p_2\), the probability of equal successful
+answers is \(p_1^2+p_2^2\ge(p_1+p_2)^2/2\). Averaging gives
+\begin{equation}\label{eqg:pair}
+ \Pr[f(M)=f(M+b h),\ S_b(M)=S_b(M+b h)=1]\ge\sigma^2/2.
+\end{equation}
+
+Fix instead \(U\), the candidates, \(h\) and an independent
+uniform matrix \(M_*\). For \(y\in K\) write
+\[
+ \begin{aligned}
+  A_y&=\{u\in K:f(M_*+u h)=y\},& p_y&=|A_y|/N,\\
+  r_{y,b}&=\Pr_{u\in K}
+   [u,u+b\in A_y,\ S_b(M_*+u h)=S_b(M_*+(u+b)h)=1],&
+  a_y&=\E_{b\ne0} r_{y,b}.
+ \end{aligned}
+\]
+For uniform \(b\ne0\), the pair \((u,u+b)\) is uniform
+among distinct ordered points of \(K\). Consequently
+\(a_y\le Np_y^2/(N-1)\le2p_y^2\).
+Since \(\sum_y\sqrt{a_y}\le\sqrt2\), H\"older gives
+\[
+  \sum_y a_y
+   \le\left(\sum_y a_y^2\right)^{1/3}
+                  \left(\sum_y\sqrt{a_y}\right)^{2/3},
+ \qquad
+  \E_{b\ne0}\sum_y r_{y,b}^2\ge\frac12\left(\sum_y a_y\right)^3 .
+\]
+
+For fixed \(b\), the starts \(u,u+c\) are independent
+uniform points. Thus \(\sum_y r_{y,b}^2\) is
+precisely the probability of the four required successes
+with \(M=M_*+u h\). Averaging over \(M_*\) gives uniform
+\(M\) independent of \(h,b,c\), even when \(h=0\).
+The average of \(\sum_y a_y\) is the left side
+of~\eqref{eqg:pair}. Jensen's inequality proves the lemma.
+\end{proof}
+
+\subsection{Concurrency and triangles}
+
+Condition now on \(c,d\) being linearly independent. Since
+\(b\ne0\), this discards only \(c=0\) and \(c=b\).
+Form the three lines
+\begin{equation}\label{eqg:lines}
+ f(M+c h)+\langle c\rangle,\qquad
+ f(M+d h)+\langle d\rangle,\qquad
+ p_b^{-1}(Y_b(M)).
+\end{equation}
+Choose independent uniform linear functionals \(\xi,\eta\in K^*\)
+subject to
+\[
+             \xi(c)=0,\quad \xi(d)=1,\qquad
+             \eta(c)=1,\quad\eta(d)=0 .
+\]
+Write \(\omega=\xi+\eta\). Since \(\omega(b)=0\), we use
+\(\omega\) also as a functional on \(K_b\). Consider the sign
+\begin{equation}\label{eqg:sign}
+                   (-1)^{\xi f(M+c h)+\eta f(M+d h)+\omega Y_b(M)} .
+\end{equation}
+
+\begin{lemma}\label{eqg:triangles}
+If \(\sigma\ge t\), the expected sign in~\eqref{eqg:sign},
+conditional on the stated independence of directions, is at
+least \(\delta=2^{-5}t^6\).
+\end{lemma}
+\begin{proof}
+Let \(P_1,P_2\) be the displayed points on the first two lines
+of~\eqref{eqg:lines} and take any \(R\) on the third.
+Averaging only over \(\xi,\eta\) gives zero unless
+\(P_1+R,P_2+R\in\langle c,d\rangle\). If
+\[
+       P_1+R=x c+y d,\qquad P_2+R=z c+w d,
+\]
+the mean is \((-1)^{y+z}\).
+The first two lines meet at \(R+z c+y d\). This point is on
+the third line precisely when \(y=z\). In the other case
+the three lines are the three edges of a triangle on distinct
+points, as shown in Figure~\ref{eqg:fig}. Thus concurrent lines
+contribute \(+1\), triangles
+contribute \(-1\), and all other triples contribute zero.
+The event of Lemma~\ref{eqg:four} gives concurrency whenever
+the directions are independent.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[font=\small,every path/.style={line cap=round}]
+\foreach \xshift/\z in {0/0,7/1}{
+\begin{scope}[shift={(\xshift,0)}]
+\coordinate (R) at (0,0);
+\coordinate (C) at (3.2,0);
+\coordinate (D) at (0,1.55);
+\coordinate (B) at (3.2,1.55);
+\draw[ink!25,thin] (R)--(C)--(B)--(D)--cycle;
+\draw[accent,line width=1.6pt] (R)--node[below=1pt] {\(c\)}(C);
+\draw[ink,line width=1.6pt] (R)--node[above left=-1pt] {\(b\)}(B);
+\ifnum\z=0
+  \draw[ember,line width=1.6pt] (R)--node[left=1pt] {\(d\)}(D);
+  \fill[accent!15] (R) circle (4.6pt);
+  \node[below=13pt,text=accent] at (1.6,0) {\textbf{Concurrent}\quad \(+1\)};
+\else
+  \draw[ember,line width=1.6pt] (C)--node[right=1pt] {\(d\)}(B);
+  \node[below=13pt,text=ember] at (1.6,0) {\textbf{Triangle}\quad \(-1\)};
+\fi
+\foreach \point/\side/\labeltext in
+  {R/below left/R,C/below right/R+c,D/above left/R+d,B/above right/R+b}{
+  \fill[ink] (\point) circle (2.1pt);
+  \node[\side,inner sep=2pt] at (\point) {\(\labeltext\)};
+}
+\end{scope}}
+\end{tikzpicture}
+\caption{Two configurations in the affine plane \(R+\langle c,d\rangle\).
+The three colored edges are the lines of~\eqref{eqg:lines},
+with \(b=c+d\). Moving the line of direction \(d\) to its
+other translate in this plane reverses the sign.}
+\label{eqg:fig}
+\end{figure}
+
+For the negative contribution fix \(U\), the candidates, \(M\)
+and \(h\) before drawing any direction. As the direction varies,
+each of the three positions in~\eqref{eqg:lines} defines a graph
+on \(K\) having one undirected edge for each nonzero direction.
+For the third graph this uses the same candidate slots for
+every \(b\). Each edge determines its direction by the sum
+of its two endpoints. For the symmetric adjacency matrices
+\(D_1,D_2,D_3\), the number of ordered pairs \((c,d)\)
+giving a triangle is at most
+\[
+ \tr(D_1D_2D_3)\le
+       \|D_1\|_{\mathrm F}\|D_2\|_{\mathrm F}\|D_3\|_{\mathrm F}
+       =(2(N-1))^{3/2}.
+\]
+The inequality follows by Cauchy--Schwarz and
+submultiplicativity of the Frobenius norm. A triangle fixes
+the pair \((c,d)\) from its first two edges and the third edge
+automatically has direction \(c+d\).
+
+Before conditioning on independence, \((c,d)\) is uniform
+among the \(N(N-1)\) ordered pairs of distinct points of \(K\).
+Giving zero credit to dependent directions, the expected
+sign is at least
+\[
+     \frac{\sigma^6}{16}-\frac2N
+             -\frac{(2(N-1))^{3/2}}{N(N-1)}
+      \ \ge\ \frac{t^6}{16}-\frac2N-\frac{2^{3/2}}{\sqrt N}
+      \ \ge\ \delta,
+\]
+using \(\ell\ge12m+16\). Conditioning on independence can
+only raise this positive lower bound.
+\end{proof}
+
+\section{Fourier decoding with two hidden rows}\label{eqg:decode}
+
+We continue with the experiment conditioned on independent
+\(c,d\). Treat \(b,c,d,\xi,\eta\) as public data. They are
+independent of \(U\), the candidate slots, \(M\) and \(h\).
+Choose by a public rule a complement \(L\) of \(\langle c,d\rangle\)
+in \(K\), and write
+\[
+          M=M_0+cX+dZ,\qquad T=X+Z,\qquad V=T+h .
+\]
+Here \(M_0\in L\otimes H\). Conditional on the public data,
+\(M_0,X,T,V\) are independent uniform on their respective
+spaces. We will use
+\begin{equation}\label{eqg:split}
+ \begin{aligned}
+       M+c h&=M_0+cV+bZ,&
+       M+d h&=M_0+dV+bX,\\
+       p_b M&=p_b M_0+\bar c T,&
+       K_b&=p_b(L)\oplus\langle\bar c\rangle ,
+ \end{aligned}
+ \qquad \bar c=p_b c=p_b d .
+\end{equation}
+In particular the right question does not depend on \(X\)
+when \(T\) is fixed.
+
+\subsection{The hidden coefficients and the two local views}
+
+In each block choose a form \(u_j\in\F^2\) completing \(v_j\)
+to a basis, using a fixed rule. With \(j=j_i\), write
+\[
+        (M_0)_i=a_i v_j+a_i' u_j,\qquad
+        T_i=t_i v_j+t_i' u_j
+\]
+with \(a_i,a_i'\in L\) and \(t_i,t_i'\in\F\).
+By the direct sum in~\eqref{eqg:split},
+\begin{equation}\label{eqg:mask}
+           i\in I\quad\Longleftrightarrow\quad
+                 a_i'=0,\quad t_i'=0 .
+\end{equation}
+On such a block the coefficient sent in the game is
+\(g_i=p_b a_i+\bar c t_i\). Given \(U\), the candidates,
+\(M_0,V\), the public data, \(I\), and \(T_i\) for \(i\notin I\),
+the bits \(t_i\) for \(i\in I\) are still independent uniform.
+This holds because~\eqref{eqg:mask} does not inspect those bits.
+
+Consider an auxiliary experiment using these same random
+variables. Both players know the public data. Their other
+inputs are as follows.
+\begin{itemize}
+\item Alice receives \(U,M_0,V\). She must give a slot solution
+to every equation on her tuple. She does not receive \(I\)
+or the candidate slots.
+\item Bob receives all the full records of the original right
+question at \(i\notin I\). At \(i\in I\) he receives the
+variable ID and \(p_b a_i\), with no \(t_i\), candidate index
+or equation. He must supply one bit at each of those positions.
+\end{itemize}
+They win if their values agree on all masked positions. There
+is no agreement requirement on the other positions.
+
+\begin{lemma}\label{eqg:decodelemma}
+A labeling of value at least \(t\) in the matrix game
+gives strategies of success probability at least \(\delta^2\)
+in the auxiliary experiment.
+\end{lemma}
+\begin{proof}
+For a function \(A:H\to\mathbb R\) write
+\(\widehat A(\lambda)=\E_x A(x)(-1)^{\lambda(x)}\) for
+\(\lambda\in H^*\). We use the same normalization on any
+binary vector space. The characters form an orthonormal basis
+under uniform probability, so
+\(\sum_\lambda\widehat A(\lambda)^2=\E A^2\).
+
+From the original left table, Alice forms two sign functions
+on \(H\),
+\[
+  \Phi(z)=(-1)^{\xi f(M_0+cV+bz)},\qquad
+  \Psi(x)=(-1)^{\eta f(M_0+dV+bx)} .
+\]
+Bob can form a sign function \(\Gamma\) on \(\F^I\).
+For \(z=(z_i)_{i\in I}\), insert the coefficients
+\(p_b a_i+\bar c z_i\) in his masked records, retaining the
+given full records. Call the resulting original question
+\(O(z)\) and put
+\[
+                    \Gamma(z)=(-1)^{\omega g(O(z))}.
+\]
+Bob can do this without knowing \(v_{j_i}\) on any masked
+block. Alice samples \(\lambda\in H^*\) with probability
+\(\widehat\Phi(\lambda)^2\) and uses the corresponding
+solution~\eqref{eqg:slot}. Independently Bob samples
+\(\mu\in(\F^I)^*\) with probability \(\widehat\Gamma(\mu)^2\)
+and gives its bits. Parseval shows that these are probability
+laws. The functions and sampling rules are used to bound game
+value only.
+
+To compute the expected sign, fix for the analysis the public
+data, \(U\), the candidates, \(M_0,V,I\), and all \(T_i\)
+on unmasked blocks, as above. These fixed data specify both
+auxiliary inputs. For a temporarily fixed \(T\), average first
+over \(X\). Orthogonality gives
+\[
+    \E_X \Phi(X+T)\Psi(X)=
+          \sum_{\lambda\in H^*}
+           \widehat\Phi(\lambda)\widehat\Psi(\lambda)
+                                (-1)^{\lambda(T)}.
+\]
+Let \(T^0\) agree with \(T\) on unmasked blocks and be zero
+on the others. For \(\lambda\in H^*\), put
+\(\lambda'_i=\lambda_i(v_{j_i})\) on \(I\), and write
+\(\kappa=(\kappa_{i j_i})_{i\in I}\).
+The exponent \(\lambda(T)\) is
+\(\lambda(T^0)+\sum_{i\in I}\lambda_i' t_i\).
+Since \(\omega(\bar c)=1\), the shift in the right answer
+contributes
+\[
+       \omega\!\left(\sum_{i\in I}\kappa_{i j_i}g_i\right)
+             =\sum_{i\in I}\kappa_{i j_i}\omega(p_b a_i)
+                +\sum_{i\in I}\kappa_{i j_i}t_i .
+\]
+Consequently averaging also over the still uniform masked
+bits, the conditional mean \(J\) of~\eqref{eqg:sign} is
+\[
+   J=\sum_{\lambda\in H^*}
+           \epsilon_\lambda\,
+           \widehat\Phi(\lambda)\widehat\Psi(\lambda)
+                            \widehat\Gamma(\lambda'+\kappa)
+\]
+for signs \(\epsilon_\lambda\) given by the two constant terms.
+Neither player needs to know those signs.
+
+Using \(\sum_\lambda\widehat\Psi(\lambda)^2=1\), Cauchy--Schwarz
+now gives
+\begin{equation}\label{eqg:CS}
+ J^2\le\sum_{\lambda\in H^*}
+            \widehat\Phi(\lambda)^2\,
+            \widehat\Gamma(\lambda'+\kappa)^2 .
+\end{equation}
+The right side is the conditional success probability of the
+two strategies, since Bob must give precisely
+\(\lambda'+\kappa\). Each left index is counted separately
+even if two of them require the same right answer. This also
+covers \(I=\varnothing\). Averaging~\eqref{eqg:CS} and applying
+Lemma~\ref{eqg:triangles} gives success at least
+\(\E J^2\ge(\E J)^2\ge\delta^2\).
+\end{proof}
+
+\subsection{Independent coordinates with zero advice}
+
+\begin{lemma}\label{eqg:clean}
+In the NO case every pair of strategies for the auxiliary
+experiment has success probability strictly less than
+\(\delta^2\).
+\end{lemma}
+\begin{proof}
+Fix the public data and \(V\). Conditional on these variables,
+\(M_0,T\) remain independent uniform and the equations and
+candidates have their original product law. Call a position
+\emph{clean} when
+\[
+                        (M_0)_i=0,\qquad t_i'=0 .
+\]
+This ensures masking. At any fixed equation and candidate,
+the two columns of \((M_0)_i\) are uniform in the
+\((\ell-2)\)-dimensional space \(L\). The complementary
+coefficient \(t_i'\) is an independent fair bit. The events
+are therefore independent across positions, of probability
+\[
+                          p=2^{-2(\ell-2)-1}=2^{3-2\ell}.
+\]
+In particular, conditioning on being clean changes neither
+the equation nor the candidate distribution.
+
+Condition on the entire clean set and the data outside it.
+On a clean position Alice receives the equation and zero
+matrix columns, with \(V\) already fixed. Bob receives the
+single variable ID with coefficient \(p_b a_i=0\).
+These inputs retain no additional information about the
+chosen slot on Alice's side or its equation on Bob's side.
+The clean pairs have exactly the product law of the
+equation-versus-variable game. For every choice of the fixed
+data, each local input can be reconstructed from that player's
+own clean questions. After fixing any strategy coins, winning the
+auxiliary experiment implies winning the independent repetitions
+on all clean positions.
+
+For \(j\) clean positions the repetition bound gives success
+at most \((1-1/14400)^j\). Averaging over the binomial number
+of clean positions bounds success by
+\[
+      (1-p/14400)^k
+        \le \exp(-2^{15}\ell/14400)
+        <2^{-12m-10}=\delta^2 .
+\]
+Here we used~\eqref{eqg:parameters} and \(\ell\ge12m+16\).
+\end{proof}
+
+Lemmas~\ref{eqg:decodelemma} and~\ref{eqg:clean} prove that
+in the NO case the matrix game has value less than \(t\).
+
+\section{The source equations and the encoding}\label{eqg:sourceproof}
+
+We include the details of the parity source to make the reduction
+uniform even for varying \(m\). The fixed gap for satisfiable
+three-literal clauses and the folded linearity test are due to
+H\aa stad~\cite[Sections~5--6]{eqg:Hastad}.
+
+\begin{proof}[Proof of Lemma~\ref{eqg:source}]
+Use the perfect-completeness gap for E3-SAT at error \(1/16\)
+in H\aa stad's Theorem~6.5~\cite{eqg:Hastad}. This gives a
+polynomial-size formula which is satisfiable in the YES case,
+while every assignment violates at least \(1/16\) of the
+clauses in the NO case. Form the clause-versus-variable game
+with a uniform clause occurrence and a uniform slot. A clause
+answer is one of the seven satisfying assignments on its
+separate slots. A variable answer is one bit. Projection to
+the bit of the chosen variable, accounting for the literal's
+sign, is surjective. Under any assignment of variable answers,
+each violated clause forces disagreement on at least one slot.
+The NO value is therefore at most \(1-1/48\).
+
+Repeat this game
+\[
+                   j=\left\lceil64\cdot48^2\log_2 P\right\rceil
+\]
+times. Completeness remains perfect. The projection-game
+repetition bound gives NO value at most
+\((1-1/(16\cdot48^2))^j\le P^{-4}\).
+The label sets \(\mathcal A,\mathcal B\) have sizes
+\(7^j,2^j\) respectively. All projections remain surjective,
+and the repeated edge list has size \(n^{O(\log P)}\).
+
+For each vertex \(u\) on the large side and \(v\) on the
+small side use bit tables
+\[
+          A_u:\F^{\mathcal A}\to\F,\qquad
+          B_v:\F^{\mathcal B}\to\F .
+\]
+Fold each table by requiring that adding the all-ones input
+complements the answer. One variable per pair of complementary
+inputs enforces this rule, with disjoint variables at distinct
+vertices. For a uniform repeated edge \(e=(u,v)\), write
+\(\pi:\mathcal A\to\mathcal B\) for its projection and
+\((\pi^* y)_i=y_{\pi(i)}\). Choose uniform independent
+\(x\in\F^{\mathcal A}\), \(y\in\F^{\mathcal B}\), and let
+\(e'\in\F^{\mathcal A}\) have independent bits of mean
+\(1/(2P^2)\), independent of \(x,y\). Test
+\begin{equation}\label{eqg:parity}
+            A_u(x)+B_v(y)+A_u(x+\pi^*y+e')=0 .
+\end{equation}
+Move all folding offsets to the right to obtain an ordered
+three-slot equation. In the YES case the coordinate functions
+given by the satisfying labels are folded, and the test
+fails with probability \(1/(2P^2)\).
+
+For soundness take Fourier coefficients \(\widehat A_u\)
+and \(\widehat B_v\) of the sign functions of the two
+tables, indexed by subsets of their label sets.
+Folding leaves only odd subsets. Write \(\pi_{\rm odd}(S)\)
+for the set of right labels with an odd number of preimages
+in \(S\). Averaging the product of the three signs over
+\(x,e',y\), in this order, shows that twice the acceptance
+probability minus one is the edge average of
+\[
+        \sum_{S\subseteq\mathcal A}
+           \widehat A_u(S)^2(1-1/P^2)^{|S|}
+                            \widehat B_v(\pi_{\rm odd}(S)).
+\]
+Indeed averaging over \(x\) forces the two large-table indices
+to be equal, and averaging over \(y\) gives the odd-image index.
+
+Suppose acceptance exceeds \(4/5\).
+Under the joint law of a uniform edge and \(S\) drawn with
+probabilities \(\widehat A_u(S)^2\), the event
+\[
+           |S|\le P^2,\qquad
+           |\widehat B_v(\pi_{\rm odd}(S))|\ge1/2
+\]
+must have probability greater than \(1/5\). Outside the event
+the contribution after removing its probability weight is
+at most \(1/2\), since \((1-1/P^2)^{P^2}\le e^{-1}\).
+Sample a subset independently at every vertex from the squared
+Fourier coefficients of its table and label the vertex by a
+uniform element of that subset. These subsets are nonempty by
+folding. On the event, the right subset equals
+\(\pi_{\rm odd}(S)\) with probability at least \(1/4\).
+Every element of this odd image has a preimage in \(S\).
+The expected fraction of satisfied edges is therefore greater
+than \(1/(20P^2)>P^{-4}\), a contradiction.
+
+Finally discard every equation of~\eqref{eqg:parity} in
+which a variable occurs twice. Only the two \(A_u\) terms can
+coincide after folding. This requires \(\pi^*y+e'\) to be a
+constant vector. Conditional on the edge and \(e'\), the
+probability is at most \(2^{1-|\mathcal B|}\), since
+surjectivity of \(\pi\) makes \(\pi^*\) injective. The
+discarded fraction is less than \(1/16\). Among the remaining
+equations the YES error is at most \(P^{-2}\) and the NO
+satisfaction fraction is at most
+\((4/5)/(1-1/16)<9/10\).
+For any assignment to the right variables in the
+equation-versus-variable game, each unsatisfied equation
+forces at least one disagreeing slot. This gives the required
+gap \(1/30\).
+
+Both label sets have size \(P^{O(1)}\). Uniform input words
+and a common denominator \((2P^2)^{|\mathcal A|}\) for the
+noise probabilities let us enumerate equally weighted
+outcomes with \(2^{P^{O(1)}}\) overhead. Giving every retained
+equation occurrence a distinct ID completes the construction.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{eqg:main}]
+Proposition~\ref{eqg:complete} and the soundness argument
+give the claimed gap. The experiment takes \(k\) independent
+draws from the list in Lemma~\ref{eqg:source}, \(k\) uniform
+candidate slots, \(2k\ell\) uniform bits for \(M\), and one
+of \(N-1\) nonzero directions. Each choice has the same
+probability. It suffices to enumerate all choices and compute
+the two questions and the full edge map. The fictitious
+increments and Fourier coefficients in the soundness proof
+are never enumerated. The resulting bit length and running
+time, including sorting identical vertex descriptions, are
+at most
+\[
+         n^{O(k\log P)}2^{P^{O(1)}}
+          \le n^{O((s+\ell)\ell 2^{2\ell})}2^{2^{O(s+\ell)}} .
+\]
+This uses \(P\ge k\) and \(\log_2 P=O(s+\ell)\).
+\end{proof}
+
+\begin{thebibliography}{99}\small
+
+\bibitem{eqg:BKS}
+B.~Barak, P.~K.~Kothari, and D.~Steurer.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2019.9}
+{Small-set expansion in shortcode graph and the \(2\)-to-\(2\)
+conjecture}. ITCS, 2019, 9:1--9:12.
+
+\bibitem{eqg:DKKMS}
+I.~Dinur, S.~Khot, G.~Kindler, D.~Minzer, and M.~Safra.
+\href{https://doi.org/10.4086/toc.2025.v021a011}
+{Towards a proof of the \(2\)-to-\(1\) Games Conjecture?}
+\emph{Theory of Computing} 21 (2025), article 11, 1--50.
+
+\bibitem{eqg:DS}
+I.~Dinur and D.~Steurer.
+\href{https://doi.org/10.1145/2591796.2591884}
+{Analytical approach to parallel repetition}.
+STOC, 2014, 624--633. Numbering follows
+\href{https://arxiv.org/pdf/1305.1979}{the full version}.
+
+\bibitem{eqg:EKL}
+D.~Ellis, G.~Kindler, and N.~Lifshitz.
+\href{https://arxiv.org/abs/2209.04243v2}
+{An analogue of Bonami's lemma for functions on spaces of
+linear maps, and \(2\)-\(2\) games}. Preprint, revised 2026.
+
+\bibitem{eqg:FMW}
+Y.~Fei, D.~Minzer, and S.~Wang.
+\href{https://arxiv.org/abs/2610.12378}
+{On the hardness of \(4\)-to-\(1\) games with perfect completeness}.
+Preprint, 2026.
+
+\bibitem{eqg:Hastad}
+J.~H{\aa}stad.
+\href{https://doi.org/10.1145/502090.502098}
+{Some optimal inapproximability results}.
+\emph{Journal of the ACM} 48 (2001), 798--859. Numbering follows
+\href{https://johanhastad.se/optimalinap.pdf}{the author's version}.
+
+\bibitem{eqg:Khot}
+S.~Khot.
+\href{https://doi.org/10.1145/509907.510017}
+{On the power of unique \(2\)-prover \(1\)-round games}.
+STOC, 2002, 767--775.
+
+\bibitem{eqg:KMS17}
+S.~Khot, D.~Minzer, and M.~Safra.
+\href{https://doi.org/10.4086/toc.2025.v021a010}
+{On independent sets, \(2\)-to-\(2\) games and Grassmann graphs}.
+\emph{Theory of Computing} 21 (2025), article 10, 1--55.
+Preliminary version in STOC, 2017.
+
+\bibitem{eqg:KMS23}
+S.~Khot, D.~Minzer, and M.~Safra.
+\href{https://doi.org/10.4007/annals.2023.198.1.1}
+{Pseudorandom sets in Grassmann graph have near-perfect expansion}.
+\emph{Annals of Mathematics} 198 (2023), 1--92.
+
+\bibitem{eqg:KS13}
+S.~Khot and M.~Safra.
+\href{https://doi.org/10.4086/toc.2013.v009a028}
+{A two-prover one-round game with strong soundness}.
+\emph{Theory of Computing} 9 (2013), 863--887.
+
+\bibitem{eqg:MZ}
+D.~Minzer and K.~Z.~Zheng.
+\href{https://doi.org/10.1145/3816427}
+{Near optimal alphabet-soundness tradeoff PCPs}.
+\emph{Journal of the ACM} 73 (2026), article 22.
+Numbering follows
+\href{https://eccc.weizmann.ac.il/report/2024/027/revision/1/download/}
+{ECCC TR24-027, revision 1}.
+
+\bibitem{eqg:PC}
+OpenAI.
+\href{https://github.com/openai/math/tree/main/preprints/Perfect-completeness-for-2-to-1-games-September-23-2026}
+{Perfect completeness for \(2\)-to-\(1\) games}.
+Preprint, September 2026. See the sections on upper decoding
+and clean children.
+
+\bibitem{eqg:UG}
+OpenAI.
+\href{https://github.com/openai/math/tree/main/preprints/The-Unique-Games-Theorem-September-23-2026}
+{The Unique Games Theorem}. Preprint, September 2026.
+See the sections on the permutation test, matrix extraction
+and clean coordinates.
+
+\end{thebibliography}
+\end{document}

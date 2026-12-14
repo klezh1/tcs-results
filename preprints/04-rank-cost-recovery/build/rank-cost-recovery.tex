@@ -1,0 +1,2908 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Integral recovery with submodular costs and a small LP gap},pdfsubject={Rank queries for known feasible regions, spanning trees and joint replenishment}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\LP}{\operatorname{LP}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink} Integral recovery with submodular costs\\[3pt]
+and a small LP gap\par}
+\vspace{6pt}
+{\large Sharp query bounds for spanning trees and joint replenishment\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+An LP relaxation can determine the optimum integer cost while leaving
+the optimizer hidden. We ask how many value queries are needed to
+recover an integral solution when the feasible region is known.
+For integer submodular costs, an additive LP gap below \(p+1\)
+permits exact recovery with \(n^{O(1)}(en/(p+1))^{2p+2}\) queries
+for \(0\le p<n\), where each ground set has size at most \(n\).
+For matroid ranks, allowing additive loss \(a\)
+replaces \(p+1\) in the denominator by \(p+a+1\), up to a constant
+in the base. The exponent is sharp when its contribution dominates the
+polynomial overhead, both for spanning trees of
+subcubic outerplanar graphs and for joint replenishment on three dates.
+In each problem, polynomially many queries suffice for a vanishing
+relative loss precisely when the promised relative gap is
+\(o(\ln n/n)\). On longer calendars the loss can grow even if
+both optimal LP faces and the integral optimum value are supplied.
+All query upper bounds permit unrestricted computation. Even at
+equality, finding a \((1+1/2000)\)-approximate schedule is NP-hard
+for explicitly represented matching ranks on three dates.
+\end{abstract}
+
+\section{Recovering a solution from an accurate relaxation}
+
+Suppose the integral optimum of a minimization problem is \(P\),
+the optimum of its LP relaxation is \(L\), and \(\Delta=P-L\).
+When \(P\) is an integer and \(\Delta<1\), the identity
+\(P=\lceil L\rceil\) gives the answer to the value problem. How much
+information is needed to \emph{find} an integral solution of that cost?
+How much less would suffice if we allowed an additional loss \(a\)?
+
+We study these questions for a known feasible region with unknown
+submodular cost functions. The algorithm may evaluate each cost on
+any subset of its ground set. A query need not describe any feasible
+solution. We count the maximum number of calls on any run and allow
+unrestricted computation on the known constraints and the replies.
+Upper bounds need no LP advice unless we specify it. For lower bounds
+we distinguish two guarantees. An algorithm must always return a
+feasible solution. It must either meet the target cost with probability
+at least \(2/3\) on every input or meet it in expectation on every
+input. At zero allowed loss the expectation guarantee requires exact
+recovery almost surely.
+
+\paragraph{Two examples.}
+In a spanning tree problem with \(n\) edges, one oracle returns the
+rank \(r(S)\) of each edge set. We minimize the rank of the tree.
+The LP uses the exact spanning tree polytope with the Lov\'asz
+extension of \(r\) as its objective. In joint replenishment with
+\(n\) requests, each request has a time interval and must be assigned
+to one date in it. The cost is the sum over dates of one common
+matroid rank applied to that date's requests. The configuration LP
+buys fractional orders to cover all requests. Its equivalent
+marginal formulation has one Lov\'asz extension per date.
+
+The table gives worst-case orders for both problems. Throughout,
+\(\ln\) is natural, \(\log\) is base two, and \(\log^{(j)}\) denotes
+\(j\)-fold iteration with values truncated below at one for small
+arguments. Put \(s=p+a+1\), \(\delta=\eta+\varepsilon\), and assume
+\(P>0\) for relative statements. For each row, \(Q\) is the least budget,
+taken separately for each problem and performance guarantee.
+\begin{center}
+\small
+\begin{tabular}{@{}p{.40\linewidth}p{.53\linewidth}@{}}
+\toprule
+Promise and target & Order of the logarithm \(\ln(2+Q)\)\\
+\midrule
+\(\Delta\le p\), exact recovery &
+\((p+1)\ln(1+n/(p+1))\)\\[4pt]
+\(\Delta\le p\), cost at most \(P+a\) &
+\(\ln(en)+p\ln(1+n/s)\)\\[4pt]
+\(\Delta\le\eta P\), cost at most \((1+\varepsilon)P\) &
+\(\ln(en)+\eta n\ln(1+1/\delta)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here \(p,a\) are nonnegative integers with \(p\le n\),
+\(a\le10^{-5}n\), \(0\le\eta\le1\), \(0\le\varepsilon\le10^{-6}\),
+and the term involving \(\eta\) vanishes when \(\eta=0\).
+For example, if \(s=o(n)\) and \(p\ln(n/s)\) dominates \(\ln n\),
+the logarithmic query cost for additive loss is
+\((2+o(1))p\ln(n/s)\). Theorems~\ref{prec:add}
+and~\ref{prec:relative} give the precise conditions. Both lower
+bounds already use transversal matroids, where a rank is the
+maximum number of queried elements matchable to distinct slots of
+a hidden bipartite graph.
+
+\paragraph{The factor of two in the exponent.}
+An LP certificate gives a short list of tuples of linear prices.
+For at least one tuple the sum of the nonnegative residual costs
+of an integral optimum is at most \(\Delta\).
+For integer submodular costs one inclusion and one exclusion can
+certify a strict increase in a restricted minimum. Repeating this
+step gives exact recovery at bounded gap. A rank residual has a
+more specific certificate, an exchange of elements into and out of
+a basis. To exploit an allowance of additive error, we learn many
+exchange thresholds simultaneously by testing small subsets of a
+common list of elements. In the lower bounds a query must recognize
+enough independent choices on both sides of a hidden set. These
+arguments work even when the input includes no useful description
+of the cost beyond the value oracle.
+
+\paragraph{The information in an optimal face.}
+An LP value, a single optimal solution, and the set of all optimal
+solutions can expose different information. For positive \(p\) the
+additive lower examples can share both entire optimal faces in the coordinates
+specified for each LP. At equality the entire primal face would
+allow an exhaustive search for an integral optimum. In a strengthened
+scheduling LP an optimal primal can reveal all hidden choices while
+one optimal dual reveals none. Section~\ref{hier:section} proves this
+distinction. Section~\ref{exp:sec} contrasts the query results with
+the computational difficulty of recovery when the bipartite graph
+is explicit.
+
+\paragraph{Beyond a fixed number of dates.}
+For \(E=\eta n/\ln(en)\to\infty\), the best approximation factor for
+joint replenishment with a polynomial query budget has order
+\(1+\log^{(3)}(2+E)\). Sections~\ref{near:section}
+and~\ref{prec:approximation} prove the lower bound with both LP
+faces supplied and the upper by rounding a short residual calendar.
+Only this last rounding step uses a companion theorem. At the other
+end of the curve, a vanishing loss is possible exactly when
+\(E\to0\). The three-date lower bound already determines this
+transition.
+
+\paragraph{Related work.}
+The low-value restrictions of Mizutani~\cite{GLPMiz} and Oum and
+Soko{\l}owski~\cite{GLPOum} give a route to the exact part of our
+upper bound. The distinction between the optimum and the excess
+over a lower bound matters for such restrictions. For instance,
+Huynh et al.~\cite[Theorem~1.1]{MWFPT} parameterize multiway
+partition by the objective budget, with an additional terminal
+parameter for posimodular functions. A rank residual \(h\) can violate
+\(h(A)+h(B)\ge h(A\setminus B)+h(B\setminus A)\), the
+posimodular inequality. Take a parallel pair of rank one, subtract
+unit price on the first element, and take \(A\) to be the pair and
+\(B\) the first singleton. Our two additive lower bounds use
+the hidden rank of Goemans et al.~\cite{GLPGHIM}, with the
+matching representation of Balcan et al.~\cite[Appendix~C]{GLPLearning}.
+For the growing-calendar construction, a related approach of
+Elmachtoub, Natura and Neuwohner~\cite[Section~3]{ENN} hides a
+partition of replicated clients using a penalty for splitting
+symmetry orbits. Here a direct matching construction bounds the
+chance of detecting a hidden choice while preserving the full
+optimal faces.
+
+\section{What a small objective gap can certify}
+\label{glp:pins}
+
+We begin with a minimization problem with a nonempty finite set of integral
+solutions \(\mathcal Y\) and objective \(F\). A solution has local
+descriptions \(s_j(y)\in\{0,1\}^{n_j}\), where \(n_j\le n\).
+The descriptions, the feasible set and any explicit charges are
+known. Search over \(\mathcal Y\) can be expensive. We count only oracle calls in this section.
+
+\subsection{Reduced costs and a general recovery criterion}
+
+Take an LP with columns indexed by words \(s\) in each block \(j\).
+An integral solution uses one column per block. The LP can link the
+blocks by arbitrary linear constraints and have additional explicit
+variables. At an optimal dual solution, the objective identity for
+an integral solution takes the form
+\begin{equation}
+ F(y)=L+e(y)+\sum_{j=1}^m h_j(s_j(y)),
+ \qquad e(y)\ge0,\qquad h_j(s)\ge0 .
+ \label{glp:rc}
+\end{equation}
+Here \(L\) is the LP value, \(h_j\) is the reduced cost of a column
+and \(e\) collects the other terms, including dual multipliers times
+constraint slacks. This follows by subtracting the dual objective and
+adding back each constraint at its dual price. We assume \(e\) and the
+local descriptions are evaluable without queries. The identity itself
+is sufficient, so one can also use a different certified lower bound.
+
+The local functions are defined on the full Boolean cubes.
+A restriction fixes some coordinates of a word to zeros or ones.
+Suppose we can query the minimum of \(h_j\) on any restriction.
+Fix a unit \(\gamma>0\) and a positive integer \(b\). Assume the
+values of \(h_j\) are multiples of \(\gamma\). On every restriction
+assume also the following property. If a feasible word \(s\) is not
+a minimizer, at most \(b\) further coordinates can be fixed to their
+values in \(s\) to exclude every current minimizer. Equivalently, the
+minimizers are determined by their projections on at most \(b\)
+coordinates. The algorithm only needs a bound on \(b\).
+The minimizing words need not be returned.
+
+\begin{theorem}[Recovery by restrictions]\label{glp:width}
+Let \(P=\min_{y\in\mathcal Y} F(y)\) and fix an integer \(p\ge0\).
+If
+\(\lfloor(P-L)/\gamma\rfloor\le p\), one can recover an exact
+solution using at most
+\[
+        m\sum_{i=0}^{\min\{n,b(p+1)\}}2^i\binom ni
+\]
+restricted-minimum queries, given \eqref{glp:rc}.
+For nondecreasing costs \(h_j\), the factors \(2^i\) may be dropped,
+and ordinary value queries suffice.
+\end{theorem}
+
+\begin{proof}
+Query all restrictions in the count. For each word \(s\), take
+the largest answer among restrictions it satisfies and cap it at
+\((p+1)\gamma\). This equals \(\min(h_j(s),(p+1)\gamma)\).
+Indeed start with no restrictions. Until \(s\) minimizes, fix a
+witness of at most \(b\) coordinates. Each step increases the minimum
+by at least \(\gamma\). After \(p+1\) steps either the word has been
+priced or the cap has been reached. No answer can exceed \(h_j(s)\).
+
+Discard words at the cap. Every other word is now priced exactly.
+Since each term of \eqref{glp:rc} above \(L\) is nonnegative, an
+optimal solution survives. Search among surviving words.
+
+For nondecreasing costs the least feasible word minimizes on each
+restriction. If fixing both zeros and ones raises the minimum,
+fixing just the ones has the same effect. The minimum is one
+evaluation on the required ones.
+\end{proof}
+
+The cost of obtaining the LP certificate must be counted separately.
+The next section obtains a related list of prices
+with polynomially many value queries for a broad class of LPs. With arbitrary formulations even the existence
+of a useful small value of \(b\) is a substantive assumption.
+
+\paragraph{A criterion beyond submodular functions.}
+A Boolean relation closed under coordinatewise majority is determined
+by its unary and binary projections. To see this, start with a word
+locally consistent on every pair. For a set of at least three positions,
+omit each of three distinct positions in turn and use induction to
+realize the smaller sets. The majority of the three extensions
+realizes all the positions in the set. More generally, closure under
+a \((b+1)\)-ary operation that returns the common value whenever at
+least \(b\) inputs agree gives the same proof with \(b\) positions,
+for \(b\ge2\). This is the near-unanimity projection principle
+of Baker and Pixley~\cite{GLPBaker}.
+If each restricted minimizing relation has such an operation, the
+theorem applies. At zero gap only the unrestricted minimizing relations matter.
+For example, with Boolean variables, coordinate projections
+or their negations, no additional charge, and only binary clauses as
+hard constraints, majority closure lets one find a zero-gap solution
+using polynomially many restricted-minimum queries and polynomial
+additional time. Forbid each absent unary or binary pattern by a
+clause and solve the resulting 2-SAT instance. The unrestricted search
+in Theorem~\ref{glp:width} is essential when the global constraints
+are more general.
+Appendix~\ref{app:width} shows that the exponent \(b(p+1)\)
+can be necessary for this criterion, even for a single unknown
+nondecreasing function. Its construction need not be submodular.
+
+\section{Any known feasible region with submodular costs}
+\label{glp:region}
+
+The only unknown data in this section are the costs.
+The family of legal integral solutions may be arbitrary. This covers path, tree, assignment and selection
+polytopes, with additional known side constraints if desired.
+
+Let \(K\) be a known bounded rational polytope. Its dimension and
+the bit lengths of its defining inequalities are polynomial in \(n\).
+We allow unrestricted computation on known data. A nonempty known
+finite family \(\mathcal Y\subseteq K\) gives the legal integral solutions.
+Let \(x_j\) be a block of at most \(n\) coordinates in \([0,1]\),
+binary on \(\mathcal Y\). Copied coordinates, equality constraints
+and complemented bits are allowed. There are polynomially many blocks.
+Let \(c\) be a known affine function. The LP and the integral problem
+are
+\begin{equation}
+ \begin{split}
+ L&=\min_{x\in K}\left(c(x)+\sum_{j=1}^m\widehat f_j(x_j)\right),\\
+ P&=\min_{y\in\mathcal Y}
+           \left(c(y)+\sum_{j=1}^m f_j(S_j(y))\right),
+ \qquad S_j(y)=\{i:y_{ji}=1\}.
+ \end{split}
+ \label{glp:epigraph}
+\end{equation}
+Each \(f=f_j\) is normalized, \(f(\varnothing)=0\), and
+submodular, \(f(A)+f(B)\ge f(A\cap B)+f(A\cup B)\).
+When we require monotonicity, it means nondecreasing under
+inclusion. The Lov\'asz extensions are
+\(\widehat f_j(u)=\int_0^1 f_j(\{i:u_i>t\})\,dt\).
+The greedy formula below exhibits a linear epigraph. We count value
+queries to the \(f_j\), with polynomial-bit rational
+inputs and answers. Neither LP advice nor the optimum value is needed.
+
+\subsection{A short list of linear prices}
+
+For a permutation of the ground set let \(A_i\) consist of the
+elements preceding \(i\). Give \(i\) price
+\(v_i=f(A_i\cup\{i\})-f(A_i)\). Diminishing returns implies
+\(v(S)=\sum_{i\in S}v_i\le f(S)\) for every set. Sorting any \(u\) in decreasing
+order produces such a \(v\) with \(v^\top u=\widehat f(u)\).
+This is the greedy description of the base polytope
+\cite{GLPEdmonds,GLPLovasz}. For integer \(f\), all prices are
+integral. For a matroid rank the unit-price elements form a basis
+and the other prices vanish.
+
+Choose one permutation per block and let \(v\) denote the entire
+tuple of prices. With
+\[
+        \ell_v(x)=c(x)+\sum_j v_j^\top x_j ,
+\]
+the first line of \eqref{glp:epigraph} is the LP minimizing \(z\)
+over \(x\in K,\ z\ge\ell_v(x)\) for all tuples \(v\).
+There is a polynomial list \(\mathcal V\) of such tuples satisfying
+\begin{equation}
+        \max_{v\in\mathcal V}\ell_v(x)\ge L
+                     \qquad(x\in K).
+        \label{glp:prices}
+\end{equation}
+Indeed, separation for the tuple inequalities uses one greedy pass
+on every block. Rational linear optimization by separation gives
+an optimal dual of polynomial support using polynomially many
+value queries~\cite{RCGLS}. Equivalently, retain a sufficient
+subsystem with the same value from the separation algorithm.
+The inequalities for \(K\) are known and can be checked at no
+query cost. The tuple inequalities in this subsystem give
+\eqref{glp:prices}.
+
+For every optimal integral solution \(y^*\), some \(v\in\mathcal V\)
+therefore satisfies
+\begin{equation}
+ \sum_j \bigl(f_j(S_j(y^*))-v_j(S_j(y^*))\bigr)
+           =P-\ell_v(y^*)\le P-L .
+ \label{glp:near-price}
+\end{equation}
+All terms on the left are nonnegative. The same price tuple works
+across all blocks. This argument removes any need for an integral
+LP dual or a separate rounding of the constraints defining \(K\).
+
+\begin{theorem}[Exact recovery for integer costs]\label{glp:integer}
+For normalized integer submodular costs in \eqref{glp:epigraph},
+possibly nonmonotone, and an integer \(0\le p<n\), a deterministic
+algorithm finds an optimum under \(\lfloor P-L\rfloor\le p\)
+using at most
+\[
+              n^{O(1)}(en/(p+1))^{2p+2}
+\]
+value queries. For \(p\ge n\), querying all sets in each block
+suffices.
+\end{theorem}
+
+\begin{proof}
+For each listed price and block, the function
+\(h(S)=f_j(S)-v_j(S)\) is nonnegative integer submodular.
+On any restriction its minimizers are closed under union and
+intersection and hence under majority. Restricted minima can be
+computed by submodular minimization~\cite{RCSFM}. Thus the local truncation step
+of Theorem~\ref{glp:width} applies with \(b=2\). Here
+\(P-\ell_v(y^*)\) bounds the sum of the residuals for the tuple
+in~\eqref{glp:near-price}. We do not need \(\ell_v(y)\ge L\)
+on all of \(\mathcal Y\) for each fixed \(v\). More precisely,
+one may fix at most one inclusion and one exclusion in each step.
+If a feasible word \(S\) is not a minimizer, it either violates
+a forced membership, or includes some \(i\) and omits a \(j\)
+present in every minimizer containing \(i\). Otherwise the union
+of the least minimizer and the least minimizers containing each
+member of \(S\) is \(S\) itself.
+Query the minima with up to \(p+1\) requirements of each kind.
+The number per block and tuple is at most
+\[
+      \left(\sum_{i=0}^{p+1}\binom ni\right)^2
+             \le (en/(p+1))^{2p+2}.
+\]
+For each tuple discard words at the cap and search among the
+remaining exactly priced solutions. Equation~\eqref{glp:near-price}
+ensures that some tuple preserves an optimum.
+\end{proof}
+
+The restricted-minimum step also follows from the low-value
+description of Mizutani~\cite{GLPMiz} and the two-sided argument of
+Oum and Soko{\l}owski~\cite{GLPOum}. The additional step here is
+to pass from a gap over an arbitrary linking polytope to a small
+sum of integer residuals. Known linear penalties of either sign
+are permitted, and the total optimal cost may be arbitrarily
+large in comparison with the additive gap.
+
+\section{Allowing additive error for rank costs}
+\label{rect:section}
+
+We now take each unknown fee to be a matroid rank. The exact
+algorithm already gives a useful bound when \(a\le p\).
+To gain a factor depending on a larger allowance \(a\), we will
+estimate all exchanges with a basis using a common list of small
+tests.
+
+\begin{theorem}[Rank costs]\label{glp:rank}
+Suppose each \(f_j\) in \eqref{glp:epigraph} is a matroid rank.
+For integers \(0\le p,a\le n\) and
+\(\lfloor P-L\rfloor\le p\), a deterministic algorithm returns a
+solution of cost at most \(P+a\). The worst-case query
+budget is at most
+\begin{equation}
+      n^{O(1)}
+      \left(\frac{Cn}{p+a+1}\right)^{2p+2}
+      \label{glp:rankbudget}
+\end{equation}
+for an absolute \(C\).
+\end{theorem}
+
+\subsection{Basis exchanges}
+
+Fix one block with ground set \(E\) of size at most \(n\), rank
+\(r\), and basis \(B\) from a greedy price tuple. A rectangle
+consists of rows \(X\subseteq E\setminus B\) and columns
+\(Y\subseteq B\).
+Its rank is
+\begin{equation}
+   \lambda_B(X,Y)=r((B\setminus Y)\cup X)-|B\setminus Y|.
+   \label{rect:lambda}
+\end{equation}
+This is the relative rank of a bimatroid, with the two sides
+transposed relative to R\"ohrle and Ulirsch~\cite[Proposition~2.6
+and Example~2.8]{RCRU}.
+We will use only the rank axioms. For every \(S\subseteq E\),
+\begin{equation}
+       r(S)-|B\cap S|=\lambda_B(S\setminus B,B\setminus S).
+       \label{rect:identity}
+\end{equation}
+Suppress the subscript \(B\). The function \(\lambda\) vanishes on
+either empty side. It is monotone and submodular in each argument
+separately, with single-element gains in \(\{0,1\}\). Its mixed
+differences are nonnegative. Indeed adding a column removes a basis
+element, which can only increase the gain from adding a row.
+Equivalently, the gain from adding a column is nondecreasing as
+the row set grows.
+
+For every integer \(0\le s\le R=\lambda(X,Y)\) there is a square
+\((U,V)\) in the rectangle with \(|U|=|V|=\lambda(U,V)=s\).
+Starting from \(B\setminus Y\), greedily add \(s\) elements of \(X\)
+maintaining independence, then complete to a basis using elements
+of \(Y\). The added rows and the unused columns of \(Y\) give
+\(U,V\). We call such a square a witness of size \(s\).
+
+\paragraph{Exact prices from a supplied basis.}
+Query every square of size at most \(p+1\).
+The largest contained witness size determines
+\(\min\{\lambda_B(X,Y),p+1\}\) for every rectangle. By
+\eqref{rect:identity} this prices all sets of residual at most \(p\)
+and flags the others. For \(p+1\le n\) the query count is at most
+\begin{equation}
+  \sum_{j=0}^{p+1}\binom nj^2
+      \le \left(\sum_{j=0}^{p+1}\binom nj\right)^2
+      \le \left(\frac{en}{p+1}\right)^{2p+2}.
+  \label{rect:exact}
+\end{equation}
+With a single rank, suppose we are given \(B\) such that
+\(c(y)+|B\cap S(y)|\ge L\) on every legal \(y\).
+If \(\lfloor\Delta\rfloor\le p\) some optimum survives, and search
+among the exactly priced solutions suffices. This takes
+\(O_p(n^{2p+2})\) queries for fixed \(p\).
+An independent-set price with the same guarantee may first be
+extended greedily to a basis.
+
+\subsection{Certifying many rectangles at once}
+
+\begin{lemma}[Rectangle thresholds]\label{rect:sample}
+For integers \(1\le k\le R\le n\), a deterministic algorithm can
+mark rectangles so that every marked rectangle has rank at least
+\(k\) and every rectangle of rank at least \(R\) is marked.
+It uses at most \(n^{O(1)}(25n/R)^{2k}\) rank queries.
+\end{lemma}
+
+\begin{proof}
+For \(R<2k\), query all squares of size \(k\) and mark rectangles
+containing a witness of that size. This takes at most
+\((en/k)^{2k}\) queries. Assume \(R\ge2k\). Begin with all rectangles
+as candidates. In one pass we build a common list of rows and
+columns. Each candidate accepts only some entries of this list.
+
+\paragraph{One candidate.}
+For a rectangle \((U,V)\) maintain accepted sets \(A\subseteq U\)
+and \(D\subseteq V\), initially empty, satisfying
+\begin{equation}
+       s=|A|=\lambda(A,D),\qquad |D|=\lambda(U,D).
+       \label{rect:progress}
+\end{equation}
+The second equality will be inferred without querying \((U,D)\).
+Mark the candidate as soon as \(|D|=k\). Until then
+\(s\le |D|<k\).
+
+Write \(A+u=A\cup\{u\}\), and similarly for columns. The candidate
+accepts any row in \(Z\) or column in \(H\), where
+\[
+\begin{aligned}
+ Z&=\{u\in U:\lambda(A+u,D)=s+1\},\\
+ H&=\{v\in V:\lambda(A+u,D+v)=s+1
+                         \text{ for some }u\in U\setminus Z\}.
+\end{aligned}
+\]
+An accepted row is added to \(A\), preserving \eqref{rect:progress}.
+An accepted column \(v\) has gain one against \(A+u\) for its
+witness \(u\), hence also against \(U\) by nonnegative mixed
+differences. Adding \(v\) to \(D\) therefore preserves the second
+equality. It preserves the first because
+\(\lambda(A,D+v)\le |A|=s\).
+
+We also have
+\begin{equation}
+                 \lambda(U,V)\le s+|Z|+|H|.
+                 \label{rect:discard}
+\end{equation}
+Indeed, \(A\subseteq U\setminus Z\), and the rows of \(U\setminus Z\)
+have zero gain at \((A,D)\), so
+\(\lambda(U\setminus Z,D)=s\) by row submodularity.
+For each \(v\in V\setminus H\), the same argument at
+\((A,D+v)\) gives \(\lambda(U\setminus Z,D+v)=s\).
+Column submodularity thus gives
+\(\lambda(U\setminus Z,V\setminus H)=s\), since \(D\subseteq V\setminus H\).
+Restoring the deleted vertices costs at most one each.
+Discard the candidate if the right side of \eqref{rect:discard}
+is below \(R\). Every unfinished candidate now accepts at least
+\(R-s\ge R/2\) vertices.
+
+\paragraph{One common list.}
+At each step perform the tests above and propose a vertex accepted
+by the largest number of unfinished candidates, breaking ties
+deterministically. At least an \(R/(2n)\) fraction accept it, and
+each updates its own sets. All others keep their sets. After at most
+\(m=\lceil 8kn/R\rceil\) proposals at least half the candidates
+present at the start of the pass have been marked or discarded.
+Otherwise each step would have produced more than \(R/(4n)\)
+times the initial count in acceptances, whereas each candidate
+accepts at most \(2k\) entries in the pass. Restart the survivors
+with empty sets. At most \(n+1\) passes suffice, since there are
+at most \(2^n\) rectangles.
+
+\paragraph{Queries.}
+At each step query all pairs of subsets of previously proposed
+rows and columns, each subset of size at most \(k-1\), with every
+extension by at most one arbitrary row and one arbitrary column.
+These values determine \(Z,H\) for every unfinished candidate
+simultaneously. The query count per step is at most
+\[
+ (n+1)^2\left(\sum_{j=0}^{k}\binom mj\right)^2
+      \le (n+1)^2(em/k)^{2k}
+      \le (n+1)^2(25n/R)^{2k},
+\]
+since \(m\le9kn/R\). The number of steps is polynomial in \(n\).
+\end{proof}
+
+\subsection{Simultaneous residual estimates}
+
+\begin{lemma}\label{rect:slack}
+For \(J\ge1\) a deterministic algorithm uses \(n^{O(1)}e^J\)
+rank queries to construct a nonnegative integer lower estimate
+\(z_B(S)\) of \(h_B(S)=r(S)-|B\cap S|\), evaluable on every
+\(S\subseteq E\) with no further queries. A zero estimate is exact.
+For \(z=z_B(S)>0\),
+\begin{equation}
+  h_B(S)-z\le 25n\exp\!\left(-\frac{J}{2(z+1)}\right)
+     \le 25n\exp\!\left(-\frac{J}{4z}\right).
+  \label{rect:err}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For \(k=1,\ldots,n\) apply
+Lemma~\ref{rect:sample} with
+\[
+        R_k=\max\{k,\lceil25n\exp(-J/(2k))\rceil\},
+\]
+skipping \(R_k>n\). Each application uses at most
+\(n^{O(1)}e^J\) queries. One can use the integer budget
+\(M=\lceil e^J\rceil\) instead, taking the least \(R_k\ge k\)
+with \(M R_k^{2k}\ge(25n)^{2k}\).
+Also query all singleton pairs to detect positive rank.
+Let \(\ell_B(X,Y)\) be the largest level \(k\) certified for the
+rectangle, counting singleton detection as level one and using
+zero if no level is certified. For a rectangle of rank \(r'\),
+an inexact estimate \(\ell=\ell_B(X,Y)\) satisfies
+\begin{equation}
+             1\le\ell<r'<25n\exp(-J/(2(\ell+1))).
+             \label{rect:rank-error}
+\end{equation}
+Indeed, \(r'\ge k=\ell+1\), and if \(r'\) met the real threshold
+for this \(k\) the algorithm would have marked the rectangle.
+Set \(z_B(S)=\ell_B(S\setminus B,B\setminus S)\) in
+\eqref{rect:identity}. The singleton tests give exactness at
+zero, and~\eqref{rect:rank-error} gives the claimed bounds.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{glp:rank}]
+Theorem~\ref{glp:integer} suffices when \(p=0\) or \(a\le p\),
+adjusting \(C\) and querying all sets if \(p=n\).
+Consider \(a\ge p+1\) and \(p\ge1\). For each listed tuple and block
+apply Lemma~\ref{rect:slack}, writing \(z_j\) for the result.
+For each tuple \(v\), search \(\mathcal Y\) minimizing
+\(\ell_v(y)+\sum_j z_j(S_j(y))\) subject to
+\(\sum_j z_j(S_j(y))\le p\). Compare the estimated prices of
+the resulting solutions and take the least, ignoring empty searches.
+By integrality and \eqref{glp:near-price} an optimum is a competitor
+for at least one tuple. Hence the winning estimated price is at most
+\(P\).
+
+Take
+\[
+          J=2(p+1)\ln\frac{Cn}{p+a+1}
+\]
+with \(C\) large enough that \(J\ge8p\).
+On \([1,p]\), \(\exp(-J/(2(u+1)))/u\) is nondecreasing
+since \(J\ge 2(u+1)^2/u\) there.
+Since the sum of the estimates is at most \(p\), the sum of
+the errors is at most
+\[
+ \frac{\sum_j z_j}{p}\,25n\exp(-J/(2(p+1)))\le 25(p+a+1)/C\le a/2.
+\]
+This proves the claim, for example with \(C=256\).
+\end{proof}
+
+\section{A sharp example on spanning trees}
+\label{glp:trees}
+
+Let \(G\) be a connected undirected graph with \(n\) edges and let
+\(r\) be a matroid rank on the edges. We minimize \(r(T)\) over
+spanning trees, with LP value
+\begin{equation}
+   L=\min_{x\in K_G}\widehat r(x),\qquad
+   K_G=\operatorname{conv}\{\mathbf1_T:T\text{ a spanning tree of }G\}.
+   \label{glp:treeLP}
+\end{equation}
+The constraints of \(K_G\) describe the exact convex hull.
+The gap comes entirely from the extension of the objective.
+Iyer, Jegelka and Bilmes~\cite{GLPIyer} consider this relaxation.
+Goel et al.~\cite{GLPGoel} already use capped hidden-set costs for
+spanning trees. The rank below is the truncated construction in
+\cite{GLPGHIM,GLPLearning}. We arrange the graph and the choices
+inside this rank to prescribe \(P-L\) while hiding the solution.
+
+\begin{theorem}[Spanning trees]\label{glp:tree}
+Let \(p,a\) be integers with \(0\le p,a\le10^{-5}n\). For all
+sufficiently large \(n\), either performance guarantee for cost
+at most \(P+a\) on instances with \(\Delta=p\) requires
+\begin{equation}
+    Q+1\ge\frac12\left(\frac{n}{16(p+a+1)}\right)^{2p+2},
+    \qquad Q=\Omega(n/\ln n).
+    \label{glp:tree-package}
+\end{equation}
+The graph can be simple, outerplanar and of maximum degree three.
+The fee can be a single transversal rank without loops. The algorithm
+may receive \(P\), one optimal LP vector and an optimal basis price.
+For \(p\ge1\) it may receive both entire optimal faces in the
+permutation-indexed epigraph formulation with a fixed description
+of \(K_G\).
+\end{theorem}
+
+\subsection{Recognizing two hidden choices}
+
+The following estimate will also control arbitrary queries in the
+scheduling lower bound. Partition each of two disjoint sets into
+groups of size \(B\ge 3\), and distinguish one uniformly random
+element of each group, independently across groups. For fixed
+subsets of sizes \(\alpha,\beta\) on the two sides let \(Z\)
+count distinguished elements in their union. Then
+\begin{equation}
+      \Pr[Z\ge p+1+\max\{\alpha,\beta\}]
+             \le (B-1)^{-2p-2}.
+      \label{pool:joint}
+\end{equation}
+Indeed if the union meets group \(g\) in \(h_g\) elements, for
+\(z=(B-1)^2\) we have
+\[
+   \E z^Z=\prod_g(1+h_g(z-1)/B)
+      \le (1+(z-1)/B)^{\alpha+\beta}
+      =(B-1)^{\alpha+\beta}
+      \le z^{\max\{\alpha,\beta\}} .
+\]
+Markov's inequality proves~\eqref{pool:joint}.
+
+\subsection{Two independent choices in each pair of blocks}
+
+We first describe a reusable rank. There are two sets \(U,V\)
+of designated edges with \(|V|=M\). All remaining edges form a
+class \(C\) of connectors, including a bridge. A set
+\(H\subseteq U\cup V\) of \(M\) edges is hidden, with
+\(|H\cap V|=l\). For \(0\le p<M-l\), charge a set of edges
+the indicator of meeting \(C\) plus a rank on its designated part
+\(S\), given by
+\begin{equation}
+     r_H(S)=\min\{M,\,|S|,\,l+p+|S\setminus H|\}.
+     \label{glp:pool}
+\end{equation}
+Give the \(H\)-edges the first \(l+p\) slots in a pool of \(M\),
+the other designated edges the entire pool, and all connectors
+one extra shared slot. Maximum matching gives the formula.
+The public oracle allows every designated edge all \(M\) slots.
+The set \(V\) is independent in both oracles.
+
+For integers \(s\ge1,\ B\ge4\), use \(s\) cycles of length \(B\)
+on the \(V\) side and \(s\) ladders with \(B\) rungs each on the
+\(U\) side. The rails of a ladder are two paths with \(B\) vertices
+each. Only the rungs are in \(U\). Join the \(2s\) blocks in a
+chain by bridges using distinct degree-two vertices at internal
+blocks. All rail edges and bridges belong to \(C\).
+This is a simple subcubic outerplanar graph with \(4sB-1\) edges.
+One may add a path of bridges at an unused degree-two vertex.
+Set
+\[
+                M=sB,\qquad l=M-s,\qquad 0\le p<s .
+\]
+Every spanning tree omits one edge of each cycle and uses at least
+one rung of each ladder. It can be put in canonical form by taking
+all rails and keeping just one of its rungs per ladder. This cannot
+increase the price, since a bridge already pays for the connectors.
+All such choices yield spanning trees.
+
+In each ladder choose a uniform rung to include in \(H\), and
+in each cycle choose a uniform edge to omit from \(H\), with
+all \(2s\) choices independent. The resulting canonical tree costs
+\(1+l+p\). This is optimal since every tree uses at least \(M\)
+designated edges. Every tree costs \(1+M\) publicly.
+
+To certify the fractional value take the average of all canonical
+trees. Its coordinates are \(1/B\) on \(U\), \(1-1/B\) on \(V\)
+and one on \(C\). The threshold sets on the designated edges are
+\(\varnothing,V,U\cup V\), with prices \(0,M,M\).
+Thus its price is \(1+l\). Charging one to each \(V\)-edge
+and one to a fixed bridge is a feasible basis price, and every
+tree pays \(1+l\) at that price. Consequently
+\begin{equation}
+                     L=1+l,\qquad P=L+p .
+                     \label{glp:treegap}
+\end{equation}
+Both the fractional vector and these prices are independent of \(H\).
+
+\paragraph{The full faces for positive defect.}
+For \(p\ge1\), even the entire optimal face in the \(x\) coordinates
+is common. Indeed \(r_H(S)\ge |S\cap V|\), and the last term in
+\eqref{glp:pool} exceeds \(|S\cap V|\) by at least \(p\).
+Equality holds precisely when \(S\subseteq V\) or \(V\subseteq S\).
+On a fractional optimum the threshold inequality must be tight
+almost everywhere, a condition independent of \(H\).
+The same observation works whenever the basis price is a lower
+bound \(1+l\) on all trees and the displayed profile attains it.
+If some trees use more than \(l\) edges of \(V\), require in addition
+\(x(V)=l\).
+
+In the permutation-indexed epigraph LP of Section~\ref{glp:region},
+the entire dual optimal face is also common for \(p\ge1\).
+At the displayed profile a maximizing greedy basis must use all of
+\(V\), since its coordinates strictly exceed those of \(U\).
+If the first \(U\)-edge preceded any \(V\)-edge, it would be
+independent after the preceding \(V\)-edges. Indeed at most \(l+1\)
+hidden elements have then appeared. Thus the active permutations
+put all of \(V\) before \(U\), in their relative order among
+designated edges. Each gives exactly \(V\) and its first connector.
+Conversely every such permutation is active. Both the active rows
+and their coefficients are public. Complementary slackness at the
+common optimal point gives the assertion for any fixed description
+of \(K_G\). This argument does not assert a common primal face when
+\(p=0\).
+
+\subsection{A bound for every query}
+
+For a fixed query, write \(A=S\cap U,\ D=V\setminus S\),
+\(\alpha=|A|,\ \beta=|D|\). Let \(u\) count the chosen rungs in
+\(A\) and \(v\) the omitted cycle edges in \(D\).
+The last term in \eqref{glp:pool} equals \(M+p+\alpha-u-v\).
+A price differing from the public rank therefore requires
+\[
+                   u+v\ge p+1+\max(\alpha,\beta).
+\]
+Applying~\eqref{pool:joint} to \(Z=u+v\) gives
+\begin{equation}
+   \Pr[r_H(S)\ne\min(M,|S|)]\le (B-1)^{-2p-2}.
+   \label{glp:treequery}
+\end{equation}
+This bound includes all queries, disconnected sets and sets
+containing cycles.
+
+Take \(s=p+2a+1\). For a fixed random tape run the algorithm
+on public answers with the common advice. Include its final tree
+as one more query. Until the first differing answer, the adaptive
+query sequence is precisely this fixed sequence. If all answers
+agree, the output costs \(1+M=P+2a+1\). For the expected-cost
+guarantee the chance of a difference must be at least
+\(1-a/(2a+1)>1/2\), since no tree costs less than \(P\).
+For the success guarantee it must be at least \(2/3\).
+Averaging over the hidden choices and the random tape, and taking
+a union bound over the public transcript and its output, gives
+\begin{equation}
+                  Q+1\ge\tfrac12(B-1)^{2p+2}.
+                  \label{glp:treecount}
+\end{equation}
+For \(a=0\), the only affected designated set is precisely \(H\),
+so \(B^{2p+2}\) may replace \((B-1)^{2p+2}\).
+Public transcripts can be stopped at the query budget with a
+default legal answer when necessary. The public instance need
+not meet the promise.
+
+\begin{proof}[Proof of Theorem~\ref{glp:tree}]
+Set \(s=p+2a+1,\ B=\lfloor(n+1)/(4s)\rfloor\),
+and pad by bridges. As \(s\le2(p+a+1)\) and \(n\) is large,
+\(B-1\ge n/(16(p+a+1))\).
+This proves the first assertion of~\eqref{glp:tree-package}
+by~\eqref{glp:treecount}.
+
+For the second take \(B=8\) and \(s=\lfloor(n+1)/32\rfloor\),
+retaining the same \(p\). For a canonical tree, let \(e\) count
+the errors among its \(2s\) choices. Its excess over \(P\) is
+\(\min\{s-p,e\}\) by~\eqref{glp:pool}. Since \(2a<s-p\), a tree
+within \(2a\) of optimum yields a canonical tree with at most
+\(2a\) errors by a fixed choice of one used rung per ladder.
+A fixed canonical tree has a binomial number of errors with
+parameters \(2s\) and \(7/8\) under uniform hidden choices, so
+this event has probability \(\exp(-\Omega(n))\).
+Each rank answer takes at most \(n+1\) values and the advice
+is common, so a deterministic query tree has at most \((n+1)^Q\)
+leaves. Averaging over the coins, success within \(2a\) with
+probability at least \(1/2\) needs \(\Omega(n/\ln n)\) queries.
+The expected-cost guarantee implies this success probability by
+Markov's inequality on the excess, with exact success if \(a=0\).
+\end{proof}
+
+\section{A query lower bound on three dates}
+\label{three:section}
+
+\subsection{The scheduling relaxation}
+
+A request \(i\) may be served once on any date of its interval
+\(I_i\subseteq[T]\). A schedule partitions the \(n\) requests into
+eligible batches \(S_t\subseteq E_t=\{i:t\in I_i\}\). Its price is
+\(\sum_t r(S_t)\), where \(r\) is one matroid rank on the requests.
+We may query \(r\) on \emph{any} subset, including sets with no common
+eligible date. A transversal rank is the size of a maximum matching
+of the queried requests to distinct slots of a fixed bipartite graph.
+The algorithm receives only the windows, rank values and any specified advice.
+
+Let \(P\) be the minimum schedule price. Let \(L\) be the minimum of
+the configuration LP, which buys nonnegative weights \(\lambda_{t,S}\)
+on eligible batches at unit price \(r(S)\), requiring every request
+to be covered to total weight at least one. Its dual assigns
+nonnegative prices \(d_i\) to requests with
+\(\sum_{i\in S}d_i\le r(S)\) on every eligible batch. The optimal
+primal and dual faces consist of all optimal solutions in these
+coordinates. A zero optimum is detected by one
+query on the ground set.
+
+The value \(L\) also equals the least price of a matrix \(x\) of
+nonnegative row probabilities supported on the windows, where the
+price of column \(t\) is
+\[
+   \widehat r(x_t)=\int_0^1 r(\{i:x_{it}>u\})\,du.
+\]
+The threshold batches realize the column at this price. Conversely,
+the Lov\'asz extension \(\widehat r\) is monotone and subadditive on
+nonnegative vectors, so passing from any fractional cover to its
+marginals and reducing surplus never increases cost.
+
+Only the distinct right endpoints of the windows are needed.
+Move each occupied date to the next weakly later endpoint.
+This respects all eligible requests there, and subadditivity
+permits merging orders. The same move works on fractional
+configurations, so both optima are unchanged and at most \(n\)
+dates remain. The product of the eligible row simplices is
+therefore a known polytope in~\eqref{glp:epigraph}, with
+one rank restricted to \(E_t\) per date and \(c=0\). A call to
+any restricted rank takes one call to the original oracle.
+Theorems~\ref{glp:integer} and~\ref{glp:rank} apply without
+LP advice. The covering LP is the formulation in which we give
+optimal faces in the next result.
+
+\paragraph{Prices relative to a fractional dual.}
+The general upper bound uses one tuple for all dates. We record
+a pointwise version for the actual residual \(g_t(S)=r(S)-d(S)\)
+of any given feasible covering dual \(d\). For each date, \(d|_{E_t}\)
+lies in the independent-set polytope of the restricted rank.
+It is a convex combination of at most \(|E_t|+1\) independent-set
+indicators, obtainable with polynomially many rank queries.
+Indeed a separating oracle for the dual of the decomposition LP
+needs just maximum-weight independence, solved greedily by ignoring
+negative weights. Separation and affine elimination give the small
+support~\cite{GLPEdmonds,RCGLS}. Extend each independent set to
+a basis. For every eligible order \(S\), some listed \(B\) then satisfies
+\(|B\cap S|\ge d(S)\), by taking averages. With the estimates of
+Lemma~\ref{rect:slack}, put
+\[
+           z_t(S)=\max_B \bigl(|B\cap S|-d(S)+z_B(S)\bigr).
+\]
+This gives \(0\le z_t(S)\le g_t(S)\) for all eligible orders using
+\(n^{O(1)}e^J\) queries in total. For the particular \(B\) above,
+\(z_B(S)\le z_t(S)\), and the maximum loses at most
+\(h_B(S)-z_B(S)\). Hence \(z_t(S)<1\) implies exactness, and
+otherwise the error is at most
+\(25n\exp[-J/(2(\lfloor z_t(S)\rfloor+1))]\).
+
+\subsection{The lower bound and the hidden graph}
+
+\begin{theorem}[Three dates]\label{thm:three}
+Let \(p,a\) be nonnegative integers and \(n\ge 1200(p+a+1)\).
+Suppose a randomized algorithm uses at most \(Q\) queries per run and
+returns a legal schedule of cost at most \(P+a\) with probability at
+least \(2/3\) on every \(n\)-request, three-date instance with a
+transversal rank and \(P-L=p\).  Then
+\begin{equation}
+   Q+1\ \ge\ \frac23
+       \left(\frac{n}{75(p+a+1)}\right)^{2p+2}.
+   \label{three:bound}
+\end{equation}
+For a guarantee of expected cost at most \(P+a\), the bound holds with
+\(1/2\) and \(150\) in place of \(2/3\) and \(75\).
+
+The algorithm may receive \(P\), an optimal configuration solution,
+the prices of its supported orders and the entire optimal dual face.
+For \(p\ge1\) it may also receive the entire optimal primal face.
+\end{theorem}
+
+At \(p=0\) the construction supplies one common optimal fractional
+solution.  Providing the full optimal primal face in this case would
+allow an exhaustive search for an integral point on it.  In particular,
+\eqref{three:bound} gives a quadratic query lower bound for exact
+recovery at equality with the stated advice.
+
+The construction makes two independent choices in each of \(s\) groups
+of size \(b\).  The LP can distribute the work uniformly across a group.
+An integral schedule that avoids a local charge must commit to a choice
+in that group.  To distinguish the hidden graph from the public one,
+a query must identify at least \(2p+2\) of the random choices in a sense
+made precise below.
+
+\subsection{Forcing a choice in each group}
+
+Fix integers \(b\ge8\) and \(s>p\ge0\).  Put \(m=sb\).  On each of two
+sides partition the \(m\) indices into \(s\) groups of size \(b\).
+Independently in each group of each side, distinguish one uniformly
+random index.  Let \(U\) and \(V\) be the sets of distinguished indices
+on the first and second sides, respectively.
+
+We use the terms \emph{source} and \emph{target} for two kinds of
+requests.  We will give them dual prices zero and one, respectively.
+A \emph{guard} is another request of price one, pinned to a specified
+date.  Slots and edges are fixed throughout the calendar.
+
+On the first side give index \(i\) a source \(u_i\).  On the second side
+give index \(j\) a source \(w_j\) and a target \(v_j\).  All these
+requests have window \([1,2]\).  Introduce the following slots and guards.
+\begin{itemize}
+\item A central pool has \(m\) slots.  In the public graph all \(u_i\)
+and \(v_j\) see the whole pool.  In the hidden graph restrict the
+central neighbors of \(u_i\) for \(i\in U\) and \(v_j\) for \(j\notin V\)
+to the first \(m-s+p\) slots.  In both graphs put \(m\) guards on
+date 2, each seeing only the full central pool.
+\item For each \(j\), a separate slot is adjacent to \(v_j,w_j\) and
+a guard pinned to date 1.  This guard sees just that slot.
+\end{itemize}
+These central restrictions are the only differences between the graphs.
+
+The remaining requests and slots will induce a unit charge when a group
+fails to make a choice.  Consider a group and denote its sources in
+order by \(x_1,\ldots,x_b\).  Their desired date \(c\) is 1 for a group
+of \(u_i\)'s and 2 for a group of \(w_j\)'s.  The following notation
+is local to this group.  Add state sources \(z_0,\ldots,z_b\) with
+window \([1,2]\), pinning \(z_0\) to 1 and \(z_b\) to 2.  We write
+\(z_i=t\), for example, when \(z_i\) is served on date \(t\).
+
+At every index \(1\le i\le b\) add a selector source \(y_i\) on
+\([1,3]\).  Its three possible dates represent the three alternatives in
+\begin{equation}
+             z_{i-1}=2\qquad\text{or}\qquad x_i=c
+                        \qquad\text{or}\qquad z_i=1.
+             \label{three:clause}
+\end{equation}
+For each alternative add a separate target, called a clause target,
+with window \([1,3]\).  It has three slots of its own, numbered
+\(1,2,3\), and sees all three.  For each date \(t\) give it two guards
+pinned to \(t\), each seeing precisely its two slots other than \(t\).
+The table gives the additional edges to each clause target's slots.
+Each entry in the last two columns specifies a source and a slot number.
+\[
+\begin{array}{ccc}
+ \toprule
+ \text{Alternative} & \text{Selector edge} & \text{Other edge}\\
+ \midrule
+ z_{i-1}=2 & (y_i,2) & (z_{i-1},1)\\
+ x_i=c     & (y_i,3) & (x_i,3-c)\\
+ z_i=1     & (y_i,1) & (z_i,2)\\
+ \bottomrule
+\end{array}
+\]
+There are no further edges.  Every request has a neighbor.  The \(2m\)
+indices across both sides give \(6m\) clause targets and \(36m\) clause
+guards.  Including the central pool and separate slots, there are
+\(7m\) targets, \(38m\) guards and \(6m+2s\) sources, for a total of
+\(51m+2s\) requests.
+
+In a complete order on date \(t\), the guards can fill their slots
+first.  Their number equals the number of slots they collectively see,
+and they can fill all of them.  Thus the maximum matching size equals
+their count plus the maximum on the remaining slots.  Call the latter
+slots active.  This description uses the pinned guards to evaluate the
+same graph at every date.
+
+For a clause target, only its slot numbered \(t\) is active on date
+\(t\).  The selector chooses the alternative whose selector edge uses
+its service date.  If this alternative is false, the two sources in its
+table row reach active slots of that target on two distinct dates.
+The target itself can occupy only one of those dates, leaving at least
+one extra match for a source.  If the chosen alternative is true, each
+of the three targets is needed at at most one date.  Placing it there,
+or anywhere in its window when unneeded, prevents any extra match on
+its slots.
+
+If no \(x_i\) in the group uses date \(c\), there is an index with
+\(z_{i-1}=1\) and \(z_i=2\), at which all three alternatives fail.
+Conversely, if \(x_r=c\), put \(z_i\) on 1 for \(i<r\) and on 2
+for \(i\ge r\).  Put \(y_i\) on 1 for \(i<r\), on 3 for \(i=r\)
+and on 2 for \(i>r\).  Every selected alternative is then true.
+This implements the group choice with all dates in the displayed
+windows available.
+
+\subsection{The two integral optima}
+
+Write \(P_0\) for the public optimum and \(P\) for the hidden one.
+We claim
+\begin{equation}
+       L=45m,\qquad P_0=45m+s,\qquad P=45m+p .
+       \label{three:values}
+\end{equation}
+First consider the integral prices.  The guards and targets can always
+be matched on their assigned dates, giving a baseline \(45m\).
+Indeed, on date 1 the \(v_j\)'s can use the central pool since only
+\(m-s\) of them are restricted.  On date 2 they have their separate
+slots.  The clause targets use their own active slots.
+
+For any schedule let \(f\) be the number of first-side groups with
+no \(u_i\) at 1, and \(g\) the number of second-side groups with no
+\(v_j\) at 2.  Each of the first \(f\) groups supplies an extra match
+by \eqref{three:clause}.  In each of the other \(g\) groups, either
+some \(w_j\) is at 2 and can take the separate slot of its absent
+\(v_j\), or the same clause argument gives an extra match.
+These \(f+g\) matches use distinct groups.
+
+On date 1 choose one present \(u_i\) from each successful first-side
+group.  These sources are distinct from the witnesses just used.
+There are \(s-f\) of them and at least \(s-g\) vacant central slots
+after matching the present \(v_j\)'s.  The public graph therefore
+permits at least \(\min(s-f,s-g)\) more matches.  The hidden graph
+permits at least \(\min(s-f,s-g,p)\), since at most \(m-s\) of the
+present \(v_j\)'s require the restricted segment.  Match restricted
+members first and place the others freely.  Together with the \(f+g\)
+matches this gives an excess of at least \(s\) publicly and at least
+\(p\) in the hidden graph.
+
+For equality, put exactly the \(u_i\) with \(i\in U\) at 1 and exactly
+the \(v_j\) with \(j\in V\) at 2.  Place each \(w_j\) with its \(v_j\).
+Use the successful group placements above.  No excess arises outside
+the central pool on date 1.  Its \(m\) users there, consisting of
+\(s\) sources and \(m-s\) targets, are all restricted in the hidden
+graph.  They can use exactly \(m-s+p\) slots there and \(m\) publicly.
+This proves the integral claims of \eqref{three:values}.
+
+\subsection{Common fractional information}
+
+Give every guard and target dual price one and every source price zero.
+The baseline matching argument applies to every eligible subset as well,
+by restricting the matching to its present positive-price members.
+This proves dual feasibility in both graphs.
+
+In every group, give \(x_i\) fractional mass \(1/b\) on its desired date
+and the balance on the other date.  Give \(v_j\) the same profile as
+\(w_j\).  Put mass \(i/b\) of \(z_i\) on 2 and the balance on 1.
+The selector \(y_i\) receives masses
+\[
+           \frac{i-1}{b},\qquad\frac1b,\qquad\frac{b-i}{b}
+\]
+on dates \(2,3,1\), respectively.  In each table row, give the clause
+target the selector's mass at the indicated selector date and the
+complement at the other edge's date.  This complement is precisely the
+mass of that other source on its indicated date.  Guards use their
+pinned dates.
+
+In every positive threshold layer, a source reaching an active clause
+slot is accompanied by its target.  The same holds for the separate
+slots on date 2.  At date 1 a layer containing a \(u_i\) contains all
+\(v_j\), since \(1/b\le 1-1/b\).  The central pool is filled by guards
+on date 2.  Hence each threshold order costs exactly its dual load.
+This proves the fractional assertion of \eqref{three:values}, including
+the supported prices.
+
+Every optimal dual vanishes on all \(u_i\).  In fact, consider the order
+on date 1 at a threshold strictly between \(1/b\) and \(1-1/b\).
+It contains the \(m\) targets \(v_j\), the date-1 guards and no \(u_i\).
+The \(v_j\)'s together with the guards on their separate slots occupy
+the full capacity of the central and separate slots.  The one other
+neighbor of \(u_i\) is a clause slot numbered 2, covered by two guards
+whose only neighbors are that target's two inactive slots.  These two
+sets of blockers are independently matchable and together exhaust
+their entire neighborhood, which contains all neighbors of \(u_i\).
+Adding \(u_i\) cannot increase the rank.  Tightness of the threshold
+order in every optimal dual proves the assertion.
+
+On queries omitting all \(u_i\), public and hidden ranks agree.
+Any centrally matched restricted \(v_j\)'s fit in their segment and
+the other central users, including any guards, are unrestricted.
+By monotonicity, dual feasibility for a vector vanishing on all \(u_i\)
+can be checked just on batches omitting them.  Thus the entire optimal
+dual face is common.
+
+If \(p\ge1\), the two graphs also have the same tight batches for
+the displayed dual.  To see this, let \(Z\) be the positive-price
+members of an eligible batch.  If the public rank exceeds \(|Z|\),
+some one source of the batch can be matched along with \(Z\), by
+matroid augmentation.  At most \(m-s+1\) of this matching's central
+users are restricted.  Repacking them first gives the same increase
+in the hidden graph.  The converse follows by edge containment.
+An optimal fractional cover uses only tight batches and covers every
+positive-price member to total weight exactly one.  Conversely these
+conditions on a feasible cover suffice for optimality.  Hence the
+full optimal primal face is common when \(p\ge1\).
+
+\subsection{Arbitrary queries and the exponent \texorpdfstring{\(2p+2\)}{2p+2}}
+
+Fix any query, possibly containing requests with disjoint windows.
+Choose a public maximum matching before revealing \(U,V\).
+Suppose it sends \(x\) of the \(u_i\)'s and \(m-y\) of the \(v_j\)'s
+to the central pool.  Thus \(x\le y\).  Let \(Z\) now count the
+distinguished indices among these \(x\) first-side users and the
+\(y\) second-side targets \emph{not} matched centrally.  The latter
+list includes unqueried targets.  The number of restricted users in
+the pool is exactly \(m-s-y+Z\).  Whenever \(Z\le y+p\), pack those
+users first, retain every assignment outside the pool and repack
+the remaining users freely.  The two ranks then agree.
+
+Failure requires \(Z\ge y+p+1\). The two distinguished
+sets are independent uniform choices within groups. Applying
+\eqref{pool:joint} with \(B=b,\ \alpha=x\le y=\beta\) bounds
+the disagreement probability by \((b-1)^{-2p-2}\).
+
+Fix the algorithm's coins and run
+it on the public oracle with the common advice, including the hidden
+optimum number if supplied.
+The public oracle may be outside the promise.  Extend the decision tree
+arbitrarily to such histories, terminating after at most \(Q\) queries
+with a legal schedule.  Its queries and the order it reports on date 1
+are independent of \(U,V\).  The order on date 2 always contains every
+central guard, which can fill the whole pool.  The order on date 3 has
+no central neighbor.  Both orders therefore have the same price in
+the two graphs.  By a union bound, except with probability at most
+\((Q+1)(b-1)^{-2p-2}\), all prices needed for the comparison agree.
+Induction on the answers now gives the same hidden run and the same
+reported cost.  Averaging over the coins gives a fixed hidden instance
+on which
+\begin{equation}
+   \Pr\{\text{reported cost}\ge 45m+s\}
+             \ \ge\ 1-(Q+1)(b-1)^{-2p-2}.
+   \label{three:prob}
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:three}]
+Take \(s=p+a+1\), \(b=\lfloor n/(60s)\rfloor\) and \(m=sb\).
+Then \(b\ge8\), \(b-1\ge n/(75s)\) and \(51m+2s\le n\).
+Pad to \(n\) requests with independent new slots, one per additional
+request pinned on date 3.  These requests add the same constant to
+every integral and fractional optimum. Subtract that constant in
+applying \eqref{three:prob}. The dual constraints separate
+over the two parts, and tightness for their combined dual amounts to
+tightness in each part.  Thus the common information is preserved.
+
+The public excess over the hidden optimum is \(s-p=a+1\).
+By \eqref{three:prob}, success probability \(2/3\) requires
+\(Q+1\ge (2/3)(b-1)^{2p+2}\), proving \eqref{three:bound}.
+For expected error at most \(a\), use \(s=p+2a+1\) instead, with the
+same formula for \(b\).  Now \(n/s\ge600\), so the size estimates still
+hold.  An excess of \(2a+1\) must have probability less than \(1/2\).
+Using \(s\le 2(p+a+1)\) gives the claimed expected-cost bound.
+\end{proof}
+
+\paragraph{An exact search problem inside this family.}
+For \(s=p+1\), each query can differ from the public answer
+for at most one of the \(b^{2s}\) pairs \((U,V)\). Indeed,
+\(Z\ge y+s\) and \(Z\le\min\{2s,2y\}\) force
+\(x=y=s\) and \(Z=2s\). This identifies both sets of distinguished
+indices. Conversely test a proposed pair by querying all guards
+on date 1, the \(u_i\)'s of its first set and the \(v_j\)'s
+outside its second set. The guards saturate the separate
+slots of these \(v_j\)'s and the inactive clause slots adjacent
+to these \(u_i\)'s. The \(m\) central users fit unless all
+are restricted, which occurs exactly for the correct proposal.
+Each proposal can therefore be tested in one query.
+
+On this known family the best worst-case success probability
+for exact recovery with \(Q\) queries is precisely
+\(\min\{1,(Q+1)/b^{2s}\}\). The same argument as for
+\eqref{three:prob} gives the upper bound, since date 1 of the
+output accounts for at most one more pair. Testing distinct
+proposals in random order and guessing the next one after
+\(Q\) misses attains the bound.
+
+\subsection{The cost of learning the assignment}
+
+\begin{proposition}\label{three:count}
+Without LP advice, even partition matroids with \(P=L\) on three dates
+require \(\Omega(n/\ln n)\) queries for additive error \(a\le10^{-5}n\),
+either with probability at least \(2/3\) or in expectation.
+\end{proposition}
+\begin{proof}
+Use \(r=\lfloor(n-1)/3\rfloor\) disjoint triples.  Each triple has
+two requests pinned to dates 1 and 2 in separate rank-one classes,
+and a movable request with window \([1,2]\).  An independent fair bit
+selects which of those classes the movable request joins.  Give each
+remaining request a new class and pin it to date 3.  The pinned
+requests certify the common LP and integral optimum.  Each wrong
+decision for a movable request adds one to the cost.
+
+For fixed coins the decision tree has at most \((n+1)^Q\) leaves
+because every answer is an integer in \([0,n]\).  One proposed
+schedule has error at most \(2a\) on at most
+\[
+          \sum_{j\le 2a}\binom rj
+             \ \le\ 9^{r/10}(1+1/9)^r < 2^{r/2}
+\]
+hidden bit strings, using \(2a\le r/10\) for large \(n\).
+Either performance guarantee gives probability at least \(1/2\) of
+error at most \(2a\), by Markov's inequality in the expectation case
+with \(a>0\) and by exactness when the mean error is zero.
+Averaging over coins and bit strings yields
+\((n+1)^Q 2^{r/2}\ge 2^{r-1}\), proving the proposition.
+\end{proof}
+
+\begin{lemma}[Learning with LP advice]\label{three:count-advice}
+For integers \(0\le p,a\le10^{-5}n\), either guarantee of
+Theorem~\ref{thm:three} requires \(\Omega(n/\ln n)\) queries on
+three-date instances with a transversal rank and \(P-L=p\), even
+with all the advice allowed there.
+\end{lemma}
+\begin{proof}
+Take \(b=8\) and \(s=\lfloor n/410\rfloor\).  The construction uses
+\(410s\) requests before padding, and \(p+2a<s\) for large \(n\).
+For a fixed schedule put
+\[
+ A=\{i:u_i\text{ is served on date }1\},\qquad
+ B=\{j:v_j\text{ is served on date }2\}.
+\]
+As before, the \(f\) groups missed by \(A\) and the \(g\) groups
+missed by \(B\) give \(f+g\) extra matches outside the central pool.
+On date 1 the \(m-|B|\) present targets \(v_j\) include
+\(m-s-|B\setminus V|\) restricted ones.  Packing restricted users
+first, we can match these targets together with
+\[
+       \min\{|A|,|B|,p+|A\setminus U|+|B\setminus V|\}
+\]
+sources from \(A\).  Indeed, \(p+|B\setminus V|\) restricted slots
+remain after the restricted targets, and \(|A\setminus U|\) sources
+are unrestricted.  Since \(f+g+\min\{|A|,|B|\}\ge s>p+2a\),
+a schedule of cost at most \(P+2a\) must satisfy
+\[
+          f+g+|A\setminus U|+|B\setminus V|\le2a .
+\]
+
+Guess one index from \(A\) or \(B\) in each group on its respective
+side, choosing arbitrarily in missed groups.  At most \(2a\) guesses
+can be wrong.  Thus a fixed schedule has error at most \(2a\) on at
+most \(\sum_{j\le2a}\binom{2s}{j}7^j\le 2^{2s}7^{2a}\) of the
+\(8^{2s}\) assignments.  All advice is common, so for fixed coins
+there are at most \((n+1)^Q\) leaves.  Either guarantee gives
+probability at least \(1/2\) of error at most \(2a\).  For the
+expectation guarantee use Markov's inequality when \(a>0\) and
+exactness when \(a=0\).  Averaging over assignments and coins gives
+\[
+       Q\ln(n+1)\ge 2s\ln4-2a\ln7-\ln2=\Omega(n).
+\]
+\end{proof}
+
+\section{Query complexity at a prescribed accuracy}
+\label{prec:section}
+
+The same formulas describe both examples. In the spanning tree
+problem \(n\) counts edges. In scheduling \(n\) counts requests and
+the number of dates is arbitrary. Each theorem below refers to the
+minimum worst-case query budget for either problem, taken separately
+under each performance guarantee. Inputs contain the graph or windows
+and the rank oracle. The lower bounds hold even on the restricted
+families in Theorems~\ref{glp:tree} and~\ref{thm:three}.
+
+\subsection{Additive error and exact recovery}
+
+Write \(Q_{\rm add}(n,p,a)\) for the minimum budget under
+\(P-L\le p\) with target \(P+a\).
+
+\begin{theorem}[Additive error]\label{prec:add}
+For integers \(0\le p\le n\) and \(0\le a\le 10^{-5}n\), put
+\(s=p+a+1\).  Then
+\begin{equation}
+ \ln(2+Q_{\rm add}(n,p,a))
+   =\Theta\!\left(\ln(en)+p\ln\!\left(1+\frac{n}{s}\right)\right).
+ \label{prec:add-order}
+\end{equation}
+If \(s=o(n)\) and \(p\ln(n/s)/\ln n\to\infty\), then
+\begin{equation}
+ \ln Q_{\rm add}(n,p,a)=(2+o(1))p\ln(n/s).
+ \label{prec:add-leading}
+\end{equation}
+Both conclusions also hold with the promise
+\(\lfloor P-L\rfloor\le p\).
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{glp:rank} gives the upper bound. Indeed \(s\le 2n\)
+for large \(n\), so
+\(\ln(Cn/s)=O(\ln(1+n/s))\). The additional two units in
+the exponent cost \(O(\ln n)\) on the logarithmic scale.
+
+Put \(p'=\min\{p,\lfloor10^{-5}n\rfloor\}\) and \(s'=p'+a+1\).
+For trees use~\eqref{glp:tree-package} at \(p'\). For schedules
+use Theorem~\ref{thm:three} and Lemma~\ref{three:count-advice}
+at \(p'\). Either way, for \(n\) large the two lower estimates are
+\[
+          Q_{\rm add}=\Omega(n/\ln n),\qquad
+          Q_{\rm add}+1\ge\frac12
+                       \left(\frac{n}{150s'}\right)^{2p'+2}.
+\]
+The ratio \(n/s'\) is at least \(10^4\) eventually. Hence
+\(\ln(n/(150s'))=\Omega(\ln(1+n/s'))\). If \(p'=p\) this gives
+the desired second term. Otherwise it gives \(\Omega(n)\), which
+suffices because \(p\ln(1+n/s)\le n\).
+
+When \(s=o(n)\) we eventually have \(p'=p\) and
+\[
+  \ln(2+Q_{\rm add})=2(p+1)\ln(n/s)+O(p+\ln n).
+\]
+The hypotheses of~\eqref{prec:add-leading} make the error negligible.
+For \(p\ge1\) the lower bounds allow both optimal faces, in the LP
+coordinates specified for each example.
+\end{proof}
+
+\begin{corollary}[Exact recovery]\label{prec:exact}
+For an integer \(0\le p\le n\), the minimum query budget \(Q_{\rm ex}\)
+for an optimum under \(P-L\le p\) satisfies
+\[
+ \ln(2+Q_{\rm ex})
+     =\Theta\!\left((p+1)\ln\!\left(1+\frac{n}{p+1}\right)\right).
+\]
+For \(p\to\infty\) and \(p=o(n)\),
+\[
+            \ln Q_{\rm ex}=(2+o(1))p\ln(n/p).
+\]
+Both formulas also hold for the larger class
+of normalized monotone integer-valued submodular fees with
+polynomial-bit prices.  The upper bounds
+are deterministic.
+\end{corollary}
+
+\begin{proof}
+Set \(a=0\) in Theorem~\ref{prec:add}.  The function
+\(x\ln(1+n/x)\) is increasing for \(x>0\), so its value at \(p+1\)
+absorbs \(\ln(1+n)\).  For the leading term use
+\(\ln n=\ln p+\ln(n/p)=o(p\ln(n/p))\) in the stated regime.
+For integer submodular fees Theorem~\ref{glp:integer} gives
+the same upper bounds for \(p<n\).  At \(p=n\) we can query all
+subsets.  The lower bounds use ranks, which belong to both classes.
+\end{proof}
+
+The additive and exact formulas therefore also give worst-case
+orders over all known regions in~\eqref{glp:epigraph} for the
+respective upper-bound classes. In that comparison \(n\) bounds
+each block, with fixed polynomial bounds on the other input parameters.
+
+\subsection{Relative error}
+
+For \(P>0\), write \(Q_{\rm rel}(n,\eta,\varepsilon)\) for the
+minimum budget under the promise \(\Delta\le\eta P\) with target
+\((1+\varepsilon)P\). The upper bound applies whenever
+\(c=0\) in~\eqref{glp:epigraph}, the costs are ranks and \(P\le n\).
+This includes both examples and any known region with a single
+rank. The bound also holds with \(\Delta\le\eta L\). This promise
+implies the first, and the lower bounds below satisfy it.
+
+\begin{theorem}[Relative error]\label{prec:relative}
+Let \(0\le\eta\le1\), \(0\le\varepsilon\le10^{-6}\) and
+\(\delta=\eta+\varepsilon\).  Then
+\begin{equation}
+ \ln(2+Q_{\rm rel}(n,\eta,\varepsilon))
+  =\Theta\!\left(\ln(en)+\eta n\ln(1+1/\delta)\right),
+ \label{prec:relative-order}
+\end{equation}
+where the second term is zero for \(\eta=0\).  If
+\(0<\delta\to0\) and \(\eta n\ln(1/\delta)/\ln n\to\infty\), then
+\begin{equation}
+ \ln Q_{\rm rel}(n,\eta,\varepsilon)
+      =(2+o(1))\,\eta n\ln(1/\delta).
+ \label{prec:relative-leading}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Try all integers \(1\le x\le n\) as candidates for \(P\).  For each
+use Theorem~\ref{glp:rank} with
+\[
+       p_x=\lfloor\eta x\rfloor,\qquad
+       a_x=\lfloor\varepsilon x\rfloor .
+\]
+Enforce the query bound \eqref{glp:rankbudget} for each guess and skip
+unsuccessful searches.  Price the candidates with polynomially many
+further queries and retain the cheapest.
+The correct guess satisfies \(\lfloor P-L\rfloor\le p_P\).
+The final cost is no larger than that of this branch.
+
+For \(\delta>0\), \(p_x+a_x+1\ge\delta x/2\).  The logarithm of
+the bound in \eqref{glp:rankbudget} is therefore at most
+\[
+       2\eta x\ln\!\left(\frac{2Cn}{\delta x}\right)+O(\ln n).
+\]
+The extra two units of exponent cost at most \(2\ln(Cn)\) before
+the denominator is relaxed.  Taking \(C\) sufficiently large, the
+displayed main term is nondecreasing on \(1\le x\le n\).
+Taking \(x=n\) and including the polynomial overhead proves both
+upper estimates.  When \(\delta=0\) use exact recovery at \(p=0\).
+
+For the lower bounds start with \(m\) edges or requests. Add
+\(n-m\) coloops, each having its own matching slot in the cost
+matroid. In the graph, append a path of compulsory bridges at a
+vertex of degree at most two. In scheduling, pin all new requests
+to date 3. A query on the larger instance requires at most one
+original query. The new cost adds \(n-m\) to each integral objective
+and the LP value. Thus \(L\ge n-m\), \(P\le n\), and the absolute
+defect is unchanged. A relative guarantee on the padded instance
+would give an additive guarantee on the old instance with
+\begin{equation}
+        p=\lfloor\eta(n-m)\rfloor,\qquad
+        a=\lceil\varepsilon n\rceil .
+        \label{prec:padding}
+\end{equation}
+Rounding the allowed error up also works for an expectation bound.
+
+For \eqref{prec:relative-order} take \(m=\lfloor n/2\rfloor\)
+and cap \(p\) at \(m\).  We have \(a\le10^{-5}m\) for large \(n\).
+If \(\eta n\ge4\), then \(p=\Theta(\eta n)\) and
+\(p+a+1=\Theta(\delta n)\).  Apply the lower bounds in
+Theorem~\ref{prec:add}.  If \(\eta n<4\), the second term in
+\eqref{prec:relative-order} is \(O(\ln n)\) by monotonicity of
+\(x\ln(1+n/x)\), and the counting part of Theorem~\ref{prec:add} suffices.
+
+For \eqref{prec:relative-leading} let
+\[
+      \xi=\frac{1}{\ln(1/\delta)},\qquad m=\lfloor\xi n\rfloor
+\]
+and use \eqref{prec:padding}.  The hypotheses imply \(\eta n\to\infty\).
+Indeed, if \(\delta\le1/n\), then
+\(\eta n\ln(1/\delta)\le n\delta\ln(1/\delta)\le\ln n\)
+for large \(n\).  Thus eventually \(\ln(1/\delta)\le\ln n\).
+It follows that \(p\sim\eta n\), \(p+a+1\sim\delta n\), and
+\[
+       \ln\frac{m}{p+a+1}
+        =\ln(1/\delta)-\ln\ln(1/\delta)+o(1).
+\]
+In particular \(m/(p+a+1)\to\infty\). The second lower estimate
+in the proof of Theorem~\ref{prec:add} at size \(m\) gives the
+leading coefficient two. Common advice persists under the padding.
+In scheduling the dual constraints separate and a feasible cover
+is optimal precisely when both projections are optimal. In the tree
+polytope the new coordinates are fixed at one. Each greedy price
+extends its old permutation price by ones on these coordinates,
+independently of their insertion positions. Thus the common active
+rows at the displayed optimum, and the common primal and dual
+faces for \(p\ge1\), are preserved.
+\end{proof}
+
+\subsection{Exact recovery at fixed gap}
+
+The logarithmic estimates conceal polynomial factors for bounded \(p\).
+We can determine the exact power in two important families.
+
+\begin{theorem}[Exact recovery at fixed gap]\label{mw:fixed}
+Consider spanning trees with a rank fee or three dates with a common
+rank fee, under \(\Delta\le p\). For any fixed integer \(p\ge1\),
+the exact recovery budget with success probability at least \(2/3\)
+and no LP advice is \(\Theta_p(n^{2p+2})\). At \(p=0\), the bounds
+without advice are \(\Omega(n^2)\) and \(O(n^2\ln(en))\).
+
+Given an optimal basis price for the tree problem or an integral
+optimal covering dual for the schedule, the budget is
+\(\Theta_p(n^{2p+2})\) for every fixed \(p\ge0\) under either
+guarantee, with a deterministic upper bound.
+\end{theorem}
+
+\begin{proof}
+For the lower bounds take \(a=0\) in Theorems~\ref{glp:tree}
+and~\ref{thm:three}. For the deterministic upper bound on trees
+use~\eqref{rect:exact}. For schedules, the unit coordinates of the
+dual on each date are independent by feasibility. Extend them to
+a basis with at most \(n\) queries per date. The three basis prices
+sum to at least \(L\) on every legal partition. The total residual
+of an optimal partition is therefore at most \(p\), and the three
+tables of~\eqref{rect:exact} suffice.
+
+Without advice, take \(K\) to be the spanning tree polytope or
+the product of the eligible row simplices. Let \(F\) denote
+the corresponding convex objective. The same reasoning below
+applies to one rank on any known \(K\subseteq[0,1]^n\) with
+binary legal points and \(c=0\). In each case \(K\) has affine
+dimension at most \(2n\), squared diameter at most \(2n\) and
+every \(x\in K\) has coordinate sum at most \(n\). A greedy tuple
+of basis indicators \(b\) at \(x\) satisfies
+\(\langle b,x\rangle=F(x)\), \(\|b\|^2\le3n\), and takes
+\(O(n)\) queries to obtain.
+
+Fix one integral optimum \(y\), unknown to the algorithm. We seek
+a distribution of tuples satisfying
+\begin{equation}\label{mw:mean}
+               \mathbb E\langle b,y\rangle\ge L-1/2 .
+\end{equation}
+Then the nonnegative integer \(P-\langle b,y\rangle\) has
+expectation at most \(p+1/2\). By Markov's inequality it is at most
+\(p\) with probability at least \(1/(2p+2)\).
+For each of \(\lceil(2p+2)\ln3\rceil\) independent samples use
+\eqref{rect:exact} for the sampled bases, and search all feasible
+solutions with every block priced by these tables. The fixed \(y\)
+is priced with probability at least \(2/3\). Return the cheapest
+priced solution, using any feasible solution if none is priced.
+
+For \(p\ge1\) take \(T=32n^2,\ \gamma=1/(4n)\). Starting at any
+\(x_1\in K\), take greedy tuples \(b_t\) at \(x_t\) and set
+\(x_{t+1}=\Pi_K(x_t-\gamma b_t)\) by Euclidean projection.
+Expand the squared distances to \(y\) and sum, using
+\(\|x_1-y\|^2\le2n,\ \|b_t\|^2\le3n\). This gives
+\[
+ \frac1T\sum_t\langle b_t,y\rangle
+ \ge \frac1T\sum_t F(x_t)-\frac{2n}{2\gamma T}-\frac{3n\gamma}{2}
+ \ge L-1/2 .
+\]
+A uniform tuple satisfies~\eqref{mw:mean} after \(O(n^3)\) queries.
+
+At \(p=0\) use centroid cuts to reduce the initial query cost.
+Starting from \(K\), take the current centroid \(x_t\), find the
+greedy tuple \(b_t\), and intersect the current body with
+\(\langle b_t,x\rangle\le F(x_t)\). If the linear form is constant
+on \(K\), this tuple satisfies~\eqref{mw:mean} by itself.
+Otherwise Gr\"unbaum's inequality~\cite{MWGrunbaum} removes at least
+a \(1/e\) fraction of the relative volume. Centroids can be computed
+by triangulation with unrestricted computation.
+After \(O(n\ln(en))\) cuts the remaining volume is less than
+\((2n)^{-2n}\) times that of \(K\). If some \(z\in K\) satisfied
+\(\max_t\langle b_t,z\rangle\le L-1/2\), the entire set
+\[
+                   (1-1/(2n))z+(1/(2n))K
+\]
+would survive, since \(\langle b_t,x\rangle\le n\) on \(K\).
+This contradicts the volume bound in dimension at most \(2n\).
+Minimax now gives a distribution of the queried tuples satisfying
+\eqref{mw:mean} against every \(y\in K\). Find it by an explicit LP
+without further queries.
+The \(O(n^3)\) initial calls when \(p\ge1\) are absorbed by
+the square tables. For \(p=0\) the centroid construction uses
+\(O(n^2\ln(en))\) calls and the tables use \(O(n^2)\).
+\end{proof}
+
+\subsection{The transition for polynomial budgets}
+
+\begin{corollary}\label{prec:polynomial}
+For either of the two problems and either performance guarantee,
+suppose \(\Delta\le\eta P\), \(0\le\eta\le1\), \(P>0\), and put
+\(E=\eta n/\ln(en)\).
+\begin{enumerate}
+\item Exact recovery with a fixed polynomial budget is possible
+precisely when \(\eta n=O(1)\).
+\item A \(1+o(1)\) approximation with a fixed polynomial budget
+is possible precisely when \(E\to0\).
+\item If \(E\to0\) and \(\eta n\to\infty\), one fixed polynomial
+budget achieves \(1+\exp(-c/E)\) for an absolute \(c>0\).
+Every fixed polynomial budget fails to achieve
+\(1+\exp(-C/E)\) for some \(C>0\) depending on the budget.
+\end{enumerate}
+The conclusions also hold for \(\Delta\le\eta L\).
+\end{corollary}
+\begin{proof}
+If \(\eta n\) is bounded, use deterministic exact recovery with
+\(p=\lfloor\eta n\rfloor\). If \(E\to0\), set
+\(\varepsilon=\exp(-c/E)\) for \(E>0\) and use exact recovery
+for \(E=0\). For fixed \(c>0\) and \(E>0\), the target is eventually in the range
+of Theorem~\ref{prec:relative}, and
+\[
+     \eta n\ln(1+1/(\eta+\varepsilon))
+              \le\eta n(\ln 2+c/E)=O(\ln(en)).
+\]
+This gives both approximation upper bounds.
+
+Next suppose \(E\to0\) and \(\eta n\to\infty\).  For fixed \(C>0\)
+put \(\varepsilon=\exp(-C/E)\).  Then \(1/E=o(\ln n)\), so
+\(\varepsilon=n^{-o(1)}\), whereas \(\eta\le\ln(en)/n\) eventually.
+Consequently
+\[
+       \eta n\ln\!\left(1+\frac{1}{\eta+\varepsilon}\right)
+                     \sim C\ln(en).
+\]
+In fact the lower bounds give
+\(\ln Q_{\rm rel}\ge(2C-o(1))\ln n\) here. Use the same padding
+with \(m=\lfloor n/\ln(1/\delta)\rfloor\) as for
+\eqref{prec:relative-leading}. Again \(p\sim\eta n\),
+\(p+a+1\sim\delta n\) and
+\(\ln(m/(p+a+1))\sim\ln(1/\delta)\). The lower bound in
+Theorem~\ref{thm:three} or~\eqref{glp:tree-package}
+incurs no polynomial loss. Thus every
+\(C>d/2\) suffices to rule out a budget \(O(n^d)\), even with
+both optimal faces and the optimum number supplied.
+
+If \(E\) stays above a positive constant \(b\) on a subsequence,
+restrict there to the smaller promise \(b\ln(en)/n\).
+In \eqref{prec:relative-order} a sufficiently small fixed
+\(\varepsilon>0\) makes the lower bound exceed the logarithm
+of the prescribed budget.  This rules out \(1+o(1)\).
+Finally, if \(\eta n\to\infty\) along a subsequence, then
+\(\eta n\ln(1+1/\eta)/\ln n\to\infty\) along it.  Indeed, for
+every fixed \(M\) the numerator eventually exceeds
+\(M\ln(1+n/M)\) by monotonicity.  Apply
+\eqref{prec:relative-order} with \(\varepsilon=0\) to rule out
+polynomial-query exact recovery.
+\end{proof}
+
+\section{What changes when the LP tracks joint assignments}
+\label{hier:section}
+
+If a relaxation has value \(L'\) with \(L\le L'\le P\), every
+upper bound on \(P-L\) also bounds \(P-L'\).  Thus the lower bounds
+under gap promises carry over when the input consists of the windows
+and the rank oracle.  The reverse implication can fail even at zero
+gap.  We show this by comparing two levels of a single formulation. For a general fee replace \(r\) below by that fee.
+
+For \(k\ge1\) let \(L_k\) be the minimum of
+\(\sum_t\E_{\lambda_t}r(S_t)\) in the schedule problem, with the following variables and
+constraints.  Each \(\lambda_t\) is a probability distribution on
+subsets \(S_t\subseteq E_t\), including the empty set.  Each nonempty
+set \(D\) of at most \(k\) requests has a distribution \(\nu_D\) on
+legal dates \((a_i)_{i\in D}\).  These distributions agree under
+restriction to smaller sets.  For every \(D,t\) require
+\begin{equation}
+  S_t\cap D \ \text{under }\lambda_t
+   \quad\text{and}\quad
+  \{i\in D:a_i=t\}\ \text{under }\nu_D
+  \quad\text{to have the same law}.
+  \label{hier:projection}
+\end{equation}
+We use nonnegative probability coordinates and the normalization,
+restriction and projection equalities just described.  The choice
+of coordinates matters for the dual advice below.  Each schedule
+induces point masses, so \(L\le L_1\le L_2\le\cdots\le P\).
+
+\begin{theorem}[Pair and triple marginals]\label{hier:levels}
+For every normalized monotone submodular fee, \(L_1=L_2=L\).
+On the three-date family of Section~\ref{three:section} the following
+statements hold.
+\begin{enumerate}
+\item At level two there are common optimal primal and dual solutions
+and common prices on the primal support.  For \(p\ge1\) even the full
+optimal primal face is common.  The full optimal dual face determines
+\(U,V\).
+\item For \(k\ge3\) the LP value equals the integral optimum, publicly
+and on every hidden instance.  On a hidden instance every optimal
+solution reveals \(U,V\) through its date-1 distribution.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Pairs and the information in the dual}
+
+Take an optimal fractional profile \(x\) for \(L\) and its threshold
+distributions \(\lambda_t\).  For requests \(i,j\) give their joint
+law diagonal mass \(\min(x_{it},x_{jt})\) at \((t,t)\) for every
+date \(t\).  The residual marginals have equal total mass and disjoint
+supports, so any coupling of them completes the law.  These diagonal
+probabilities and the two singleton marginals determine the four
+membership probabilities on each date.  They agree with the threshold
+distribution, proving \eqref{hier:projection} and \(L_2=L\).
+
+Use this construction on the common profile of
+Section~\ref{three:section}.  The singleton equations give the identity
+\[
+             \sum_t\E_{\lambda_t}d(S_t)=\sum_i d_i
+\]
+for its common dual prices \(d\).  This linear combination of
+equalities certifies a dual lower bound, since \(d(S)\le r(S)\)
+on each order.  Hence it gives a common optimal dual solution.
+Optimal primal solutions are exactly the feasible points supported
+on tight orders.  For \(p\ge1\) those orders coincide in the two
+graphs, so the entire primal face coincides as well.
+
+To see what the full dual face reveals, propose \(p+1\) distinct
+indices on each side and pair them by a bijection \(M\).  Put
+\[
+ h_1(S)=\sum_{(i,j)\in M}\I\{u_i\in S,\ v_j\notin S\},
+ \qquad
+ h_2(S)=\sum_{(i,j)\in M}\I\{u_i\notin S,\ v_j\in S\}.
+\]
+Both requests in each pair use dates 1 and 2.  Thus
+\(\E_{\lambda_1}h_1(S_1)=\E_{\lambda_2}h_2(S_2)\) by the two
+projections of the same pair event.  Add the left side minus the
+right side to the price identity.  The resulting dual candidate
+has unchanged objective and tests the bounds \(d+h_1\) on date 1,
+\(d-h_2\) on date 2 and \(d\) on date 3 against the rank.
+
+Only date 1 can violate a bound.  Consider matching all positive-price
+members of \(S\) and the \(h_1(S)\) counted sources.  There is room
+in the pool because their paired targets are absent.  At most \(m-s+p\) of
+the central users are restricted unless all \(p+1\) sources count,
+all proposed first indices belong to \(U\), and all proposed second
+indices belong to \(V\).  Indeed a proposed second index outside
+\(V\) then removes a restricted target.  In the exceptional case
+take the order consisting of all date-1 guards, the proposed
+sources and all \(v_j\)'s except the proposed targets.  The guards
+saturate the alternative slots, and \(m-s+p+1\) of the \(m\)
+central users are restricted.  Their rank falls one short of the bound.
+Thus the candidate lies outside the optimal dual face exactly when
+both proposals are subsets of the distinguished sets.  Taking unions
+over such proposals recovers both sets, since \(p+1\le s\).
+
+\subsection{Triples and a complete order on date 1}
+
+Consider a solution at level three.  All pinned requests appear with
+probability one on their dates.  From \(S_1\) alone read
+\[
+ A=\{i:u_i\in S_1\},\qquad B=\{j:v_j\notin S_1\},\qquad
+ W=\{j:w_j\notin S_1\}.
+\]
+Write \(f(A)\) for the number of first-side groups missed by \(A\)
+and \(g(B),g(W)\) for the corresponding second-side counts.  The
+central pool contributes above its targets the amount
+\[
+ H(A,B)=\min\{|A|,|B|,p+|A\setminus U|+|B\setminus V|\}
+\]
+by packing the restricted users first as in
+Lemma~\ref{three:count-advice}.  Publicly omit the last argument.
+On date 2 the extra matches in the separate slots have expectation
+\(\E_{\lambda_1}|W\setminus B|\) by the pair projections for \(w_j,v_j\).
+
+It remains to count the extra clause matches.  Work within one group
+at index \(i\).  For selector date \(t\) denote the corresponding
+clause target by \(C_t\), the other source by \(q_t\) and its slot
+number by \(e_t\).  The event \(F_t=\{a_{q_t}=e_t\}\) says that the
+alternative is false.  Each \(q_t\) has dates in \(\{1,2\}\), so all
+three events can be read from \(S_1\).  Define
+\[
+ \rho_t=\Pr_{\lambda_t}(y_i\in S_t,\ C_t\notin S_t)
+   +\Pr_{\lambda_{e_t}}(q_t\in S_{e_t},\ C_t\notin S_{e_t}).
+\]
+These are extra matches on the active slots of \(C_t\).
+They can be added over all indices, groups and alternatives.
+Indeed each selector and each state reaches at most one active
+clause slot on a given date.  An original source reaches one only
+when its central or separate slots are guarded.  The two edges for
+a clause use distinct dates.
+
+Write \(\Pr_\nu\) for probabilities on the indicated requests.
+Under \(\nu_{\{y_i,q_t,C_t\}}\), if \(a_{y_i}=t\) and \(F_t\)
+holds, the target must miss at least one of \(t,e_t\).
+Consequently \(\Pr_\nu(a_{y_i}=t,F_t)\le\rho_t\).
+Using the projection of \(\{y_i,q_2,q_3\}\) on date 1 gives
+\begin{align*}
+ \Pr_{\lambda_1}(F_1,F_2,F_3)
+ &\le \Pr_{\lambda_1}(y_i\in S_1,F_1)
+       +\Pr_{\lambda_1}(y_i\notin S_1,F_2,F_3)\\
+ &=\Pr_\nu(a_{y_i}=1,F_1)+\Pr_\nu(a_{y_i}\ne1,F_2,F_3)\\
+ &\le\sum_{t=1}^3\Pr_\nu(a_{y_i}=t,F_t)
+ \le\sum_{t=1}^3\rho_t .
+\end{align*}
+Every missed group of original sources forces an all-false index
+by the transition from \(z_0=1\) to \(z_b=2\) in the date-1 order.
+Summing gives at least \(\E_{\lambda_1}[f(A)+g(W)]\) extra clause
+matches.  Since \(g(W)+|W\setminus B|\ge g(B)\), the total LP cost
+is at least
+\[
+        45m+\E_{\lambda_1}\bigl[f(A)+g(B)+H(A,B)\bigr].
+\]
+The bracket is at least \(s\) publicly and \(p\) in the hidden graph.
+Equality to \(p<s\) forces \(f(A)=g(B)=0\), \(A\subseteq U\) and
+\(B\subseteq V\), hence \(A=U,B=V\).  Integral schedules attain the
+claimed values.  Pinned coloops add the same constant throughout.
+This proves Theorem~\ref{hier:levels}.
+
+\paragraph{Conditioning on one request.}
+Another LP requires, separately for each request, a decomposition
+of the level-one solution into a mixture of level-one solutions
+fixing that request's date.  The mixture must reproduce every
+\(\lambda_t\) on whole orders.  This is a linear formulation using
+the conditional variables scaled by the branch probabilities.
+It too gives the triple conclusion on this family.  In the branch
+fixing \(y_i\) to \(t\), the all-false probability is at most the
+probability of \(F_t\).  The first term of \(\rho_t\) is then the
+probability that \(C_t\) misses \(t\).  This covers the mass of
+\(C_t\) at \(e_t\), and the second term covers the remaining
+occurrences of \(F_t\).  Average the branches and use nonnegativity
+to obtain the same sum bound.  Conditioning on \(w_j\) gives the
+two-date mismatch identity for \(w_j,v_j\).
+
+\paragraph{Conditioning on a whole order.}
+On any three-date instance with monotone submodular fees, decomposing
+the level-one solution by its whole first order gives value \(P\).
+Within each branch the residual two-date problem is exact.  Use
+opposite uniform thresholds \(u,1-u\) on the two remaining columns.
+Every residual row is assigned once almost surely and the expected
+cost is at most the fractional price by the Lov\'asz formula.
+This decomposition is enforced by one round of Sherali--Adams
+on binary order variables with one order per date and exact
+coverage~\cite{hier:SA}.  Multiply the constraints by each order
+indicator and linearize products, using the binary square
+identity.  Nonnegative products and the date-1 normalization fix
+each first order in its branch.  Multiplying that normalization by
+any order indicator shows that summing its products over the
+possible first orders gives the original variable.
+
+\subsection{Dual advice at zero gap}
+
+At every level \(k\ge3\) and in both conditioning formulations,
+all hidden instances share an optimal dual solution.  We retain
+the order variables and their normalizations.  Exact coverage
+is imposed directly or follows from the singleton equations.
+To construct the common dual, change only objective coefficients.
+On orders containing all requests pinned to the date, use public
+prices, replacing the central increment \(\min(|A|,|B|)\) on
+date 1 by \(p-f(A)-g(B)\).  Give any order missing a pinned
+request coefficient \(d(S)-1\).  Such orders always have zero
+probability.  These auxiliary coefficients are independent of
+\(U,V\) and bounded above by the hidden prices.
+
+The auxiliary optimum is still \(P\).  The preceding clause and
+separate-slot bounds give this lower bound directly for triples
+and for conditioning on one request.  For a fixed first order,
+the opposite thresholds on the last two dates preserve the first
+coefficient and cost at most the residual public fractional price.
+Every resulting schedule pays at least \(f(A)+g(B)\) extra outside
+the central pool, again proving the bound.  A hidden optimal schedule
+attains it in all cases.  Thus any optimal dual for the auxiliary
+objective works on every hidden instance.
+
+The full optimal dual face again identifies the distinguished
+indices.  To test \(i\), add to this common certificate the identity
+\[
+   \Pr_{\lambda_1}(u_i\in S_1)-\Pr_{\lambda_2}(u_i\notin S_2)=0 .
+\]
+If \(i\notin U\), every increased coefficient had at least one unit
+of slack.  Indeed equality in \(H(A,B)+f(A)+g(B)\ge p\) requires
+\(A=U,B=V\).  If \(i\in U\), the date-1 order of a hidden optimum
+was tight by complementary slackness, so the new certificate is
+infeasible.  For \(j\) use the identity with \(v_j\notin S_1\)
+and \(v_j\in S_2\) to test membership in \(V\).
+
+\begin{corollary}[Zero gap and dual advice]\label{hier:zero}
+For \(k\ge3\), even on three dates with \(P=L_k\), a
+\(1+1/2000\) approximation requires \(\exp(\Omega(n))\) rank
+queries for either performance guarantee.  The algorithm may
+receive the optimum value and one optimal dual solution.
+This also holds for both conditioning formulations above.
+\end{corollary}
+\begin{proof}
+Use \(b=8\), \(s=\lfloor n/410\rfloor\), \(p=\lfloor s/2\rfloor\)
+and pad as before.  The supplied advice is common across the hidden
+instances.  By \eqref{three:prob} some instance incurs cost at least
+\(P+s-p\) with probability at least \(1-(Q+1)7^{-2p-2}\).
+If \(Q+1\le7^{2p+2}/3\), this probability is at least \(2/3\).
+Since \(P\le n\) and \((s-p)/n\to1/820\), this violates either
+guarantee for large \(n\).
+\end{proof}
+
+Computing the stronger LP value itself without advice also takes
+exponentially many queries on these examples.  The public and hidden
+values differ by \(s-p\).  Following the public transcript, the
+probability of any disagreement under random hidden labels is at
+most \(Q7^{-2p-2}\).  Success probability \(2/3\) on both sides
+requires this quantity to be at least \(1/3\), even for absolute
+error strictly below \((s-p)/2\).
+
+\section{Computational hardness at equality}
+\label{exp:sec}
+
+With an integral optimal covering dual and \(P=L\), the square
+tables of Section~\ref{rect:section} provide enough information
+for exact recovery on three dates in \(O(n^2)\) queries. We now
+give the bipartite graph itself to the algorithm and ask for
+polynomial running time.
+
+\begin{theorem}\label{exp:main}
+Unless \(\mathrm P=\mathrm{NP}\), no deterministic polynomial-time
+algorithm can always recover a schedule of cost at most
+\((1+1/2000)P\) on three dates with \(P=L\), even given the explicit
+bipartite graph for a common transversal rank, the number \(P\),
+one optimal configuration solution with its supported prices,
+and an integral optimal covering dual.
+\end{theorem}
+
+\subsection{Encoding satisfaction by three partial partitions}
+
+At equality every order of an optimal schedule belongs to the
+lattice of tight sets for a given optimal dual. Ene and
+Vondr\'ak~\cite[Section~2]{GLPEV} showed hardness of compatibility
+for three general lattices. Our construction uses their more
+restrictive \emph{Partition Matching} problem. Each color gives a
+partition of a subset of the ground set. We must cover the ground
+set exactly once by choosing blocks from the combined collections.
+The following elementary reduction also answers the question
+for three and four colors in~\cite[p.~147]{GLPEV}.
+
+\begin{proposition}\label{exp:partition}
+Partition Matching is NP-complete for three colors and for four
+colors, even with a fractional exact cover supplied.
+\end{proposition}
+
+\begin{proof}
+Use a Boolean variable per selectable block. Each equation
+requiring a specified sum of variables to be one defines a fresh
+element incident to precisely the blocks in that equation.
+It suffices that all colors within each equation are distinct.
+Every color then gives a partition of the subset that it meets.
+
+Start with a 3-CNF formula having exactly three literals per clause.
+For each variable introduce shared blocks \(X^+,X^-\) of colors
+1 and 2, with one variable element imposing \(X^++X^-=1\).
+Selection of \(X^+\) means true. For each clause give its three
+positions private blocks \(Y_1,Y_2,Y_3\) of colors \(1,2,3\),
+with a clause element imposing \(Y_1+Y_2+Y_3=1\).
+
+For a literal in position \(j\), let \(X\) be the shared block
+selected when the literal is false. Give this occurrence a private
+block \(F\) of any color other than \(j\), a private block \(Z\)
+of a color different from the colors of \(X,F\), and a private
+block \(W\) of the third color outside those of \(F,Y_j\).
+Three private elements \(u,v,w\) impose, respectively,
+\begin{equation}
+           X+Z=1,\qquad Z+F=1,\qquad F+Y_j+W=1 .
+           \label{exp:local}
+\end{equation}
+These equations force \(F=X\). Thus \(Y_j\) can be selected
+exactly when the literal is true. A satisfying assignment extends
+by choosing a true literal in each clause. Conversely any exact
+cover certifies such an assignment. Every instance admits
+the fractional cover
+\[
+      X^+=X^-=Z=F=1/2,\qquad Y_j=1/3,\qquad W=1/6 .
+\]
+A forced singleton on a new element supplies the fourth color.
+Verification is polynomial, proving the proposition.
+\end{proof}
+
+\subsection{One common fee on three dates}
+
+Use the three-color construction above with \(m\) clauses. Create
+one request per element. Assignment to a date represents selecting
+the incident block of that color. Variable requests have window
+\([1,2]\) and all other element requests have window \([1,3]\).
+Add one request \(b_t\) pinned to each date \(t\in\{1,2,3\}\).
+We begin with unit coverage features. Each feature charges one
+on each date containing any of its requests.
+
+\paragraph{Lists.}
+For each of the binary elements \(u,v\) in~\eqref{exp:local}
+we must enforce its two allowed colors \(D\). For a request \(i\)
+with that list use the single feature
+\(\{i\}\cup\{b_t:t\in D\}\). Its cost over all dates is two
+plus one if \(i\) goes off list. Give each pin on the list one
+unit of dual price. These prices are feasible on every eligible
+order, since at most one pin is eligible.
+
+\paragraph{Agreement within a block.}
+For an implication \(i=t\Rightarrow j=t\), where equality
+denotes the assigned date, use the two features
+\[
+             \{i,j\}\cup\{b_s:s\ne t\},\qquad \{j,b_t\}.
+\]
+They cost four plus one for a violation. Give all three pins
+and \(j\) one dual unit each. In an order containing the pin,
+the excess over these prices is zero on either date other than
+\(t\), and on date \(t\) it is precisely the violation indicator.
+For an order omitting its pin the first feature alone covers
+the dual payment if \(j\) is present.
+
+Write \(\chi(B)\) for a block's color. Let \(i_X,i_C\) be the
+variable and clause requests of an occurrence. Impose both directions of the implication on each
+pair below at the indicated color.
+\[
+    (i_X,u)\text{ at }\chi(X),\quad
+    (u,v)\text{ at }\chi(Z),\quad
+    (v,w)\text{ at }\chi(F),\quad
+    (w,i_C)\text{ at }\chi(Y_j).
+\]
+Thus zero penalty enforces consistency of each block's selection
+at all incident requests.
+
+\paragraph{A common LP certificate.}
+Sum the feature prices to obtain an integral dual \(d\).
+For each request use the fractional values of its incident blocks
+as probabilities of their colors, and put each pin on its fixed
+date. Buy the nested threshold batches of these columns. In each
+positive layer the pin is present. The lists hold, and the two
+ends of every agreement have equal probabilities at its color.
+Each order is therefore tight under \(d\), giving
+\[
+               L=3m(2\cdot 2+4\cdot 2\cdot4)=108m.
+\]
+A satisfying assignment attains \(L\) integrally. Decode a truth
+assignment from the variable requests in any schedule. If all the
+lists and agreements of a clause hold, its chosen position is a
+true literal by~\eqref{exp:local}. Every unsatisfied clause thus
+incurs at least one private penalty. Different clauses use distinct
+feature charges even if they share variable requests.
+
+By H\aa stad's theorem~\cite[Theorem~6.5]{MWHastad} with
+\(\epsilon=1/16\), it is NP-hard to distinguish satisfiable
+formulas from ones with at least \(m/16\) unsatisfied clauses
+under every assignment. In the second case
+\begin{equation}
+                  P\ge L+m/16=(1+1/1728)L .
+                  \label{exp:gap}
+\end{equation}
+
+\subsection{Preserving the integral dual in a matching graph}
+
+\begin{proof}[Proof of Theorem~\ref{exp:main}]
+Discard unused variables. For each request \(i\), let \(h_i\)
+be the number of its incident features. Replace it by \(h_i\)
+copies of the same window and use one right slot per feature.
+Each copy sees exactly the slots of its old request. Every \(h_i\)
+is positive. The graph has \(O(m)\) requests and slots and
+\(O(m^2)\) edges.
+
+For an order of whole groups the matching rank equals the old
+coverage cost. Assign each touched feature to one group present
+there that sees it. Each group has enough copies to match all
+features assigned to it. The reverse inequality follows since a
+matched slot must be touched. To handle splits, fix the other
+groups at a date. The rank \(R(j)\) with \(j\) copies of group
+\(i\) present is discretely concave by symmetry and submodularity.
+Thus
+\[
+      R(j)\ge (1-j/h_i)R(0)+(j/h_i)R(h_i).
+\]
+Move the whole group to a previously used date with probability
+equal to its fraction of copies there. Summing the chord bound
+over dates shows that expected cost does not increase. Some move
+therefore does no worse. Consolidating all groups proves equality
+of the integral optima.
+
+Singleton feasibility gives \(0\le d_i\le h_i\). Price any \(d_i\)
+copies at one and the rest at zero. For each eligible subset of
+priced copies its size is bounded by the sum of \(d_i\) over the
+represented requests. By the old dual, this is at most the number
+of neighboring feature slots. Hall's theorem therefore matches
+all eligible priced copies at each date. This proves dual feasibility
+even on orders containing partial groups. Copy the old fractional
+threshold batches by whole groups. The primal and dual costs still
+agree, so the LP value is unchanged and both certificates are explicit.
+
+Give the algorithm \(L\) as the claimed value of \(P\) on both
+types of inputs. On satisfiable formulas all promises hold. On
+the other inputs no schedule passes the test of legality and cost
+at most \((1+1/2000)L\), by~\eqref{exp:gap}. Running for the
+promised polynomial time and checking the output distinguishes
+the two cases, as claimed.
+\end{proof}
+
+Two dates permit exact polynomial-time optimization. After fixing
+pinned requests the remaining choice is a subset and its complement,
+and the sum of the two terms is submodular in the chosen subset.
+Thus three dates are necessary for this computational obstruction.
+
+\section{A growing loss when the values almost agree}
+\label{near:section}
+
+In the three-date example a small number of hidden choices determines
+which partition to use. To force a growing ratio we instead repeat
+many overlapping tests of one assignment. The challenge is to keep a
+large integral loss on the public graph while making the hidden optimum
+almost equal to the common LP value. A separate set of auxiliary slots
+for each group of dates will allow both properties to hold at once.
+
+\begin{theorem}[Almost equal optima]\label{thm:near}
+Let \(Q=Q(n)\) be a query budget and let \(0<\eta=\eta(n)\le1\).
+Set
+\[
+       J=\ln(2+n+Q),\qquad H=n/J,\qquad E_Q=\eta H .
+\]
+If \(E_Q\to\infty\), then for every randomized algorithm using at
+most \(Q\) queries per run and every sufficiently large \(n\), there
+exists an instance with \(n\) requests, \(n\) dates and a transversal
+rank on which
+\[
+      0<\frac{P-L}{L}=H^{-1}E_Q^{o(1)}\le\eta .
+\]
+With probability at least \(1-O(e^{-6J})\) the algorithm's cost
+is at least
+\[
+          (1/20-o(1))\,\log^{(3)}E_Q\cdot P .
+\]
+This holds even with both entire optimal configuration LP faces,
+the prices of all supported optimal orders and the number \(P\)
+as advice. All dates can be window endpoints. Moreover, for
+some \(h=n^{1-o(1)}\), every subset of at most \(h\) requests is
+independent and its complement has full rank. For every partition
+into two sides one side has full rank. The rank of any subset within
+\(p=\lceil2q(2q-1)J\rceil\) insertions and deletions of an eligible batch
+tight under some optimal dual can also be given in advance, where
+\(q=(1/2+o(1))\log^{(3)} E_Q\) is the row arity below.
+\end{theorem}
+
+\subsection{Tests with groups of consecutive marks}
+
+We give a self-contained variant of the ordered tests in
+\cite[Section~12]{Main}, arranged so that each occurrence has disjoint
+groups of marks.
+A row \(X\) comes with \(q\) distinct marked dates. Its window
+is the full interval between its extreme marks. An occurrence is a test
+in a list of \(k\) tests, with repetitions kept as separate entries.
+It specifies some of the rows and partitions its marked dates into
+groups with pairwise disjoint interval hulls. There are singletons,
+called special groups, and ordinary groups with \(r=q-1\) marks each.
+In each ordinary group number the marks \(1,\ldots,r\) in order.
+A participating row uses only marks of the occurrence and meets at most
+one ordinary group. It therefore has at most one mark of each ordinary
+number. Every ordinary group also has a date strictly inside its hull that is unmarked
+in this occurrence, to be used later. The score of an occurrence on an assignment
+is the number of different dates used by its rows.
+
+\begin{lemma}\label{near:tests}
+For sufficiently large \(r\) there is such a system on \(F\) dates
+with \(b\) rows, all participating somewhere. There is an integer
+\(A\) such that the mean score of every assignment is at least
+\[
+        G=A\frac{r^2}{r^2+1}\frac{r-1-1/(4r)}5 .
+\]
+If \(g\) counts all groups in all occurrences and \(g_0\) counts
+the ordinary ones, then
+\[
+     kA\le g_0\le g\le(2+o(1))kA .
+\]
+Moreover \(\log^{(3)}F=2r+O(\log r)\),
+\(b\le F^{r+1}\) and \(k=F^{1+o(1)}\).
+\end{lemma}
+
+\begin{proof}
+We first construct the numerical marks and then realize their
+tests on an ordered tree.
+Put \(m=2r,\ B=m^5\) and
+\[
+ H_i=\begin{cases}
+       r^2 2^{m-i},&1\le i\le r,\\
+       2^{m-i},&r<i<m,
+     \end{cases}
+ \qquad W=1+\sum_{i=1}^{m-1}H_i,\qquad D=2B^{W+1}.
+\]
+Starting at \(Z_1=W\), subtract independent uniform steps
+\(U_i\in[H_i]\) to produce \(Z_{i+1}\). Choose \(R\) uniformly in
+\([B^{W+1}+1,2B^{W+1}]\), and put \(y_i=R-G_i\), where conditional
+on the exponents the \(G_i\) are independent uniform integers in
+\([B^{Z_i},2B^{Z_i}-1]\), independent of \(R\).
+
+Use \(r^2\) continuations, or arms, sharing \(R\) and the early
+marks \(E=\{y_1,\ldots,y_r\}\) and their exponents. Rotate the
+single uniform step \(U_r\) cyclically in \([H_r]\) by multiples
+of \(2^r\), one for each arm, then draw later steps and gaps
+independently for each. Each arm has the single-sequence law.
+Its late marks \(A^j\) lie in the interval
+\[
+    J_j=[R-2B^{Z^j_{r+1}}+1,\ R-B^{Z^j_{r+1}-(2^r-2)}].
+\]
+The intervals \(J_j\) are disjoint since the exponents at the split
+differ by at least \(2^r\) and later steps total at most \(2^r-2\).
+
+For a selector \(f\) choosing any date in each \(q\)-set's hull in
+\([D]\), put
+\[
+  L_f(P,u)=\{f(X): X\subseteq P\cup[u,D],\ |X|=q,\ f(X)<u\}.
+\]
+Let \(S_1=\E|L_f(E,R)|\) and
+\(S_2=\E|\bigcup_j L_f(E\cup A^j,R)|\). We claim
+\[
+                      5(S_1+S_2/r^2)\ge r-1-1/(4r).
+                      \tag{*}\label{near:probe}
+\]
+
+For clarity, here is the counting argument for this arity. For
+one arm \(j\) take \(P_i=\{y_1,\ldots,y_i\}\), set
+\(C_\ell=(y_{\ell-1},y_\ell]\) with \(y_0=0\), and let
+\(\Delta_i(u)=L_f(P_i,u)\setminus L_f(P_{i-1},u)\).
+Delete \(i,\ldots,\ell-1\) if \(i<\ell<m\) and
+\(\Delta_i(y_{\ell+1})\) meets \(C_\ell\). Also delete
+\(\ell\le r\) if \(L_f(P_\ell,y_{\ell+1})\) meets \(C_\ell\).
+Write \(V\) for these deletions.
+
+In each event separately we may replace \(y_{\ell+1}\) by \(R\)
+at additive probability cost at most \(2m/B\). Conditional on the
+exponents and \(G_{\ell+1}\), translate \(R,G_1,\ldots,G_\ell\)
+down by \(G_{\ell+1}\). This keeps the first \(\ell\) marks fixed
+and loses at most \(2/B\) of each coordinate interval. At the
+terminal probe, conditional on \(R\) and the prefix through \(i\),
+a fixed date of \(\Delta_i(R)\) hits \(C_\ell\) with probability
+at most \(H_{\ell-1}/H_i\le2^{1-(\ell-i)}\). Indeed, the case
+\(\ell=i+1\) is immediate. Otherwise preassign an independent
+gap to each exponent and fix the later steps except \(U_i\).
+Values of \(U_i\) differing by \(H_{\ell-1}\) or more give disjoint
+cells. The gap table preserves the single-arm law because exponents
+never repeat. These calculations condition on only one arm.
+
+Write \(s_j=\E|L_f(P_m,R)\cap J_j|\). The increments for \(i\le r\)
+are disjoint subsets of \(L_f(E,R)\). For \(i>r\), the interval
+\(J_j\) is known at step \(i\) and contains every later cell.
+We thus count only increments in this interval. Summing
+\(\sum_{d\ge1}d2^{1-d}=4\), and charging the second deletions to
+disjoint cells at the terminal probe, gives
+\[
+   \E|V|\le5S_1+4s_j+
+           (2m/B)\left(\binom m3+r\right)\le5S_1+4s_j+1/(4r).
+\]
+Remove index \(r+1\) as well. For any \(q\)-set of surviving marks
+decode its output to the first mark of the original sequence
+weakly above it. An unchosen
+decoded mark \(y_\ell\) would have a last selected predecessor
+with index \(i<\ell\). All later chosen marks would be at least
+\(y_{\ell+1}\), so the output's first appearance by step \(i\)
+at that probe would have deleted \(i\). A chosen early decoded
+mark would itself have been deleted. Hence the decoded mark is
+chosen and has index at least \(r+2\), with the output in \(J_j\).
+These outputs meet every \(q\)-set of survivors after decoding.
+They number at least
+\(2r-1-|V|-(q-1)=r-1-|V|\). Take expectations and average the arms,
+using \(\sum_j s_j\le S_2\), to get \eqref{near:probe}.
+
+Now let \(A=Dr\). Use a complete ordered \(A\)-ary tree with
+levels \(D,\ldots,1\) counted from the root. Number its
+\(F=\sum_{i=0}^{D-1}A^i\) vertices in preorder. The rows are
+all \(q\)-sets of vertices on one path, with the vertices as
+physical marks. Choose a uniform vertex at level \(R\), then a
+leaf below each of its \(A\) children, using a common uniform
+suffix of child indices. The trunk at levels \([R,D]\) is shared.
+\begin{itemize}
+\item With probability \(r^2/(r^2+1)\) use all rows on these paths
+whose levels lie in \(E\cup[R,D]\). On each branch the early marks
+form an ordinary group. Each trunk mark forms a singleton.
+\item Otherwise use all rows on these paths whose levels lie in
+\(E\cup A^j\cup[R,D]\) for some one arm \(j\). Each branch has
+one ordinary group per late arm. The trunk and early marks are
+singletons.
+\end{itemize}
+Within an occurrence, hulls of the groups are disjoint by preorder
+and separation of the \(J_j\). Consecutive marks in an ordinary
+group are separated by at least two physical positions, since
+the numerical gaps strictly decrease by factors of at least \(B/2\).
+Thus the required extra dates exist.
+
+An assignment on any fixed root-to-leaf path induces a selector
+on levels by taking the level of the lowest common ancestor of
+the assigned date's vertex and the path's leaf. The preorder
+interval lies within the subtree of the highest marked vertex, and ends
+before any proper descendant of the lowest marked vertex. Hence the projected
+level is within the numerical hull. A uniform branch gives a uniform
+path independently of all numerical choices. Distinct projected
+outputs below \(R\) require distinct physical dates in that branch's
+child subtree. Summing over branches proves the score bound from
+\eqref{near:probe}. The average total number of groups is at most
+\(D+A(2r^2+r)/(r^2+1)\) and there are always at least \(A\)
+ordinary groups.
+
+Take the uniform list with repetitions obtained using
+\[
+ k=(r^2+1)A^{D-2}
+       \left(\prod_{i=1}^r H_i\right)
+       \left(\prod_{i=r+1}^{m-1}H_i\right)^{r^2}
+       B^{W(r+r^3)+W+1}
+\]
+outcomes. The tree choices use \(D-2\) digits, the split uses one
+step, and each gap uses at most \(W\) digits in base \(B\).
+The size estimates follow from \(W=\Theta(r^2 2^{2r})\).
+Discard rows occurring in no test. Any assignment of the remaining
+rows extends to them without affecting scores.
+\end{proof}
+
+\subsection{A matching graph with separate auxiliary slots}
+
+Use the previous lemma. Choose positive integers \(a,p\) with
+\(p\le a\). In this construction \(p\) is a reserve in each
+neighborhood. Put
+\[
+      B_0=4qga,\qquad M=(q-1/2)B_0=(4q^2-2q)ga .
+\]
+Each occurrence has its own \(M\) slots. For each \(\ell\in[r]\)
+lay out a channel with \(B_0-a+p\) base slots and, for each
+ordinary group \(C\) in this occurrence, \(a\) auxiliary slots
+private to \(C\) in this channel. All these sets are disjoint.
+They fit since
+\[
+     r(B_0-a+p+ga)\le rB_0+rga<rB_0+B_0/4<M.
+\]
+Some requests may use any of the \(M\) slots, including the remainder.
+
+The ground set consists of two kinds of requests. Partitions into
+classes are uniform subject to the specified sizes and independent
+across blocks.
+\begin{itemize}
+\item Each row \(X\) gives a source block of \(qkM\) requests with
+its full interval. Partition them into \(q\) classes of \(kM\)
+requests, labeled by the \(q\) marks of \(X\).
+\item Each group of each occurrence has its own target block of
+\(M\) requests with the group's hull as window. A special block
+is pinned to its single mark. For an ordinary block assign \(B_0\)
+requests to each of the \(r\) regular marks and the remaining
+\(B_0/2\) requests to the extra date. Call the last class flexible.
+\end{itemize}
+A label only specifies a hidden neighborhood and one possible
+service date. The windows never constrain service to that label.
+
+In the public graph every source sees all slots of every occurrence
+in which its row participates. Every target sees all slots of its own
+occurrence. In the hidden graph restrict edges as follows.
+\begin{enumerate}
+\item In an incident occurrence a source whose label is a regular
+mark numbered \(\ell\) sees only that channel's base slots. A
+source with a special label there keeps all the occurrence's slots.
+\item A regular target in group \(C\) numbered \(\ell\) sees the
+base of channel \(\ell\) and the \(a\) auxiliary slots for \(C\)
+there. Flexible and special targets keep all slots of their occurrence.
+\end{enumerate}
+Rank is ordinary maximum matching. In particular there are no
+additional capacity constraints across slots.
+
+\subsection{What all optimal fractional solutions reveal}
+
+Give each target dual price one and each source zero. In any eligible
+batch, at most one target block is present per occurrence, by
+disjointness of the group hulls. The targets can be matched in the
+hidden graph. Each regular class has \(B_0+p\) slots available,
+with distinct channels disjoint, and flexible requests fit anywhere
+remaining. The same holds publicly. This proves dual feasibility.
+
+Each source has fractional mass \(1/q\) on each of its marks.
+A special target uses its pinned date. Give \emph{every} target
+of an ordinary block the same fractional profile, with mass
+\(B_0/M\) at each regular mark and \(B_0/(2M)\) at the extra date.
+Consider the threshold batches of these columns. Whenever a source
+appears, a full target block appears in every occurrence incident to
+it, since \(B_0/M>1/q\) at regular marks. The targets already fill
+all slots available to these sources. Each threshold batch therefore
+costs exactly its target count. The common LP optimum on this core is
+\[
+                              L_{\rm core}=gM.
+\]
+
+Every target occurs in a positive-weight target-only batch at a
+threshold above \(1/q\). Complementary slackness and the singleton
+upper bound of one imply that every optimal dual pays one to each
+target, forcing zero on all sources. Conversely, an eligible batch
+is tight precisely when every occurrence incident to a present
+source contains a full block of targets. Indeed, if one occurrence
+is missing even a single target, match one incident source there
+before matching all targets. Its permitted base has room, the
+restricted target classes still have at least \(B_0\) slots each
+since \(p\ge1\), and the unrestricted targets fit. This works also
+in the absence of any target. The other implication follows by
+saturation. Thus the tight batches are common to all graphs. A
+feasible cover is optimal exactly when it uses only tight batches
+and covers each target to weight exactly one. This identifies the
+entire common optimal primal face as well.
+
+\subsection{The integral optimum}
+
+A block of exchangeable requests with identical windows can be served
+on one date in some optimum. Holding all other requests fixed,
+the cost on a date is concave in the number of copies there by
+diminishing returns. Move the entire block to a random date with
+probabilities proportional to its present counts. The expected
+price is at most the old price by the chord bound for concavity.
+Perform this operation successively on the blocks in question.
+
+In the public graph consolidate each source block. Every occurrence
+with a source on a given date can match \(M\) copies of one such
+source block on that date, simultaneously for all occurrences, since
+a block participates in at most \(k\) tests. Lemma~\ref{near:tests}
+therefore gives the public integral bound \(P_0\ge kMG\).
+
+In the hidden graph the core optimum satisfies
+\begin{equation}
+       gM+p(kG-g)\le P_{\rm core}\le gM+rpg_0 .
+       \label{near:opt}
+\end{equation}
+For the upper bound serve all requests on their labels. Count prices
+separately in each occurrence, which gives an upper bound on matching
+size. A special date contributes at most \(M\). At a regular mark
+only its channel's base and its group's auxiliary slots there are
+visible, at most \(B_0+p\) slots. At the extra date only the
+\(B_0/2\) flexible requests can use this occurrence. This gives
+the claimed cost.
+
+For the lower bound consolidate within each label class, including
+each entire special block. In any occurrence on a date without a
+full block of targets, at least \(B_0/2\) targets are missing from
+capacity. If any source class occurs there, reserve \(p\) base
+slots for it in a permitted channel. Every restricted target
+class still has at least \(B_0\) slots, and all unrestricted
+targets fit after the reservation. These reservations are simultaneous
+since a source class contains \(kM\) copies. Choosing one used date
+per source block witnesses at least \(kG\) occurrence-date pairs
+with some source. At most \(g\) of them have full target blocks.
+Adding the target prices proves \eqref{near:opt}. Permuting requests
+within their equal-window blocks relates all labelings, so the number
+\(P_{\rm core}\) is the same for all of them.
+
+\subsection{Agreement on an arbitrary subset}
+
+Fix a query and a maximum public matching independently of the labels.
+Keep its assigned requests in their respective occurrences.
+Fix an occurrence and a channel \(\ell\). Let \(x\) count all
+assigned sources there, and \(s\) the ones restricted to this
+channel. Let \(c_C\) count assigned targets of an ordinary group
+\(C\), and \(t_C\) the ones restricted to this channel.
+Thus \(x+\sum_C c_C\le M\). It suffices to have
+\begin{align}
+ s &\le B_0-a+p,                                      \label{near:base}\\
+ s+t_C &\le B_0+p\quad\text{for every ordinary group }C,
+                                                       \label{near:single}\\
+ s+\sum_C t_C &\le B_0+p+a.                            \label{near:total}
+\end{align}
+Indeed, assign up to \(a\) targets from each group to its own
+auxiliary slots first. The remaining base demand is
+\(s+\sum_C(t_C-a)_+\). If zero, one or at least two groups have
+positive remainders, respectively \eqref{near:base},
+\eqref{near:single} or \eqref{near:total} bounds the demand by
+\(B_0-a+p\). Channels are disjoint. Unrestricted users may be
+matched last in any remaining slots.
+
+For \eqref{near:base}, the mean of \(s\) is at most
+\(x/q\le M/q=B_0-2ga\), since a participating row has at most
+one mark of this number. For \eqref{near:total} the mean is at most
+\(x/q+\sum_C c_C B_0/M\le B_0\). Both margins are at least \(a\).
+Each count is a sum of independent samples without replacement
+from the various blocks, of total size at most \(M\). The
+exponential moment comparison and bounded-sum inequality
+of~\cite[Theorems~2 and~4]{Hoeffding} bound each failure probability by
+\(\exp(-2a^2/M)\).
+
+For \eqref{near:single} use the \(x\) assigned sources and the
+\(z=M-c_C\ge x\) targets of \(C\) \emph{omitted from the matching}.
+This includes targets outside the query. We have
+\[
+ t_C=B_0-\#\{\text{omitted targets of number }\ell\},\qquad
+ \gamma=\frac{B_0}M-\frac1q=\frac1{q(2q-1)} .
+\]
+The mean of \(s+t_C\) is at most \(B_0-\gamma z\). Apply the
+same comparison to the source indicators and the negatives of
+the omitted target indicators. For \(z>0\) the failure probability
+is at most
+\[
+   \exp\bigl(-2(p+\gamma z)^2/(x+z)\bigr)
+        \le\exp(-4p\gamma).
+\]
+For \(z=0\) there is no failure. A union bound gives disagreement
+probability at most
+\begin{equation}
+       2kr\exp(-2a^2/M)+rg_0\exp(-4p/[q(2q-1)]) .
+       \label{near:query}
+\end{equation}
+Private auxiliary slots absorb fluctuations from mixing several
+target blocks. When the matching nearly fills a single block, using
+its omitted members makes the exponent linear in \(p\).
+
+\subsection{Choosing all parameters}
+
+\begin{proof}[Proof of Theorem~\ref{thm:near}]
+Put \(u=\log^{(3)} E_Q\) and
+\(r=\lfloor (u-\sqrt u)/2\rfloor\).
+By Lemma~\ref{near:tests},
+\(\log^{(3)} F\le u-\sqrt u+O(\log u)\), whence
+\(\log F=(\log E_Q)^{o(1)}\).
+Thus \(F,k,b,g,g_0,q\) and any fixed products of them are
+\(E_Q^{o(1)}\). Use
+\[
+  a=\left\lfloor\frac{n}{3(4q^2-2q)g(qkb+g)}\right\rfloor,
+                \qquad p=\lceil 2q(2q-1)J\rceil .
+\]
+Since \(H\ge E_Q\to\infty\), we have
+\(a/J=H/E_Q^{o(1)}\), \(p\le a\) and \(a^2/(MJ)\to\infty\).
+The core has \(M(qkb+g)\sim n/3\) requests and fits in the
+first \(F\) dates of \([n]\).
+
+Add \(F\) new slots and fill the remaining requests with clients
+that can use \emph{all} \(R_*=kM+F\) slots. These filler requests
+have the windows \([i,n+1-i]\) for
+\(1\le i\le\lceil n/2\rceil\), with any surplus requests pinned
+to \(\lceil n/2\rceil\). They have a common date, and all \(n\) dates
+are endpoints. If \(S\) consists of core requests \(X\) and filler
+requests \(Y\), its rank is
+\[
+                   \min\{R_*,r_{\rm core}(X)+|Y|\}.
+\]
+Match the core first and the fillers last. Since
+\(R_*/(gM)=o(1)\) and \(gM\le n\), the number of fillers exceeds
+\(2R_*\). In every partition one side therefore spans. Every core
+request sees at least \(h=B_0-a+p=n/E_Q^{o(1)}\) slots. Greedy
+matching shows that all sets of size at most \(h\) are independent,
+and their complements contain enough fillers to span.
+
+At a core date there are at most \(F\) eligible fillers. Thus
+on every \emph{eligible} batch the rank is the sum of the core
+rank and the uniform rank of capacity \(R_*\) on the fillers.
+Serving the fillers together costs \(R_*\), also the fractional
+minimum by subadditivity. Both integral optima and the LP value
+therefore increase by \(R_*\). Dual constraints split, and a
+primal cover is optimal exactly when its restrictions are optimal.
+This preserves both common optimal faces. Supported prices follow
+from any fixed common dual.
+
+We check the additional advice. In a query within \(p\) insertions
+and deletions of a tight eligible batch, keep the surviving core
+targets and extend them to a public basis of the queried core
+requests. In any occurrence originally containing a full target
+block, at least \(M-p\) of that block are retained. Otherwise no
+original source was incident to this occurrence, by tightness, and
+its original targets belonged to at most one block. In either case
+at most \(p\) matched users are outside a single target block.
+Reserve slots for those outsiders first, choosing a permitted base
+channel for each. Each regular target class of the designated block
+still has at least \(B_0\) available slots, and unrestricted targets
+fit last. This preserves the public matching size privately.
+The formula with fillers preserves equality for arbitrary queries.
+In fact, on eligible orders the same argument preserves every
+slack truncated at \(p\), since one can retain all targets and
+up to \(p\) additional matched sources in the core.
+
+Equation~\eqref{near:opt} now gives
+\[
+     \frac{P-L}{L}=\Theta(qp/M)=H^{-1}E_Q^{o(1)}=o(\eta)
+\]
+since \(kG/g=\Omega(q)\) and \(g_0\le g\).
+
+Fix the algorithm's random coins and give its public simulation
+the specified advice for the hidden family, which is independent
+of the labeling. Extend any history outside the promise arbitrarily
+to a bounded decision tree with legal outputs. Include in the
+comparison the at most \(n\) orders in its public output.
+The union bound on these sets and all public queries is at most
+\(O(e^{-6J})\) by \eqref{near:query}, since \(4p\gamma\ge8J\).
+On agreement, the hidden run follows the public transcript and
+incurs its full public price. Averaging fixes a labeling with at
+least this agreement probability over the coins. On that event
+the cost divided by \(P\) is at least
+\[
+       \frac{kMG}{gM+rpg_0+R_*}
+            \ge (1-o(1))\,\frac{kG}g
+            \ge (1/20-o(1))\log^{(3)} E_Q .
+\]
+This proves the result.
+\end{proof}
+
+\section{Rounding on a shorter calendar}
+\label{prec:approximation}
+
+We return to the original configuration LP. The estimates from
+Section~\ref{rect:section} permit scheduling all but a set of requests
+that can be served on a much shorter calendar. The length of that
+calendar depends on the relative defect. We use just one result of
+the companion paper, the interval rounding theorem
+\cite[Theorem~1]{Main}. It rounds a supplied fractional schedule
+of price \(A\) on \(t\) dates with a common normalized monotone
+submodular fee to cost \(O(1+\log^{(3)} t)A\), deterministically
+and without further value queries.
+
+\begin{theorem}[Adapting to the LP defect]\label{prec:adapt}
+For an integer \(J\ge\ln(en)\) put
+\[
+                     u=\frac{n(P-L)}{JP},\qquad P>0 .
+\]
+There is an algorithm using \(n^{O(1)}e^J\) rank queries that
+requires no knowledge of \(P\) or \(u\).  Its approximation ratio
+is at most \(O(1+\log^{(3)}(2+u))\), and for \(0<u\le1/4\)
+the bound improves to
+\[
+                    1+O\!\left(\exp(-1/(4u))\right).
+\]
+The algorithm is deterministic. If \(P-L<1\) its output is optimal.
+\end{theorem}
+
+\begin{proof}
+On the compressed calendar obtain an optimal profile \(x\)
+and the list of price tuples from Section~\ref{glp:region}.
+For each tuple \(v\) and date \(t\), use Lemma~\ref{rect:slack}
+to estimate its residual \(h_t(S)=r(S)-v_t(S)\) by \(z_t(S)\).
+We suppress the dependence on \(v\). Put \(K=25\). For any
+collection of orders whose residual estimates are at most
+\(\tau\le J/4\) and sum to at most \(\Delta\), the sum of
+their estimation errors is at most
+\begin{equation}
+               Kn\,\frac{\Delta}{\tau}\exp(-J/(4\tau))
+               \qquad(0<\tau\le J/4).
+ \label{prec:sum}
+\end{equation}
+Indeed \(w\mapsto\exp(-J/(4w))/w\) is nondecreasing on
+\((0,J/4]\), and zero estimates are exact.
+
+For the moment suppose \(P\) is known. By~\eqref{glp:near-price}
+an optimal partition and some tuple have total residual at most
+\(\Delta\). Their total estimated price
+\(\sum_t(v_t(S_t)+z_t(S_t))\) is at most \(P\).
+
+\paragraph{Small defect.}
+Search the tables for a legal partition and tuple with total
+estimated price at most \(P\) and sum of residual estimates at most
+\(\Delta\). For \(\Delta<1\) all residual estimates are zero
+and hence exact. Otherwise, for \(0<u\le1/4\) we have
+\(\Delta=uJP/n\le J/4\). Take \(\tau=\Delta\)
+in~\eqref{prec:sum}. With \(y=n/P\ge1\), the ratio is at most
+\[
+     1+Ky\exp(-y/(4u))\le1+K\exp(-1/(4u)).
+\]
+
+\paragraph{A short calendar for the remaining requests.}
+Set
+\[
+        D=2+\lceil\log(1+u)\rceil,\qquad \tau=J/(12D).
+\]
+Then \(\ln(e+u)\le D=O(\ln(e+u))\), and rational comparisons
+suffice to compute the threshold. Search for a tuple \(v\), a
+set \(B\) of at most \(\lfloor\Delta/\tau\rfloor\) dates and a
+partial assignment to eligible dates outside \(B\). Require each
+unassigned request's window to meet \(B\). On the assigned orders
+require \(z_t(S_t)\le\tau\) and
+\[
+       \sum_{t\notin B} z_t(S_t)\le\Delta,\qquad
+       \sum_{t\notin B} (v_t(S_t)+z_t(S_t))\le P.
+\]
+To see existence, take the optimum and tuple above, set \(B\)
+equal to the dates of true residual greater than \(\tau\) and
+keep all other orders. The price condition holds because all
+basis prices and residual estimates are nonnegative.
+Exhaustive search may stop at the first valid choice.
+By~\eqref{prec:sum} the assigned orders cost at most
+\[
+       P+12Kn\frac{\Delta D}{J}e^{-3D}
+        =P\bigl(1+12KuD e^{-3D}\bigr)=O(P).
+\]
+The number of remaining dates satisfies
+\[
+        |B|\le12D\Delta/J\le12uD=O\bigl(u\ln(e+u)\bigr).
+\]
+If \(B\) is empty all requests have been assigned.
+
+Restrict \(x\) to the remaining rows.  For each date \(t\), move
+each positive coordinate to the nearest weak predecessor or weak
+successor of \(t\) in \(B\), choosing an eligible one.  Such a
+choice exists because the window is an interval containing \(t\)
+and meeting \(B\).  Each column splits into at most two restrictions.
+By monotonicity each restriction costs at most the original column
+price, and merging at a destination uses subadditivity of the
+Lov\'asz extension.  This gives a fractional schedule of price at
+most \(2L\) on \(B\).  Its windows are intervals in the order of
+\(B\).  Applying the interval rounding theorem costs at most
+\[
+       O\bigl(1+\log^{(3)}|B|\bigr)L
+            =O\bigl(1+\log^{(3)}(2+u)\bigr)L
+\]
+and requires no further queries.
+
+\paragraph{Removing the guess.}
+Try all integers in \([L,n]\) as candidates for \(P\), skipping
+unsuccessful searches. Retain at most one completed schedule per
+guess and branch. Price this list using \(O(n^2)\) queries and
+return the cheapest. The correct guess suffices.
+\end{proof}
+
+\begin{corollary}[Growing approximation loss]\label{prec:growing}
+In joint replenishment with a common rank fee and \(P>0\), let
+\(0\le\eta\le1\) and \(E=\eta n/\ln(en)\to\infty\).
+The optimal order of the ratio
+with a fixed polynomial budget under \(\Delta\le\eta P\) is
+\(1+\log^{(3)}(2+E)\). This applies under either performance
+guarantee and also under \(\Delta\le\eta L\).
+\end{corollary}
+\begin{proof}
+Take \(J=1+\lceil\log n\rceil\) in Theorem~\ref{prec:adapt},
+so \(u\le E\). This gives one polynomial budget for the upper
+bound. For any prescribed polynomial budget \(Q\), the quantity
+\(\eta n/\ln(2+n+Q)\) is within constant factors of \(E\).
+Theorem~\ref{thm:near} gives the lower bound, even for transversal
+ranks with both entire optimal configuration faces supplied.
+\end{proof}
+
+\appendix
+\section{Sharpness of the restriction count}\label{app:width}
+The exponent \(b(p+1)\) is necessary even if the only unknown cost
+is nondecreasing. This statement concerns value queries and minimum
+queries with fixed coordinates.
+
+\begin{theorem}\label{glp:pins-lower}
+Fix integers \(b\ge1,\ p,a\ge0\) and \(k=b(p+1)\le n\).
+There is a degree-constrained matching LP with one cost on \(n\)
+bits satisfying Theorem~\ref{glp:width} with unit \(\gamma=1\).
+It has \(L=1,\ P=1+p\). To return a solution of price at most
+\(P+a\) with probability \(2/3\) requires
+\[
+                       Q+1\ge \tfrac23\binom nk.
+\]
+One optimal primal solution and a common dual certificate can be given.
+For \(a=0\) the unknown cost has single-bit increases at most one.
+\end{theorem}
+
+\begin{proof}
+Use \(k\) disjoint triangles, with a designated port on each and
+\(n\) exterior vertices. Join each port to every exterior vertex.
+Each triangle vertex must be matched exactly once and an exterior
+vertex at most once. An integral solution sends each port outside
+and matches its other two vertices together. Thus the possible sets
+\(S\) of occupied exterior vertices are exactly the \(k\)-subsets.
+Add a fixed cost one, which can be implemented by a separate
+compulsory edge.
+
+The LP keeps the degree equations and inequalities on nonnegative edge
+variables. It buys a distribution on exterior sets, relating the
+probability of using each exterior vertex to its incident fractional
+degree. The expected cost of the set is charged. Taking half of
+each internal triangle edge and the empty exterior set is feasible.
+Nonnegativity of the exterior cost certifies the optimum \(L=1\).
+
+For a hidden \(k\)-set \(H\), let the cost be
+\[
+ h_H(S)=
+ \begin{cases}
+   \lfloor |S|/b\rfloor, & |S|<k,\\
+   p,&S=H,\\
+   p+a+1,& |S|\ge k,\ S\ne H .
+ \end{cases}
+\]
+It is nondecreasing. For a restriction with required set \(A\),
+the minimum is \(h_H(A)\). If \(h_H(A)<p\), reaching the next
+multiple of \(b\) by adding at most \(b\) elements of a more
+expensive set raises the price. At value \(p\) it suffices to
+reach \(k\) elements and include one outside \(H\). This takes
+at most \(b\) additions, including when \(A=H\). Thus the
+projection condition holds. For \(a=0\) all increases are at most one.
+
+Only \(H\) meets the target. A query distinguishes its price from
+the public function without the exception only at \(H\), also for
+a restriction since its minimum is the price of its required set.
+Follow the public answers for each fixed choice of random coins.
+At most \(Q\) hidden sets can cause a different transcript, and at
+most one more can equal the output. Average over uniform \(H\).
+\end{proof}
+
+In particular, without control of the size of individual cost jumps,
+an allowance of additive error need not save queries. The ratio of
+the monotone upper count to its largest binomial term is at most
+\(k+1\) for \(k\le n/2\). If \(k>n/2\), one may instead use the
+largest multiple of \(b\) below \(n/2\) when considering the promise
+of \emph{at most} a given gap and fixed \(b\).
+
+\paragraph{Linear pricing queries.}
+Even the power of an oracle that minimizes \(h_H(S)-w(S)\) for
+arbitrary real weights \(w\) leaves the leading exponent unchanged
+for exact recovery as \(p\to\infty,\ k=o(n)\), with fixed \(b\).
+To see this, allow coordinate restrictions and the entire set of
+minimizers. For a fixed call let \(H,H'\) be two distinct hidden sets
+that change the public answer, and let \(M\) be its public minimum.
+Then \(p-w(H)\le M\) and \(p-w(H')\le M\). Both their intersection
+and their union respect the restriction. If
+\(|H\setminus H'|\ge2b+1\), the sum of the two public prices on those
+sets is at most \((p-2)+(p+1)<2p\). Modularity of \(w\) contradicts
+both public objective values being at least \(M\). Thus each call affects
+at most \(\sum_{j=0}^{2b}\binom kj\binom{n-k}j\) possible hidden
+sets. Throughout, a binomial coefficient is zero for indices above
+its upper parameter. This loses only a polynomial factor for fixed
+\(b\). The argument here uses \(a=0\).
+
+\begin{thebibliography}{99}\small
+\bibitem{GLPMiz}
+R.~Mizutani.
+\href{https://arxiv.org/abs/2601.14805}{Minimizing Submodular Functions
+over Hierarchical Families}. Preprint, 2026.
+
+\bibitem{GLPOum}
+S.-i.~Oum and M.~Soko{\l}owski.
+\href{https://doi.org/10.4230/LIPIcs.ESA.2026.32}{Polynomial-size
+encoding of all cuts of small value in integer-valued symmetric
+submodular functions}. \emph{ESA}, 2026, Article~32.
+
+\bibitem{MWFPT}
+T.~Huynh, E.~J. Kim, S.~Oum, R.~Sharma, and M.~Soko{\l}owski.
+\href{https://arxiv.org/abs/2608.10380v2}
+{Multiway partition is FPT for connectivity functions}.
+arXiv:2608.10380v2, 2026.
+
+\bibitem{GLPGHIM}
+M.~X. Goemans, N.~J.~A. Harvey, S.~Iwata, and V.~Mirrokni.
+\href{https://www.cs.ubc.ca/~nickhar/papers/SubmodularEverywhere/SubmodularEverywhereFull.pdf}{Approximating
+Submodular Functions Everywhere}. \emph{SODA}, 2009, 535--544.
+
+\bibitem{GLPLearning}
+M.-F.~Balcan, F.~Constantin, S.~Iwata, and L.~Wang.
+\href{https://arxiv.org/abs/1108.5669}{Learning Valuation Functions}.
+arXiv:1108.5669, 2011.
+
+\bibitem{ENN}
+A.~N.~Elmachtoub, B.~Natura, and M.~Neuwohner.
+\href{https://arxiv.org/abs/2610.18828v2}{Settling the approximability of submodular facility location}.
+Preprint, 2026.
+
+\bibitem{GLPBaker}
+K.~A. Baker and A.~F. Pixley.
+\href{https://geodesic.mathdoc.fr/item/MZ_1975__143_172222/}
+{Polynomial Interpolation and the Chinese Remainder Theorem for
+Algebraic Systems}. \emph{Mathematische Zeitschrift}
+143 (1975), 165--174.
+
+\bibitem{GLPEdmonds}
+J.~Edmonds.
+Submodular functions, matroids, and certain polyhedra.
+In \emph{Combinatorial Structures and Their Applications},
+Gordon and Breach, 1970, 69--87.
+
+\bibitem{GLPLovasz}
+L.~Lov\'asz.
+\href{https://doi.org/10.1007/978-3-642-68874-4_10}{Submodular
+functions and convexity}. In \emph{Mathematical Programming:
+The State of the Art}, Springer, 1983, 235--257.
+
+\bibitem{RCGLS}
+M.~Gr\"otschel, L.~Lov\'asz, and A.~Schrijver.
+\href{https://doi.org/10.1007/978-3-642-78240-4}{\emph{Geometric Algorithms and Combinatorial Optimization}}.
+Second edition, Springer, 1993.
+
+\bibitem{RCSFM}
+A.~Schrijver.
+\href{https://doi.org/10.1006/jctb.2000.1989}{A Combinatorial Algorithm Minimizing Submodular Functions in Strongly Polynomial Time}.
+\emph{Journal of Combinatorial Theory, Series B} 80 (2000), 346--355.
+
+\bibitem{RCRU}
+F.~R\"ohrle and M.~Ulirsch.
+\href{https://doi.org/10.1007/s00026-025-00780-z}{Logarithmic Concavity of Bimatroids}.
+\emph{Annals of Combinatorics} 30 (2026), 501--523.
+
+\bibitem{GLPIyer}
+R.~Iyer, S.~Jegelka, and J.~Bilmes.
+\href{https://people.csail.mit.edu/stefje/papers/cvxframework.pdf}
+{Monotone Closure of Relaxed Constraints in Submodular Optimization:
+Connections Between Minimization and Maximization}.
+\emph{UAI}, 2014.
+
+\bibitem{GLPGoel}
+G.~Goel, C.~Karande, P.~Tripathi, and L.~Wang.
+\href{https://doi.org/10.1109/FOCS.2009.81}{Approximability of
+Combinatorial Problems with Multi-agent Submodular Cost Functions}.
+\emph{FOCS}, 2009, 755--764.
+
+\bibitem{MWGrunbaum}
+B.~Gr\"unbaum.
+\href{https://doi.org/10.2140/pjm.1960.10.1257}
+{Partitions of mass-distributions and of convex bodies by hyperplanes}.
+\emph{Pacific Journal of Mathematics} 10 (1960), 1257--1261.
+
+\bibitem{hier:SA}
+H.~D.~Sherali and W.~P.~Adams.
+\href{https://doi.org/10.1137/0403036}{A hierarchy of relaxations
+between the continuous and convex hull representations for zero-one
+programming problems}.
+\emph{SIAM Journal on Discrete Mathematics} 3 (1990), 411--430.
+
+\bibitem{GLPEV}
+A.~Ene and J.~Vondr\'ak.
+\href{https://doi.org/10.4230/LIPIcs.APPROX-RANDOM.2014.144}{Hardness
+of Submodular Cost Allocation: Lattice Matching and a Simplex Coloring
+Conjecture}. \emph{APPROX/RANDOM}, 2014, 144--159.
+
+\bibitem{MWHastad}
+J.~H\aa stad.
+\href{https://doi.org/10.1145/502090.502098}
+{Some optimal inapproximability results}.
+\emph{Journal of the ACM} 48 (2001), 798--859.
+
+\bibitem{Main}
+\emph{Submodular joint replenishment and facility location on
+lines and trees}. Companion manuscript, December 2026.
+
+\bibitem{Hoeffding}
+W.~Hoeffding.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{Probability
+inequalities for sums of bounded random variables}.
+\emph{Journal of the American Statistical Association} 58 (1963), 13--30.
+
+\end{thebibliography}
+\end{document}

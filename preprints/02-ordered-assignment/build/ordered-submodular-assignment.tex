@@ -1,0 +1,3308 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor,needspace}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Submodular joint replenishment and facility location on lines and trees},pdfsubject={Approximation thresholds and affine opening costs}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\LP}{\operatorname{LP}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\begin{document}
+
+\begin{center}
+{\Large\bfseries\color{ink} Submodular joint replenishment and\\[3pt]
+facility location on lines and trees\par}
+\vspace{5pt}
+{\large\color{ink} Approximation thresholds and affine opening costs\par}
+\vspace{7pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+\begin{abstract}
+Consider an offline scheduling problem in which each request has an
+interval of feasible dates and each order costs a common monotone
+submodular function of the requests it serves. For \(N\) the smaller
+of the request and date counts, the configuration LP gap and the
+approximation threshold with polynomially many value queries are
+both \(\Theta(1+\log\log\log N)\). The same rates hold for a
+common linear holding rate given as input, and for facility location
+on a line or a weighted tree, with \(N\) the smaller of the client
+and facility counts.
+The LP gaps hold for unit coverage and the oracle lower bounds for
+transversal matroid rank.
+
+A deterministic algorithm replaces a calendar by tree depths twice.
+The lower bounds use a sequence of marks approaching a random
+endpoint. Counting the first appearance of each possible output
+controls even assignments to unmarked dates. Two tests with common
+marginals extend the lower bound to laminar lists and to a stronger
+local relaxation. For the upper bounds we also allow a fixed opening
+charge and a multiplier of the common submodular cost to vary by
+facility. In general metrics we obtain an \(O(1+\log\log N)\)
+approximation for these affine fees.
+\end{abstract}
+
+\section{Results and proof outline}
+
+A supplier can serve several requests in one order, provided that
+their delivery windows overlap. Grouping requests can save money, yet
+it may prevent those requests from joining other inexpensive orders
+later. A related decision arises in facility location when nearby
+clients can share the cost of opening a facility. We study how much
+either problem simplifies when the feasible choices are ordered.
+
+\paragraph{The calendar.}
+There are \(n\) requests and \(T\) dates. Each request \(i\) chooses
+one date \(z_i\) in a nonempty interval \(I_i\subseteq[T]\). The
+schedule costs
+\[
+                  \sum_{t=1}^T f(\{i:z_i=t\}),
+\]
+where the same normalized monotone submodular function \(f\)
+applies on every date. Thus \(f(\varnothing)=0\) and each marginal
+cost is nonnegative and can only decrease as the batch grows.
+A value query specifies a subset \(S\) and returns \(f(S)\).
+We write \(\OPT\) for the integral minimum
+and \(\LP\) for the configuration LP optimum. Set \(N=\min\{n,T\}\).
+We use \(\log\) for the base-two logarithm, \(\log^{(j)}\) for
+its \(j\)-fold iterate and \(\ln\) for the natural logarithm.
+In asymptotic bounds we truncate iterated logarithms below at one
+for small arguments.
+
+\begin{theorem}[Rounding]\label{thm:main-upper}
+Every feasible rational fractional schedule of price \(L\) rounds
+deterministically in polynomial time to cost
+\(O(1+\log^{(3)}N)L\). Given the schedule, the rounding step uses
+no further queries to \(f\). The same output works simultaneously
+for every such fee, with \(L\) measured for that fee.
+\end{theorem}
+
+\begin{theorem}[Configuration LP gap]\label{thm:main-gap}
+For coverage costs with unit weights, the worst-case ratio
+\(\OPT/\LP\) is \(\Theta(1+\log^{(3)}N)\).
+The examples have a polynomial-size list of features.
+\end{theorem}
+
+\begin{theorem}[Value-oracle lower bound]\label{thm:main-lower}
+There is an absolute \(c>0\) such that for every randomized
+polynomial-query algorithm and all sufficiently large \(N\),
+some instance with \(n=T=N\) and a matroid rank as its cost
+forces expected price at least \(c\log^{(3)}N\cdot\OPT\). Computation between
+queries is unrestricted. This holds even if the algorithm receives
+an optimal LP solution and dual certificate and is promised
+\(\OPT/\LP\le 1+N^{-1/2+o(1)}\).
+\end{theorem}
+
+A coverage fee counts the features, each a subset of requests, that
+meet the order. Theorem~\ref{thm:main-gap} measures the intrinsic
+loss of the relaxation. Theorem~\ref{thm:main-lower} shows that
+even an accurate prediction of the integral price can leave the
+schedule hard to find. Its rank functions are gammoids. For the
+lower bounds, an algorithm must return a feasible solution on
+promised inputs, and ratios refer to positive optima. A zero LP
+price in the hard-window problem forces \(f([n])=0\) by subadditivity
+of the Lov\'asz extension, so every schedule is free.
+Appendix~\ref{sec:lean} specifies the finite versions of these
+three results formalized in Lean.
+
+For a common fee, extra value queries during rounding allow
+a sharper estimate. With \(w=\log^{(3)}N\), the algorithm of
+Appendix~\ref{lead:sec} costs at most
+\(\big(1.779\,w+O(\sqrt{w\ln w})\big)L\).
+This variant chooses purchases using the fee, whereas
+Theorem~\ref{thm:main-upper} gives a single schedule for all fees.
+We do not determine the optimal leading coefficient.
+
+\paragraph{Holding costs and repeated types.}
+Cheung, Elmachtoub, Levi and Shmoys~\cite[Section~6]{CELS}
+asked whether submodular joint replenishment admits a constant
+approximation. Nagarajan and Shi~\cite[Section~5]{NS} emphasized
+the case of linear holding costs. When each request is due on a
+specified date, we obtain the same triple-logarithmic threshold
+even for one common positive linear rate of holding before the due
+date (Theorem~\ref{thm:holding}). The upper bound applies to all timing costs with interval
+sublevel sets. If there are \(d\) item types and each order is
+priced by its set of types, \(N\) can be replaced by
+\(\min\{d,T\}\) at the cost of \(d\) singleton queries during
+rounding. This improves the \(O(1+\log\log\min\{d,T\})\) bound
+of Bosman and Olver~\cite{BO}. Special cost structures, such as
+the decomposition into a fixed number of categories studied by
+Levi, Perakis and Zhang~\cite{LPZ}, still admit constant guarantees.
+
+\paragraph{Facilities.}
+A client chooses a facility from its permitted list. At a facility
+\(f\) a nonempty group \(S\) pays
+\[
+                         p_f+w_f g(S),
+\]
+where \(p_f,w_f\ge0\) and \(g\) is common, normalized, monotone
+and submodular. In the metric model all facilities are permitted
+and each client additionally pays its distance to the chosen facility,
+possibly multiplied by a client weight. With free connections and
+interval lists the common-fee case is exactly the calendar problem.
+For a laminar family, every two lists are nested or disjoint. One
+example is assignment to descendant leaves, in which each client's
+options are all the facility leaves below its vertex in a rooted tree.
+
+Write \(n\) for the number of clients and \(T\) for the number of
+facilities, again using \(N=\min\{n,T\}\). The following table
+summarizes Theorems~\ref{affine:main} and~\ref{tr:main}. The upper
+bounds hold for affine fees against the configuration LP. Each
+matching lower bound already holds for a common fee.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.40\linewidth}p{.23\linewidth}p{.30\linewidth}@{}}
+\toprule
+Setting & Rounding factor & Matching lower bounds\\
+\midrule
+Interval or laminar lists,\newline line or tree metrics
+& \(O(1+\log^{(3)}N)\)
+& LP gap and value queries\\[4pt]
+Descendant leaves or a supplied rooted tree of depth \(h\)
+& \(O(1+\log\log(h+2))\)
+& LP gap and value queries\\[4pt]
+Arbitrary metric
+& \(O(1+\log\log N)\)
+& Common-fee bounds of~\cite{ENN}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Olver~\cite[Problem~1]{Olver} asked about a constant approximation
+on the line and pointed to the possibility of a constant Lov\'asz
+LP gap. Abbasi et al.~\cite[Sections~1.1--1.2]{AFAbbasi} singled
+out trees, including hierarchically well-separated trees, and asked
+for a double-logarithmic approximation in general metrics when both
+fee parameters vary. Their earlier general-metric algorithm treated
+the additive and multiplicative cases separately. Elmachtoub, Natura
+and Neuwohner~\cite{ENN} proved the double-logarithmic lower
+bounds for common fees in general metrics. Their instances use
+neighborhoods in a bipartite graph. Here the restricted metric
+bounds follow from an ordered construction. In our tree result the tree describes travel
+distances and leaves \(g\) arbitrary. In the hierarchical model
+of Svitkina and Tardos~\cite{ST} the tree describes the fee itself.
+
+All the upper bounds are deterministic and polynomial time with
+rational data and a given bound on the bit lengths of oracle
+values. Appendix~\ref{sec:real} gives a polynomial query bound
+independent of those bit lengths under exact comparisons.
+Our value-oracle lower bounds compare the returned price with
+the best \emph{integral} solution. They hold for ordinary
+transversal ranks even with laminar lists, a common linear holding
+rate, or line and ultrametric distances. In these cases the
+configuration gap holds for transversal rank and for unit coverage.
+The supplied tree depth counts edges.
+
+\subsection{Proof ideas}
+
+\paragraph{Two trees for the upper bound.}
+A calendar of \(s\le N\) dates becomes a calendar of
+\(\lceil\log s\rceil\) tree depths. Each row follows the path to
+its median date, and any depth after a suitable release lifts to
+a legal date. A second tree on the depths leaves one calendar
+with \(h=O(1+\log\log N)\) dates and another with \(2^h\) dates.
+On the latter, each row uses only right endpoints of dyadic
+intervals containing its release. If a row has enough mass both
+inside its block and at block boundaries, one inequality pays for
+service at its block endpoint. Every other row continues in a
+problem of at most half the height, rounded up. This gives an
+additive recurrence with cost \(O(1+\log h)\).
+Binary paths and depth reductions also appear in private threshold
+learning~\cite{OriginalTreeLog,TreeLog}. Here we must control the
+combined price of all orders when we return to the original dates.
+
+\paragraph{Opening costs.}
+Each client has a median multiplier under its fractional assignment.
+We use the mass below or at this median to choose one set of
+facilities of bounded total fixed charge. We transfer the mass
+above or at the median to the chosen facilities and round within
+groups of clients with comparable medians. We then exploit the geometry of distance balls.
+On a line they are intervals. On a weighted tree two nested
+families of sets suffice after a constant enlargement.
+Sections~\ref{affine:sec} and~\ref{affine:geometry} also give
+guarantees for concave functions of the submodular load and
+for stochastic activations. Appendix~\ref{partitions:sec} extends
+the triple-logarithmic factor to fixed doubling constant and to
+supplied graphs excluding a fixed minor.
+
+\paragraph{A moving probe for the lower bounds.}
+Start with the \(q\)-subsets of \(2q\) marks. If each subset
+had to choose one of its own marks, the resulting image would
+meet all \(q\)-subsets and have size at least \(q+1\).
+Allowing arbitrary interior dates destroys this counting argument.
+Section~\ref{sec:probe} recovers it up to a constant on a random
+sequence of marks, in an auxiliary problem where a suffix is free.
+We allow every possible completion beyond a probe, so that we can
+count the first appearance of each output. The analysis compares
+the law of a prefix and one later observation for two choices of
+probe. Related problems in ordered selection and indistinguishable
+order statistics appear in~\cite{ALMM,Jakobsen,GST}.
+
+The numerical sequence lives in a domain of doubly exponential
+size in \(q\). Section~\ref{sec:physical} shares the free suffix
+among disjoint branches of a tree in preorder. This costs one more
+exponential and gives full intervals with
+\(\log^{(3)}N=\Theta(q)\). The construction has an exact fractional
+certificate, used in Sections~\ref{sec:oracles} and~\ref{sec:parameters}
+to hide an inexpensive integral schedule even with LP advice.
+To obtain laminar lists and ordinary matching ranks we need a
+different property. A cheap joint choice for the rows of each
+feature must give the same marginal for a row in every feature.
+Section~\ref{sec:templates} obtains this property from two tests
+sharing their early marks. Section~\ref{tr:sec} then realizes these
+lists by connection costs, including a common linear holding rate.
+
+\paragraph{Related formulations.}
+Free interval lists also describe clique partitioning of interval
+graphs~\cite{GJQ}. Pairwise intersecting windows have a common date,
+and coincident orders can merge by subadditivity. Earlier examples
+already give strict nonintegrality in this formulation
+\cite[Section~7]{GJQ}. Bhambhu~\cite{Bhambhu} studies the problem under the name
+\emph{submodular interval stabbing} and reports APX-hardness
+for two-level laminar windows. Our gap grows with the instance size.
+The oracle comparison draws on the symmetry constructions
+of Ene, Vondr\'ak and Wu~\cite{EVW} and of Elmachtoub, Natura
+and Neuwohner~\cite{ENN}. The rank-circuit hardness in
+\cite[Appendix~A]{ENN} concerns general metrics. A companion
+paper~\cite{Explicit} addresses computational hardness in the
+ordered settings with explicit coverage and rank representations.
+A second paper~\cite{Near} studies the precision needed for integral
+recovery from LP information.
+
+\section{The fractional schedule and its calendar}
+\label{sec:fractional-calendar}
+
+Let $V=[n]$ be the requests, let $I_i\subseteq[T]$ be the nonempty
+interval in which request $i$ can be served, and put $N=\min\{n,T\}$.
+The common order cost $f:2^V\to\mathbb R_+$ is normalized,
+monotone and submodular. If several requests have the same item type,
+evaluate $f$ on the set of types represented in the order. This
+gives a normalized monotone submodular function on the requests.
+Indeed, an additional request has marginal zero whenever its type
+is already present, and otherwise has that type's marginal in the
+original fee.
+
+A fractional schedule is a matrix $x\ge0$ in which row $i$ has
+unit sum and vanishes outside $I_i$. Write $x_t=(x_{it})_{i\in V}$
+for its column at date $t$. Its price is
+\begin{equation}
+  L_f(x)=\sum_{t=1}^T\widehat f(x_t),\qquad
+  \widehat f(z)=\int_0^\infty f(\{i:z_i>u\})\,du .
+  \label{eq:calendar-lp}
+\end{equation}
+The Lov\'asz extension $\widehat f$ is monotone, convex and
+positively homogeneous on nonnegative vectors, hence subadditive.
+For completeness, it is the maximum, over permutations
+$\pi$ of $V$, of the linear forms
+$\sum_{j=1}^n z_{\pi(j)}[f(S_j)-f(S_{j-1})]$,
+where $S_j=\{\pi(1),\ldots,\pi(j)\}$. Diminishing returns shows
+that sorting $z$ in decreasing order attains the maximum, and
+the sorted expression equals the integral.
+
+Minimizing \eqref{eq:calendar-lp} gives exactly the configuration LP,
+which buys a nonnegative amount of each eligible batch on each date
+and covers each request to total weight at least one. On a fixed
+date the nested threshold batches of $x_t$ give its marginals at
+price $\widehat f(x_t)$. Conversely, for any purchased batches,
+subadditivity bounds the price of their column of marginals by their
+purchase price. Reducing surplus row mass to obtain unit row sums
+can only decrease the objective. The epigraph of each column
+objective has a separation oracle by the sorted linear form above.
+All coefficients have polynomial bit length. Each epigraph variable
+can be bounded between zero and $f(V)$, since the marginal entries
+are at most one. After the compression below, this is a bounded
+rational polytope of polynomial dimension. The separation and
+optimization equivalence~\cite{GLS} gives an optimum in polynomial
+time with polynomially many value queries.
+
+There are at most $N$ distinct right endpoints among the windows.
+Move each occupied date $t$ to the first such endpoint weakly
+after $t$. For every row present at $t$, its own right endpoint
+bounds this move, so the new date remains in its interval.
+Subadditivity allows all the moved columns to merge. Integral
+orders admit the same move, and a schedule on the retained dates
+is also a schedule on the original calendar. We may therefore
+compress the calendar before solving the LP, or apply the
+compression to any supplied feasible $x$. In what follows, a date
+of the compressed calendar stands for its original right endpoint.
+
+The equivalence between the two fractional descriptions also
+appears in Bosman and Olver~\cite[Section~5]{BO}. In the inventory
+formulation, nested optimal batches go back to
+Cheung et al.~\cite[Section~2]{CELS}.
+
+\section{Two reductions on the ordered calendar}
+\label{sec:calendar-folds}
+
+A reduced calendar has costs $g_t$ which may vary by date.
+We say that the costs have \emph{increasing marginals} if each
+$g_t$ is normalized, monotone and submodular and, for $s\le t$,
+$g_t-g_s$ is nondecreasing under set inclusion. In particular,
+$g_s\le g_t$, since both functions vanish on the empty set.
+Write $L_g(x)=\sum_t\widehat g_t(x_t)$. A \emph{release} $b_i$
+allows request $i$ to use every date at or after $b_i$.
+
+\begin{lemma}[Capping mass on an ordered tree]
+\label{lem:calendar-caps}
+Let the leaves of any ordered full binary tree be dates in calendar
+order, and let $y_t\ge0$ be the vector at leaf $t$. At each node $J$
+of the tree let
+\[
+   H_J=\min\Bigl\{\mathbf1,\sum_{t\in J}y_t\Bigr\},
+\]
+where all vector operations are coordinatewise. If $J$ has
+left and right children $J^-,J^+$, write
+$E_J=(H_{J^-}+H_{J^+}-\mathbf1)_+$.
+Write $l_J$ for the first date in $J$ and $J_0$ for the root.
+Under increasing marginals,
+\begin{equation}
+ \widehat g_{l_{J_0}}(H_{J_0})
+  +\sum_{J\ {\rm internal}}\widehat g_{l_{J^+}}(E_J)
+  +\sum_t\widehat g_t((y_t-\mathbf1)_+)
+ \ \le\ \sum_t\widehat g_t(y_t).
+ \label{eq:calendar-cap-budget}
+\end{equation}
+Any term on the left may instead be priced at an earlier date.
+\end{lemma}
+\begin{proof}
+For $u,v\in[0,1]^V$ let $H=\min\{\mathbf1,u+v\}$ and
+$E=(u+v-\mathbf1)_+$. Splitting the level-set integral of $u+v$
+at height one gives $\widehat g_s(H)+\widehat g_s(E)=\widehat g_s(u+v)$.
+Also $E\le v$. Because $g_t-g_s$ is nondecreasing under inclusion,
+its level-set integral is nondecreasing in its vector argument.
+Consequently, for $s\le t$,
+\begin{align}
+ \widehat g_s(H)+\widehat g_t(E)
+ &=\widehat g_s(u+v)+\widehat{(g_t-g_s)}(E)\notag\\
+ &\le \widehat g_s(u)+\widehat g_s(v)+\widehat{(g_t-g_s)}(v)
+ =\widehat g_s(u)+\widehat g_t(v).
+ \label{eq:calendar-two-vectors}
+\end{align}
+Apply this inequality at $J$ to its child caps, at dates
+$l_{J^-}=l_J$ and $l_{J^+}$. The resulting cap is $H_J$. On summing over
+$J$, the price of each internal cap cancels except at the root.
+The integral in \eqref{eq:calendar-lp} splits exactly at height
+one into the prices of a leaf cap and its excess
+$(y_t-\mathbf1)_+$. Adding the latter prices gives
+\eqref{eq:calendar-cap-budget}.
+\end{proof}
+
+\paragraph{Putting each row on one path.}
+On a calendar of $s\ge2$ dates put $h=\lceil\log_2s\rceil$
+and pad on the right to $2^h$ dates with zero mass and the last
+real price. Each node $p$ of the complete binary tree is a
+consecutive interval $[l_p,r_p]$. For each row choose its least
+positive-support weighted median $m_i$. Each side strictly
+outside this median contains at most half the mass. Write $p_i(d)$
+for the cell containing $m_i$ at depth $d=1,\ldots,h$.
+
+Apply Lemma~\ref{lem:calendar-caps} to $y_t=2x_t$, and put
+$D_t=(2x_t-\mathbf1)_+$. All positive excesses of row $i$
+lie on its median path. Indeed, a cell missing $m_i$ has mass
+at most $1/2$, so its scaled subtree has mass at most one and emits
+no excess, even at a leaf. Conservation at each node gives
+$E_J=H_{J^-}+H_{J^+}-H_J$. Hence
+\begin{equation}
+  \sum_{J\ {\rm internal}} E_J(i)+\sum_t D_t(i)
+     =\sum_t 2x_{it}-H_{J_0}(i)=1 .
+  \label{eq:calendar-median-conservation}
+\end{equation}
+Put the mass $E_J(i)$ at the depth of the child of $J$ on its
+median path, and the leaf excess $D_{m_i}(i)$ at the final depth
+$h$. Contributions at the same depth are added. This gives
+an exact probability row on the depths. If $E_J(i)>0$, both
+children of $J$ have positive original mass because their caps sum to
+more than one and neither cap exceeds one. This supplies the
+eligibility witness in both reductions.
+
+\begin{lemma}[From windows to releases]
+\label{lem:calendar-windows-to-releases}
+On $s\ge2$ dates with common price $f$, a fractional window
+schedule of price $L$ yields a single release instance on
+$h=\lceil\log_2s\rceil$ dates with increasing marginals and
+fractional price at most $8L$. Every schedule for the release
+instance lifts to feasible original orders of no greater total cost.
+\end{lemma}
+\begin{proof}
+Use the probability rows in \eqref{eq:calendar-median-conservation}.
+For a row with a positive internal excess, give it the fixed side
+$\sigma_i$ of the sibling at its first positive excess, and let its
+release be that excess's depth on the new calendar. Service at
+any allowed depth $d$ lifts to $l_{p_i(d)}$ for a left sibling and
+to $r_{p_i(d)}$ for a right sibling. In the left case a positive
+date in that first sibling is strictly left of $l_{p_i(d)}$,
+and $m_i$ is weakly to its right. The right case reverses the
+inequalities. Hence every depth after release lifts inside $I_i$,
+even if its recorded mass is zero. A row with only a leaf excess
+is released at $h$ and may be given either side, since its
+continuing cell there is the singleton $\{m_i\}$.
+
+At depth $d$ partition the rows by $(p_i(d),\sigma_i)$ and
+charge $\sum_C f(S\cap C)$ for a batch $S$, summing over the
+blocks of this partition. Each block lifts to one original date.
+Subadditivity allows blocks with a common destination to merge.
+The partitions refine with depth, so their prices have increasing
+marginals because the marginal for adding a row is evaluated against
+fewer rows in its finer block and can only grow.
+
+An internal node $J$ contributes to at most four blocks of the
+corresponding depth, one per child and side. Each of the four
+columns is a restriction of $E_J$. Likewise a leaf excess can
+contribute to at most two side blocks at its leaf. By subadditivity,
+including when the final depth receives both contributions,
+the fractional cost is at most
+\[
+     4\sum_{J\ {\rm internal}}\widehat f(E_J)
+       +2\sum_t\widehat f(D_t)
+       \le 8L
+\]
+by \eqref{eq:calendar-cap-budget}.
+\end{proof}
+
+For a release $b$ in a padded $2^h$-date calendar, write $Q_h(b)$
+for the set of right endpoints of dyadic cells containing $b$,
+including the singleton cell. Call an input \emph{ancestor
+supported} when row $i$ is supported on $Q_h(b_i)$.
+
+\begin{lemma}[Reducing a release calendar]
+\label{lem:calendar-release-routes}
+On $s\ge2$ dates with increasing marginals, a fractional release
+schedule of price $L$ yields two instances.
+\begin{enumerate}
+\item One release instance on $h=\lceil\log_2s\rceil$ dates
+has increasing marginals and fractional price at most $8L$.
+\item One ancestor-supported instance on $2^h$ dates uses the
+original padded prices and releases and has fractional price at
+most $4L$.
+\end{enumerate}
+Schedules for the two instances lift to feasible orders whose
+combined cost is at most their total price.
+\end{lemma}
+\begin{proof}
+Use the same median paths. For each row $i$, classify an internal
+excess by the child $p$ containing its median, and classify a leaf
+excess by the singleton $p=\{m_i\}$. The cell $p$ satisfies one of two inequalities,
+\[
+                  b_i\le l_p
+           \qquad\text{or}\qquad
+                  l_p<b_i\le r_p .
+\]
+Indeed $m_i\in p$ and $m_i\ge b_i$. Keep the heavier class and
+normalize it to one, breaking ties consistently. By
+\eqref{eq:calendar-median-conservation} the scaling is at most two.
+
+For a row keeping the first class, its release on the depth
+calendar is the first retained depth. At any later depth $d$,
+it can be served at $l_{p_i(d)}$, since these left endpoints
+are nondecreasing. At depth $d$ use the price
+\[
+        G_d(S)=\sum_{p:\,\mathrm{depth}(p)=d}
+                     g_{l_p}(S\cap\{i:p_i(d)=p\}),
+\]
+restricted to this class of rows. These costs have increasing
+marginals. A deeper cell contains fewer rows of a given batch,
+and its left endpoint is later. Submodularity gives the marginal
+comparison for the smaller set, and the increasing-marginal
+assumption gives it for the later date. The two children of $J$
+contribute at most $4\widehat g_{l_{J^+}}(E_J)$ in total.
+Indeed each contributing column is at most $2E_J$, and each
+child's left endpoint is no later than $l_{J^+}$. Every leaf
+excess contributes at most $2\widehat g_t(D_t)$ at its own
+date. Summing and using \eqref{eq:calendar-cap-budget} gives $8L$.
+
+For a row keeping the second class, the release belongs to $p$.
+A positive entry here is an internal excess, since $b_i\le m_i$
+at a leaf. Its sibling cannot lie to the left of $p$, because all
+dates there precede $b_i$ whereas a positive excess requires
+positive mass in the sibling. Thus $p$ is the left child of $J$.
+Its right endpoint belongs to $Q_h(b_i)$ and is the last date
+before $l_{J^+}$. Put the retained entry on this right endpoint.
+Only one child per $J$ can contribute. Its price, across all its
+assigned rows, is at most $2\widehat g_{l_{J^+}}(E_J)$.
+Summing and merging repeated endpoints gives $4L$. These dates
+respect the old releases. Dates in the padding can be identified
+with the last real date, whose price they share.
+\end{proof}
+
+\section{Rounding on the two residual calendars}
+\label{sec:residual-calendars}
+
+We use the tree inequality~\eqref{eq:calendar-cap-budget} twice more.
+Recall its notation. For nonnegative input columns $z_t$, write
+$H_J=\min\{\mathbf1,\sum_{t\in J}z_t\}$ at a tree node $J$.
+A leaf $t$ emits $(z_t-\mathbf1)_+$, and an internal node emits
+$E_J=H_{J^-}+H_{J^+}-H_J$. The inequality pays for all these vectors
+at once, charging each leaf at its own date and each internal node at
+the first date of its right child. Monotonicity of the prices allows
+any emission to be booked at an earlier date. We will only use an
+emission for rows that can actually be served at its booked date.
+
+\begin{lemma}[Short calendars]\label{lem:short-calendar}
+For interval requests on $T$ dates with increasing marginal costs,
+every unit fractional schedule rounds at cost at most
+$(\lceil\log_2 T\rceil+2)L$.
+\end{lemma}
+\begin{proof}
+Scale the input by $h+2$, where $h=\lceil\log_2 T\rceil$, and use a
+balanced chronological tree of height $h$. For each row, some atom has
+mass at least two or some node has mass at least one in each child.
+Otherwise, following the heavier child would discard less than one at
+each step and finish with less than two. In the first case the leaf
+emits a full unit. In the second the node emits a full unit at the
+first date of its right child, between two dates where the row has
+positive mass. Assign each row to one such event. The order at that event costs
+at most the price of its emission, proving the bound.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.345in,y=.30in,inner sep=1pt,font=\footnotesize]
+  \foreach \l/\r in {1/4,5/8,9/12,13/16}{
+    \draw[black!45] (\l-.28,.36)--(\l-.28,.58)--(\r+.28,.58)--(\r+.28,.36);
+  }
+  \draw[black!50] (1,0)--(16,0);
+  \foreach \t in {1,...,16}{
+    \draw[black!55] (\t,-.12)--(\t,.12);
+    \node[below] at (\t,-.18) {\(\t\)};
+  }
+  \foreach \t in {5,6,8,16}{\fill[blue!55!black] (\t,0) circle[radius=2.6pt];}
+  \node[above] at (6.5,.63) {release block};
+\end{tikzpicture}
+\caption{A release at \(5\) on a calendar of \(16\) dates. Its dyadic ancestor endpoints are \(5,6,8,16\). The fine dates \(5,6\) lie in the release block. In block coordinates the remaining endpoints are \(2,4\), the ancestor menu of block \(2\). A request using both kinds of dates can be served at \(8\).}
+\label{fig:ancestor-example}
+\end{figure}
+
+\Needspace{8\baselineskip}
+\begin{lemma}[Dyadic ancestor dates]\label{lem:ancestor-rounding}
+On $T=2^h$ dates, let $Q_h(b)$ consist of the right endpoints of the
+dyadic intervals containing date $b$, including the singleton
+interval. Suppose each row $i$ is supported on $Q_h(b_i)$.
+With increasing marginal costs, every unit fractional schedule rounds
+using only these same menus at cost at most $a(h)L$, where
+\[
+                   a(h)=2+2\lceil\log_2\max\{1,h\}\rceil .
+\]
+\end{lemma}
+\begin{proof}
+We prove the stronger induction statement that rows of mass at least
+$a(h)$ can be served within the input price.
+For $h\le1$, every menu has at most two dates, so some entry in
+each row is at least one.
+
+Let $h\ge2$, $s=\lfloor h/2\rfloor$, and partition the calendar into
+blocks of $2^s$ dates. Write $r_j$ for the last date of block $j$ and
+$F_j$ for its other dates. A row released in block $j$ has fine dates
+only in $F_j$ and boundary dates only among $r_j,r_{j+1},\ldots$.
+Its home boundary $r_j$ is an ancestor (Figure~\ref{fig:ancestor-example}). Below that boundary its menu
+is inherited from the dyadic calendar of its block. On the boundaries
+its menu, in block indices, is $Q_{h-s}(j)$.
+
+Apply~\eqref{eq:calendar-cap-budget} to the following chronological
+binary tree. Starting from the left, split off successively
+\[
+           F_1,\quad\{r_1\},\quad F_2,\quad\{r_2\},\quad\ldots
+\]
+from the remaining suffix. Inside each $F_j$, successively split
+off its last date from the remaining prefix. Book the emissions as follows.
+Inside $F_j$, book an internal emission at its right singleton.
+When a boundary singleton $\{r_j\}$ is split from the suffix, book
+the emission at $r_j$. In both cases this date is an original positive
+date of every row with a positive emission, since a positive
+excess requires positive mass in both children. Finally, when
+$F_j$ itself splits from the suffix, book that emission separately
+at $r_j$, the first date of the suffix. Its positive rows have positive fine
+mass in block $j$, so $r_j$ belongs to their menus. All bookings
+are at or before the charged dates.
+
+Fix a row in block $j$ and write $u$ and $v$ for its total fine and
+boundary mass. Its only possible emission of the last kind is
+\[
+        \min\{1,u\}+\min\{1,v\}-1
+        \qquad\text{at }r_j .
+\]
+Indeed, the split there places all its fine mass on the left and all
+its boundary mass on the right. Its ordinary fine emissions have
+total $(u-1)_+$. Summing child caps minus parent caps inside $F_j$
+and adding the leaf excesses leaves the original fine mass minus its
+root cap. Applying the same cancellation to the whole tree gives
+total emission $u+v-1$, so the ordinary boundary emissions have total
+$(v-1)_+$.
+
+If $u,v\ge1$, buy this row at its home boundary from the separate
+unit emission. Every other row has more than $a(h)-1$ mass on one
+side, where its ordinary emissions therefore have mass at least
+$a(h)-2=a(\lceil h/2\rceil)$. Retain those emissions on that side.
+The fine rows recurse independently in their home blocks, padding
+the home boundary with a zero column. The other rows recurse on the
+boundary calendar. Their exponents are at most $\lceil h/2\rceil$.
+The induction hypothesis pays for these schedules from their retained
+columns. The home-boundary purchases and the retained columns use
+separate emissions of the one tree, whose total price is at most the
+input price. Coincident orders can be merged. This proves the
+induction statement. In particular the required factor on $2^h$ dates satisfies
+\[
+       A(h)\le A(\lceil h/2\rceil)+2\qquad (h\ge2),\qquad A(1)\le2 ,
+\]
+where $A(h)$ is a nondecreasing worst-case bound. Scaling a unit input once by $a(h)$ proves the
+lemma. Each row enters at most one child per level. Thereafter only
+sums, differences and clipping at one are needed, so all entries of
+a rational row retain its common denominator and have polynomial
+bit length.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-upper}]
+Let $s$ be the original compressed calendar length. For $s\ge2$,
+Lemma~\ref{lem:calendar-windows-to-releases} gives a release
+calendar of length
+$h_1=\lceil\log_2s\rceil$ and fractional price at most $8L_f(x)$.
+If $h_1\ge2$, apply Lemma~\ref{lem:calendar-release-routes} with
+$h_2=\lceil\log_2h_1\rceil$. The ordinary release instance on
+$h_2$ dates costs at most $64L_f(x)$ fractionally. The other
+instance, supported on the ancestor dates in a $2^{h_2}$-date
+calendar, costs at most $32L_f(x)$ fractionally. Lemma~\ref{lem:short-calendar} on $h_2$ dates and the
+ancestor-date rounding of Lemma~\ref{lem:ancestor-rounding} with
+exponent $h_2$, both cost $O(1+\log(1+h_2))$ times their
+respective fractional prices. Thus the two lifted schedules
+together cost $O(1+\log^{(3)}N)L_f(x)$, with iterated logarithms
+truncated at bounded arguments. A one-date calendar is served
+directly, covering both small cases.
+
+The path choices, releases, mass comparisons and normalizations
+are computed separately for each row. The derived prices enter only the
+analysis, so rounding makes no further queries to $f$. A rational input
+row may be written over a common denominator with bit length at
+most the sum of the input denominator lengths. Each reduction doubles
+its integer numerators and takes sums, differences and minima
+over that denominator. Normalization then uses the retained
+integer subtotal as a new denominator. In the ancestor recursion the
+rows partition among the recursive calls. The operations are
+additions, subtractions and comparisons on the same row denominators.
+The algorithm therefore takes polynomial time.
+\end{proof}
+
+\begin{corollary}[Release calendars]\label{cor:release}
+For \(r\) dates with increasing marginals, a unit fractional
+release schedule rounds without further value queries with factor
+\(O(1+\log\log(r+2))\).
+\end{corollary}
+\begin{proof}
+For \(r\ge2\), start with Lemma~\ref{lem:calendar-release-routes}
+and use Lemmas~\ref{lem:short-calendar} and~\ref{lem:ancestor-rounding}
+with \(\lceil\log_2r\rceil\) in place of \(h_2\).
+For one date there is a unique schedule.
+\end{proof}
+
+\section{Repeated item types and timing costs}\label{sec:timing}
+
+Two reductions extend Theorem~\ref{thm:main-upper} to the inventory
+formulation. The first keeps the smaller number of item types as
+a parameter even when the same type has many demands. The second
+turns fractional holding costs into hard windows.
+
+\begin{corollary}[Repeated types]\label{cor:types}
+Suppose the fee of a batch is a common normalized monotone
+submodular function of its set of item types. If \(d\) types
+occur, the rounding factor is
+\(O(1+\log^{(3)}\min\{d,T\})\), using at most \(d\) further
+value queries, all on singletons.
+\end{corollary}
+\begin{proof}
+If \(T\le d\), apply Theorem~\ref{thm:main-upper} directly.
+Otherwise adapt the preprocessing in
+Bosman and Olver~\cite[Section~3.1]{BO}. Query the singleton price
+of each type. Types of price zero may be served anywhere in their
+windows by subadditivity. Among the remaining types, take the
+largest ungrouped price \(\mu\) and group all ungrouped types
+of prices in \([\mu/d,\mu]\). Repeat until exhausted.
+
+For any batch \(S\), restricting to the first two groups it meets
+costs at most \(2f(S)\) in sum. If there is a second such group
+with largest singleton price \(\mu_2\), every later type has
+price below \(\mu_2/d\). Their total cost is at most \(\mu_2\)
+by subadditivity, and \(\mu_2\le f(S)\) since a singleton of
+the first group is present. Integrating this comparison over the
+threshold batches bounds the sum of the restricted fractional
+prices by \(3L_f(x)\). We can thus work in one group with price
+range \([\mu/d,\mu]\).
+
+Let \(\lambda_t=\max_i x_{it}\) over rows of this group and \(L'\)
+be its fractional price. Each column costs at least
+\(\lambda_t\mu/d\). Sweep the dates in order, marking a cut the
+first time the cumulative sum of \(\lambda_t\) reaches \(d^2\),
+then starting the sum afresh after the cut. Serve every row
+whose window contains a cut at any such cut. Each cut costs at
+most \(d\mu\), covered by the disjoint stretch of fractional prices
+that led to it. The total is at most \(L'\).
+
+Every remaining window is contained in one segment between cuts,
+including the initial and final segments. Each segment has total
+\(\lambda\)-mass at most \(d^2\). Split it greedily into shortest
+consecutive runs of mass at least one, followed by a possible
+shorter run of mass below one. Each run's strict interior has
+mass below one. A row with positive mass in a run therefore has
+a legal endpoint of that run. Otherwise its window would lie
+strictly inside the run, contradicting the unit row sum.
+Move all that row's mass in the run to a legal endpoint.
+Each of the two resulting columns is bounded coordinatewise
+by the original sum of the run's columns. Their combined price
+is at most twice the run's original price, by monotonicity and
+subadditivity.
+
+Retaining only these endpoints leaves at most \(2(d^2+1)\) dates
+in each segment. Intersections of windows with the retained dates
+are still intervals in the induced order. Apply
+Theorem~\ref{thm:main-upper} separately in each segment. Over the
+group the remaining fractional prices sum to at most \(2L'\).
+Summing over the groups and merging orders proves the assertion.
+All steps following the singleton queries use only the given
+rows, prices of singletons and windows.
+\end{proof}
+
+\subsection{Holding and delay}
+\begin{corollary}[Interval sublevel sets]\label{cor:timing}
+If timing costs have interval sublevel sets on an explicit
+calendar, the approximation orders of Theorem~\ref{thm:main-upper}
+and Corollary~\ref{cor:types} hold against the configuration LP
+including the timing objective, with the same query bounds for
+rounding.
+\end{corollary}
+\begin{proof}
+Let $c_i(t)\ge0$ be the cost of serving request $i$ on date $t$.
+Assume each finite sublevel set is an interval of the integer calendar,
+allowing $c_i(t)=+\infty$ on forbidden dates. This includes holding
+before a due date, delay after a release, and two-sided costs decreasing
+up to a due date and increasing thereafter.
+For any feasible unit fractional assignment $x$, write
+$L=\sum_t\widehat f(x_t)$ and $H_i=\sum_{t:x_{it}>0}x_{it}c_i(t)$.
+Given a hard-window rounding factor $a\ge1$, take $\delta=1/(a+1)$
+and set $I_i=\{t:c_i(t)\le H_i/\delta\}$.
+Markov's inequality gives $x_i(I_i)\ge1-\delta$ when $H_i>0$,
+and $x_i(I_i)=1$ when $H_i=0$.
+Restrict each row to $I_i$ and divide by its retained mass.
+Monotonicity and positive homogeneity of the Lov\'asz extension bound
+the new ordering objective by $L/(1-\delta)$. The rounded dates
+therefore have total cost at most
+\[
+ \frac{a}{1-\delta}L+\frac1\delta\sum_i H_i
+   =(a+1)\Bigl(L+\sum_i H_i\Bigr).
+\]
+On a finite explicit calendar with rational costs of polynomial bit length,
+the joint fractional optimum uses the same separation procedure as the
+hard-window LP, with the timing objective linear in $x$. Forbidden
+coordinates are omitted. Taking $\delta=1/2$ also gives the stated
+$O(1+\log^{(3)}N)$ rate without needing to compute $a$.
+If multiple requests share an item type, the same proof uses the
+submodular request-set cost $S\mapsto f(\{\mathrm{type}(i):i\in S\})$
+and invokes Corollary~\ref{cor:types} after forming the intervals.
+\end{proof}
+
+\Needspace{7\baselineskip}
+\begin{theorem}[Common linear holding]\label{thm:holding}
+Suppose each request has a due date and may be served on any earlier
+date or on its due date. There is one common positive rational cost
+per unit of holding time per request. The worst-case randomized
+polynomial-query approximation order against the integral optimum
+is \(\Theta(1+\log^{(3)}N)\), even for transversal matroid ranks.
+The same holds for a common linear delay rate under time reversal.
+\end{theorem}
+
+The upper bound follows from Corollary~\ref{cor:timing}.
+The lower bound is part of Theorem~\ref{tr:main}. Its proof
+in Section~\ref{tr:geometry} implements laminar windows by
+stretching the calendar according to tree levels.
+Section~\ref{tr:square} gives the bound at every sufficiently
+large prescribed square size. The common positive rate \(\gamma\)
+may depend on the instance.
+Scaling both charges gives unit rate for general submodular fees.
+For an unscaled matroid rank at fixed rate \(\gamma\) on an
+integer calendar, serving all requests on their due dates has
+ratio at most \(\max\{1,1/\gamma\}\). Moving \(k\) early
+requests to their due dates increases order costs by at most
+\(k\) and saves at least \(\gamma k\) in holding.
+
+\section{Rounding affine opening costs}
+\label{affine:sec}
+
+Let \(C\) be a set of \(n\) clients and \(F\) a set of \(T\) facilities.
+Write \(N=\min\{n,T\}\ge1\). Each client \(i\) chooses a facility in a
+nonempty list \(I_i\subseteq F\), paying a connection cost \(c_{if}\ge0\)
+for its choice \(f\). Serving a nonempty set \(S\) at \(f\) costs
+\[
+                     g_f(S)=p_f+w_f g(S),
+\]
+where \(p_f,w_f\ge0\) and \(g\) is a common normalized monotone
+submodular function on \(C\). Set \(g_f(\varnothing)=0\).
+In the metric problem all facilities are eligible and
+\(c_{if}=\alpha_i d(i,f)\) for a metric \(d\) and arbitrary
+\(\alpha_i\ge0\). We allow several clients or facilities at a point.
+
+Abbasi et al.~\cite[Section~1.2]{AFAbbasi} obtained an
+\(O(1+\log\log n)\) approximation in general metrics for additive
+and multiplicative opening costs separately. They asked for the same
+bound when both parameters vary. The main difficulty in combining
+the two charges is that clients grouped by their acceptable multipliers
+may all need the same expensive facility. We first choose a single
+set of facilities meeting the requirements of all groups. This lets
+us pay the fixed charges once and round each group's submodular costs
+separately.
+
+\Needspace{12\baselineskip}
+\begin{theorem}[Affine fees]\label{affine:main}
+There is deterministic polynomial-time rounding relative to the
+configuration LP with the following guarantees.
+\begin{enumerate}
+\item The factor is \(O(1+\log^{(3)}N)\) for laminar lists with free
+connections, for intervals with interval sublevel sets of the
+connection costs, and for metric instances on a line, an ultrametric
+or a weighted tree.
+\item The factor is \(O(1+\log\log N)\) in every metric.
+\end{enumerate}
+For descendant-leaf assignment and for metric instances on a supplied
+rooted tree of depth \(h\) in edges, the first factor can also be
+bounded by \(O(1+\log\log(h+2))\).
+\end{theorem}
+
+Here and below interval lists use one common order of the facilities.
+The sublevel condition means that
+\(\{f\in I_i:c_{if}\le u\}\) is an interval or empty for each \(i,u\).
+For a calendar this includes hard windows with holding and delay costs
+nondecreasing away from a due date. In descendant-leaf assignment
+the list consists of the facilities at leaves in the client's rooted
+subtree, and connections are free. For the depth bound all occupied
+locations are vertices of the supplied tree.
+
+\subsection{The fractional objective}
+\label{affine:lp}
+
+Let \(x\ge0\) have unit row sums and vanish outside the lists.
+Use the Lov\'asz extension of~\eqref{eq:calendar-lp}.
+The fractional price is \(P+W+J\), where
+\begin{equation}\label{affine:cost}
+ P=\sum_f p_f\max_i x_{if},\qquad
+ W=\sum_f w_f\widehat g(x_f),\qquad
+ J=\sum_{i,f}c_{if}x_{if}.
+\end{equation}
+Sums involving connection costs range over eligible pairs.
+The extension of the indicator of a nonempty set is the largest
+coordinate. The threshold decomposition of a column therefore
+realizes both opening terms simultaneously, and every configuration
+plan with these marginals pays at least their sum by convexity.
+Connections depend only on the marginals. The separation algorithm
+of Section~\ref{sec:fractional-calendar} applies to each facility's
+fee, without right-endpoint compression.
+
+Write \(\rho(N)=O(1+\log^{(3)}N)\) for a nondecreasing bound on
+the deterministic rounding factor in Theorem~\ref{thm:main-upper}.
+It applies also to laminar lists with one common fee and free
+connections. Add all singletons and \(F\) to the
+family, remove duplicates and recursively order the children in
+its inclusion tree. Each list is consecutive in the resulting order.
+
+\subsection{One set of facilities for all multipliers}
+\label{affine:lists}
+
+\begin{lemma}\label{affine:list-round}
+With free connections the integral cost can be bounded by
+\(2P+8\rho(N)W\) for laminar lists and by
+\(8P+16\rho(N)W\) for interval lists. Given \(x\), this rounding
+requires no value queries to \(g\).
+\end{lemma}
+
+\begin{proof}
+For each client \(i\), let \(b_i\) be the smallest multiplier at which
+the cumulative mass of row \(i\), in order of increasing \(w_f\),
+reaches \(1/2\). The facilities with \(w_f\le b_i\) and those with
+\(w_f\ge b_i\) each carry at least half the mass.
+Set \(t_i=0\) if \(b_i=0\). Otherwise put \(i\) in the
+class \(k\in\mathbb Z\) with \(2^k\le b_i<2^{k+1}\) and set
+\(t_i=2^{k+1}\). Only occupied classes are needed. Define
+\[
+ D_i=I_i\cap\{f:w_f\le t_i\},\qquad
+ y_f=\min\{1,2\max_i x_{if}\}.
+\]
+The lower half of the row gives \(\sum_{f\in D_i}y_f\ge1\), while
+\(\sum_f p_f y_f\le2P\). We first find a set \(H\) meeting every
+\(D_i\).
+
+\paragraph{Laminar lists.}
+The resulting covering problem is a special case of totally
+balanced set covering~\cite{Kolen}. We give the short integrality
+argument for these lists. Minimize \(\sum_f p_f z_f\) under \(0\le z_f\le1\) and
+\(\sum_{f\in D_i}z_f\ge1\). Every vertex is integral.
+Indeed, if a vertex has fractional coordinates, the tight covering
+rows restricted to those coordinates must have full column rank.
+Every such row with nonempty support contains no coordinate at one.
+Its fractional entries sum to one, so its support has size at least
+two. Discard empty and duplicate supports.
+
+Choose a remaining coordinate \(f\) with largest \(w_f\). Every
+remaining coordinate passes the threshold of any row containing
+\(f\). Hence these rows have nested supports by laminarity of
+the original lists. Positivity and equal sums force all of them to
+coincide. Delete \(f\) and its at most one incident row. All surviving
+supports are unchanged, so we can repeat. No row survives down to a
+single coordinate. There were fewer distinct rows than fractional
+coordinates, contradicting full column rank. A minimizing vertex
+therefore gives \(H\) of price at most \(2P\). It can be obtained by
+successive coordinate minimizations on the optimal face.
+
+\paragraph{Interval lists.}
+Replace \(f\) by \(\lfloor4T y_f\rfloor\) consecutive points in the
+facility order, each at height \(w_f\) and of price \(p_f\).
+Number these points from left to right to give them distinct
+horizontal coordinates. There are at most \(4T^2\) points.
+The copies in \(D_i\) are exactly those in a horizontal interval
+at height at most \(t_i\). Rounding down loses at most \(T\) copies,
+so each such range contains at least \(4T-T=3T\) points.
+By the constructive coloring theorem of
+Asinowski et al.~\cite{AFAsinowski}, every such range can be made
+to contain all \(T\) colors simultaneously.
+
+For clarity, insert points in nondecreasing height, breaking ties
+arbitrarily and maintaining the horizontal order. Points may remain
+uncolored. Keep at least \(T-1\) intervening points between equal
+colors and at most \(3T-3\) consecutive points missing any given
+color. After an insertion a violating run has length \(3T-2\).
+Its middle \(T\) points contain no repeated color and miss the
+specified color, so one of them is uncolored. Give it that color.
+This preserves the separation and repairs the run. Repeat until all
+runs meet the bound. After all insertions up through height \(t_i\),
+the copies in \(D_i\) form a consecutive run and hence contain every
+color. Assigned colors persist. The cheapest color costs at
+most \(4\sum_f p_fy_f\le8P\). Put its original facilities in \(H\),
+counting each once.
+
+\paragraph{Transferring the upper half of each row.}
+Clients with \(b_i=0\) use any facility in \(H\cap D_i\) and pay no
+load cost. For every other class \(k\), put
+\(H_k=H\cap\{f:w_f\le2^{k+1}\}\). Retain in each row of this class
+only the entries with \(w_f\ge b_i\), and renormalize to unit mass.
+The resulting column at \(f\), extended by zeros outside the class,
+is at most \(2x_f\) coordinatewise. If it is nonzero then \(2^k\le w_f\).
+Its mass may be at an unopened facility. We move it to \(H_k\).
+
+For laminar lists the clients active in this column all have lists
+containing \(f\), so the lists are nested. A member of \(H_k\) in
+the smallest list serves the whole column. For intervals consider
+the nearest members of \(H_k\) weakly to the left and weakly to the
+right of \(f\), omitting missing candidates. Every active list
+contains \(f\) and meets \(H_k\), hence contains a candidate.
+Send each entry to one such candidate.
+
+Thus a column splits into at most \(a\) restrictions, where \(a=1\)
+for laminar lists and \(a=2\) for intervals. Merge incoming vectors
+by addition. Each row still has unit mass, supported on
+\(I_i\cap H_k\). The lists retain their structure on \(H_k\).
+Use the common fee \(2^{k+1}g\) in class \(k\), which upper bounds
+every eligible load charge. By subadditivity and the coordinatewise
+bound, the sum of these fractional load costs is at most
+\[
+       2a\sum_{f:w_f>0}\widehat g(x_f)
+               \sum_{k\in\mathbb Z:\,2^k\le w_f}2^{k+1}
+       \ \le\ 8aW.
+\]
+Round each class with the common-fee algorithm. Each class has at
+most \(n\) clients and \(T\) facilities. At a facility, merging
+the classes uses subadditivity of \(g\) and pays the fixed charge
+only once. Adding the bound on the price of \(H\) proves the lemma.
+All operations after the choice of \(H\) use row arithmetic and the
+query-free rounding of Theorem~\ref{thm:main-upper}.
+\end{proof}
+
+\section{Rounding on lines, trees and general metrics}
+\label{affine:geometry}
+
+\subsection{From connection costs to lists}\label{affine:trees}
+
+In the interval problem retain in each row the entries with
+\(c_{if}\le2\sum_{f'}c_{if'}x_{if'}\) and renormalize.
+At least half the mass survives, including when the mean is zero.
+Use the full sublevel intervals as lists, including facilities
+of zero fractional mass. Each new entry is at most twice
+the old one, so both opening terms in~\eqref{affine:cost} at most
+double. Lemma~\ref{affine:list-round} gives a total cost at most
+\(16P+32\rho(N)W+2J\).
+
+In the metric problem use the closed ball about \(i\) of radius
+\[
+                      r_i=2\sum_f d(i,f)x_{if}.
+\]
+Restrict the row to that ball and renormalize. Using the distance
+before multiplying by \(\alpha_i\) handles zero multipliers as well.
+On a line these balls give intervals. In an ultrametric they give
+laminar lists, so Lemma~\ref{affine:list-round} gives the bound
+\begin{equation}\label{affine:ultra}
+                      4P+16\rho(N)W+2J .
+\end{equation}
+With just one common fee \(g\), direct common-fee rounding on the
+balls gives \(2\rho(N)\sum_f\widehat g(x_f)+2J\) in either case.
+
+\paragraph{Two nested partitions of a weighted tree.}
+Root the tree and write \(b(v)\) for weighted distance to the root,
+also defined at interior points of edges. At each scale \(s=2^j\),
+\(j\in\mathbb Z\), use two grids of boundaries in this coordinate,
+\[
+                s\mathbb Z,\qquad
+                s\bigl(\mathbb Z+(-1)^j/3\bigr).
+\]
+In either grid the boundaries at \(2s\) form a subset of those at
+\(s\), since \(2(-1)^{j+1}/3-(-1)^j/3\) is an integer.
+Form half-open slabs \(b^{-1}([u,u+s))\) between successive
+boundaries. Their connected components give nested partitions
+within each grid. A component has diameter at most \(2s\).
+The path between any two of its points stays in the slab and
+passes through their lowest common ancestor.
+
+For \(r_i>0\), take the least dyadic \(s>6r_i\). The interval
+\([b(i)-r_i,b(i)+r_i]\) has length less than \(s/3\), the minimum
+separation between boundaries of the two grids. Assign \(i\) to a
+grid with no boundary in this interval. Its whole ball is connected
+and lies in one component there. Give \(i\) the list of all facilities
+in that component, at distances at most \(2s\le24r_i\).
+For \(r_i=0\) use the colocated facilities in the first grid.
+Zero-length edges cause no ambiguity since each class of points
+at distance zero lies in one component at every scale.
+
+Apply Lemma~\ref{affine:list-round} separately in the two grids to
+the rows already restricted to their balls. In each group the two
+fractional opening terms are at most \(2P,2W\). Since the new lists
+are laminar in each group and the two answers may be merged, the
+total cost is at most
+\begin{equation}\label{affine:tree}
+                       8P+32\rho(N)W+48J .
+\end{equation}
+Direct common-fee rounding in the homogeneous case gives
+\(4\rho(N)\sum_f\widehat g(x_f)+48J\). Each client needs only one
+scale, computable using rational comparisons and floors.
+
+\paragraph{Distance tables.}
+The tree representation can be dispensed with for the size bound.
+For a full distance table root at a client \(p\) and use
+\(b(i)=d(p,i)\). Within each grid, process clients in increasing
+order of their chosen scales, with zero radii first and ties together.
+Insert edges from each processed client to all facilities of its ball
+in a bipartite graph. Record its component's facilities just after
+its group of ties. These lists are laminar because components only
+merge. Every inserted edge represents a path within a slab component
+at its scale and all larger scales in that grid. Thus a recorded
+component satisfies the same distance bound. Zero-radius edges stay
+within a single location.
+
+If only client-to-facility distances are available, estimate \(b(i)\)
+by \(d(p,f_i)\) for a nearest facility \(f_i\) to \(i\).
+The error is at most \(d(i,f_i)\le r_i/2\). For positive radii
+use the interval of radius \(2r_i\) about the estimate and the
+least dyadic \(s>12r_i\). The interval contains every depth in
+the ball and avoids one grid's boundaries. The graph construction
+now gives~\eqref{affine:tree} with \(96J\) in place of \(48J\).
+
+\subsection{Dependence on the supplied tree depth}
+\label{affine:depth}
+
+For this bound use the supplied root throughout and take the full
+slab components. In each class of Lemma~\ref{affine:list-round}
+the menus are still the full component lists relative to \(H_k\).
+The same holds for descendant subtrees in descendant-leaf assignment.
+We show that in these cases the common-fee rounding step admits
+factor \(O(1+\log\log(h+2))\).
+
+The key is to represent each client by its path in the supplied
+tree. The number of distinct weighted distance scales can be much
+larger than the number of edges on such a path.
+Corollary~\ref{cor:release} will let us use only the latter.
+
+Fix one such laminar family, writing \(I_i\) for its menus, \(x\)
+for its unit rows and \(L=\sum_f\widehat g(x_f)\). Form the inclusion
+tree as before. For its nodes \(S\) put
+\[
+ B_S=\min\Bigl\{\mathbf1,2\sum_{f\in S}x_f\Bigr\},\qquad
+ V_S=\begin{cases}
+     2x_f & S=\{f\},\\
+     \sum_{U\text{ child of }S} B_U & \text{otherwise},
+ \end{cases}
+ \qquad E_S=V_S-B_S .
+\]
+Coordinatewise \(B_S=\min\{\mathbf1,V_S\}\), so \(E_S\ge0\).
+Cancellation gives \(\sum_S E_S=\mathbf1\). Splitting the threshold
+integral at one gives
+\(\widehat g(B_S)+\widehat g(E_S)=\widehat g(V_S)\).
+Subadditivity and summation therefore give
+\(\sum_S\widehat g(E_S)\le2L\), with no degree restriction.
+
+For each \(i\), positive \(E_S(i)\) requires more than half the
+original row mass in \(S\). All such sets are nested. Each lies in
+\(I_i\), since a strict ancestor of \(I_i\) receives all the mass
+through one child and has zero excess for \(i\). Choose \(f_i^*\)
+in the smallest positive set of this row.
+
+Return to the supplied rooted tree. Attach a separate zero-length
+leaf to each available facility and extend these paths by zero-length
+edges to common depth \(h+1\). For a nonempty facility set \(S\)
+write \(v(S)\) for its lowest common ancestor. Use the \(h+2\)
+combinatorial depths as dates. The row follows the root path to
+\(f_i^*\) and is released at the depth of \(v(I_i)\).
+Place each positive \(E_S(i)\) at the depth of \(v(S)\), which is
+on that path at or after release.
+
+At each depth partition the clients by their path vertex there.
+Price a set by summing \(g\) on its intersections with the parts.
+These fees have increasing marginals because the partitions refine
+and submodularity increases a marginal when the companion set shrinks.
+Every \(E_S\) contributes to one part at one depth. Merging contributions
+by subadditivity bounds the new fractional price by \(2L\).
+
+Apply Corollary~\ref{cor:release}. To lift the answer, choose at each path
+vertex \(v\) an available descendant facility \(p(v)\) minimizing
+weighted distance to the root. For descendant-leaf assignment any
+available descendant suffices. A client served at \(v\) uses \(p(v)\).
+This respects descendant lists. For a slab list the path from
+\(v(I_i)\) to \(f_i^*\) stays in its component, by connectivity.
+For every vertex \(v\) on this path, all depths in the weighted
+coordinate from \(v\) to \(p(v)\) lie between \(b(v)\) and
+\(b(f_i^*)\). This path stays in the same slab and component.
+The same reasoning preserves a zero-radius location. Thus every
+released date is legal even if its fractional mass was zero.
+Each part uses one facility and merging parts cannot raise cost.
+This proves the claimed depth dependence.
+
+\subsection{General metrics}
+\label{affine:metrics}
+
+We adapt the two-stage argument of Abbasi et al.~\cite{AFAbbasi}.
+First construct an ultrametric for the fractional connection weights.
+A small number of rounds of configuration sampling in the original
+metric then suffices to offset the distortion on uncovered clients.
+Both steps admit deterministic choices. We exploit the smaller
+side as a set of terminals, following the terminal embedding principle
+of Elkin, Filtser and Neiman~\cite[Theorem~9]{EFN}.
+
+\begin{lemma}\label{affine:embedding}
+For any nonnegative weights \(a_{if}\), a deterministic polynomial-time
+algorithm constructs an ultrametric \(U\) with \(U(i,f)\ge d(i,f)\)
+on every client-facility pair and
+\[
+ \sum_{i,f}a_{if}U(i,f)\le(2+32H_N)\sum_{i,f}a_{if}d(i,f),
+ \qquad H_N=\sum_{j=1}^N\frac1j .
+\]
+\end{lemma}
+
+\begin{proof}
+If only cross distances are given, shortest paths in the complete
+bipartite graph preserve those distances by the promised metric
+extension. Work with distinct locations. Take the locations of the
+smaller of \(C,F\) as terminals. For each point \(z\) choose a
+nearest terminal \(s_z\) and put \(\eta_z=d(z,s_z)\). On each cross pair
+at least one radius is zero and
+\[
+          \eta_i+\eta_f\le d(i,f),\qquad d(s_i,s_f)\le2d(i,f).
+\]
+
+On the terminals we use a version of the embedding and
+derandomization of Fakcharoenphol, Rao and Talwar~\cite{AFFRT}.
+For a single terminal let \(U_0\) be zero. Otherwise take all
+dyadic scales \(2^j\) from the largest one strictly below half the
+least positive terminal distance through the first one at least
+the diameter. At scale \(j\), pick a uniform radius
+\(r\in[2^j,2^{j+1})\) and a uniform permutation of the terminals.
+Label each terminal by the first center in that permutation within
+distance \(r\). For distinct terminals \(x,y\), let \(j_*\) be the
+largest index where their labels differ and set
+\(U_0(x,y)=2^{j_*+3}\), with diagonal zero. Labels differ at the
+finest scale and agree at the coarsest. Agreement at every scale above
+a given index is an equivalence relation, proving the ultrametric
+inequality. At \(j_*+1\) they share a center within radius
+less than \(2^{j_*+2}\). Thus \(d(x,y)\le U_0(x,y)\).
+
+For fixed \(x,y\) order the centers \(v\) by
+\(l_v=\min\{d(v,x),d(v,y)\}\), breaking ties arbitrarily. Put
+\(u_v=\max\{d(v,x),d(v,y)\}\). The first center reaching either
+endpoint separates the pair only if \(l_v\le r<u_v\). In that range
+at least \(\operatorname{rank}(v)\) centers reach some endpoint.
+Thus the chance that \(v\) is first is at most
+\(1/\operatorname{rank}(v)\). The scale weight \(2^{j+3}\) times
+the radius density \(2^{-j}\) is eight. Integrating over the disjoint
+radius intervals yields
+\[
+ \E\sum_j 2^{j+3}\I\{\text{labels of }x,y\text{ differ at }j\}
+ \ \le\ 8\sum_v\frac{u_v-l_v}{\operatorname{rank}(v)}
+ \ \le\ 8H_N d(x,y).
+\]
+The sum inside the expectation dominates \(U_0(x,y)\).
+
+Weight these sums for the pairs \(s_i,s_f\) by \(a_{if}\).
+Each scale can be fixed separately. For the radius, minimize its
+expected contribution over the intervals cut out by terminal
+distances. Then choose the permutation one position at a time,
+minimizing conditional expectation. For any pair the prefix either
+already determines the first center reaching an endpoint, or the
+probability of separation is the size of the symmetric difference
+of the two sets of eligible centers divided by the size of their
+union. These computations use polynomially many rational operations
+of polynomial bit length. The number of dyadic scales is polynomial
+in the input bit length.
+
+Finally, for distinct locations put
+\[
+             U(z,z')=2\max\{\eta_z,\eta_{z'},U_0(s_z,s_{z'})\}
+\]
+and use zero on the diagonal. The maximum satisfies the ultrametric
+inequality. On cross pairs
+\(d(i,f)\le\eta_i+\eta_f+U_0(s_i,s_f)\le U(i,f)\)
+because at least one radius vanishes. In the weighted upper bound the
+radii contribute at most \(2\sum_{i,f}a_{if}d(i,f)\). The terminal
+term contributes at most \(32H_N\sum_{i,f}a_{if}d(i,f)\) by the
+preceding estimate and the bound on \(d(s_i,s_f)\).
+\end{proof}
+
+\paragraph{Serving the residual clients.}
+Apply Lemma~\ref{affine:embedding} with \(a_{if}=\alpha_i x_{if}\)
+and put \(\widetilde J_i=\sum_f a_{if}U(i,f)\). Use
+\(t=\lceil\log_2(1+\lceil\log_2 N\rceil)\rceil\) rounds.
+In every round sample a threshold configuration independently at
+each facility from its original column, independently also across
+rounds. Let \(B\) be the sum of all sampled opening and original
+connection charges, counting repetitions, and let \(R\) be the
+uncovered clients. Then \(\E B=t(P+W+J)\). A client survives one
+round with probability \(\prod_f(1-x_{if})\le e^{-1}\).
+We can therefore ensure
+\begin{equation}\label{affine:sample}
+ B+2\sum_{i\in R}\widetilde J_i
+ \ \le\ t(P+W+J)+2e^{-t}(2+32H_N)J .
+\end{equation}
+Indeed, fix the choices successively to minimize the conditional
+expectation of the left side. Each choice has at most \(n+1\)
+outcomes of positive probability. Expected remaining charges add,
+and each still-uncovered client's probability of surviving is a
+product over the remaining choices. Only these rational conditional
+expectations need to be computed.
+
+Keep one occurrence of each covered client. Apply~\eqref{affine:ultra}
+to the original rows of \(R\) with distances \(U\). Their fractional
+opening terms are at most \(P,W\) by monotonicity. Reverting to \(d\)
+and merging cannot increase the combined price. By~\eqref{affine:sample}
+the resulting cost is at most
+\[
+ (t+4)P+\bigl(t+16\rho(N)\bigr)W+
+             \bigl(t+2e^{-t}(2+32H_N)\bigr)J .
+\]
+Here \(t=O(1+\log\log N)\) and \(e^{-t}H_N=O(1)\), since
+\(H_N\le1+\ln N\) and \(e^{-t}\le2^{-t}\).
+This completes the proof of Theorem~\ref{affine:main}.
+
+\subsection{Concave fees and stochastic activations}
+\label{affine:extensions}
+
+The use of facility copies to represent concave prices has
+precedents for costs depending on the client count or the total
+demand~\cite{HMM,MS}. Here the scalar argument of the concave
+function is a common submodular load. Only loads attained by the
+threshold batches need their own copies.
+
+\begin{corollary}\label{affine:concave}
+All factors in Theorem~\ref{affine:main} hold for nonempty fees
+\(\phi_f(g(S))\), where each \(\phi_f\) is nonnegative,
+nondecreasing and concave on \([0,g(C)]\). The empty fee is zero.
+We assume rational evaluation of each \(\phi_f\) at attainable loads
+with a given bit bound.
+\end{corollary}
+
+\begin{proof}
+For \(A\subseteq B\) and \(i\notin B\), the increment of \(g\) at \(A\)
+is at least its increment at \(B\). Monotonicity of \(\phi_f\)
+allows the smaller increment at \(A\), and concavity makes its
+effect at \(g(A)\) at least its effect at \(g(B)\). This proves
+submodularity. Lowering the empty value to zero preserves it.
+Thus we may optimize the original LP by the same separation method.
+
+Represent each column by its nested threshold batches. For every
+nonempty batch of positive probability create a copy of its facility
+with identical eligibility and connections. If the batch has load
+\(z>0\), charge at the copy the affine fee
+\[
+                        \phi_f(z)(1+y/z)
+\]
+for a nonempty group of load \(y\). It dominates \(\phi_f(y)\)
+by monotonicity for \(y\le z\), and by concavity and
+\(\phi_f(0)\ge0\) for \(y\ge z\). At \(z\) it costs twice the
+original fee. For a batch with \(z=0\) use intercept \(\phi_f(0)\)
+and slope \(\phi_f(g(C))/\delta\), where \(\delta\) is the smallest
+positive singleton load. Every positive load is at least \(\delta\)
+by subadditivity and monotonicity. If no positive singleton exists,
+use slope zero.
+
+Give the batch its original probability on its own copy, filling
+the remaining probability there with the empty set. This preserves
+the rows and connections and at most doubles the opening LP cost.
+Round the expanded instance. Merging all groups assigned to copies
+of \(f\) is valid by domination of the original fee at each copy
+and subadditivity of that fee.
+
+There are at most \(n\) copies per facility. Keep them consecutive
+in the interval order and colocated in metric instances. Within a
+class, the available copies of an original facility have the same
+eligibility and the same common upper fee. Merge their columns
+before common-fee rounding and lift the result to any one available
+copy. This cannot increase fractional cost. In the embedding use
+the smaller of the two original sides as terminals, aggregating
+weights at identical locations. Choose the number of sampling
+rounds using the original \(N\) as well. This retains the stated
+factors and leaves the supplied tree depth unchanged.
+\end{proof}
+
+For universal stochastic facility location, an assignment is fixed
+before the active clients are known. A facility incurs its opening
+price if at least one assigned client is active. Connections are
+paid only for active clients. The benchmark is the best assignment
+fixed in advance~\cite{AGLW}. For arbitrary correlations, Abbasi
+et al.~\cite[Theorem~1.5]{AFAbbasi} gave a bound of order
+\(1+\log\log(n/\pi_{\min})\), where \(\pi_{\min}\) is the
+smallest positive marginal activation probability.
+
+\begin{corollary}\label{affine:universal}
+For universal stochastic facility location the metric factors in
+Theorem~\ref{affine:main} hold for arbitrary correlated activations,
+independently of the least positive activation probability, given
+an explicit scenario list or exact access to hit probabilities
+with rational bit bounds.
+\end{corollary}
+
+\begin{proof}
+For the random active set \(A\) put
+\(g(S)=\Pr[A\cap S\ne\varnothing]\).
+This is an average of normalized monotone submodular indicators.
+With \(p_f=0\), \(w_f\) the opening price and
+\(\alpha_i=g(\{i\})\), the assignment objective is exactly the
+expected cost of fixing the assignment before \(A\) is known.
+Theorem~\ref{affine:main} therefore compares to the best such fixed
+assignment. This is the objective of~\cite[Section~1.2]{AFAbbasi}.
+The required oracle evaluates the probability of hitting a specified
+set, which can involve summing over many individual scenarios.
+Section~\ref{tr:geometry} shows that the LP bound is sharp in
+order on lines and trees for correlated activations.
+\end{proof}
+
+\section{Counting outputs before a random endpoint}\label{sec:probe}
+We turn to the lower bounds. Here we first work on an auxiliary
+integer line. The next section converts its random experiment into
+an explicit list of coverage features on an actual calendar.
+
+Fix \(q\ge2\). On \([D]=\{1,\ldots,D\}\), a \emph{selector} \(F\)
+chooses for each \(q\)-subset \(X\) any integer in
+\([\min X,\max X]\). For \(P\subseteq[1,u)\), define
+\[
+  L_F(P,u)=
+  \bigl\{F(X):X\subseteq P\cup[u,D],\ |X|=q,\ F(X)<u\bigr\}.
+\]
+Intervals of integers include their indicated endpoints. The suffix
+\([u,D]\) is free in two senses. Any of its elements may be used in
+a request, and an output in the suffix contributes nothing to the
+score. We count distinct outputs, including those outside \(P\).
+
+\Needspace{9\baselineskip}
+\begin{lemma}[A distribution independent of the selector]\label{lem:probe}
+Put \(m=2q\), \(B=m^5\), \(M=2^m-1\), and \(D=2B^{M+1}\).
+There is a finite distribution of \(Y=\{y_1<\cdots<y_m\}\) and
+\(R\) in \([D]\), with \(y_m<R\), under which every fixed selector satisfies
+\[
+  5\,\E |L_F(Y,R)|\ \ge\ m-q+1-\frac1{3m}\ >\ q .
+\]
+In particular, \(\log\log D=2q+O(\log\log q)\).
+\end{lemma}
+
+\begin{proof}
+Use \(H_i=2^{m-i}\) for \(1\le i<m\). We present the estimate
+so that it also applies to the variant in
+Section~\ref{tpl:arms}, where \(H_i\) are positive integers with
+\(H_i\ge2H_{i+1}\). In both cases take
+\(M=1+\sum_{i=1}^{m-1}H_i\) and \(D=2B^{M+1}\).
+Start with \(Z_1=M\) and set \(Z_{i+1}=Z_i-U_i\), where the
+\(U_i\) are independent uniform integers in \([H_i]\).
+Since the maximum total decrement is \(M-1\),
+the exponents decrease strictly and remain positive. Conditional on
+them, draw independent uniform integers
+\[
+   G_i\in[B^{Z_i},2B^{Z_i}-1],\qquad
+   R\in[B^{M+1}+1,2B^{M+1}].
+\]
+Set \(y_i=R-G_i\). These are strictly increasing positive marks
+below \(R\). The large base \(B\) will allow a change of probe.
+The shrinking ranges for the \(U_i\) will limit the chance that
+a previously seen output falls in a much later gap.
+
+\paragraph{First appearances.}
+Write \(P_j=\{y_1,\ldots,y_j\}\), including \(P_0=\varnothing\).
+For \(u>y_j\), put
+\[
+  \Delta_j(u)=L_F(P_j,u)\setminus L_F(P_{j-1},u).
+\]
+At a common probe \(u\) the lists are nested and the empty prefix
+has no possible output below \(u\). Consequently
+\begin{equation}\label{eq:partition}
+ \sum_{j=1}^{m}|\Delta_j(R)|=|L_F(Y,R)|.
+\end{equation}
+The point of including \emph{all} suffix completions is that
+\(\Delta_j(u)\) is determined by the first \(j\) marks and \(u\)
+alone, once \(F\) is fixed.
+
+\paragraph{Deleting selected predecessors.}
+Decode an output in \([y_1,y_m]\) to the first of the original
+\(m\) marks weakly above it. Call \((j,\ell)\) bad, for
+\(1\le j<\ell<m\), if
+\begin{equation}\label{eq:bad}
+   \Delta_j(y_{\ell+1})\cap(y_{\ell-1},y_\ell]\ne\varnothing .
+\end{equation}
+For each bad pair delete indices \(j,\ldots,\ell-1\), taking the union
+of all deletions. Write \(A\) for the number deleted.
+
+Every \(q\)-set \(X\) of surviving marks now decodes to one of its own
+members. Indeed, suppose \(F(X)\) decodes to a mark \(y_\ell\notin X\).
+Feasibility forces \(1<\ell<m\) and there are selected indices on
+both sides of \(\ell\). Let \(a\) be the last selected index
+below \(\ell\). Since
+\[
+  X\subseteq P_a\cup[y_{\ell+1},D],
+  \qquad F(X)\le y_\ell<y_{\ell+1},
+\]
+the output first appears in some \(\Delta_j(y_{\ell+1})\) with
+\(j\le a\). Thus \((j,\ell)\) is bad and \(a\) was deleted, a
+contradiction. Deleting just the missing mark would have left \(X\)
+intact.
+
+All outputs on these surviving rows belong to \(L_F(Y,R)\).
+Their decoded image hits every \(q\)-subset of the \(m-A\) survivors.
+Its complement among those survivors therefore has size at most
+\(q-1\). Decoding cannot increase cardinality, so
+\begin{equation}\label{eq:hitting}
+     |L_F(Y,R)|\ \ge\ m-A-q+1 .
+\end{equation}
+This inequality is automatic if fewer than \(q\) marks survive.
+
+\paragraph{Changing the probe.}
+Fix \(\ell<m\) and condition on all exponents and
+\(G_{\ell+1}=g\). The remaining coordinates
+\(R,G_1,\ldots,G_\ell\) form a uniform integer box. Translate each
+of these coordinates down by \(g\). The first \(\ell\) marks
+remain unchanged, and the new terminal coordinate is precisely
+the old \(y_{\ell+1}\). Each coordinate range has length at least
+\(B^{Z_{\ell+1}+1}\), so at most a fraction \(2/B\) leaves its
+range. On the remaining points the translation is an injection
+back into the original box. Thus for any event on a prefix of
+\(\ell\) marks and one probe, its probability with probe
+\(y_{\ell+1}\) is at most its probability with probe \(R\) plus
+\(2(\ell+1)/B\). The same bound holds after averaging.
+
+The event in \eqref{eq:bad} is determined by the displayed
+observations. Applying the bound to this event gives
+\begin{equation}\label{eq:swap}
+ \Pr[(j,\ell)\text{ bad}]
+ \le \frac{2(\ell+1)}{B}
+      +\Pr[\Delta_j(R)\cap(y_{\ell-1},y_\ell]\ne\varnothing].
+\end{equation}
+We change one probe at a time, and only compare probabilities of
+events. No bound on the size of an exceptional list is needed.
+
+\paragraph{A fixed output rarely lands in a later cell.}
+Equivalently, draw a table of independent gaps \(G(z)\) at all
+scales \(1\le z\le M\), with the uniform law for that scale.
+Set \(G_i=G(Z_i)\). This gives the same law because the exponents
+are distinct. Condition afresh on the table, \(R\), and every
+decrement except \(U_j\). This fixes the prefix through \(j\)
+and hence \(\Delta_j(R)\). For any fixed \(z\) in that increment,
+\begin{equation}\label{eq:cell}
+  \Pr[y_{\ell-1}<z\le y_\ell\mid\text{this conditioning}]
+    \le 2^{1-(\ell-j)} .
+\end{equation}
+For \(\ell=j+1\) the bound is one. Otherwise compare two values
+of \(U_j\) differing by at least \(H_{\ell-1}\). This is at
+least the step \(U_{\ell-1}\) separating the two exponents of the
+cell. Increasing \(U_j\) by that much moves the left endpoint to
+or beyond the previous right endpoint, since the gap table is
+strictly increasing. The two half-open cells are disjoint. Thus
+at most \(H_{\ell-1}\) of the \(H_j\) possible values can
+put the cell over \(z\). The ratio is at most
+\(2^{1-(\ell-j)}\), proving~\eqref{eq:cell}. This also holds
+conditional only on \(R\) and the exponents and marks through
+\(j\), before the step \(U_j\), by averaging over the rest of the
+conditioning.
+
+\paragraph{Summing the deletions.}
+Use a union bound over the fixed increment in \eqref{eq:cell},
+average and apply \eqref{eq:swap}. A bad pair deletes at most
+\(\ell-j\) indices. Since
+\(\sum_{d\ge1}d\,2^{1-d}=4\) and
+\(\sum_{1\le j<\ell<m}(\ell-j)=\binom m3\), we obtain
+\[
+  \E A\le \frac{2m}{B}\binom m3+
+                  4\sum_{j=1}^m \E|\Delta_j(R)|
+     \le \frac{1}{3m}+4\,\E |L_F(Y,R)|
+\]
+by \eqref{eq:partition}. Substitution in \eqref{eq:hitting} proves
+the assertion. For the stated choice \(H_i=2^{m-i}\), the
+size follows from \(\log D=1+2^m\log B\).
+\end{proof}
+
+\section{From shared prefixes to ordinary intervals}\label{sec:physical}
+In Lemma~\ref{lem:probe} the free suffix may be much larger than
+the paid set. We realize it as a prefix of a path used by many
+different branches. Each branch then pays for its own distinct
+outputs. The construction below also ensures that the marks of
+every test can be partitioned into requests with disjoint windows.
+
+Let \(a=q\lceil D/q\rceil\). Take the complete ordered \(a\)-ary
+tree with \(D\) vertex levels numbered downwards from \(D\) at the
+root to \(1\) at a leaf. Above the root put a chain of \(a\) extra
+vertices, continuing the level numbers upward. List all vertices
+in preorder, visiting each vertex before its children and completing
+each subtree before the next. They are the
+\[
+             L=a+\frac{a^D-1}{a-1}
+\]
+physical dates. Let \(\calX\) consist of all \(q\)-sets of vertices
+lying on a single root-to-leaf path in this extended tree.
+Write \(b=|\calX|\). Each \(X\in\calX\) gives a request with its
+\emph{entire} preorder interval \(I_X=[\min X,\max X]\).
+The intermediate dates can lie off the path.
+
+\paragraph{Tests.}
+Draw \(Y,R\) as in Lemma~\ref{lem:probe}. Choose a uniform vertex
+\(v\) at level \(R\). Mark the \(a\) consecutive vertices ending
+at \(v\) on the path from the top, including \(v\). This marks
+every level from \(D\) down to \(R\), using the extra chain to
+make up the difference. In each of the \(a\) child subtrees of
+\(v\), choose a uniform leaf and mark the vertices at levels in
+\(Y\) on the path to that leaf. Use a common sequence of child
+indices below the first branching step in all \(a\) subtrees. Let \(W\) be the union of these marks.
+This set, illustrated in Figure~\ref{fig:shared}, has size
+\[
+                   s=a(m+1).
+\]
+Its first \(a\) marks are on the common path and each subsequent
+group of \(m\) marks is in a single child subtree on one path.
+Both \(a\) and \(m\) are multiples of \(q\). Consequently the
+partition \(\mathcal P_W\) of the sorted marks into consecutive
+groups of \(q\) consists of members of \(\calX\) with pairwise
+disjoint windows.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=.69cm,font=\small]
+  \draw[black!45,thick] (0,4.3)--(0,2.3);
+  \foreach \u in {4.3,3.65,3,2.3}{\fill[ink](0,\u) circle(2pt);}
+  \node[anchor=west,text=ink] at (.23,3.65) {shared marks};
+  \node[anchor=east] at (-.18,2.56) {\(v\) at level \(R\)};
+  \foreach \i in {-4.4,-1.47,1.47,4.4}{
+    \draw[black!45] (0,2.3)--(\i,1.25);
+    \filldraw[fill=accent!5,draw=accent!60] (\i,1.25)--(\i-1.23,-1.15)--(\i+1.23,-1.15)--cycle;
+    \draw[accent,thick] (\i,1.25)--(\i+.62,-1.15);
+    \foreach \u in {.14,.34,.56,.85}{\fill[accent] (\i+.62*\u,1.25-2.4*\u) circle(1.85pt);}
+    \draw[accent,thick] (\i-1.2,-1.44)--(\i+1.2,-1.44);
+  }
+  \node[anchor=north] at (0,-1.60) {disjoint preorder intervals for the children of \(v\)};
+\end{tikzpicture}
+\caption{One test, shown schematically. Every chosen path shares the marks above the branching point. An output projecting below level \(R\) must be served inside its own child subtree, even when the order is off the chosen path.}
+\label{fig:shared}
+\end{figure}
+
+For a feasible integral assignment \(z\), let
+\[
+       C_W(z)=\big|\{z_X:X\in\calX,\ X\subseteq W\}\big|
+\]
+be the number of physical dates used by requests contained in \(W\).
+
+\begin{lemma}[Physical dates]\label{lem:lift}
+For every feasible \(z\), \(\E C_W(z)\ge aq/5\).
+The distribution is uniform over a list \(W_1,\ldots,W_k\) of
+\(k=L^{1+o(1)}\) tests, counting repetitions. In particular, the
+same list satisfies, for all \(z\),
+\begin{equation}\label{eq:tests}
+       \frac1k\sum_{i=1}^k C_{W_i}(z)\ \ge\ aq/5 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix \(z\). For a leaf \(w\) let \(p_w(i)\) denote its ancestor of
+level \(i\), including itself. For a \(q\)-set \(J\) of levels in
+\([D]\), let \(X_w(J)=\{p_w(i):i\in J\}\). Define
+\[
+  F_w(J)=\text{level of }\lca\bigl(z_{X_w(J)},w\bigr),
+\]
+where \(\lca\) is the lowest common ancestor and a date is identified
+with its vertex. This is a selector. Indeed, the interval starts at
+\(p_w(\max J)\) and ends at \(p_w(\min J)\). The whole interval is
+in the subtree of the former, and it contains no proper descendant
+of the latter. Thus \(\min J\le F_w(J)\le\max J\). This is the
+specific reason that service at an arbitrary interior date is allowed.
+
+For any of the sampled leaves \(w\), all levels in \(Y\cup[R,D]\)
+are marked on its path. Each distinct output in \(L_{F_w}(Y,R)\)
+requires a distinct date counted by \(C_W(z)\), because projection
+with \(w\) fixed is a function of the service date alone. Moreover
+its level is less than \(R\), so the service date lies in the child
+subtree of \(v\) containing \(w\). These subtrees are disjoint.
+Therefore \(C_W(z)\) is at least the sum of these scores over the
+\(a\) sampled leaves.
+
+Conditional on \(Y,R\), a uniformly chosen one of the sampled leaves
+is uniform over the whole tree. The vertex \(v\) is uniform at its
+level, the child is uniform, and the remaining path is uniform.
+The law of that leaf is thus independent of \(Y,R\). Averaging first
+over a uniform full-tree leaf and then applying Lemma~\ref{lem:probe}
+to its fixed selector proves the expectation bound.
+
+For the exact finite list, draw one uniform word in
+\([a]^{D-1}\). Use its first \(D-R\) positions to reach \(v\),
+ignore the next position, and use the remaining \(R-2\) positions
+for the common suffix. Each elementary outcome of the word and
+the integer draws of Lemma~\ref{lem:probe} has probability an
+integer multiple of \(1/k\), where
+\[
+       k=a^{D-1} 2^{m(m-1)/2} B^{(m+1)(M+1)} .
+\]
+Indeed the \(U_i\) contribute a denominator \(2^{m(m-1)/2}\),
+and the exponent of \(B\) in the denominator from \(R,G_1,\ldots,G_m\)
+is \(M+1+\sum_i Z_i\le(m+1)(M+1)\). Repeating outcomes with these
+integer multiplicities gives the list. Its log size is
+\((D-1)\log a+O(m\log D+m^2)=(1+o(1))\log L\).
+This also gives a direct enumeration in time polynomial in \(L\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-gap}]
+Use the list of Lemma~\ref{lem:lift}, allowing repetitions. For a set
+\(S\subseteq\calX\) of requests charge the coverage cost
+\[
+        f(S)=\frac1k\sum_{i=1}^k
+         \I\{\text{some } X\in S\text{ satisfies }X\subseteq W_i\}.
+\]
+Every integral assignment pays the left side of \eqref{eq:tests}.
+Assign each \(X\) fraction \(1/q\) at each of its own \(q\) marks.
+For each test the threshold batches of this assignment pay at most
+\(s/q\), before weighting. In fact every fractional solution pays
+at least that much for the test, since its \(s/q\) requests in
+\(\mathcal P_W\) have disjoint windows and each needs a full unit
+of coverage. Thus \(\LP=s/q=a(2q+1)/q\), and
+\(\OPT/\LP\ge(aq/5)/(s/q)=\Omega(q)\).
+Multiplying all costs by \(k\) yields unit feature weights.
+
+Here \(L-a\le b\le L(D+a)^{q-1}\), since every vertex with \(q-1\) ancestors
+can be the last vertex of a request and the extra chain provides
+such ancestors for every vertex of the original tree. For the
+upper bound on \(b\), specify the last vertex and choose the
+others from its ancestors. In particular
+\(k\) and the feature list size are polynomial in the instance size.
+We have \(\log L=\Theta(D\log D)\) and
+\(\log^{(3)}L=2q+O(\log\log q)\).
+Section~\ref{sec:parameters} also gives the gap at each sufficiently
+large prescribed size. The opposite bound is Theorem~\ref{thm:main-upper}.
+\end{proof}
+
+\section{A rank oracle hiding a cheap integral schedule}
+\label{sec:oracles}
+
+An LP gap alone gives no lower bound against the integral optimum.
+We use a public rank under which every feasible assignment is
+expensive and a hidden rank with a cheap assignment. The construction
+adapts the oracle comparison of Elmachtoub, Natura and
+Neuwohner~\cite[Section~3]{ENN}. We give the common calculation
+for two choices of slots. For the interval example of
+Section~\ref{sec:physical}, a capacity constraint on each test lets
+us provide an optimal LP certificate. In Section~\ref{tr:sec} a
+different choice of slots gives ordinary transversal ranks.
+
+\subsection{The two ranks}\label{sec:slots}
+
+Suppose there are \(b\) rows \(X\), each with a permitted list
+\(I_X\) and \(q\) distinct marked destinations in it, called
+\emph{tickets}. There are \(k\) tests, with repetitions allowed.
+Test \(M'\) specifies a subset \(\calX_{M'}\) of participating
+rows and a set \(A_{M'}\) of at least \(q\) slots. For each
+participating row, assign its tickets injectively to the slots of
+that test. Different rows may use the same slots. The choice of
+these injections is public.
+
+For \(u\in A_{M'}\), write \(U_{M',u}\) for the set of destinations
+of all tickets mapped to \(u\) by participating rows.
+Define two prices
+\begin{align}
+ G_*&=\min_{z_X\in I_X}\frac1k\sum_{M'}
+                  |\{z_X:X\in\calX_{M'}\}|,\notag\\
+ A_*&=\frac1{qk}\sum_{M'}\sum_{u\in A_{M'}} |U_{M',u}|.
+ \label{eq:oracle-scores}
+\end{align}
+The first counts distinct outputs under one global assignment.
+The second counts distinct destinations separately in each slot,
+with a normalization by the number of tickets.
+
+Let \(r\) be divisible by \(qk\) and let \(p\) be an integer with
+\(1\le p\le r-r/q\). Each \(X\) becomes a block \(B_X\) of
+\(qrw_X\) requests with its list, for a positive integer \(w_X\).
+Normally \(w_X=1\). For distance costs these multiplicities will
+determine the cost of moving an entire block. Put \(W_*=\max_X w_X\).
+Divide each block uniformly into \(q\) label classes of \(rw_X\)
+requests, one for each ticket, independently across blocks.
+Repeat each test \(r/(qk)\) times, giving \(r/q\) occurrences.
+Each occurrence has its own copy of the slots of its test.
+
+An order has \(p\) private slots per block and the shared slots of
+all the occurrences, with a simultaneous capacity of \(q\) across
+the slots of each occurrence. Thus the total shared capacity is \(r\).
+A request can use any private slot of its own block.
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item Under the public rule a copy of \(X\) can use any slot in
+any occurrence whose test contains \(X\).
+\item Under the hidden rule it can use only the slot assigned to
+its label ticket in each such occurrence.
+\end{itemize}
+The order cost is the maximum number of requests assignable to
+distinct permitted slots subject to the capacities. Slots are reused
+at different destinations. Denote the two costs by \(f_0,f_1\),
+respectively, with \(f_1\le f_0\). The hidden labels are accessible
+only through values of \(f_1\).
+
+Both costs are matroid ranks. Indeed, independent slot sets form
+a partition matroid, so matchability into such a set defines a
+matroid by Rado's theorem~\cite{Rado}. More specifically these are
+gammoids. Use one starting vertex per request, a vertex for each
+slot, and \(q\) terminals per occurrence reachable from all its
+slots. Private slots are themselves terminals. Vertex-disjoint
+paths from requests to terminals realize the matching rule.
+Vertex splitting gives an integral flow formulation. If every
+occurrence has just \(q\) slots, the capacity is automatic and
+these ranks are ordinary transversal matroid ranks.
+
+\begin{lemma}[Prices and agreement]\label{lem:compare}
+For free connections on the lists, the integral and fractional
+prices satisfy
+\begin{equation}\label{eq:compare-prices}
+ \OPT(f_0)=bp+rG_*,
+ \qquad \OPT(f_1)\le bpq+rA_*,
+ \qquad \LP(f_0)\le bp+rA_* .
+\end{equation}
+For each fixed set \(C\) of requests,
+\[
+       \Pr[f_0(C)\ne f_1(C)]
+           \le 2bq\exp\bigl(-2p^2/(q^2rW_*)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+We first calculate the ranks on unions of blocks. Partial blocks
+enter the argument when we analyze queries.
+
+\paragraph{Full blocks.}
+For a family \(\mathcal U\) of rows, both ranks on the union of
+their full blocks equal
+\begin{equation}\label{eq:full}
+ p|\mathcal U|+
+ q\,\#\{\text{occurrences whose test contains some }X\in\mathcal U\}.
+\end{equation}
+Assign each active occurrence to one participating block and use
+a copy of each of its \(q\) labels there. Their slots are distinct.
+A class supplies at most \(r/q\) copies, leaving enough requests
+to fill all private slots. Capacities give the reverse inequality.
+
+\paragraph{Integral and fractional costs.}
+In a public optimum we may consolidate each block at one destination.
+With other blocks fixed, the rank at destination \(t\) is a concave
+sequence \(g_t(j)\) in the number of copies of this block present
+there, by identical public neighborhoods and diminishing returns.
+For current counts \(j_t\), move the whole block to \(t\) with
+probability \(j_t/(qrw_X)\). The expected price at each destination
+is the chord of \(g_t\) between \(0\) and \(qrw_X\) at \(j_t\),
+at most its old price. This operation also preserves the expected
+connection cost if all copies have the same connection profile.
+Some move preserves optimality, and successive moves consolidate
+all blocks. For hard lists, \eqref{eq:full} gives the public
+integral price since a test has \(r/(qk)\) occurrences.
+
+Under the hidden rule serve each copy at its label ticket.
+A shared slot \(u\) of test \(M'\) can then be used only at
+destinations in \(U_{M',u}\). Summing over slots and occurrences
+bounds the shared bill by \(rA_*\). Each block uses its private
+slots at most \(q\) times. For the public fractional solution
+put mass \(1/q\) on each of the block's tickets for each copy.
+At each destination buy the whole supported order at weight
+\(1/q\). By~\eqref{eq:full} the private bill is \(bp\).
+Each occurrence contributes one after weighting at every destination
+in \(\bigcup_u U_{M',u}\) and zero elsewhere. The shared bill
+is at most \(rA_*\) again.
+
+\paragraph{Why queries agree.}\label{sec:agreement}
+For a fixed set \(C\), write \(c_X=|C\cap B_X|\) and let
+\(c_{X,x}\) count its members of label \(x\) in this block.
+We claim \(f_0(C)=f_1(C)\) whenever
+\begin{equation}\label{eq:balance}
+       |c_{X,x}-c_X/q|\le p/q \qquad(X\text{ a row},\ x\text{ a ticket of }X).
+\end{equation}
+In a maximum public matching, first fill \(\min(c_X,p)\) private
+slots per block, redirecting shared assignments when necessary.
+Write \(e_{XW}\) for the number sent from block \(X\) to occurrence
+\(W\) and \(e_X=\sum_W e_{XW}\). If \(e_X>0\), then
+\(e_X\le c_X-p\).
+
+Split \(e_{XW}\) evenly over the \(q\) labels of the block, each
+share going to its own slot in \(W\). The load on a slot is at
+most \(\sum_X e_{XW}/q\le1\), since each block maps at most one
+label to that slot. The total load on \(W\) is
+unchanged. Each label class can supply \(e_X/q\) by
+\eqref{eq:balance}, and the unused copies can refill the private
+slots. This fractional hidden assignment attains the public
+value. Integral max flow proves the claim.
+
+Each label class in a fixed query is a uniform sample without
+replacement of \(rw_X\) members of its block. Hoeffding's
+inequality~\cite[Section~6]{Hoeffding} and a union bound give
+\[
+ \Pr[f_0(C)\ne f_1(C)]\ \le\ 2bq\exp\bigl(-2p^2/(q^2rW_*)\bigr).
+\]
+\end{proof}
+
+\paragraph{Adaptive transcripts.}
+Fix the algorithm's random bits and simulate its public transcript
+with the common input data. With a budget of \(Q\) queries
+and \(T\) destinations, the simulation uses at most \(Q+T\)
+sets, counting also the returned orders. This list is independent
+of the labels. Except with probability at most
+\begin{equation}\label{eq:badtranscript}
+             2bq(Q+T)\exp\bigl(-2p^2/(q^2rW_*)\bigr),
+\end{equation}
+all these values agree. Induction on the queries gives the same
+output under the hidden rule. Including the output orders is what
+ensures the same \emph{cost}, even for orders the algorithm never
+queried. Any public data on connections are the same in both runs,
+so their contribution also agrees.
+
+The public oracle is only a comparison device. If the algorithm
+requires a promise, use its decision tree on promised inputs
+and extend undefined histories arbitrarily to depth at most \(Q\).
+In the hard-list problem we can supply even the numerical hidden
+optimum in this simulation. All labelings differ by permutations
+within blocks of identical lists and therefore give the same
+optimum. On agreement the public output is feasible because it is
+the hidden output. Averaging over random
+bits and labels yields a fixed hidden instance for which the public
+lower bound applies with probability at least one minus
+\eqref{eq:badtranscript} over the algorithm's random bits.
+
+\subsection{Application to the interval construction}
+\label{sec:certificate}
+
+Return to the rows and tests \(W\) of Section~\ref{sec:physical}.
+The tickets of \(X\) are its \(q\) marks. Put \(w_X=1\) and take
+one slot for every mark of a test, with the ticket \(x\in X\)
+mapped to the slot at mark \(x\). All \(s\) slots occur, by the
+partition \(\mathcal P_W\), and every \(U_{W,x}\) is the singleton
+\(\{x\}\). Thus \(A_*=s/q\), and \(G_*\ge aq/5\) by~\eqref{eq:tests}.
+Lemma~\ref{lem:compare} gives
+\begin{equation}\label{eq:pub}
+             \OPT(f_0)\ge bp+raq/5,\qquad
+             \OPT(f_1)\le bpq+rs/q .
+\end{equation}
+
+\paragraph{One optimal primal--dual pair.}
+Buy weight \(1/q\) on the order of all copies of all blocks with
+\(t\in X\) at each mark \(t\). This covers each copy once.
+By \eqref{eq:full} and the partition of each test into groups,
+both costs give this fractional solution price
+\begin{equation}\label{eq:exactlp}
+                        bp+rs/q .
+\end{equation}
+In particular all supported order prices are independent of the labels.
+
+The dual assigns a nonnegative number to each request so that the
+numbers on any set eligible on a common date sum to at most its
+order cost. Let \(a_X\) count the occurrences in which \(X\)
+belongs to the consecutive partition \(\mathcal P_W\).
+Give each copy in \(B_X\) dual value
+\[
+                    \xi_X=\frac{p}{qr}+\frac{a_X}{r}.
+\]
+To see feasibility, take any eligible set on a date. Each selected
+copy sends \(1/(qr)\) to each of its private slots and \(1/r\) to
+its label slot in every occurrence where \(X\in\mathcal P_W\).
+Its total is at most \(p/(qr)+1/q\le1\).
+Private slots receive at most one. At most one part of
+\(\mathcal P_W\) can be eligible on this date, since their windows
+are disjoint. Each label has only \(r\) copies in that part, so a
+shared slot receives at most one and the occurrence at most \(q\).
+Integral max flow now gives a rank at least the dual sum under the
+hidden rule and hence under the public rule. Summing the values
+over all requests gives \(bp+q\sum_X a_X=bp+rs/q\).
+This proves exact LP optimality under both rules.
+
+\section{Sizes, query budgets and the exactness promise}\label{sec:parameters}
+For a query budget \(Q=Q(N)\) write
+\[
+         J=\ln(2+N+Q),\qquad H=N/J .
+\]
+We take \(H\to\infty\). This covers any polynomial budget, and
+also \(\exp(N^{1-\varepsilon})\) for fixed \(0<\varepsilon<1\).
+
+\begin{theorem}[Prescribed square size]\label{thm:quant}
+For each sufficiently large \(H\) and every randomized \(Q\)-query
+algorithm, some instance with \(n=T=N\) satisfies
+\[
+  1\le\frac{\OPT}{\LP}\le 1+H^{-1/2+o(1)}.
+\]
+With probability \(1-o(1)\) over its coins the algorithm pays at least
+\((1/20-o(1))\log^{(3)}H\) times \(\OPT\). The order cost is a
+gammoid rank. An optimal configuration solution, its order prices,
+an optimal dual and the numerical integral optimum can all be given
+as input.
+\end{theorem}
+\begin{proof}
+Set \(u=\log^{(3)}H\) and
+\[
+             q=\left\lfloor \frac{u-2\log\log u}{2}\right\rfloor.
+\]
+For sufficiently large \(H\) this is at least two. We have
+\(\log D=1+5\cdot 2^{2q}\log(2q)=o(\log\log H)\), so
+\(D=(\log H)^{o(1)}\). Since \(\log L=O(D\log D)\),
+\(b\le L^q\) and \(k=L^{1+o(1)}\), every fixed product of powers of
+\(q,a,L,b,k,s\) is \(H^{o(1)}\).
+
+Choose
+\[
+       r=qk\left\lfloor\frac{N}{3bq\cdot qk}\right\rfloor,
+       \qquad p=\lceil q\sqrt{3rJ}\rceil .
+\]
+Then \(bqr\sim N/3\) and
+\(p/r=H^{-1/2+o(1)}\), so the constraints on \(p,r\) hold.
+Use the first \(L\) dates for the constructed requests. Pad to
+\(n=T=N\) with requests sharing a single independent slot.
+Give one such request each window \([j,N+1-j]\),
+\(1\le j\le\lceil N/2\rceil\), and repeat the middle window as
+needed. All can be served on the same middle date. This adds
+exactly one to each integral and fractional optimum. A dual price
+of one on one filler suffices. In particular every date is a window
+endpoint and every singleton costs one. This direct sum preserves
+the rank representation and the agreement calculation.
+
+Equations~\eqref{eq:pub} and~\eqref{eq:exactlp} give a padded hidden
+optimum of at most \(rs/q+bpq+1\) and a common LP price of
+\(rs/q+bp+1\). Their relative difference is at
+most \(bq^2p/(rs)=H^{-1/2+o(1)}\). The failure bound in
+\eqref{eq:badtranscript}, with \(W_*=1\), is at most
+\(2bq(Q+N)e^{-6J}=o(1)\).
+On agreement, the cost ratio on the fixed hidden instance is at least
+\[
+  \frac{bp+raq/5+1}{bpq+rs/q+1}
+       \ \ge\ (1-o(1))\frac{q^2}{5(2q+1)}
+       \ =\ (1/20-o(1))u ,
+\]
+using \(s=a(2q+1)\) and \(q\sim u/2\). This proves the theorem.
+\end{proof}
+
+For polynomial \(Q\), \(H=N^{1-o(1)}\), proving
+Theorem~\ref{thm:main-lower}. For \(Q\le\exp(N^{1-\varepsilon})\)
+the same approximation order follows since \(H\ge N^\varepsilon/2\)
+for all large \(N\). To obtain Theorem~\ref{thm:main-gap} for every
+large square size, use its coverage instance with the same \(q\)
+for \(Q=N\). Use unit weights on the list and pad with the single independent feature just used.
+It adds one to both optima and leaves the order of the gap unchanged.
+
+\paragraph{The distinction between near and exact equality.}
+In the bounded rational model, with unrestricted computation, the promise \(\LP=\OPT\) permits
+exact optimization in polynomially many value queries. Take any
+optimal LP dual \(d\), obtainable by separation using submodular
+minimization~\cite{Schrijver}. We use the lattice representation
+of minimizers as in Ene and Vondr\'ak~\cite[Section~2]{EV}.
+At each date the eligible sets on
+which \(f(S)-\sum_{i\in S}d_i=0\) form a family closed under union
+and intersection, by submodularity and dual feasibility. Learn
+this family by finding, for each eligible \(i\), whether some
+tight set contains it and, if so, which other elements appear in
+every such set. This uses minimization subject to one required
+and at most one forbidden element. The resulting smallest tight
+sets generate all tight sets by unions, including the empty union.
+If \(\LP=\OPT\), some feasible partition uses only tight sets.
+Exhaustive search over the learned families finds one without further
+queries. Right-endpoint compression from Section~\ref{sec:fractional-calendar}
+allows the search to use at most \(N\) dates. The computation may
+be exponential. The companion paper~\cite{Near} studies the
+dependence on the size of the LP error, including stronger advice
+than the one optimal pair used here.
+
+\section{Laminar lists and tests with consistent marginals}
+\label{sec:templates}
+
+In a feature of Section~\ref{sec:physical}, a branch contains all
+\(q\)-subsets of its \(2q\) private marks. Under the cheap
+fractional assignment each such row uses only its own marks.
+Any joint law with these marginals must therefore use at least
+\(q+1\) dates in the branch almost surely, just to hit all of
+its \(q\)-sets. We now want cheap \emph{joint} assignments for
+each feature, while retaining a large price for a single assignment
+across all features. This is the property needed to use matching
+ranks without capacities on groups of slots.
+
+The basic local-distribution relaxation and its relationship to
+symmetry gaps were studied by Ene, Vondr\'ak and Wu~\cite[Section~6]{EVW}.
+Here we construct the local distributions on a tree whose
+subtrees are the complete feasible lists.
+
+A row \(X\) has a list \(I_X\) of permitted facilities and \(q\)
+distinct \emph{tickets} in that list, indexed by a map
+\(d_X:[q]\to I_X\). A test \(M'\) consists of a set of rows
+\(\mathcal X_{M'}\) and, for each of those rows, a permutation
+\(p_{X,M'}\) of \([q]\). Given a test, draw one slot \(j\)
+uniformly in \([q]\). Give every participating row its ticket
+\(d_X(p_{X,M'}(j))\). In particular the marginal for a row
+is uniform on its own tickets, regardless of the test.
+
+The test's local price is the expected number of facilities used in
+this experiment. Its price on an assignment \(z\) is the number of
+facilities used by its rows under \(z\). In the assignment problem,
+one choice of \(z_X\) must apply to all tests that contain \(X\).
+
+\begin{theorem}[Laminar lists]\label{thm:template}
+For each integer \(q\ge4\) put \(m=2q\), \(B=m^5\), and
+\[
+ H_i=\begin{cases}
+ q2^{m-i},&1\le i\le q,\\
+ 2^{m-i},&q<i<m,
+ \end{cases}
+ \qquad M=1+\sum_{i=1}^{m-1}H_i,\qquad D=2B^{M+1}.
+\]
+Take the complete ordered \(a\)-ary tree on \(D\) levels with
+\(a=D^{q+2}\). Give each of its \(T=\sum_{i=0}^{D-1}a^i\)
+vertices a distinct facility. The rows are the \(b\) sets of \(q\)
+vertices lying along one path from root to leaf. Their lists consist
+of \emph{all} facilities in the subtree of their highest vertex,
+and their tickets are their own vertices.
+
+There is an equiprobable list of \(k=T^{1+o(1)}\) tests, repetitions
+allowed, with the following properties.
+\begin{align}
+ \E_{M',j}\,\big|\{d_X(p_{X,M'}(j)):X\in\mathcal X_{M'}\}\big|
+       &\le A=4a,\label{tpl:cheap}\\
+ \E_{M'}\,\big|\{z_X:X\in\mathcal X_{M'}\}\big|
+       &\ge G=aq/8 \quad (z_X\in I_X\text{ for all }X).
+          \label{tpl:expensive}
+\end{align}
+The list with its permutations can be enumerated in polynomial time
+in \(T\). Moreover \(b\le TD^{q-1}\), \(\log T=\Theta(Dq\log D)\)
+and \(\log^{(3)} T=2q+O(\log q)\).
+\end{theorem}
+
+For the coverage fee that counts tests, one may give each test
+its own joint law on its rows' assignments while requiring matching
+marginals at shared rows. This is the local distribution relaxation.
+The ordinary configuration LP charges a test at a facility the
+largest marginal of any participating row there. This is at most
+the probability of its use in any such joint law. Thus
+\eqref{tpl:cheap} bounds both fractional objectives, in units of
+the average test price. Theorem~\ref{thm:template} gives a gap
+of at least \(q/32\) for each. In particular the stronger relaxation
+does not improve the order of the worst-case guarantee.
+
+\subsection{Early marks and disjoint later intervals}
+\label{tpl:arms}
+Use the experiment of Lemma~\ref{lem:probe} with the
+ranges \(H_i\) of Theorem~\ref{thm:template}. They satisfy
+\(H_i\ge2H_{i+1}\), including at the change of formula.
+Call one sequence of marks an \emph{arm}.
+With \(Z_1=M\), each independent uniform decrement \(U_i\in[H_i]\)
+gives \(Z_{i+1}=Z_i-U_i\). As before, \(y_i=R-G_i\) for
+independent gaps \(G_i\) conditional on the exponents. Write \(E=\{y_1,\ldots,y_q\}\) and call the final
+\(q\) marks the late marks.
+
+Generate \(q\) arms sharing \(R\) and the first \(q\) marks
+and exponents, as in Figure~\ref{tpl:picture}. At the split, draw a single uniform \(U_q\)
+in \([qL]\) with \(L=2^{m-q}\), and give arm \(r\in[q]\) the step
+\[
+     U_q^r=1+((U_q-1+(r-1)L)\bmod qL).
+\]
+Draw all later steps and gaps independently on these arms. Each
+arm has precisely the single-arm law. Its late set \(A^r\) lies in
+\[
+   J_r=\big[R-2B^{Z^r_{q+1}}+1,\ 
+                 R-B^{Z^r_{q+1}-(L-2)}\big].
+\]
+These intervals are disjoint. The initial late exponents differ
+by at least \(L\), while all later steps on one arm sum to at most
+\(L-2\). Each \(J_r\) lies strictly after the early marks and
+strictly before \(R\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.88cm,y=.67cm,font=\small]
+  \fill[ink!6] (9.9,-.55) rectangle (13.7,2.55);
+  \foreach \y in {0,1,2}{
+    \draw[black!32] (0,\y)--(13.7,\y);
+    \foreach \x in {.2,.84,1.55,2.24}{
+      \fill[ink] (\x,\y) circle (1.9pt);}
+  }
+  \foreach \y/\x/\r in {2/3.10/1,1/5.45/2,0/7.8/3}{
+     \fill[accent!10] (\x-.18,\y-.25) rectangle (\x+1.64,\y+.25);
+     \foreach \k in {0,1,2,3}{
+        \fill[accent] (\x+.48*\k,\y) circle (1.9pt);}
+     \node[above,text=accent] at (\x+.70,\y+.18) {\(J_{\r}\)};
+  }
+  \draw[dashed,ember] (9.9,-.5)--(9.9,2.65);
+  \node[below,ember] at (9.9,-.48) {\(R\)};
+  \node[below,text=ink] at (1.22,-.48) {early marks \(E\)};
+  \node[text=ink,fill=ink!6] at (11.8,1) {free suffix};
+\end{tikzpicture}
+\caption{Three of the arms, drawn with the time gaps compressed.
+The first test can see the early marks and the free suffix.
+The second test can use one late group per row. It counts the
+union of all outputs across arms.}
+\label{tpl:picture}
+\end{figure}
+
+For a selector \(f\) use the lists \(L_f(P,u)\) of
+Section~\ref{sec:probe}.
+Write
+\[
+ S_1=\E|L_f(E,R)|,\qquad
+ S_2=\E\left|\bigcup_{r=1}^q L_f(E\cup A^r,R)\right|.
+\]
+The first test checks which early outputs can be forced by some
+completion. When there are few such outputs, each arm must contribute
+many distinct late outputs to the second test.
+
+\begin{lemma}\label{tpl:two}
+For every selector, \(5(S_1+S_2/q)\ge q-1/(2m)\).
+\end{lemma}
+\begin{proof}
+Fix a single arm \(r\). Set \(P_j=\{y_i:i\le j\}\) and write
+\(L_j(u)=L_f(P_j,u)\). At a fixed probe these lists grow from
+the empty list. Their increments
+\(\Delta_j(u)=L_j(u)\setminus L_{j-1}(u)\) are disjoint.
+Decode any output between \(y_1\) and \(y_m\) to the first mark
+weakly above it. The cells are \(C_\ell=(y_{\ell-1},y_\ell]\)
+with \(y_0=0\). Make two kinds of deletions.
+\begin{enumerate}
+\item For \(j<\ell<m\), if
+ \(\Delta_j(y_{\ell+1})\cap C_\ell\ne\varnothing\), delete
+ indices \(j,\ldots,\ell-1\).
+\item For \(\ell\le q\), if
+ \(L_\ell(y_{\ell+1})\cap C_\ell\ne\varnothing\), delete \(\ell\).
+\end{enumerate}
+Write \(V\) for the union of the deletions. Remove also index
+\(q+1\), whose cell might extend outside \(J_r\).
+
+Consider any \(q\)-set \(X\) of surviving marks and suppose
+its output decodes to \(y_\ell\notin X\). Since \(f(X)\) is
+in the interval of \(X\), we have \(1<\ell<m\), and a last
+selected predecessor \(i<\ell\). All later selected marks are
+at least \(y_{\ell+1}\). Thus \(f(X)\in L_i(y_{\ell+1})\),
+and its first appearance there would have deleted \(i\).
+The decoded mark therefore belongs to \(X\). It cannot be early,
+since then the second rule would have deleted it. It has index
+at least \(q+2\), so the output belongs to \(J_r\).
+
+The decoded labels of outputs in
+\(L_m(R)\cap J_r\cap[y_1,y_m]\) therefore meet every \(q\)-set
+among at least \(2q-1-|V|\) survivors. At
+most \(q-1\) survivors can remain unhit. Thus
+\begin{equation}\label{tpl:hit}
+   |L_m(R)\cap J_r|\ge q-|V|.
+\end{equation}
+We next bound the expected number deleted.
+
+For each deletion event individually, change its probe from
+\(y_{\ell+1}\) to \(R\). The box translation in the proof of
+Lemma~\ref{lem:probe} applies to this arm. The probability with the
+original probe is at most the probability with the terminal probe
+plus \(2m/B\).
+This comparison is made before any restriction to \(J_r\).
+At the terminal probe, condition only on \(R\) and this arm's
+exponents and marks through \(j\), before its step \(U_j\).
+Each \(z\in\Delta_j(R)\) is fixed and~\eqref{eq:cell} gives
+\[
+ \Pr[z\in C_\ell\mid\text{this prefix and }R]
+ \le 2^{1-(\ell-j)}\qquad(j<\ell).
+\]
+Only the single-arm marginal is used here. The other arms have
+not been exposed in this conditioning.
+
+Put \(s_r=\E|L_m(R)\cap J_r|\). For \(j\le q\) the increments
+are disjoint subsets of \(L_q(R)\). For \(j>q\) the interval
+\(J_r\) is already determined by the conditioning, and
+\(C_\ell\subseteq J_r\) for every \(\ell>j\). Only increments
+inside \(J_r\) need to be counted then. Each hit of the first
+kind deletes at most \(\ell-j\) indices. The second kind costs
+at most \(|L_q(R)|\) at the terminal probe, since the cells are
+disjoint. Summing \(\sum_{d\ge1}d2^{1-d}=4\) gives
+\[
+  \E|V|\le 5S_1+4s_r+\frac{2m}{B}\left(\binom m3+q\right)
+          \le 5S_1+4s_r+\frac1{2m}.
+\]
+Together with \eqref{tpl:hit} this gives
+\(5(S_1+s_r)\ge q-1/(2m)\). Average over \(r\), using
+\(\sum_r s_r\le S_2\) by disjointness of the intervals.
+\end{proof}
+
+\subsection{Realizing both tests on one tree}
+\begin{proof}[Proof of Theorem~\ref{thm:template}]
+Number the levels from \(D\) at the root down to one at the leaves.
+Take the numerical draw. Choose a uniform vertex \(v\) at level
+\(R\). In each of its \(a\) child subtrees choose a leaf, using
+the same uniform word of child indices below that first step.
+Every sampled path shares the vertices at levels \([R,D]\),
+called the trunk. Choose the test type independently.
+\begin{enumerate}
+\item With probability \(q/(q+1)\), use all rows on each sampled
+path whose ticket levels lie in \(E\cup[R,D]\).
+\item With probability \(1/(q+1)\), use all rows on each sampled
+path whose levels lie in \(E\cup A^r\cup[R,D]\) for some single
+arm \(r\).
+\end{enumerate}
+Take the union of the specified rows in each case.
+
+In a first-type test, give each early level its own slot.
+In a second-type test give the late levels of each arm their own
+slots, using the same slot names in all arms. In the first case a row's prescribed slots are distinct by the
+ordering of early marks. In the second they are distinct since the
+row uses late marks of at most one arm. Complete its remaining assignments to a permutation.
+A row using only trunk and early marks belongs to several arms
+but has no late slot requirement. The ordering of the tickets in
+\(d_X\) is arbitrary and fixed before the tests.
+
+For a uniform slot the trunk contributes at most \(D\) facilities.
+Each of the \(a\) sampled branches contributes at most one other
+facility for the first type and at most \(q+q=2q\) for the
+second, counting the early marks and one late per arm. Thus the
+mean is at most \(D+a(q+2q)/(q+1)\le4a\).
+
+For the integral bound, fix a legal assignment \(z\). On any
+full path ending at a leaf \(w\), a \(q\)-set of levels \(X'\)
+identifies a row \(X\). Project \(z_X\) to the level of the
+lowest common ancestor of its facility vertex and \(w\).
+This level cannot exceed \(\max X'\), by the menu of \(X\).
+It might be below \(\min X'\). In that event raise the level to
+\(\min X'\) to obtain a selector \(f_w\). On a uniform path the
+probability that any such correction is needed is at most
+\(\binom Dq/a\). Indeed, for fixed \(X'\), condition on the path
+through the lowest ticket. This fixes the row and its assigned
+facility. If the ticket is a leaf there is no correction. Otherwise
+the next path edge must choose the particular child leading to the
+assigned facility for a correction to be needed.
+
+A uniform choice among the \(a\) sampled leaves is uniform on all
+full paths, even conditional on the numerical draw. For each path
+without a correction, every distinct projected output below \(R\)
+comes from a distinct selected facility in its own child subtree
+of \(v\). Different child subtrees contribute disjointly. Hence the expected number of distinct facilities divided by
+\(a\) is at least
+\[
+ \frac{q}{q+1}\frac{q-1/(2m)}5
+           -D\binom Dq/a\ \ge\ q/8 ,
+\]
+using Lemma~\ref{tpl:two} for each fixed full path. Here \(D\)
+bounds the lost score on any path requiring a correction.
+This gives \eqref{tpl:expensive}. For intervals between the extreme
+tickets in preorder, projection already lies in the required range.
+
+For a uniform list of outcomes, the tree choices use \(D-2\)
+uniform digits in \([a]\), including both trunk and suffix.
+The numerical denominators and the type choice all divide
+\[
+ (q+1)\left(\prod_{i=1}^q H_i\right)
+ \left(\prod_{i=q+1}^{m-1}H_i\right)^q B^{M(q+q^2)+M+1}.
+\]
+Indeed the split uses one uniform integer, the \(q+q^2\) gaps
+each use at most \(M\) base-\(B\) digits, and the terminal date
+uses \(M+1\). Multiplying this denominator by \(a^{D-2}\)
+gives \(k=T^{1+o(1)}\). Enumerating equally likely outcomes,
+then all rows by their lowest vertex and \(q-1\) ancestors,
+costs polynomial time in \(T\). Finally, \(M=\Theta(q2^{2q})\)
+gives the claimed logarithmic bounds.
+\end{proof}
+
+\paragraph{Menus as dates or leaves.}
+Preorder makes each full subtree an interval of dates. Alternatively,
+attach a facility leaf to every vertex, including those that already
+had no children. Each list now consists of the facility leaves
+below one vertex. Both interpretations preserve all assignments
+and prices.
+
+\Needspace{21\baselineskip}
+\section{A transversal rank on a line or a tree}
+\label{tr:sec}
+
+A transversal rank is the maximum size of a matching from a
+queried set of clients into slots in a fixed bipartite graph.
+The oracle returns this integer. A full description of the graph
+is a different input model, considered in~\cite{Explicit}.
+
+\begin{theorem}[A common transversal rank]\label{tr:main}
+Let \(n\) be the client count and \(T\) the number of destinations.
+For each of the following problems there are families of instances
+with configuration LP gap \(\Omega(\log^{(3)}\min\{n,T\})\)
+and families giving a randomized polynomial-query lower bound
+of the same order.
+\begin{enumerate}
+\item Assignment to descendant leaves and replenishment with laminar
+      interval windows.
+\item Replenishment with one common positive linear holding rate,
+      and its time reversal with linear delay.
+\item Submodular facility location on a line and on an ultrametric
+      induced by a hierarchically well-separated tree.
+\end{enumerate}
+For every randomized algorithm returning feasible assignments
+with polynomially many value queries and unrestricted computation,
+there are instances growing in both dimensions on which the ratio
+to the integral optimum has the stated lower bound with probability
+\(1-o(1)\) over the algorithm's coins. This holds for ordinary
+transversal ranks. The LP gap holds both for those ranks and for
+explicit unit-weight coverage. Along the hard families the
+same order holds in \(n+T\), and in the tree problems it is also
+\(\Omega(\log\log h)\) for supplied depth \(h\).
+\end{theorem}
+
+\subsection{Applying the matching construction}
+\label{tr:matching}
+
+Apply Lemma~\ref{lem:compare} to the rows, tickets and tests of
+Theorem~\ref{thm:template}. For each test \(M'\) take exactly \(q\)
+slots, indexed by \([q]\). Give the ticket \(d_X(t)\) of row \(X\)
+the slot \(p_{X,M'}^{-1}(t)\). Hence a slot's destination set in
+\eqref{eq:oracle-scores} is precisely the image of the corresponding
+local assignment. This gives \(A_*\le A=4a\) and
+\(G_*\ge G=aq/8\). With just \(q\) slots per occurrence both ranks
+are transversal.
+
+For the hard lists put \(w_X=1\). For the geometric and timing
+instances we specify positive integer weights below. In all cases
+put \(W_*=\max_X w_X\) and take
+\[
+       r=(qbkTW_*)^4,\qquad p=\frac r{qb}.
+\]
+These integers meet the divisibility and capacity conditions of
+Section~\ref{sec:slots}. The number of clients is
+\(n=qr\sum_X w_X\). The three bounds in~\eqref{eq:compare-prices}
+now give
+\begin{equation}\label{tr:public}
+ \OPT(f_0)\ge bp+rG,\qquad
+ \OPT(f_1)\le r(A+1),\qquad
+ \LP(f_0)\le bp+rA.
+\end{equation}
+For an explicit unit-coverage version, repeat each test \(r/k\)
+times as a feature containing every copy of every participating row.
+On whole blocks the price equals the public shared bill in
+\eqref{eq:full}. The same consolidation and fractional assignment
+as in Lemma~\ref{lem:compare} give integral cost at least \(rG\)
+and fractional cost at most \(rA\), with no private bill.
+
+For a query budget \(Q\), \eqref{eq:badtranscript} becomes
+\begin{equation}\label{tr:failure}
+  2bq(Q+T)\exp\left(-\frac{2r}{q^4 b^2 W_*}\right).
+\end{equation}
+It tends to zero for every polynomial \(Q\) in the two dimensions.
+In fact the exponent in magnitude is \(2b^2 k^4 T^4 W_*^3\),
+while \(n\le qrbW_*\). The price comparisons in~\eqref{tr:public} therefore prove
+the claim for hard lists.
+
+\subsection{Distances that enforce the lists}\label{tr:geometry}
+We now implement the lists by small connection costs inside each
+subtree and a large cost for sending a whole block outside it.
+Let \(B_*\) be the least power of two at least \(16bqT\).
+In this proof \(T\) counts the vertices of the original tree,
+one per marked destination. In the timing problem we will also
+count all intervening integer dates. For a row with highest vertex
+\(u_X\) of level \(j\), take
+\[
+                   w_X=B_*^{D-j}.
+\]
+This precedes the choice of \(r\). Every assignment within the lists,
+including the designated tickets and the fractional solution,
+will have total connection cost at most \(r/8\) before any
+perturbation of locations. For the public rank and for the coverage instance, consolidate
+first, using the identical profiles within each block. Any
+whole block outside its subtree can be moved inside, saving
+more than \(p+r\) in connection cost. This pays even the entire
+possible increase in the opening bill. Thus the legal lower
+bounds still apply to total cost. We verify the two estimates
+in each geometry.
+
+\paragraph{A calendar and a line.}
+List vertices in preorder starting at coordinate one. The gap
+between consecutive vertices is the maximum of
+\(B_*^{\lambda(v)-1}\) over all vertices \(v\) whose subtree
+contains exactly one of them. Here \(\lambda(v)\) is its level.
+The subtree of the second vertex qualifies. A level-\(j\)
+subtree therefore has span at most \(T B_*^{j-2}\), since only
+strict descendant boundaries are crossed inside it. Its separation
+from every outside mark is at least \(B_*^{j-1}\).
+A leaf has zero span.
+
+For holding, the last coordinate of the subtree is the due
+date of the block. Take the common per-client rate
+\(\gamma=2/B_*^{D-1}\). All integer dates from one to the last
+coordinate are available. Moving an order forward to the next
+mark preserves feasibility and can only save cost. A consolidated block at a mark
+outside its allowed subtree can be placed at its due date,
+saving at least
+\(qr w_X\gamma B_*^{j-1}=2qr\).
+The sum inside the menus costs at most
+\(2bqrT/B_*\le r/8\). Reversal proves the delay version.
+
+For a line metric multiply the coordinates by \(\gamma\) and
+place each client of block \(X\) at its highest ticket. The
+same estimates hold in both directions. To make all points
+distinct, shift client \(i\in[n]\) to the right by
+\(i\gamma/(20n^2)\). This is below half the least spacing and
+changes the total price of every integral or fractional assignment
+by at most \(1/10\). The consolidation comparison applies before
+this perturbation and loses at most this additive amount.
+
+\paragraph{A hierarchically well-separated tree.}
+Put a vertex of level \(j\) at height \(j\log B_*\) edges
+above the leaves, subdividing the original tree accordingly.
+From each vertex attach a separate descending path to height zero
+for its facility. From \(u_X\) attach a separate such path for
+each client of the block. Give every edge from height \(s\) to
+\(s-1\) length \(2^{s-1}/B_*^{D+1}\). All clients and facilities
+are now distinct leaves and the distances form an ultrametric.
+The distance to every facility in the subtree is
+\(2(B_*^j-1)/B_*^{D+1}\), and to every facility outside it
+at least \(2(B_*^{j+1}-1)/B_*^{D+1}\). The legal bill is at most
+\(2bqr/B_*\). Moving one whole outside block inside saves
+\(2qr(1-1/B_*)>p+r\). The scaling of this metric matters for
+unscaled rank fees.
+
+\paragraph{Parameters.}
+Write \(L\) for the actual number of destinations, including all
+integer dates in the holding problem. Then
+\(T\le L\le T B_*^{D-1}\) and \(\log B_*=O(\log T)\).
+In the prefactor of~\eqref{tr:failure} use \(Q+L\) in place
+of \(Q+T\) to allow for the longer calendar. This still gives
+\(o(1)\) for polynomial \(Q\) in \(n+L\), since
+\(\log L=O(D\log T)\) and \(D\le T\). A legal hidden schedule and a public LP solution
+both cost at most \(r(A+1)+r/8+1/10\), and the public lower
+bound is at least \(rG-1/10\). The ratio is \(\Omega(q)\).
+For each of these families,
+\[
+    \log T\le\log(n+L)=O(D\log T),\qquad
+    \log^{(3)}T=2q+O(\log q).
+\]
+Either dimension is at least \(T\), and taking three logarithms
+of the upper bound gives \(2q+O(\log q)\) too. The bit lengths
+are polynomial in the instance size. The tree depths are
+\(D\) and \(D\log B_*\), respectively, and
+\(\log\log h=2q+O(\log q)\) for both. This completes the
+proof of Theorem~\ref{tr:main}.
+
+\paragraph{Correlated activations.}
+The same construction gives a matching gap for the configuration LP
+of the induced facility problem in Corollary~\ref{affine:universal}
+on a line or an ultrametric, with unit opening prices. Choose a uniform test from the list in
+Theorem~\ref{thm:template}, activating every copy of each participating
+row. If \(h_X>0\) tests contain \(X\), give it
+\(w_X\lceil qk/h_X\rceil\) copies in the metric above.
+Omit rows of zero incidence, which can always be assigned arbitrarily
+within their lists in~\eqref{tpl:expensive}. The expected number of
+active copies of \(X\) lies between \(qw_X\) and \(2qw_X\).
+Before perturbing locations, sending a whole block to the nearest
+facility it uses cannot increase the price, since its copies
+activate together. Moving a consolidated outside block
+inside saves at least \(2q(1-1/B_*)>1\) in expected travel and
+adds at most one to expected openings. Once all blocks lie
+inside their lists, the expected opening price is the average
+test price, at least \(G\) by~\eqref{tpl:expensive}. The uniform ticket marginals pay at most \(A\)
+for fractional openings by~\eqref{tpl:cheap}, and at most
+\(4bqT/B_*\le1/4\) for travel. The line perturbation above changes
+either price by at most \(1/10\), using the new client count.
+At least \(a\) rows participate, one for each branch of a
+first-type test, and each row has at most \(qkW_*\) copies.
+The same size estimates give a gap of order \(\log^{(3)}N\).
+
+\subsection{Prescribed square size for linear holding}
+\label{tr:square}
+The timing example proving Theorem~\ref{thm:holding} can be
+given prescribed dimensions \(n=T=N\)
+for every sufficiently large \(N\), even for the query budgets
+of Theorem~\ref{thm:quant}. Use
+\(J=\ln(2+N+Q)\), \(H=N/J\to\infty\), \(u=\log^{(3)}H\) and
+\[
+              q=\left\lfloor\frac{u-2\log u}{2}\right\rfloor .
+\]
+Write \(T_0\) for the number of vertices in the tree of
+Theorem~\ref{thm:template}. With the larger ranges used there,
+\(\log D=O(q2^{2q}\log q)=o(\log\log H)\).
+Consequently \(D=(\log H)^{o(1)}\), and
+\(\log T_0=O(Dq\log D)\). The timing construction above,
+with \(T_0\) in place of the tree size \(T\), therefore has
+\(b,k,B_*,W_*,\sum_X w_X,L=H^{o(1)}\). In particular
+\(\log L\) and \(\log W_*\) are both \(O(D\log T_0)\).
+
+Use the same slots and copying rule with
+\[
+  r=qk\left\lfloor\frac{N}{3q\bigl(\sum_X w_X\bigr)\,qk}
+               \right\rfloor,\qquad
+  p=\left\lceil q\sqrt{3r W_* J}\right\rceil .
+\]
+The client count before padding is asymptotic to \(N/3\),
+\(p/r=H^{-1/2+o(1)}\), and \(bpq=o(r)\).
+Pad to \(N\) requests and \(N\) dates, giving all extra requests
+a single independent slot and due date \(N\). They add one to each
+optimum. No original request can use a date after its due date.
+The rate has \(O(\log N)\) bits and the failure probability
+in~\eqref{eq:badtranscript} is at most
+\(2bq(Q+N)e^{-6J}=o(1)\). By~\eqref{eq:compare-prices} and the
+timing estimates, on agreement the cost ratio is at least
+\[
+                    \frac{bp+rG+1}{bpq+rA+r/8+1}
+                       =\Omega(\log^{(3)}H).
+\]
+The same result holds for delay by reversal.
+
+\appendix
+
+\section{Value queries without a bit bound}\label{sec:real}
+For the calendar or facility formulation in
+Sections~\ref{sec:fractional-calendar} and~\ref{affine:sec}, let \(h_f\) be the full order fee at a
+date or facility \(f\). It is zero on the empty set.
+With exact comparisons we can obtain a factor-two fractional
+approximation using polynomially many value queries in \(n+T\)
+alone. The argument works for any normalized monotone submodular
+fees \(h_f\), including the entire fixed charge at a nonempty set.
+Let
+\[
+       A=\sum_i\min_{f\in I_i}(c_{if}+h_f(\{i\})).
+\]
+Sending each client to a singleton minimizer and bounding each
+fractional column below by \(x_{if} h_f(\{i\})\) for each \(i\)
+give \(A/n\le\LP\le A\). If \(A=0\) we are done.
+
+For optimization only, cap each connection price and each whole
+set fee at \(A\). Truncation preserves submodularity here. This
+does not change the fractional optimum. In a threshold decomposition
+of a capped solution, replace any batch with an original component
+exceeding \(A\) by sending its members to their singleton minimizers
+with the same weight. Their combined original price per unit weight
+is at most \(A\), already paid in the capped batch. All other batches
+keep their original prices. Merge arriving columns by subadditivity.
+This gives the reverse of the immediate inequality from capping.
+
+With \(K=n(Tn^2+n)\), optimize with integer data
+\[
+ \left\lfloor K\min\{h_f(S),A\}/A\right\rfloor+|S|(2n-|S|),
+ \qquad
+ \left\lceil K\min\{c_{if},A\}/A\right\rceil .
+\]
+On incomparable sets \(S,S'\) the cardinality term contributes
+\(2|S\setminus S'|\,|S'\setminus S|\ge2\) units of submodularity
+slack, sufficient for the two roundings down
+on the left of the submodular inequality. It also makes the
+surrogate an upper bound. The thresholds in each column range over a unit interval
+and each row has unit mass. After rescaling, the error is at most
+\((Tn^2+n)A/K=A/n\le\LP\). Each number uses \(O(\log(2+nT))\)
+bits and is obtained with exact comparisons. Thus sorted separation
+uses polynomially many queries. Replace the expensive batches as
+above and use the original fees, lists and distances for rounding.
+The rounding arguments use at most polynomially many extra
+values, including all the threshold sets for the concave variant.
+This is a query bound. We retain the rational bit assumption for
+polynomial running time.
+
+\section{Bounded doubling and excluded minors}
+\label{partitions:sec}
+
+The tree argument in Section~\ref{affine:trees} used two families
+of nested sets. The same
+rounding works whenever a bounded number of partitions at each
+scale can contain every ball of the corresponding radius.
+We first turn these partitions into nested families. Related
+constructions appear in Krauthgamer et al.~\cite[Lemmas~3.2--3.3]{PartKLMN},
+Bartal, Fandina and Neiman~\cite[Section~5]{PartBFN}, and
+Le et al.~\cite[Lemma~3.4]{PartLPTT}.
+
+\begin{theorem}\label{partitions:main}
+Let \(N=\min\{n,T\}\). The metric guarantee
+\(O(1+\log^{(3)}N)\) of Theorem~\ref{affine:main} holds in
+each of the following settings.
+\begin{enumerate}
+\item The full distance table on the occupied locations has
+doubling constant at most a fixed \(\lambda\).
+\item The locations are vertices of a supplied connected undirected
+graph with nonnegative edge lengths, distances are shortest-path
+distances, and the graph excludes a fixed graph \(H\) as a minor.
+Taking \(H=K_5\) includes planar graphs.
+\end{enumerate}
+The constants may depend on \(\lambda\) or \(H\), respectively.
+The rounding is deterministic and relative to the configuration LP,
+and runs in polynomial time under the same rational input assumptions.
+The same factors apply to the fees of Corollary~\ref{affine:concave}
+and the stochastic problem of Corollary~\ref{affine:universal}.
+\end{theorem}
+
+\begin{proof}
+Work on the set \(Y\) of distinct occupied locations, identifying
+points at distance zero. Write \(B(y,t)\) for the closed ball in
+\(Y\) of radius \(t\) about \(y\). For every scale \(s>0\) used
+below, suppose we can construct \(K\) partitions of \(Y\) such that
+each cell has diameter at most \(Ds\), and for every \(y\in Y\)
+at least one of the partitions has a cell containing \(B(y,2s)\).
+We verify this property for both settings below.
+
+For a fractional assignment \(x\) define
+\[
+   r_i=2\sum_f d(i,f)x_{if}.
+\]
+For each positive \(r_i\) use the least power of two \(s_i\ge r_i\).
+Only the distinct scales \(s_i\) are needed. Take \(K\ge1\) to be the
+maximum number of partitions constructed at any such scale, repeating
+partitions as needed. Take \(D\ge1\) to be the maximum of one and all
+observed ratios of cell diameter to scale. If all radii vanish take
+\(K=D=1\). Let \(\ell\) be the least integer with \(2^\ell\ge4D\).
+
+\paragraph{Nesting the partitions.}
+For each partition index and each residue class of the scale exponent
+modulo \(\ell\), start with the singleton partition of \(Y\).
+Process the corresponding scales in increasing order. At scale
+\(s\), choose one representative of every current cell. Merge cells
+whose representatives lie in the same cell of the given partition
+at scale \(s\) with this index.
+
+After the merge each cell has diameter at most \(2Ds\). Indeed,
+by induction the previous diameter bound is at most
+\(2Ds/2^\ell\le s/2\), and the new diameter is at most \(Ds+s\).
+Suppose a cell of the given partition at scale \(s\) contains
+\(B(y,2s)\). Every old cell meeting \(B(y,s)\) has its
+representative in \(B(y,2s)\), so the merge places the whole
+of \(B(y,s)\) in one new cell. This gives \(K\ell\) nested
+families, and for each client of positive radius one family has
+a cell containing \(B(i,r_i)\) of diameter at most
+\(2Ds_i\le4Dr_i\). For zero radius use the singleton at the
+client's location in the first family.
+
+\paragraph{Rounding the assignments.}
+Group the clients by their chosen family. In each row keep the
+mass on \(B(i,r_i)\) and normalize it to one. At least half the
+mass survives. Use all facilities of the chosen cell as the new
+list, including those with zero mass. The lists within each
+group are laminar. Each group's two fractional opening terms
+are at most \(2P\) and \(2W\) by monotonicity and homogeneity.
+Apply Lemma~\ref{affine:list-round} to each group and merge the
+assignments. Subadditivity bounds the price of the merged groups,
+and each client pays at most \(4D\alpha_i r_i\) for connection.
+The total is at most
+\[
+           4K\ell P+16K\ell\,\rho(N)W+8D J .
+\]
+The parameter \(N\) suffices since each group uses at most the
+original numbers of clients and facilities.
+
+\paragraph{Doubling metrics.}
+By assumption every ball can be covered by \(\lambda\) balls
+of half its radius. At scale \(s\), greedily choose a maximal
+set of centers at pairwise distance greater than \(s\). Every
+point is within \(s\) of a center. Color centers at distance at
+most \(6s\) from one another differently. Four iterations of the
+doubling property cover each radius-\(6s\) ball by at most
+\(\lambda^4\) balls of diameter at most \(3s/4\), each containing
+at most one center. Greedy coloring therefore needs at most
+\(\lambda^4\) colors. For each color take the disjoint radius-\(3s\)
+balls about its centers and add singleton cells for the remaining
+points. These partitions have \(D\le6\), and the ball of radius
+\(3s\) about a center within \(s\) of \(y\) contains \(B(y,2s)\).
+
+\paragraph{Graphs excluding a minor.}
+Contract edges of length zero. Put \(a=\max\{3,|V(H)|\}\).
+The graph excludes \(K_{a,a}\) as a minor, since contracting a
+perfect matching in \(K_{a,a}\) gives a clique containing \(H\).
+
+For clarity we reduce each scale to an unweighted graph of
+polynomial size. Let \(m\) count the graph vertices after contraction.
+At scale \(s\) discard edges longer than \(2s\) and replace every
+remaining edge of length \(t\) by a path of \(\lceil mt/s\rceil\)
+unit edges. Subdivision preserves exclusion of \(K_{a,a}\).
+Indeed, each branch set of such a minor would have to contain an
+original vertex, since a connected set of subdivision vertices
+alone has at most two neighbors. Suppressing the subdividing paths
+then gives the same minor on the original graph.
+
+Every shortest path of length at most \(2s\) has a simple realization
+with fewer than \(m\) edges, so it becomes a path of length at most
+\(3m\). Conversely any path of length \(b\) between original vertices
+gives distance at most \(bs/m\) in the original graph.
+Use the deterministic construction in the proof of
+Filtser~\cite[Section~4.1, Theorem~3]{PartFiltser} in each component,
+combining partitions of the same index. With layer width
+\(\Delta'=16m\), it gives \(2^a\) partitions with cell diameters
+\(O(a^2\Delta')\) in the component metric. Every ball of radius
+strictly less than \(\Delta'/4\) lies in a cell of some partition.
+The construction uses \(a\) rounds of shortest-path layers with
+two shifts per round. Each edge became at most \(2m\) unit edges,
+so the running time is polynomial for fixed \(a\).
+Restrict the cells to \(Y\) and discard empty intersections.
+Since \(3m<\Delta'/4\), we obtain the required partitions with
+\(K\le2^a\) and \(D=O(a^2)\).
+
+There are at most \(n\) scales, and rational comparisons suffice
+to compute their exponents and all partitions in polynomial bit
+complexity. Both constructions give bounded \(K,D,\ell\)
+for the fixed class parameters. The facility copies in
+Corollary~\ref{affine:concave} occupy the same locations and can
+again be merged within each multiplier class before common-fee
+rounding. Corollary~\ref{affine:universal} changes only the fee
+and the client weights. Thus neither extension changes the
+geometric argument or the size parameter.
+\end{proof}
+
+\section{Scope of the machine-checked results}\label{sec:lean}
+The accompanying Lean 4 development proves finite versions
+of Theorems~\ref{thm:main-upper}--\ref{thm:main-lower} for the
+common-fee interval problem. Its scope is the growth of the rounding
+factor, the coverage gap and the matroid rank lower bound.
+
+\paragraph{Upper bound.}
+\texttt{JRP.Upper.universal\_configuration\_round} takes any feasible
+rational configuration plan, allowing surplus service.
+If \(\min\{n,T\}\le 2^{2^{2^w}}\), it gives \emph{one} integral
+schedule costing at most \(128(w+3)\) times that plan simultaneously
+for every normalized monotone submodular rational fee. It uses
+left endpoints to compress, separates the final leaf depth, and
+on the second tree puts all internal emissions continuing to a
+left child on that child's right endpoint. That endpoint is an
+ancestor date for the median itself, which is at or after the
+release. The two smaller instances are priced before restricting
+them to the rows they serve. Existence and the price inequality
+are formalized. The bit complexity and the LP optimization
+argument are in the written proof.
+
+\paragraph{Coverage gap.}
+\texttt{JRP.coverage\_gap} gives, for each \(q\ge2\), full intervals
+with positive LP value and an explicit unit-coverage fee. Every
+integral solution costs at least \(q/15\) times the price of a
+feasible fractional solution. The construction has
+\(2q\le T\le2^{2^{2^{20q}}}\). The proof uses radix words, without
+an extra unary chain. The free suffix thus has variable size.
+A feasible LP witness suffices for the gap.
+
+\paragraph{Rank oracle.}
+\texttt{JRP.Oracle.oracle\_lower} uses the same calendar with
+at least \(T\) requests. For every polynomial budget and every
+randomized adaptive strategy with uniform finite coins, one
+hidden rank makes at least half of its outcomes cost at least
+\(q/60\) times the cost of an explicitly feasible integral schedule.
+The mean factor is at least \(q/120\) against that schedule and
+hence against the integral optimum. The rank axioms, feasibility,
+positivity and query comparison are all checked.
+
+Here the hidden capacity \(g\) sums over tests. Each test counts
+participating copies, first capping each hidden date label at
+\(4r\), then the total at \(qr\). The rank is
+\[
+                 S\longmapsto\min_{X\subseteq S}
+                     \{|S\setminus X|+g(X)\}.
+\]
+In the public rule only the total cap is imposed. Hall's theorem
+allocates a public basis to tests before revealing any labels.
+If the assigned copies meet the hidden caps, every subset of this
+basis still fits. A counting estimate on label loads makes this
+hold for the queries and output orders of the public transcript.
+This proof of the growth rate needs neither restricted column
+queries nor an integrality-gap assumption. Prescribed square
+sizes, near-equality promises, timing costs, affine fees and
+geometry are established in the written sections.
+
+\section{A leading coefficient for interval rounding}\label{lead:sec}
+
+\begin{theorem}\label{lead:main}
+Put \(w=\log^{(3)}N\). For the common fee in the interval problem,
+every feasible rational fractional schedule of price \(L\) rounds
+deterministically in polynomial time to cost at most
+\[
+                   \bigl(1.779\,w+O(\sqrt{w\ln w})\bigr)L
+\]
+as \(N\) tends to infinity.
+\end{theorem}
+
+This version uses value queries during rounding. We keep both
+outputs of each calendar reduction and scale the input just once.
+In the ancestor recursion, a purchase that misses a row can still
+send part of its mass to the next level. The key estimate pays for
+the purchase and both possible destinations together.
+
+\subsection{Two calendar reductions with small loss}
+
+Assume increasing marginals as in Section~\ref{sec:calendar-folds},
+so \(g_t-g_s\) is nondecreasing under inclusion for \(s\le t\).
+For child caps \(u,v\in[0,C]^V\) priced at \(s\le t\), put
+\(U=\min(C,u+v)\), \(E=u+v-U\), \(P_z=\{u>C-z\}\) and \(Q_z=\{v>z\}\),
+using coordinatewise operations and sets of row indices. We have
+\begin{equation}\label{lead:cap}
+ \widehat g_s(U)+I\le\widehat g_s(u)+\widehat g_t(v),
+ \qquad I=\int_0^C g_t(P_z\cap Q_z)\,dz\ge\widehat g_t(E).
+\end{equation}
+Indeed submodularity and increasing marginals pay for the union at
+\(s\) and the intersection at \(t\). Their integrated indicators are
+\(U\) and \(E\), so convexity and homogeneity give the bounds.
+
+On a complete chronological binary tree, padding on the right with
+zeros and the last real fee, cap the mass of every subtree at
+\(C=2a\), for an integer \(a\ge1\). Price the cap at its first
+date. Split off the excess at each leaf and buy all rows with
+at least one unit of excess there. The level-set integral pays
+for this and the cap. At an internal node use~\eqref{lead:cap}
+and for \(0<z\le a\) put
+\[
+ A_z=\{u=C,E\ge z\},\qquad B_z=\{v=C,E\ge z\},\qquad
+ D_z=A_z\cup B_z .
+\]
+Up to endpoints, \(P_z\cap Q_z\) contains \(A_z\) on the first
+half and \(B_{C-z}\) on the second. Thus \(I\) pays for
+\(\int_0^a[g_t(A_z)+g_t(B_z)]\,dz\).
+For an integer \(1\le j\le a\), buy \(D_j\) at \(t\), a date
+between two positive entries of each bought row. Retain separate
+columns of \(E\) on \(\{u=C,0<E<j\}\) and \(\{v=C,0<E<j\}\).
+Writing \(R_j\) for their combined price at \(t\), we have
+\[
+ R_j+\sum_{k=j+1}^a g_t(D_k)\le I,\qquad
+ \sum_{k=1}^a g_t(D_k)\le I .
+\]
+The integral up to \(j\) covers the retained columns and each
+subsequent unit interval covers its right endpoint charge. With
+\(\delta=(2^a-1)^{-1}\) and probabilities \(p_j=2^{j-1}\delta\),
+we have \(p_k=\Pr(j<k)+\delta\). Hence
+\(\E[g_t(D_j)+R_j]\le(1+\delta)I\). Choose a minimizing \(j\)
+at each node. By cancellation of the cap prices, purchases and
+retained columns cost at most \(1+\delta\) times the input price.
+
+Remove bought rows. In each remaining row the nodes of mass
+strictly above \(C\) form a chain, since two incomparable ones
+force purchase at their least common ancestor. Discard the excess
+of the deepest such node and choose an anchor leaf of positive mass in it.
+The discarded excess is at most \(C\), or less than one at a leaf.
+Every strict ancestor has a saturated child containing the anchor,
+so any positive excess there was retained. The excesses telescope
+to total mass minus the root cap. Including that cap, the loss is
+at most \(4a\), also when the chain is empty.
+
+Compress to \(s_0\le N\) dates as in Section~\ref{sec:fractional-calendar}.
+Put \(H_1=\ceil{\log s_0}\), \(h=\ceil{\log H_1}\), using
+Theorem~\ref{thm:main-upper} directly for bounded calendar sizes.
+Apply the reduction to the scaled schedule with the common fee.
+Make two release calendars on depths \(1,\ldots,H_1\), according as
+the sibling of the anchor child lies to its left or right. Place
+each retained entry at that child's depth, releasing the row at
+its first entry in that calendar. Use the left endpoint of the
+current anchor cell for a left sibling and the right endpoint for
+a right sibling. At all permitted depths these dates lie between
+the anchor and a positive witness in the first such sibling.
+Charge \(f\) separately on the anchor cells at each depth. The
+two retained columns already separate by child and the partitions
+refine, giving increasing marginals.
+
+Reduce each release calendar once more. For a new anchor \(m_i\)
+and a continuing left child \(p\), put the retained entry on the
+right endpoint of \(p\). This date respects the old release,
+precedes the charged date and belongs to \(Q_h(m_i)\) of
+Lemma~\ref{lem:ancestor-rounding}. For a continuing right child
+use its depth on a short release calendar, again releasing the
+row at its first such depth. The current anchor cell's left
+endpoint is legal by the first left sibling witness. As in
+Lemma~\ref{lem:calendar-release-routes}, sum the dated fees at
+these left endpoints separately over cells. Refinement and
+nondecreasing left endpoints give increasing marginals. Both
+routes use the paid columns, and padding can be identified with
+the last real date. Orders lift by these same endpoint maps,
+and coincident orders can be merged by subadditivity.
+Thus two ancestor profiles of height \(h\)
+and two short release profiles of length \(h\), together with
+purchases, cost at most \((1+\delta)^2\) times the scaled input.
+An unserved row has lost at most \(12a\) across the three trees.
+
+\subsection{Returning mass to an ancestor calendar}
+
+Fix \(c=1.3864\), \(\tau=1/2\). In a state of height \(H\) we
+account for purchases and a returned cap
+\(\min(c,\sum_t x_t)\) priced at the first date. This cap is
+only an accounting device. For \(H\le4\), split off each input
+above \(c\), buy all rows with at least one unit of excess at
+that date and merge the caps by~\eqref{lead:cap}. The input pays
+for purchases and the return. A missed row has mass below
+\(16(c+1)\).
+
+Otherwise split \(H=H_f+H_g\) into positive heights as specified
+below. Form blocks of \(2^{H_f}\) dates with endpoints
+\(\ell_j,r_j\). Call inputs at the \(r_j\) coarse and the rest
+fine. As in Figure~\ref{fig:ancestor-example}, a row has fine
+mass \(F\) only in the block of its release, called its home
+block. Its coarse mass \(G\) projects to ancestor dates in the
+calendar of block indices, with the home index as release.
+
+Compute each block's fine cap \(u_j\) at \(\ell_j\) from its
+fine inputs. Sweep from right to left starting with an empty cap.
+At \(r_j\) merge the input there with the cap from the right,
+leaving cap \(v_j\) and keeping all excess there as a coarse
+column \(R_j\). Split off any input above \(c\) first, including
+this tail in \(R_j\). Inequality~\eqref{lead:cap} allows excess
+to be priced at the earlier date \(r_j\), using subadditivity
+to combine the two parts. Next merge \(u_j,v_j\) at cap \(c\),
+reserving the integral \(I_j\) of~\eqref{lead:cap} at \(r_j\)
+and passing the new cap at \(\ell_j\) to the left. The final
+cap is the return for the state.
+
+In each row \(R_j\) is positive only at an original coarse
+entry. Before the home block the sweep has met no fine mass
+of this row. Thus the \(R_j\) sum to \((G-c)_+\) in the row,
+and its home caps are \(u=\min(c,F)\), \(v=\min(c,G)\).
+At each block form two vectors and their nested level sets
+\[
+ x=v_j\I_{\{u_j=c\}},\qquad y=u_j\I_{\{v_j=c\}},
+ \qquad X_z=\{x\ge z\},\qquad Y_z=\{y\ge z\}.
+\]
+Both vectors vanish outside home rows. With \(g=g_{r_j}\),
+\begin{equation}\label{lead:opposite}
+       \int_0^c g(X_z\cup Y_{c-z})\,dz\le I_j ,
+\end{equation}
+since each set in this union lies in \(P_z\cap Q_z\) up to
+endpoints.
+
+Draw a threshold \(\xi\in(0,c]\), shared throughout one recursion
+depth in both profiles and independent between depths. At \(r_j\)
+buy \(X_\xi\cup Y_\xi\). For rows missed by this purchase, add
+\((x-\tau)_+\) to the fine subproblem at \(r_j\), and
+\((y-\tau)_+\) to \(R_j\) in the coarse subproblem. These are
+legal home boundaries in both menus. Recurse in every block
+on the fine inputs with the new boundary column, and once on
+the augmented coarse columns with fees \(g_{r_j}\). Keep all
+rows throughout and remove duplicate services at the end.
+The fine returns still equal \(u_j\), since an addition requires
+a saturated fine cap. The coarse return may be discarded.
+
+\paragraph{Pricing the threshold.}
+Set \(K=2^{14}\). Give probability \(1/(2K)\) to each of
+the following \(2K\) thresholds, for \(1\le i\le K\),
+\[
+        \frac{i}{2K},\qquad
+        t_i=\tau+\sum_{j=1}^i\frac{1}{K+j-1}.
+\]
+Put \(b=t_K\). Comparing the sum with its integral gives
+\(1<b\le 2b-1\le 2\ln 2+1/K<c\). Define
+\[
+ P(x)=\Pr(\xi\le x),\qquad
+ R(x)=\int_\tau^{\max(\tau,x)}\Pr(\xi>z)\,dz .
+\]
+Then \(P(x)+R(x)\le\min(x,b)\) for \(x\ge0\). Equality holds
+at each grid point. Indeed with \(t_0=\tau\), the increment
+on \((t_{i-1},t_i]\) is
+\[
+ \frac1{2K}+\frac{K-i+1}{2K}(t_i-t_{i-1})=t_i-t_{i-1}.
+\]
+Between grid points the slope is at most one, and beyond \(b\)
+the sum is constant. In particular \(R(x)\le\min(x,b-1)\).
+
+We claim the expected purchase price plus the prices of the two
+added columns fits in~\eqref{lead:opposite}. For fixed \(\xi>\tau\)
+the added columns cost at most
+\(\int_\tau^\xi[g(X_z)+g(Y_z)]\,dz\), by their level sets.
+For smaller thresholds they vanish. On these two nested families
+\(g(X_z\cup Y_s)\) is a nonnegative linear combination of
+indicators \(\I_{\{z\le x'\ \mathrm{or}\ s\le y'\}}\) with
+\(0\le x',y'\le c\), for positive \(z,s\). To see this, list
+the distinct positive levels in descending order as
+\(x_1,\ldots,x_d\) and \(y_1,\ldots,y_e\), and put
+\(g_{ij}=g(X_{x_i}\cup Y_{y_j})\), with index zero denoting
+an empty set. At \((x_i,y_j)\) use weight
+\[
+           g_{i-1,j}+g_{i,j-1}-g_{ij}-g_{i-1,j-1}\ge0
+\]
+by submodularity and monotonicity. At \((x_i,0)\) and
+\((0,y_j)\) use \(g_{i,e}-g_{i-1,e}\) and
+\(g_{d,j}-g_{d,j-1}\), respectively. Telescoping gives the
+representation, including either family alone.
+
+For one such indicator, say \(x'\ge y'\), the expected charge is
+bounded by
+\[
+ P(x')+R(x')+R(y')\le\min(x'+y',2b-1)\le\min(x'+y',c).
+\]
+The last quantity is exactly its integral in~\eqref{lead:opposite}.
+The other order is symmetric. This proves the claim conditional
+on all earlier choices, since they fix the current inputs before
+\(\xi\) is drawn. Summing~\eqref{lead:cap} over the sweeps
+cancels the fine cap prices against their returns. Subadditivity
+bounds each augmented coarse price by the two separate prices.
+Hence expected total purchases, even including the initial
+returns, cost at most the input to the two ancestor profiles.
+
+\subsection{One sequence for all missed rows}
+
+A missed row with \(F,G<c\) has mass below \(2c\) and we stop
+tracking it. If both reach \(c\), the row is bought. Otherwise
+a missed row has just one saturated side. When \(F\ge c\) the
+fine child receives \(F+(G-\tau)_+\) and \(G<\xi\). When
+\(G\ge c\) the coarse child receives \(G-c+(F-\tau)_+\) and
+\(F<\xi\). Thus along a missed path of \(k\) steps with \(j\)
+coarse moves, the initial row mass is at most
+\begin{equation}\label{lead:path}
+       16(c+1)+cj+\sum_{\ell=1}^k\min(\xi_\ell,\tau).
+\end{equation}
+
+Take \(\theta=0.74657\), \(H_f=\lfloor\theta H\rfloor\),
+\(H_g=H-H_f\), \(A=1.779\) and \(m=0.37501\). Then
+\[
+ \E\min(\xi,\tau)=3/8+1/(8K)<m,\qquad
+ 2m<A\log(1/\theta),\qquad
+ 2(m+c)<A\log(1/(1-\theta)).
+\]
+For a rational check of all logarithmic comparisons, bound
+\(\ln x\) for \(x\ge1\) by the first 32 terms of
+\(2\sum_{i\ge0}z^{2i+1}/(2i+1)\), \(z=(x-1)/(x+1)\), with
+remainder at most \(2z^{65}/(65(1-z^2))\).
+Since \(H_f-4\le\theta(H-4)\) and
+\(H_g-4\le(1-\theta)(H-4)\), multiplication along the path
+until just before the last step gives
+\[
+              mk+cj\le (A/2)\log h +m+c .
+\]
+Indeed each nonfinal height exceeds four, and the last step
+costs at most \(m+c\).
+
+Let \(q\) be the maximum recursion depth, of order \(\log h\)
+for \(h>4\), and put \(s=\ceil{\sqrt{q\ceil{\log(q+1)}}}\).
+By Hoeffding's inequality~\cite{Hoeffding}, with probability at
+least \(1-q\exp(-8s^2/q)\), every prefix of the shared sequence
+has sum in~\eqref{lead:path} at most \(mk+s\). This single
+event controls every path. Its conditional expected purchase
+cost is at most \(1+O(q^{-2})\) times the ancestor input price.
+Enumerate the \((2K)^q=h^{O(1)}\) sequences and take the cheapest
+one satisfying these prefix bounds. In particular, no row of
+combined mass at least \(A\ceil{\log h}+2s+100\) in the two
+ancestor profiles can be missed in both.
+
+Finally put \(a=\ceil{\log(2+\ceil{\log h})}\) and
+\(B=24+16\ceil{\log\ceil{\log h}}\). For \(h>4\), scale the
+original unit rows by
+\[
+              M=12a+2B+A\ceil{\log h}+2s+100 .
+\]
+Any unserved row with mass at least \(B\) in a short profile
+is assigned to one such profile. Normalize these rows there
+and delete their other copies. Lemmas~\ref{lem:calendar-release-routes},
+\ref{lem:short-calendar} and~\ref{lem:ancestor-rounding}
+give factor at most \(B\) on these \(h\)-date release calendars,
+so their unnormalized prices suffice. Discard any other short
+entries, losing less than \(2B\) per remaining row. These rows
+retain the required combined ancestor mass after the two reductions.
+Merging orders and removing duplicates can only decrease the price.
+Thus the total cost is at most
+\((1+O(q^{-2}))(1+\delta)^2 ML\). Since
+\(\delta=O(1/\log h)\) and \(\log h\le w+O(1)\), this proves
+Theorem~\ref{lead:main}.
+
+The total calendar length at most doubles per recursive depth.
+All cap arithmetic uses sums, differences and comparisons with
+fixed rational constants, so the row denominators need only
+a fixed common multiple in addition to the input denominators
+and the initial scale. Level-set prices and local minimizing
+choices use polynomially many value queries. Together with the
+enumeration bound this gives deterministic polynomial time.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{AFAbbasi}
+F.~Abbasi, M.~Adamczyk, M.~Bosch-Calvo, J.~Byrka, F.~Grandoni,
+K.~Sornat, and A.~Tinguely.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2024.5}{An
+\(O(\log\log n)\)-Approximation for Submodular Facility Location}.
+ICALP, 2024, 5:1--5:20.
+
+\bibitem{AGLW}
+M.~Adamczyk, F.~Grandoni, S.~Leonardi, and M.~W\l odarczyk.
+\href{https://arxiv.org/abs/1707.01702}{When the optimum is also
+blind: A new perspective on universal optimization}.
+ICALP, 2017, 35:1--35:15.
+
+\bibitem{ALMM}
+N.~Alon, R.~Livni, M.~Malliaris, and S.~Moran.
+\href{https://arxiv.org/abs/1806.00949}{Private PAC learning implies finite Littlestone dimension}.
+STOC, 2019.
+
+\bibitem{AFAsinowski}
+A.~Asinowski, J.~Cardinal, N.~Cohen, S.~Collette, T.~Hackl,
+M.~Hoffmann, K.~Knauer, S.~Langerman, M.~Laso\'n, P.~Micek,
+G.~Rote, and T.~Ueckerdt.
+\href{https://doi.org/10.1007/978-3-642-40104-6_7}{Coloring Hypergraphs
+Induced by Dynamic Point Sets and Bottomless Rectangles}.
+WADS, 2013, 73--84.
+
+\bibitem{PartBFN}
+Y.~Bartal, N.~Fandina, and O.~Neiman.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2019.20}{Covering Metric
+Spaces by Few Trees}. ICALP, 2019, 20:1--20:16.
+
+\bibitem{Bhambhu}
+J.~Bhambhu.
+\href{https://dr.iiserpune.ac.in/items/7a18030a-4574-469c-91db-b205c787acde/full}{Submodular interval stabbing problem}.
+BS--MS thesis, IISER Pune, 2026. Abstract.
+
+\bibitem{BO}
+T.~Bosman and N.~Olver.
+\href{https://arxiv.org/abs/1912.00101}{Improved approximation algorithms for inventory problems}.
+IPCO, 2020.
+
+\bibitem{CELS}
+M.~Cheung, A.~N.~Elmachtoub, R.~Levi, and D.~B.~Shmoys.
+\href{https://doi.org/10.1007/s10107-015-0920-3}{The submodular joint replenishment problem}.
+\emph{Mathematical Programming} 158 (2016), 207--233.
+
+\bibitem{TreeLog}
+E.~Cohen, X.~Lyu, J.~Nelson, T.~Sarl\'os, and U.~Stemmer.
+\href{https://arxiv.org/abs/2211.06387}{Optimal differentially private learning of thresholds and quasi-concave optimization}.
+STOC, 2023.
+
+\bibitem{EFN}
+M.~Elkin, A.~Filtser, and O.~Neiman.
+\href{https://arxiv.org/abs/1603.02321}{Terminal embeddings}.
+Preprint, 2016.
+
+\bibitem{ENN}
+A.~N.~Elmachtoub, B.~Natura, and M.~Neuwohner.
+\href{https://arxiv.org/abs/2610.18828v2}{Settling the approximability of submodular facility location}.
+Preprint, 2026.
+
+\bibitem{EV}
+A.~Ene and J.~Vondr\'ak.
+\href{https://doi.org/10.4230/LIPIcs.APPROX-RANDOM.2014.144}{Hardness
+of submodular cost allocation: Lattice matching and a simplex
+coloring conjecture}. APPROX/RANDOM, 2014, 144--159.
+
+\bibitem{EVW}
+A.~Ene, J.~Vondr\'ak, and Y.~Wu.
+\href{https://arxiv.org/abs/1503.03905}{Local distribution and the
+symmetry gap: Approximability of multiway partitioning problems}.
+SODA, 2013. Full version, 2015.
+
+\bibitem{AFFRT}
+J.~Fakcharoenphol, S.~Rao, and K.~Talwar.
+\href{https://doi.org/10.1145/780542.780608}{A Tight Bound on
+Approximating Arbitrary Metrics by Tree Metrics}.
+STOC, 2003, 448--455.
+
+\bibitem{PartFiltser}
+A.~Filtser.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2020.47}{Scattering and
+Sparse Partitions, and Their Applications}. ICALP, 2020, 47:1--47:20.
+The theorem number refers to the
+\href{https://arxiv.org/abs/2001.04447v4}{2024 full version}.
+
+\bibitem{GJQ}
+D.~Gijswijt, V.~Jost, and M.~Queyranne.
+\href{https://doi.org/10.1051/ro:2007024}{Clique partitioning of interval graphs with submodular costs on the cliques}.
+\emph{RAIRO Operations Research} 41 (2007), 275--287.
+
+\bibitem{GST}
+N.~Gravin, E.~Sun, and Z.~G.~Tang.
+\href{https://arxiv.org/abs/2204.01418}{Online ordinal problems: optimality of comparison-based algorithms and their cardinal complexity}.
+FOCS, 2023.
+
+\bibitem{GLS}
+M.~Gr\"otschel, L.~Lov\'asz, and A.~Schrijver.
+\emph{Geometric Algorithms and Combinatorial Optimization}.
+Springer, second edition, 1993.
+
+\bibitem{HMM}
+M.~T.~Hajiaghayi, M.~Mahdian, and V.~S.~Mirrokni.
+\href{https://doi.org/10.1002/net.10080}{The facility location
+problem with general cost functions}.
+\emph{Networks} 42 (2003), 42--47.
+
+\bibitem{Hoeffding}
+W.~Hoeffding.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{Probability inequalities for sums of bounded random variables}.
+\emph{Journal of the American Statistical Association} 58 (1963), 13--30.
+
+\bibitem{Jakobsen}
+S.~K.~Jakobsen.
+\href{https://arxiv.org/abs/1502.02849}{A numbers-on-foreheads game}.
+Preprint, 2015.
+
+\bibitem{OriginalTreeLog}
+H.~Kaplan, K.~Ligett, Y.~Mansour, M.~Naor, and U.~Stemmer.
+\href{https://arxiv.org/abs/1911.10137}{Privately learning thresholds: closing the exponential gap}.
+COLT, 2020.
+
+\bibitem{Kolen}
+A.~W.~J.~Kolen.
+\href{https://ir.cwi.nl/pub/9622/9622D.pdf}{A polynomial-time
+algorithm for solving the set covering problem on a totally-balanced
+matrix}. Mathematisch Centrum, Amsterdam, Report BW 147/81, 1981.
+
+\bibitem{PartKLMN}
+R.~Krauthgamer, J.~R.~Lee, M.~Mendel, and A.~Naor.
+\href{https://doi.org/10.1007/s00039-005-0527-6}{Measured descent:
+A new embedding method for finite metrics}.
+\emph{Geometric and Functional Analysis} 15 (2005), 839--858.
+
+\bibitem{PartLPTT}
+H.~Le, H.~Pham, C.~Than, and T.~Tran.
+\href{https://arxiv.org/abs/2608.13508v2}{Covering planar and
+minor-free graphs: three trees are both necessary and sufficient
+for a constant stretch}. Preprint, 2026.
+
+\bibitem{LPZ}
+R.~Levi, G.~Perakis, and E.~Zhang.
+\href{https://arxiv.org/abs/2607.21858}{Approximation algorithms
+for inventory problems with decomposable submodular ordering costs}.
+Preprint, 2026.
+
+\bibitem{MS}
+T.~L.~Magnanti and D.~Stratila.
+\href{https://arxiv.org/abs/1201.3148}{Separable concave
+optimization approximately equals piecewise-linear optimization}.
+Full version, 2012.
+
+\bibitem{NS}
+V.~Nagarajan and C.~Shi.
+\href{https://arxiv.org/abs/1504.06560}{Approximation algorithms
+for inventory problems with submodular or routing costs}.
+Preprint, 2015.
+
+\bibitem{Olver}
+N.~Olver.
+\href{https://www.renyi.hu/~emlektab/emlektabla17.pdf\#page=9}
+{Submodular Facility Location on a Line}.
+17th Eml\'ekt\'abla Workshop, 2025, p.~7, Problem~1.
+
+\bibitem{Rado}
+R.~Rado.
+\href{https://doi.org/10.1093/qmath/os-13.1.83}{A theorem on independence relations}.
+\emph{Quarterly Journal of Mathematics} os-13 (1942), 83--89.
+
+\bibitem{Schrijver}
+A.~Schrijver.
+\href{https://doi.org/10.1006/jctb.2000.1989}{A combinatorial algorithm minimizing submodular functions in strongly polynomial time}.
+\emph{Journal of Combinatorial Theory, Series B} 80 (2000), 346--355.
+
+\bibitem{ST}
+Z.~Svitkina and \'E.~Tardos.
+\href{https://doi.org/10.1145/1721837.1721853}{Facility location
+with hierarchical facility costs}.
+\emph{ACM Transactions on Algorithms} 6 (2010), Article 37.
+
+\bibitem{Explicit}
+\emph{Explicit costs and sparse coverage in submodular assignment}.
+Companion manuscript, December 2026.
+
+\bibitem{Near}
+\emph{Integral recovery with submodular costs and a small LP gap}.
+Companion manuscript, December 2026.
+
+\end{thebibliography}
+
+\end{document}

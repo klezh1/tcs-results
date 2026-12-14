@@ -1,0 +1,1898 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Explicit costs in submodular facility location},pdfsubject={Double-logarithmic hardness for coverage and universal stochastic facility location}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\LP}{\operatorname{LP}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink} Explicit costs in submodular facility location\par}
+\vspace{5pt}
+{\large\color{ink} A sharp double logarithm for coverage and universal assignments\par}
+\vspace{7pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+We identify the leading coefficient in the polynomial-time
+approximation threshold for two metric problems. One is submodular
+facility location with a common explicitly listed unit coverage fee,
+the other universal stochastic facility location with unit opening
+prices and a uniform list of distinct scenarios. For every fixed
+\(0<\varepsilon<1\), approximation within
+\(\ln\ln S-(\ln\ln S)^\varepsilon\) is NP-hard.
+Rounding gives \(\ln\ln S+O(\ln\ln\ln S)\). The parameter
+\(S\) can be the number of clients, the number of facilities or
+the entire input length.
+
+The computational lower bound also holds with explicit
+transversal, binary and rational matroid ranks. In \(\ell_1\)
+and Euclidean metrics we get leading coefficient \(1/2\) in the
+lower bound. A separate construction gives an unconditional
+\(\ln\ln S+O(\ln\ln\ln S)\) worst-case LP gap in general metrics
+even with a local assignment law per scenario.
+\end{abstract}
+
+\section{Two forms of facility location}
+
+A finite metric contains clients and facilities. Every client
+chooses a facility. In submodular facility location a set \(B\)
+of clients at one facility incurs an opening fee \(f(B)\), and
+each client pays the distance to its chosen facility. For
+\emph{unit coverage} we are given an explicit list of features
+\(E_j\), each a set of clients. The common fee is
+\[
+                    f(B)=\sum_j\I_{\{B\cap E_j\ne\varnothing\}} .
+\]
+The sum over facilities counts, for each feature, the number of
+different facilities chosen by its clients.
+
+In universal stochastic facility location a random scenario
+specifies the active clients. A single assignment is chosen
+in advance. The active clients pay their connection distances
+and a unit per distinct facility they use. The objective is
+expected cost and the comparator is the best assignment
+chosen in advance~\cite{AGLW}. For a uniform list of scenarios,
+the opening part is the same coverage expression divided by
+the length of the list. Each client's distance is multiplied
+by its own activation probability. Our scenarios may have
+correlated activations.
+
+\begin{theorem}\label{us:main}
+For each fixed \(0<\varepsilon<1\), approximation within
+\[
+                \ln\ln S-(\ln\ln S)^\varepsilon
+\]
+is NP-hard under deterministic polynomial-time reductions for
+each of the following problems in general metrics.
+\begin{enumerate}
+\item Submodular facility location with a common unit coverage
+fee given by its complete incidence list.
+\item Universal stochastic facility location with a uniform
+distribution on an explicit list of distinct scenarios, each
+facility having opening cost one.
+\end{enumerate}
+One may supply rational \(\ell_\infty\) coordinates. The parameter
+\(S\) may be the total input bit length, either the number of clients
+or facilities, or the smaller of those counts. A randomized
+polynomial-time approximation with this guarantee in expectation
+would imply \(\mathrm{NP}=\mathrm{RP}\).
+\end{theorem}
+
+It suffices to use rational \(\varepsilon\), replacing it with a
+smaller positive rational if needed. All asymptotic expressions
+are for sufficiently large sizes. A logarithm denoted \(\ln\)
+uses base \(e\). Theorem~\ref{cy:main} and Theorem~\ref{ex:main}
+give additional metric and rank representations. The dimension
+grows with the instance. Theorem~\ref{loc:main} and
+Corollary~\ref{loc:rank} supply the complementary upper bounds
+and unconditional LP gaps.
+
+\subsection{Relation to earlier bounds}
+
+Abbasi et al.~\cite{AFAbbasi} gave an \(O(\log\log n)\)
+approximation for submodular facility location on \(n\) clients
+and a bound \(O(1+\log\log(n/\pi_{\min}))\) for universal
+assignments with minimum positive activation probability
+\(\pi_{\min}\). The latter already gives the double logarithm
+of the total input length for uniform explicit scenarios.
+For the smaller size parameters the rounding in~\cite{Ordered}
+avoids the dependence on \(\pi_{\min}\).
+
+Elmachtoub, Natura and Neuwohner~\cite{ENN} established
+a matching value-query lower bound for general submodular
+facility location. An incidence list for unit coverage
+gives different information from an oracle. For example
+one can inspect the identities of the features divided
+between several facilities. The computational lower bound
+in~\cite[Corollary~A.2]{ENN} uses a rank evaluation circuit
+and measures the number of facilities. A separate deterministic
+construction~\cite{Transfer} gives a circuit bound in client
+count and total bits. Here the input displays all the features
+or scenarios directly. Even the rank instances have explicit
+combinatorial or matrix representations.
+
+Our construction combines a low-error projection game with a
+product metric. The use of agreement of short lists goes back to
+the Set Cover construction in~\cite{pg:Mosh}. An earlier way
+of activating labels from two sides of an edge is used on a line
+in~\cite{Explicit}. The number of roles will grow here, and all
+of them test one common projected letter. In contrast to a line
+or a tree, the product metric lets two disjoint samples of nearby
+locations have very little chance of identifying the same nearby
+facility. This is the role of Sections~\ref{to:sec} and~\ref{sm:sec}.
+
+\subsection{Why the coefficient is one}
+
+Suppose a client sees a small tuple of nearby locations and chooses
+any facility. For each popular nearby facility, the tuples whose
+clients choose it typically share an observation. Indeed they
+are pairwise intersecting except on a rare event. An intersecting
+family without a common member is covered by a short list of pairs
+of slots. Such families have small density in a random tuple.
+
+A scenario tests all the occurrences of one game vertex in a
+particular role. Most clients are sampled entirely from small
+pools of free locations. Others can use one exceptional slot.
+At that slot we specify which letter, if any, can be active.
+The same restriction applies to all the tests of the vertex.
+In the satisfiable case exactly one role is active on the
+letters of a solution. A nonfree slot is then needed with
+probability at most \(1/q\), where \(q\) is the whole tuple
+size, even if the slot appears in many different tests.
+
+For the converse write \(P\) for the opening cost in units of
+\(m/q\), where \(m\) is the number of available slots per role.
+If a restriction at a slot is likely to cause an opening charged
+to that slot, call it unsafe. We build a tuple avoiding all unsafe
+restrictions. We exclude a slot immediately if the empty mask is
+unsafe. For unsafe individual letters we forbid just one of the
+\(k\) possible values of a flag. The low game value prevents
+different roles from imposing conflicting prohibitions, except
+with small probability. Each prohibition costs only
+\(-\ln(1-1/k)\) in logarithmic probability. Because the charges
+for empty and singleton masks add up to one opening budget, the
+modified experiment keeps probability at least \(\exp(-P-O(1))\).
+In the original experiment such a tuple has probability at most
+\(\exp(-\ell+O(\ln q))\), with \(\ell\) close to \(\ln\ln S\).
+Section~\ref{sn:sec} makes this comparison precise.
+
+The final LP construction uses the same metric with a different
+choice of clients. A uniform block of a random partition supplies
+a joint law consistent across all scenarios. An integral assignment
+must make its choices before seeing the partition. A second-moment
+bound for transversals gives the loss in this case.
+
+\section{Nearby observations with few common outputs}\label{to:sec}
+
+We need many observations at distance at most one from each other.
+An observer sees only a few of them and chooses a site. We will
+show that two observers using disjoint samples are unlikely to
+choose the same site close to their samples, even if both decision
+rules are chosen in advance to maximize agreement.
+
+\subsection{A product estimate}
+
+Let \(X,Y\) have a joint law on finite sets, and restrict attention
+to their marginal supports. Write
+\[
+                  Uf(x)=\E[f(Y)\mid X=x].
+\]
+All norms use the indicated marginal laws. The adjoint \(U^*\)
+is conditional expectation in the reverse direction. Thus \(UU^*\)
+is the transition on \(X\) obtained by sampling \(Y\) given \(X\)
+and resampling \(X\) given \(Y\).
+
+\begin{lemma}\label{to:tensor}
+Suppose \(UU^*\) has eigenvalues at most \(1-\gamma\) on the
+orthogonal complement of constants, with \(0<\gamma\le1\).
+Let \(\alpha>0\) bound the positive atom probabilities of \(Y\)
+from below. If \(0<\varepsilon<1\) and
+\[
+             2\varepsilon(2+\ln(1/\alpha))\le\gamma,
+\]
+then in every dimension \(D\),
+\[
+                \|U^{\otimes D}f\|_2\le\|f\|_{2-\varepsilon}.
+\]
+\end{lemma}
+\begin{proof}
+The nonzero spectra of \(UU^*\) and \(U^*U\) coincide, with
+constants corresponding. Hence
+\[
+       \|Uf\|_2^2\le\|f\|_2^2-\gamma\operatorname{Var}(f).
+\]
+By positivity and homogeneity we may suppose \(f\ge0\) and
+\(\|f\|_2=1\). On \(0<u\le\alpha^{-1/2}\) the function
+\(w(u)=u^2\ln u^2-u^2+1\) has
+\(w''(u)=4+2\ln u^2\le4+2\ln(1/\alpha)\).
+As \(w(1)=w'(1)=0\), Taylor's inequality and continuity at
+zero give
+\[
+ \begin{aligned}
+   \E[f^2\ln f^2]
+     &=\E w(f)\le(2+\ln(1/\alpha))\E(f-1)^2\\
+     &\le 2(2+\ln(1/\alpha))\operatorname{Var}(f).
+ \end{aligned}
+\]
+Here \(1-\E f\le 1-(\E f)^2\).
+Put \(p=2-\varepsilon\). Applying \(e^u\ge1+u\) in
+\(f^p=f^2\exp(-(\varepsilon/2)\ln f^2)\) and then taking the
+tangent to \(v^{2/p}\) at one yields
+\[
+              \|f\|_p^2\ge 1-\frac{\varepsilon}{p}\E[f^2\ln f^2]
+                           \ge \|Uf\|_2^2 .
+\]
+All expressions at zero use continuous extensions.
+
+For two factors apply the first bound at fixed second output,
+then interchange the two norms using
+\[
+      \|h\|_{L_2(x_2;L_p(y_1))}
+                  \le \|h\|_{L_p(y_1;L_2(x_2))}.
+\]
+This is Minkowski's inequality applied to \(|h|^p\) with exponent
+\(2/p\). The second bound now applies at fixed first input.
+Induction proves the product assertion.
+\end{proof}
+
+\begin{lemma}\label{to:small}
+Let \(X\) have the product law of \(D\) independent hidden states
+as in Lemma~\ref{to:tensor}. Given \(X\), draw two independent
+observations with the corresponding product channel. Two fixed
+functions, one per observation, take values in a common finite
+set of sites or a failure symbol. If the unconditional probability
+of each particular site is at most \(\delta\) for each function,
+then the probability that both return the same site is at most
+\(\delta^{\varepsilon/2}\).
+\end{lemma}
+\begin{proof}
+Write \(f_v,g_v\) for the two indicators of output \(v\), omitting
+failure. With \(p=2-\varepsilon\),
+\[
+   \sum_v\|U^{\otimes D} f_v\|_2^2
+       \le\sum_v(\E f_v)^{2/p}
+       \le\delta^{2/p-1}\sum_v\E f_v
+       \le\delta^{\varepsilon/2}.
+\]
+The same bound holds for \(g_v\). Conditional independence gives
+the agreement probability as
+\(\sum_v\langle U^{\otimes D}f_v,U^{\otimes D}g_v\rangle\).
+Apply Cauchy--Schwarz.
+\end{proof}
+
+\section{The metric from a subdivided expander}\label{sm:sec}
+
+We give a sampling rule for points of a finite metric.
+All the sampled points are close to one another. A rule using
+only some of them may choose any site in the metric. Two rules
+on disjoint sets of samples are very unlikely to agree on a
+nearby site. We quantify this statement for use in both the
+reduction and the LP construction.
+
+Let \(h\) tend to infinity and take positive integer parameters
+satisfying
+\begin{equation}\label{sm:params}
+      L=2^h,\qquad q\ln q=o(L),\qquad
+      R=2q,\qquad D\ge q^5 .
+\end{equation}
+Use the Margulis--Gabber--Galil graph of modulus \(2^L\)
+on \(M=2^{2L}\) vertices. This is an explicit 8-regular multigraph
+with second adjacency eigenvalue at most \(5\sqrt2\)
+\cite[Construction~8.1 and Theorem~8.2]{loc:HLW}.
+Let \(H\) be the simple graph obtained by dropping loops and
+merging parallel edges. It is connected, has degree at most eight
+and satisfies
+\begin{equation}\label{sm:energy}
+       \sum_{v\in V(H)}(g_v-\bar g)^2
+               \le 9\sum_{uv\in E(H)}(g_u-g_v)^2 ,
+\end{equation}
+where \(\bar g\) is the mean on its vertices. Indeed the multigraph
+energy is at least \(8-5\sqrt2\) times the sum of squared
+deviations, each edge has multiplicity at most eight and
+\(8/(8-5\sqrt2)<9\).
+
+Subdivide each edge into a path of \(R\) edges to get \(H'\).
+The hidden state \(X\) in one coordinate is a uniform vertex
+of \(H'\). An observation is a vertex of \(H\). At an original
+vertex return that vertex. At step \(i\) on a path from \(u\)
+to \(v\), return \(v\) with probability \(i/R\) and \(u\)
+otherwise. Given \(X\), take \(q\) independent observations.
+Write \(p_x\) for the law of this tuple given \(X=x\), and
+\(U\) for the operator taking conditional expectation given \(X\).
+
+\begin{lemma}\label{sm:channel}
+For this observation channel, the estimate of Lemma~\ref{to:tensor}
+holds with exponent \(2-\theta\) for \(\theta=1/(10^6 R^3L)\).
+\end{lemma}
+\begin{proof}
+First,~\eqref{sm:energy} holds on \(H'\) with \(160R^2\) in place
+of nine. Compare to the mean on the original vertices, which can
+only increase the sum of squared deviations on \(H'\).
+Choose one endpoint \(u\) of each subdivided path. For each
+internal vertex \(v\) of that path,
+\[
+     (g_v-\bar g)^2\le 2(g_u-\bar g)^2
+                 +2R\sum_{xy\text{ on the path}}(g_x-g_y)^2 .
+\]
+Original squared deviations are counted with multiplicity at most
+\(1+16R\) in the resulting bound. Each original edge difference
+squared is at most \(R\) times the corresponding path energy.
+Thus the coefficient is at most \(9R(1+16R)+2R^2\le160R^2\).
+
+The posterior transition \(P=UU^*\) on the hidden states has
+entries
+\[
+                 P(x,x')=\sum_y\frac{p_x(y)p_{x'}(y)}
+                                              {\sum_z p_z(y)} ,
+\]
+where the sum is over tuples of positive unconditional mass.
+For adjacent \(x,x'\) the single-observation laws differ in total
+variation by \(1/R\). Coupling each of the \(q\) observations
+therefore gives \(\tv(p_x,p_{x'})\le q/R=1/2\), whence
+\[
+            \sum_y\sqrt{p_x(y)p_{x'}(y)}
+                   \ge\sum_y\min(p_x(y),p_{x'}(y))\ge1/2 .
+\]
+On the common support the sum of the denominators in \(P(x,x')\)
+is at most \(16R\). Indeed the first observation must belong to
+one of at most two possible endpoints at \(x\), and each endpoint
+has at most \(1+8(R-1)\) possible hidden predecessors. Each of
+their laws contributes at most one. Cauchy--Schwarz gives
+\(P(x,x')\ge1/(64R)\). By symmetry of \(P\),
+\[
+    \sum_x g_x((I-P)g)_x
+       =\tfrac12\sum_{x,x'}P(x,x')(g_x-g_{x'})^2
+       \ge\frac{1}{64R}\sum_{xx'\in E(H')}(g_x-g_{x'})^2 .
+\]
+Consequently the gap of \(P\) is at least \(1/(10240R^3)\).
+
+Every positive tuple probability is at least
+\(\alpha=1/(|V(H')|R^q)\), since the conditional probabilities
+are multiples of \(R^{-q}\). As \(|V(H')|\le4RM\), we have
+\(\ln(1/\alpha)\le 2L\ln2+\ln(4R)+q\ln R\le3L\)
+for large \(h\) by~\eqref{sm:params}. This verifies the
+remaining inequality of Lemma~\ref{to:tensor}.
+\end{proof}
+
+The sites are \(\mathcal F=V(H)^D\), with base distance \(d_0\)
+equal to the mean of their \(D\) graph distances in \(H\).
+Use any finite set of slots. Independently in each coordinate
+choose the uniform hidden vertex of \(H'\), then make one
+observation for each slot, independently conditional on this
+vertex. Denote the vector of observations for slot \(i\) by
+\(Z_i\). Every pair of such vectors has base distance at most one.
+
+An ordered row consists of \(q\) distinct slots, and its
+projection is the observation vector of its first slot.
+A rule on the row is any deterministic function of the ordered
+observations returning a site. We allow partial rules by declaring
+failure on all unspecified inputs. An output is \emph{near}
+if it is a site within \(d_0\)-distance \(L/32\) of the projection.
+
+\begin{lemma}\label{sm:intersect}
+Fix a collection of \(B_0\) rules, each on an ordered row.
+Several rules may use the same row. Except with probability
+at most
+\[
+                      B_0^2\,2^{-D/(4\cdot10^6 R^3)},
+\]
+at every site the rows giving a near output there form an
+intersecting family of slot sets.
+\end{lemma}
+\begin{proof}
+One observation in one coordinate has mass at most
+\(8R/|V(H')|\le16/M\) on any vertex, since connectedness gives
+\(|V(H')|\ge R(M-1)+1\). A ball of radius \(L/16\) in \(H\)
+has at most \(8^{1+L/16}\) vertices. Thus a single-coordinate
+observation hits this ball with probability at most \(2^{-3L/2}\)
+for large \(L\). A near output to a specified site requires the
+projection to meet these balls in at least half of the coordinates.
+By independence, the probability of this near output is at most
+\(2^D 2^{-3LD/4}\le 2^{-LD/2}\).
+
+For two disjoint rows the observations are conditionally independent
+given the hidden states. Declare all outputs other than near sites
+to be failures. Lemmas~\ref{to:small} and~\ref{sm:channel} bound
+the probability of agreement at a site by \(2^{-LD\theta/4}\).
+Substituting \(\theta=1/(10^6R^3 L)\) and taking a union
+bound over pairs of rules proves the result.
+\end{proof}
+
+\section{A low-error projection game}\label{pg:game}
+
+A game on a bipartite multigraph \((U,V,E)\) has nonempty finite
+alphabets \(A,B\). Each edge occurrence \(e=(u,v)\) has a partial
+projection \(\pi_e\) from \(A\) to \(B\). We write \(\pi_e(a)=*\)
+when the projection is undefined, with \(*\notin B\). A labeling
+satisfies \(e\) if its letters \(a\) at \(u\) and \(b\) at \(v\)
+obey \(\pi_e(a)=b\). The value is the maximum satisfied fraction of
+the nonempty list \(E\). Both sampling and degrees count occurrences.
+
+
+\begin{lemma}\label{sc:game}
+Fix a rational \(0<\varepsilon<1\).
+Given a 3SAT input of bit length \(n\) and an integer
+\(2\le h\le\log_2\log_2 n\), for sufficiently large \(n\)
+one can deterministically construct in polynomial time a game
+of value one if the input is satisfiable and value at most
+\(h^{-10}\) otherwise. For maximum degree \(\Delta\),
+\[
+   \ln\max\{\Delta,|A|\}=O_\varepsilon(h^{\varepsilon/4}),
+                 \qquad |B|\le h^{O_\varepsilon(1)}.
+\]
+This includes listing all projection tables.
+\end{lemma}
+
+\begin{proof}
+We track the degrees in the parallel repetition construction
+of Dinur and Steurer~\cite[Section~6]{pg:DS}. Use Moshkovitz and
+Raz~\cite[Definition~1.1 and Theorem~10]{pg:MR} at soundness
+\(0<\theta\le1/8\) in the range of their Corollary~16,
+where \(\theta\ge(\log n)^{-\beta}\) for a sufficiently
+small absolute \(\beta>0\). This gives perfect completeness and
+alphabets \(A_0,B_0\) with \(\log_2|A_0|,|B_0|\le
+(1/\theta)^{O(1)}\).
+
+The outer verifier in that corollary uses \(k'=O(\log(1/\theta))\)
+queries. One may append an ignored query indexed by the random
+string, so the query tuple identifies its predicate, and pad the
+proof length to at least \(n\). This uses at most \(n^{1+o(1)}\)
+positions in the range needed here. For effectiveness and degrees
+see~\cite[Theorems~14 and~15, Corollary~17 and Section~9.6]{pg:MR}.
+The detailed construction has left degree at most
+\(2^{k'(1/\theta)^{O(1)}}\) and right degree
+\((1/\theta)^{O(1)}\), allowing a constant rescaling of the
+internal error. The final predicate depends only on the edge
+and the left answer, so rejected answers can have undefined
+projections. Thus for the initial maximum degree \(\Delta_0\)
+and an absolute integer \(d\ge1\),
+\[
+       \log_2\max\{\Delta_0,|A_0|\}\le d\theta^{-d}.
+\]
+
+Use \(p=\ceil{\varepsilon\log_2 h/(4d)}\),
+\(\theta=2^{-2-p}\). Integer comparisons of powers suffice
+to compute \(p\). Then \(1/\theta\le8h^{\varepsilon/(4d)}\),
+so \(\theta\) exceeds \((\log n)^{-\beta}\) eventually for
+every fixed \(\beta>0\). The projection game has at most
+\(n^{1+o(1)}\) vertices and edges.
+Take \(r=\ceil{160d/\varepsilon}\) independent repetitions
+and list all ordered \(r\)-tuples of edges. The product of
+perfect labelings is perfect. In the other case Dinur and
+Steurer~\cite[Corollary~1.3]{pg:DS} bound the value by
+\[
+             (4\theta)^{r/4}=2^{-pr/4}\le h^{-10}.
+\]
+Their Section~2.1 allows parallel edges and partial projections.
+Exchange the sides to match their convention and pad alphabets
+with always rejected symbols if needed. The degrees multiply,
+the new alphabets are \(A_0^r,B_0^r\) and \(r\) is constant
+for fixed \(\varepsilon\). This gives the asserted bounds.
+\end{proof}
+
+\subsection{Sampling several edges at a common vertex}
+
+Our use of lists of labels on neighboring vertices is related
+to list agreement in the Set Cover construction of
+Moshkovitz~\cite[Sections~4.1--4.2]{pg:Mosh}. The right degrees
+here may be arbitrary. We will need pairwise independence
+among a growing number of neighbors, with small support.
+
+Discard isolated vertices and set \(k=h\). Choose a right vertex \(v\) with probability
+\(d_v/|E|\), where \(d_v\) counts its incident occurrences.
+A \emph{star} \(\sigma\) at \(v\) specifies \(k\) occurrences
+\(e_j=(u_j,v)\), one for each role \(j\in[k]\).
+Let \(l=\ceil{\log_2 k}\). Number the occurrences by the
+residues modulo \(d_v\). For independent uniform residues
+\(Z'_0,\ldots,Z'_l\), use occurrence
+\[
+       Z'_0+\sum_{i=1}^l \mathrm{bit}_i(j-1) Z'_i\pmod{d_v}
+                 \quad\text{at role }j ,
+\]
+where the bits are from the \(l\)-digit binary expansion.
+Each pair is independent and uniform conditional on \(v\),
+since a differing bit supplies a coefficient \(1\) or \(-1\)
+in the difference. The offset then makes the first index
+uniform independently of the difference. In particular,
+the marginal at any one role is a uniform game occurrence.
+
+Include the seed in the star's identity. Write
+\(x_j=(u_j,j)\) for its tagged left endpoints. For a given
+\(x=(u,j)\) the list of incident stars is obtained by taking
+all seeds with \(u_j=u\). Let \(\Delta_*\) be the maximum
+such list length. Each possible occurrence at role \(j\)
+fixes the offset once the other \(l\) residues are chosen,
+so \(\Delta_*\le\Delta^{l+1}\).
+Write \(\pi_j\) for the projection in role \(j\), replacing
+the undefined symbol with a separate symbol \(*_j\) for
+each role.
+
+\section{From a star to an explicit scenario}\label{sc:star}
+
+Fix \(\varepsilon\) as in Lemma~\ref{sc:game}, and use a
+parameter \(h\) tending to infinity. Put
+\begin{equation}\label{sc:params}
+\begin{gathered}
+ k=h,\qquad Q=2^{\ceil{h^{\varepsilon/2}}},\qquad q=kQ,
+       \qquad \ell=h\ln2,\qquad T=L=2^h,\\
+        m=q^{15},\qquad s=q^{13},\qquad R=2q,\qquad D=q^{20}.
+\end{gathered}
+\end{equation}
+In particular \(a=|A|, |B|,\Delta_*,k\) are \(q^{o(1)}\).
+Use \(k\) arrays of \(m\) slots each, one array per role.
+Use the geometry of Section~\ref{sm:sec} with these \(km\)
+slots. Every site in \(\mathcal F\) is a facility.
+
+\subsection{Client names}
+
+A row consists of \(Q\) slots in each array, ordered by role
+and then by increasing slot number. Its \(q\) observations
+come from the same geometry draw. An ordinary client is named
+by the following data.
+\begin{enumerate}
+ \item A star \(\sigma\), the row of slot indices and its
+ ordered observations.
+ \item A decoration consisting of injections \(W_j:A\to[Q]\)
+ for \(j\in[k]\) and a flag \(y_c\in[k]\) for each
+ \(c\in B\cup\{*_1,\ldots,*_k\}\).
+\end{enumerate}
+A repeated name denotes the same client. The name does not
+record which endpoint was tested, any unobserved locations
+or how the row was sampled. Include precisely the names that
+occur with positive probability. The client's projection
+is the observation at the first slot of its row.
+
+At role \(j\), letter \(a'\in A\) names the slot at position
+\(W_j(a')\) within its part of the row. It is active when
+\(y_{\pi_j(a')}=j\). At a slot \(i\) of the row the
+\emph{mask} is the set of active letters naming it in its
+own role. It contains at most one letter. An ordinary
+decoration uses independent uniform injections and independent
+uniform flags. Conditional on any row containing \(i\), the
+mask law under this decoration is
+\[
+ \Pr[\{a'\}]=\frac1{Qk}=\frac1q\quad(a'\in A),\qquad
+ \Pr[\varnothing]=1-a/q.
+\]
+In particular it does not depend on the star. Several letters
+can project to the same symbol.
+
+\subsection{Inside and exception trials}
+
+Draw a star as above, pick a uniform role \(j\), and remember
+only its tagged endpoint \(x=(u_j,j)\). Draw the geometry
+independently. In every array \(j'\) choose a uniform pool
+\(S_{j'}\) of \(s\) free slots, and a uniform \(z_{j'}\in S_{j'}\).
+Use independent choices across arrays. At each slot \(i\) of
+the tested array \(j\), independently draw a mask \(M_i\)
+with the displayed law. Use these same masks for every star
+incident to \(x\).
+
+For \emph{every} such star include the clients from the
+following trials. All trial randomness is fresh and independent
+conditional on these shared data.
+\begin{itemize}[leftmargin=*,itemsep=4pt]
+\item In each of \(mT\) inside trials take a uniform \(Q\)-subset
+of each pool independently. Draw an ordinary decoration.
+\item For each of the \(m\) slots \(i\) of the tested array,
+take \(T\) exception trials. Include \(i\) and choose the other
+\(Q-1\) slots of this array uniformly from
+\[
+  \begin{cases}
+    S_j\setminus\{i\},& i\in S_j,\\
+    S_j\setminus\{z_j\},&i\notin S_j .
+  \end{cases}
+\]
+Draw the other parts of the row as in an inside trial.
+Draw an ordinary decoration conditioned on its mask at
+\(i\) being \(M_i\).
+\end{itemize}
+Each trial includes the named client with the observations
+from the shared geometry. Take a set, ignoring repetitions.
+For each elementary outcome add a private marker client
+projecting to one fixed site. It appears only in that outcome.
+Section~\ref{sz:sec} describes the uniform enumeration of
+outcomes. The number of active clients in each scenario is
+at most \(C_*=2mT\Delta_*+1\).
+
+\subsection{The metric and the cost}\label{sc:cost}
+
+Use a uniform distribution over the enumerated scenarios.
+Facilities project to themselves. For two distinct indexed
+points with projections \(u,v\), the metric is
+\[
+                         d=\frac{d_0(u,v)+1}{C_*}.
+\]
+The added discrete metric separates points with the same
+projection. We can supply rational \(\ell_\infty\) coordinates
+by listing each point's distances to all points. The triangle
+inequality bounds the coordinate differences, and the
+coordinate of either endpoint attains equality.
+The normalized cost is the expected number of distinct
+facilities serving at least one active client, plus the expected
+sum of distances of active clients to their chosen facilities.
+
+\begin{lemma}\label{sc:yes}
+If the game has a satisfying labeling, one fixed assignment
+has normalized cost at most
+\[
+                 m/q+ks+3=(m/q)\big(1+O(k/q+q/m)\big).
+\]
+\end{lemma}
+\begin{proof}
+On every star the \(k\) chosen left letters project to the
+same right letter. Its flag makes exactly one of them active.
+Assign the client to the observation of that letter's slot,
+using just the client's name. In an inside trial this slot is
+free. In an exception trial at \(i\) a nonfree slot can only
+be \(i\) itself, and using it requires that the chosen letter
+at \(x\) be in \(M_i\). This single condition works for every
+star and every exception trial at that slot. The expected
+number of such slots is \(m/q\). There are at most \(ks\)
+free observations. The marker goes to its projection and
+uses at most one additional facility. Every connection costs
+at most \(2/C_*\), proving the estimate.
+\end{proof}
+
+\begin{lemma}\label{sz:far}
+Suppose an assignment costs at most \(m\ell/q\) in the units of
+Section~\ref{sc:cost}. Draw a star, the geometry and the free pools
+as in the experiment. In one uniform inside trial on this star,
+the probability of an output at base distance greater than \(L/32\)
+from the projection is at most \(q^{16}/L\) for all sufficiently
+large \(h\).
+\end{lemma}
+\begin{proof}
+Choose a uniform tested role of the drawn star and generate the
+entire scenario there. This gives the prescribed marginal on
+scenarios. Consider just the \(mT\) inside trials on the original
+star. Conditional on the pools and observations, their rows are
+independent and uniform among \(\binom{s}{Q}^{k}\) possible rows.
+The probability of any repeated row is at most
+\[
+   \eta_{\rm dup}
+      =\frac{(mT)^2}{\binom{s}{Q}^{k}}
+      \le (mT)^2(Q/s)^q
+      =\exp(-\Omega(q\ln q)).
+\]
+Here \(kQ=q\), \(s=q^{13}\), and \(h=o(q)\).
+Different rows give different client names because the names
+include all slot indices.
+
+Write \(\beta\) for the single-trial probability in the statement.
+In expectation there are at least \(mT(\beta-\eta_{\rm dup})\)
+distinct far clients in the scenario. Indeed, even if we discard
+all \(mT\) trials whenever a row repeats, we lose at most
+\(mT\eta_{\rm dup}\) in expectation. An occurrence also present
+elsewhere in the scenario is still charged once. Each such
+connection costs at least \(L/(32C_*)\). Hence
+\[
+       \beta\le \eta_{\rm dup}+
+                \frac{32 C_*}{L mT}\,\frac{m\ell}{q}
+              \le \frac{q^{16}}L .
+\]
+The last inequality uses \(C_*=2mT\Delta_*+1\),
+\(\Delta_*=q^{o(1)}\), \(m=q^{15}\) and \(\ell=q^{o(1)}\).
+\end{proof}
+
+\section{Charging empty and singleton masks together}\label{sn:sec}
+
+\begin{theorem}\label{sn:no}
+In the low-value case of Lemma~\ref{sc:game}, every assignment
+costs at least
+\[
+                         \frac mq\big(\ell-O(\ln q)\big)
+\]
+in the normalized units of Section~\ref{sc:cost}.
+\end{theorem}
+
+Fix an assignment of cost at most \(m\ell/q\). We use its
+ordinary clients, with one output facility for each name.
+Write \((m/q)P\) for the expected number of facilities
+hit by these clients, so \(P\le\ell\).
+The \emph{baseline} experiment draws a star, the geometry and
+the free pools as in the scenario, then one uniform inside
+trial on this star. By Lemma~\ref{sz:far}, its far-output
+probability is at most \(\exp(-\ell+O(\ln q))\).
+
+We will construct a trial in which every slot of the row
+has a safe mask. There are two costs in this construction.
+We avoid some slots when choosing the row, and we restrict
+some flags after choosing the injections. The logarithms of
+the two probability losses add to at most \(P+O(1)\) on
+average.
+
+\subsection{Agreement of short lists}\label{sn:lists}
+
+Suppose each tagged endpoint \(x=(u,j)\) has a list
+\(H_x\subseteq A\) of at most \(h^3\) letters, chosen before
+the star is drawn. The lists can share arbitrary randomness
+independent of the star. For a star with endpoints
+\(x_j=(u_j,j)\), we claim that
+\begin{equation}\label{sn:agreement}
+  \Pr\big[\pi_j(H_{x_j})\cap\pi_{j'}(H_{x_{j'}})
+               \ne\varnothing\text{ for some }j\ne j'\big]
+                           =O(h^{-2}).
+\end{equation}
+Fix the lists. At a right vertex \(v\) let \(r_{j,c}(v)\)
+be the probability that the projected list of a uniform incident
+occurrence in role \(j\) contains \(c\in B\). We have
+\[
+ \sum_{c\in B}r_{j,c}(v)\le h^3,\qquad
+ \E_v\max_{c\in B}r_{j,c}(v)\le h^3 h^{-10}.
+\]
+For the second bound, label each \(v\) by a maximizing letter and
+each \(u\) by a uniform member of \(H_{(u,j)}\) when nonempty,
+using an arbitrary letter otherwise. The expected satisfied
+fraction of the game is at least the left side divided by \(h^3\),
+since a single role has the uniform edge law. The symbols
+\(*_j\) are private. Conditional on \(v\), the edge occurrences
+in two roles are independent, so their collision probability
+is at most
+\(\sum_{c\in B}r_{j,c}(v)r_{j',c}(v)\).
+Averaging and summing over pairs proves~\eqref{sn:agreement}.
+
+\subsection{Naming the slot responsible for an output}
+
+Fix the geometry. A tagged endpoint \(x\) is good if, for each
+facility \(f\), the rows giving near output \(f\) on any incident
+star form an intersecting family. Take all possible decorations
+in forming this family. For a fixed endpoint, each star, row
+and decoration defines a partial rule on the row observations.
+The number of rules is at most
+\[
+      \Delta_*\binom mQ^k Q^{ka} k^{|B|+k}
+                          =\exp(O(q\ln q))
+\]
+since \(\Delta_*,a,|B|,k=q^{o(1)}\).
+By Lemma~\ref{sm:intersect}, using \(D=q^{20}\) and \(R=2q\),
+a fixed endpoint fails with probability \(\exp(-\Omega(q^{17}))\).
+If the family is nonempty and has a slot common to all its
+members, let \(c_x(f)\) be its least common slot in a fixed order
+of the \(km\) slots. Otherwise leave \(c_x(f)\) undefined.
+
+On a star with all endpoints good, call a near output \(f\)
+\emph{accounted for} if for some \(j\) the slot \(c_{x_j}(f)\)
+belongs to array \(j\). It then occurs in the actual row.
+For any unaccounted near facility \(f\), at most \(q^2\)
+specified pairs of distinct slots suffice to cover its possible
+rows on this star, meaning each row contains a pair.
+Indeed, if one family has no common slot, choose a member
+\(J_0\) and, for each \(i\in J_0\), a member \(J_i\) missing
+\(i\). Every member meets \(J_0\) in some \(i\) and then
+\(J_i\) in a different slot. If instead every center is defined,
+at least two of them are distinct, since a common center for
+all roles would belong to one of their own arrays.
+
+Fix also the pools. For the given star let \(\mu_f\) be the
+probability of near output \(f\) in one inside trial. Call \(f\)
+frequent if \(\mu_f\ge 1/(mT)\). The scenario includes \(mT\)
+independent inside trials on its original star, irrespective of
+the tested role. Thus
+\begin{equation}\label{sn:frequent}
+ \E\#\{f:\ f\text{ frequent}\}\le 2mP/q,\qquad
+ \E\sum_{f\text{ infrequent}}\mu_f\le 2P/(qT).
+\end{equation}
+Indeed the probability of hitting \(f\) is at least
+\(\tfrac12\min\{1,mT\mu_f\}\). We will discard the rows of
+frequent unaccounted facilities by the pair bound, before
+restricting any flags.
+
+\subsection{Safe masks and their joint cost}
+
+Draw the geometry and pools once for the entire game. Draw
+\(z_j\) in each pool as in the scenario. For a good endpoint
+\(x=(u,j)\) and a slot \(i\) of array \(j\), say a mask is
+\emph{unsafe} if on some incident star a single exception
+trial at \(i\), conditional on this mask, has probability
+greater than \(h/T\) of a near output \(f\) with \(c_x(f)=i\).
+This averages over the exception row and decorations, holding
+the geometry, pools and \(z_j\) fixed. Denote by \(p_{x,i}\)
+the probability of an unsafe mask under the usual mask law.
+Set these probabilities to zero at bad endpoints.
+
+Let \(x\) have the distribution of the tested endpoint.
+Given an unsafe mask, the \(T\) trials on a witnessing star
+hit such an output with probability at least \(1-e^{-h}\).
+Different slots at \(x\) name different facilities. Consequently
+\[
+   (1-e^{-h})\,\E\sum_{i\text{ in array }j}p_{x,i}
+                                          \le mP/q .
+\]
+For each fixed \(x,i\), membership of \(i\) in \(S_j\) is
+independent of \(p_{x,i}\). Indeed the only dependence on that
+pool and \(z_j\) is through the remaining \(s-1\) slots in
+the exception trial. Conditional on either membership decision,
+they form a uniform subset avoiding \(i\). Therefore
+\begin{equation}\label{sn:price}
+                \E\sum_{i\in S_j}p_{x,i}\le
+                              \frac{sP}{q(1-e^{-h})}.
+\end{equation}
+
+At each good \(x=(u,j)\), let \(E_x\subseteq S_j\) consist of
+slots unsafe on the empty mask, and set
+\[
+ F_x=\{(i,a'):\ i\in S_j\setminus E_x,\ a'\in A,\
+                         \{a'\}\text{ is unsafe at }i\}.
+\]
+By the single-letter mask law,
+\begin{equation}\label{sn:budget}
+ (1-a/q)|E_x|+|F_x|/q\le\sum_{i\in S_j}p_{x,i}.
+\end{equation}
+Call \(x\) eligible if it is good and \(|E_x|\le s/h\).
+For the tested endpoint, the probability of ineligibility is
+\(O(hP/q)+\exp(-\Omega(q^{17}))\), by~\eqref{sn:price} and
+\eqref{sn:budget}.
+
+Before drawing a star, at every eligible endpoint choose
+\(Q\) slots uniformly from \(S_j\setminus E_x\) and an
+independent uniform injection from \(A\) to \([Q]\).
+Use independent choices at different tagged endpoints.
+The injection names an actual slot for every letter, using
+the ranks of the chosen slots. Put a letter \(a'\) in \(H_x\)
+if the slot \(i\) it names satisfies \((i,a')\in F_x\).
+Write
+\[
+ d_x=\ln\frac{\binom{s}{Q}}{\binom{s-|E_x|}{Q}},
+ \qquad \gamma=-\ln(1-1/k).
+\]
+Take \(H_x=\varnothing\) and \(d_x=0\) elsewhere.
+For eligible \(x\), conditionally on the data before these choices,
+\[
+ d_x\le(1+O(1/h))\,\frac{Q|E_x|}{s},
+ \qquad \E|H_x|=\frac{|F_x|}{s-|E_x|}.
+\]
+The first inequality follows by summing the \(Q\) logarithms,
+using \(|E_x|/s\le1/h\) and \(Q/s=o(1/h)\).
+The second holds because each letter names a uniform remaining
+slot. Since \(Q=q/k\), \(a/q=o(1/h)\) and
+\(k\gamma=1+O(1/h)\), we obtain
+\[
+ d_x+\gamma\,\E|H_x|
+        \le(1+O(1/h))\frac{Q}{s}\sum_{i\in S_j}p_{x,i}.
+\]
+Now draw a star independently and let
+\[
+      d=\sum_{j=1}^k d_{x_j},\qquad
+      Z=d+\gamma\sum_{j=1}^k|H_{x_j}|.
+\]
+A uniform role gives the tested endpoint distribution.
+By~\eqref{sn:price},
+\begin{equation}\label{sn:log}
+                 \E Z\le(1+O(1/h))P\le P+O(1).
+\end{equation}
+This is where the two kinds of unsafe masks share one budget.
+
+\subsection{Comparison with a single baseline trial}
+
+When all \(x_j\) are eligible, concatenate their chosen slots
+to obtain a row and use their injections. Let \(\mathcal G\)
+be the event that all are eligible, that all their lists have
+size at most \(h^3\) and pairwise disjoint images, and that
+the row cannot give a frequent unaccounted near output with
+any decorations. Then
+\begin{equation}\label{sn:event}
+                         \Pr(\mathcal G)=1-O(1/h).
+\end{equation}
+Indeed the union bound for ineligibility costs \(o(1/h)\).
+By~\eqref{sn:log} the expected total list size is
+\(O(h^2)\), so excessive length costs \(O(1/h)\).
+Apply~\eqref{sn:agreement} after replacing oversized lists
+by empty lists. Finally, conditional on the star, geometry,
+pools and \(z_j\)'s with eligible endpoints, the row contains
+any specified pair with probability at most
+\((Q/(s-s/h))^2\). This holds within a single array by
+sampling without replacement, and between arrays by independence.
+The pair bound and~\eqref{sn:frequent} therefore give loss
+\[
+            O\left(\frac{mP}{q}\,q^2\,\frac{Q^2}{s^2}\right)
+                         =o(1/h).
+\]
+These estimates precede any conditioning on the lists or flags.
+
+Draw fresh uniform flags. Require \(y_c\ne j\) for every
+\(c\in\pi_j(H_{x_j})\) and every \(j\), and let \(\mathcal D\)
+be the intersection of these requirements with \(\mathcal G\).
+All slots in the resulting row have safe masks on this event.
+The empty mask is safe by construction. A singleton mask that
+would be unsafe names a letter in the corresponding list, and
+that letter has been made inactive. Conditional on the choices
+through \(\mathcal G\), each flag is restricted by at most one
+role. Thus the probability of satisfying the flags is at least
+\(\exp(-\gamma\sum_j|H_{x_j}|)\). By Jensen's inequality,
+\eqref{sn:log} and~\eqref{sn:event},
+\begin{equation}\label{sn:lb}
+ \E\big[e^{-d}\I_{\mathcal D}\big]
+ \ \ge\ \E\big[e^{-Z}\I_{\mathcal G}\big]
+ \ \ge\ \Pr(\mathcal G)
+             \exp\left(-\frac{\E Z}{\Pr(\mathcal G)}\right)
+ \ \ge\ \exp(-P-O(1)).
+\end{equation}
+
+For the reverse bound, fix the star, geometry, pools and \(z_j\)'s.
+If all endpoints are eligible, the chosen row has density
+\(e^d\) on its support relative to the baseline row. The
+injections and flags, before the event restrictions, have their
+ordinary independent laws. The factor \(e^{-d}\) thus bounds
+the restricted measure by the baseline measure, retaining any
+necessary condition on the row and decorations. At ineligible
+stars the restricted measure is zero.
+
+The contribution of far outputs and infrequent near outputs
+is at most
+\(\exp(-\ell+O(\ln q))+2P/(qT)\) by the far bound and
+\eqref{sn:frequent}. Every remaining output on \(\mathcal D\)
+is accounted for by a slot \(i\in S_j\) of some role \(j\),
+and its mask at this slot is safe. In the baseline trial
+condition on including \(i\), an event of probability \(Q/s\).
+The row now has exactly the exception law at \(i\). For each
+such row the mask law is the same, and conditional on the
+mask the decoration law is exactly that of the exception trial.
+Hence the conditional probability of a safe mask and a near
+output \(f\) with \(c_{x_j}(f)=i\) is at most \(h/T\).
+Here safety is tested on all stars incident to \(x_j\), including
+the one fixed in the comparison. Summing over the \(ks\)
+possible pool slots yields
+\[
+        \E\big[e^{-d}\I_{\mathcal D}\big]
+           \le \exp(-\ell+O(\ln q))+\frac{2P}{qT}
+                                +\frac{qh}{T}
+           \le \exp(-\ell+O(\ln q)).
+\]
+Comparison with~\eqref{sn:lb} gives \(P\ge\ell-O(\ln q)\).
+This proves Theorem~\ref{sn:no}.
+
+\section{Explicit lists and the size of the reduction}\label{sz:sec}
+
+We first count the equally likely elementary outcomes, retaining
+one marker per outcome. Then we pass from stochastic costs to
+ordinary unit coverage.
+
+\subsection{Counting the elementary outcomes}
+
+Write \(a=|A|\), \(b=|B|+k\), including the private symbols,
+and let \((Q)_a=Q(Q-1)\cdots(Q-a+1)\). There are
+\[
+                         U=(Q)_a^k k^b
+\]
+ordinary choices for the injections and flags. For an exception
+row and a specified tested slot, these choices split into \(U/q\)
+for each particular singleton mask and \((q-a)U/q\) for the
+empty mask. Indeed a letter must be active and choose the slot,
+an event of probability \(1/(kQ)=1/q\), and the injection
+prevents simultaneous choices. In particular \(U/q\) is integral.
+Use \((q-a)U/q\) choices for the conditional experiment, repeating
+each outcome \(q-a\) times in the case of a singleton.
+The numbers of choices for one inside trial and one exception
+trial, respectively, are
+\[
+    U_0=\binom{s}{Q}^k U,\qquad
+    V_0=\binom{s-1}{Q-1}\binom{s}{Q}^{k-1}\frac{(q-a)U}{q}.
+\]
+
+The distribution of the tested endpoint can be generated by
+a uniform role and a uniform edge occurrence. The scenario then
+uses all incident stars. We need not include a separate draw
+of a star in the count. Draw a uniform digit in \([R]\) for
+each single-coordinate observation, ignoring it when the hidden
+state is an original vertex. Generate all free pools and their
+deletion points, including unused ones. One uniform digit in
+\([q]\) gives the mask at each of the \(m\) tested slots.
+Pad the list of incident stars to \(\Delta_*\) by ignored
+trials. The resulting uniform scenario list has length
+\begin{equation}\label{sz:count}
+  \mathcal M=
+        k|E|\,|V(H')|^D R^{kmD}
+        \left(s\binom ms\right)^k q^m
+                  (U_0V_0)^{mT\Delta_*}.
+\end{equation}
+The markers make the scenarios distinct even when some random
+choices are ignored. Only clients occurring in at least one
+scenario need to be included.
+
+\begin{lemma}\label{sz:unweight}
+The instance has an ordinary unit-coverage realization with the
+same facilities and at most \(\mathcal M C_*\) clients.
+Its optimum is exactly \(\mathcal M\) times the stochastic optimum.
+\end{lemma}
+\begin{proof}
+For each client \(i\) let \(r_i\) count the scenarios containing it.
+Make \(r_i\) copies with the same projection. Use one unit feature
+per scenario, containing every copy of every client present in
+that scenario. Retain the metric of Section~\ref{sc:cost}, with
+the extra unit charged between any two distinct indexed points.
+The copies thus have identical distances to the facilities.
+
+A stochastic assignment lifts by giving all copies of each client
+its destination. The feature sum is the sum of the opening costs
+over all scenarios, and the connection of \(i\) is counted \(r_i\)
+times. Conversely, consolidate the copies of each client at a
+cheapest destination among their existing choices. The total
+connection cost cannot increase, and every feature uses a subset
+of its previous facilities. This proves the equality. Finally
+\(\sum_i r_i\le \mathcal M C_*\), since each scenario contains
+at most \(C_*\) clients.
+\end{proof}
+
+\subsection{Growing the parameters}
+
+Fix a rational \(0<\varepsilon<1\). For a source of bit length
+\(n\), padded to a sufficiently large fixed minimum, put
+\begin{equation}\label{sz:choice}
+       h_0=\lfloor\log_2\lfloor\log_2 n\rfloor\rfloor,\qquad
+       h=h_0-\ceil{h_0^{3\varepsilon/4}} .
+\end{equation}
+All the rounded powers with fixed rational exponents can be
+obtained by integer comparisons.
+
+\begin{lemma}\label{sz:size}
+The construction is deterministic and polynomial in \(n\).
+In either model let \(S\) denote the number of facilities, the
+number of clients, their minimum or the total binary input length.
+Then
+\[
+                   \ln\ln S=\ell+O_\varepsilon(h^{3\varepsilon/4}) .
+\]
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{sc:game}, the game has polynomial size and
+\(\ln a,\ln b,\ln\Delta=O_\varepsilon(h^{\varepsilon/4}+\ln h)\).
+The pairwise independent choices in a star give
+\(\ln\Delta_*=O((1+\ln k)\ln\Delta)=o(\ln q)\),
+using \(k=h\) and \(Q=2^{\ceil{h^{\varepsilon/2}}}\).
+Also \(\ln U=O(ka\ln Q+b\ln k)\). Each of \(\ln U_0,\ln V_0\)
+is \(O(q\ln q)\), by counting at most \(s^q\) ordinary slot
+choices and using \(a,b=q^{o(1)}\).
+
+In~\eqref{sz:count}, \(\log_2 |V(H')|\le 2L+\log_2(4R)\).
+The quantities \(m,D,R,\Delta_*\) are all at most
+\(2^{O_\varepsilon(h^{\varepsilon/2})}\).
+Since \(L=T=2^h\), we obtain
+\[
+   \log_2\frac{\mathcal M}{k|E|},\quad
+   \log_2|\mathcal F|
+       \ \le\ 2^{h+O_\varepsilon(h^{\varepsilon/2})}
+       =o(\log_2 n)
+\]
+by~\eqref{sz:choice}. In particular \(C_*=n^{o(1)}\).
+All stars can be listed by enumerating the seeds at each right
+vertex. The conditional decorations can even be found by trying
+all \(U\) possibilities. Enumerate the elementary outcomes and
+take the union of their client names, with repetitions within
+each scenario discarded. Breadth-first search in \(H\) and
+rational arithmetic give the full distance table. The feature
+list after Lemma~\ref{sz:unweight} still has polynomial size,
+since each of its \(\mathcal M\) features contains at most
+\(\mathcal M C_*\) clients.
+
+The markers alone give at least \(\mathcal M\ge|\mathcal F|\)
+clients. Consequently
+\[
+    \ell+\ln D+\ln(2\ln2)=\ln\ln|\mathcal F|
+          \le\ln\ln S\le\ln\ln n+O_\varepsilon(1)
+          =\ell+O_\varepsilon(h^{3\varepsilon/4}),
+\]
+as required.
+\end{proof}
+
+In particular, the loss in translating the size parameter is
+\(o((\ln\ln S)^\varepsilon)\). A rational separating threshold
+in stochastic units is
+\[
+            \frac mq\left(h\sum_{j=1}^{h}\frac{1}{j2^j}
+                                -\ceil{h^{3\varepsilon/4}}\right).
+\]
+The truncated term differs from \(\ell=h\ln2\) by at most \(2^{-h}\).
+By Theorem~\ref{sn:no} the threshold lies strictly below every
+NO cost for large \(h\), since \(\ln q=O_\varepsilon(h^{\varepsilon/2})\).
+By the completeness bound~\ref{sc:yes} the YES cost is at most
+\((m/q)(1+O(k/q+q/m))\). Multiplying this by
+\(\ln\ln S-(\ln\ln S)^\varepsilon\) gives at most
+\((m/q)(\ell-\Omega(h^\varepsilon))\), strictly below the threshold.
+For unit coverage multiply the threshold by \(\mathcal M\).
+For an expected-cost guarantee, Markov's inequality gives probability
+\(\Omega(h^{\varepsilon-1})\) of beating the threshold on YES
+instances. Independent repetition and direct cost evaluation give
+constant success probability with one-sided error.
+
+\section{A cycle metric in each coordinate}\label{cy:sec}
+
+The same reduction works in \(\ell_1\). We replace the expander
+by a cycle. Its smaller spectral gap requires more independent
+coordinates, which changes the leading coefficient.
+
+\begin{theorem}\label{cy:main}
+For every fixed \(0<\varepsilon<1\), approximation within
+\[
+                   \tfrac12\ln\ln S-(\ln\ln S)^\varepsilon
+\]
+is NP-hard for common unit-coverage facility location and
+universal stochastic facility location with uniform distinct
+scenarios, both with rational \(\ell_1\) distances.
+Here \(S\) may be the client count, the facility count,
+their minimum or the total input bit length. Rational
+\(\ell_1\) coordinates can be supplied.
+\end{theorem}
+
+Use the parameters of the reduction, except that
+\[
+             D=L^2 q^{22},\qquad
+             H=\text{the cycle on }L\text{ vertices}.
+\]
+The observation rule from Section~\ref{sm:sec} now starts from
+a uniform vertex of the cycle \(H'\) of length \(LR\).
+Each observation rounds the hidden state to one of the two
+endpoints of its subdivided edge, with the same linear
+probabilities. The sites are \((\mathbb Z/L\mathbb Z)^D\), and
+\(d_1\) denotes the mean of the cyclic distances in grid steps.
+All observations have pairwise \(d_1\)-distance at most one.
+
+\begin{lemma}\label{cy:intersect}
+With near outputs defined by \(d_1\)-distance at most \(L/32\)
+from the row projection, the conclusion of Lemma~\ref{sm:intersect}
+holds with exceptional probability at most
+\(B_0^2\exp(-\Omega(q^{17}))\).
+\end{lemma}
+\begin{proof}
+The posterior transition estimate \(P(x,x')\ge1/(64R)\)
+for adjacent hidden states in Lemma~\ref{sm:channel} used only
+the degree bound and the rounding probabilities. The cycle of
+length \(LR\) has first positive Laplacian eigenvalue
+\[
+       2-2\cos(2\pi/(LR))\ge16/(LR)^2
+\]
+by the cyclic Fourier basis. Comparing energies gives the
+posterior transition a gap of at least \(1/(4L^2R^3)\).
+Each positive tuple probability is at least
+\(\alpha=1/(LR^{q+1})\). Since \(\ln L=O(q)\) here,
+\(\ln(1/\alpha)=O(q\ln q)\). Thus Lemma~\ref{to:tensor} holds
+with exponent \(2-\theta\) for
+\(\theta=1/(100L^2q^5)\) when \(h\) is large.
+
+By translation invariance a single observation in one coordinate
+is uniform on the \(L\)-cycle. For a specified site to be a near
+output, at least half of the projection coordinates must have
+cyclic distance at most \(L/16\) from the corresponding site
+coordinates. The probability in one coordinate is at most
+\(1/8+1/L\le1/6\) for large \(L\). Hence a near output at this
+site has probability at most \(2^D(1/6)^{D/2}=\exp(-\Omega(D))\).
+Lemma~\ref{to:small} bounds the probability of near agreement
+on two disjoint rows by
+\(\exp(-\Omega(D\theta))=\exp(-\Omega(q^{17}))\).
+Take a union bound over pairs of rules.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{cy:main}]
+The pairwise distance bound and Lemma~\ref{cy:intersect}
+give the two properties of the geometry used in completeness
+and soundness. Thus the ratio remains at least
+\(\ell-O(\ln q)\). For an explicit representation of \(d_1\),
+in each coordinate use the indicators of membership in all
+cyclic intervals containing \(L/2\) consecutive positions,
+divided by \(2D\). For two positions at cyclic distance \(d\),
+exactly \(2d\) indicators differ. Append one coordinate
+per indexed point with value \(1/2\) there and zero elsewhere.
+This adds one to distances between distinct points. Divide all
+coordinates by \(C_*\) and apply Lemma~\ref{sz:unweight} for
+unit coverage.
+
+Use a rational \(\varepsilon\), decreasing it if necessary,
+and replace~\eqref{sz:choice} by
+\[
+       h=\lfloor h_0/2\rfloor-\ceil{h_0^{3\varepsilon/4}} .
+\]
+In~\eqref{sz:count} we now have \(|V(H')|=LR\).
+Both \(\log_2(\mathcal M/(k|E|))\) and
+\(\log_2|\mathcal F|\) are bounded by
+\(2^{2h+O_\varepsilon(h^{\varepsilon/2})}=o(\log_2 n)\).
+The coordinate representation is polynomial as well.
+Since \(|\mathcal F|=L^D\), for every indicated size parameter
+\[
+       2\ell+22\ln q+\ln\ell=\ln\ln|\mathcal F|
+                \le \ln\ln S\le\ln\ln n+O_\varepsilon(1)
+                =2\ell+O_\varepsilon(h^{3\varepsilon/4}).
+\]
+The threshold comparison of Section~\ref{sz:sec} proves the claim.
+\end{proof}
+
+\section{Euclidean metrics and explicit matroid ranks}\label{ex:sec}
+
+\begin{theorem}\label{ex:main}
+In Theorem~\ref{cy:main} one may instead give Euclidean
+coordinates and pairwise distances, all rational, in growing
+dimension. For submodular facility location the lower bounds of
+Theorems~\ref{us:main} and~\ref{cy:main} and the Euclidean
+extension also hold for a common matroid rank specified by any
+of the following inputs.
+\begin{enumerate}
+\item A bipartite graph representing a transversal matroid.
+\item A binary matrix.
+\item A rational matrix.
+\end{enumerate}
+The coefficient of \(\ln\ln S\) is one for general metrics
+and rational \(\ell_\infty\), and \(1/2\) for each of rational
+\(\ell_1\) and Euclidean metrics. This is a lower bound in the
+latter two metric classes.
+\end{theorem}
+
+\subsection{A rational Euclidean metric}
+
+Use the cycle of Section~\ref{cy:sec} and denote the maximum
+cyclic distance over coordinates by \(d_\infty\).
+
+\begin{lemma}\label{ex:metric}
+Suppose \(P\) indexed points have projections in \(\mathcal F\),
+with repetitions allowed. One can assign them distinct rational
+Euclidean coordinates with rational distances so that between
+any two distinct points the distance
+\begin{enumerate}
+\item depends only on their projections \(z,z'\),
+\item is at most two if \(d_\infty(z,z')\le1\),
+\item is at least \(d_1(z,z')/2\).
+\end{enumerate}
+The algorithm is deterministic and polynomial in the number
+of points and the bit length of their projection data.
+\end{lemma}
+
+\begin{proof}
+Place the \(L\) cyclic positions around the boundary of a square
+of side length \(L/4\) at unit steps. The chord is at most the
+cyclic distance and at least half of it. For points on the same
+side this is immediate. On adjacent sides the path through the
+common corner is at most \(\sqrt2\) times the chord. On opposite
+sides the chord is at least \(L/4\).
+Concatenate the \(D\) planar maps and divide by
+\(\sqrt D=Lq^{11}\). The resulting distance is at least \(d_1/2\)
+by the root-mean-square inequality, and at most one if
+\(d_\infty\le1\).
+
+To give each point \(i\) its own coordinates, append the vector
+\(e_i/4\) in a new \(P\)-dimensional space. This adds \(1/8\)
+to every off-diagonal squared distance. Round each resulting
+distance \emph{up} to a multiple of
+\(1/(256P(L+1))\), keeping the diagonal zero. The operations need
+only rational arithmetic and integer square roots. Properties
+1--3 hold for the new distances. To verify Euclidean
+realizability, write \(B\) for their matrix of squares. Before
+the appended coordinates, the quadratic form of the squared
+distances on a vector \(u\) with \(\sum_i u_i=0\) is
+\(-2\|\sum_i u_i z_i^*\|_2^2\), where \(z_i^*\) are the planar
+product vectors. The appended coordinates subtract
+\(\|u\|_2^2/8\). The entrywise error in squared distances due
+to rounding is at most \(1/(32P)\), since the distances before
+rounding are at most \(L+1\). Thus
+\[
+  u^\top B u\le -\tfrac18\|u\|_2^2+\tfrac1{32P}\|u\|_1^2
+                     \le -\tfrac3{32}\|u\|_2^2 .
+\]
+Take point \(P\) as origin. The rational matrix
+\[
+             G_{ij}=(B_{iP}+B_{jP}-B_{ij})/2
+                    \qquad(1\le i,j<P)
+\]
+is positive definite, as its quadratic form at \(x\) equals
+\(-u^\top B u/2\) for \(u=(x,-\sum_i x_i)\).
+
+To obtain rational coordinates, use symmetric elimination to
+factor \(G=J\Lambda J^\top\) with \(J\) rational and
+\(\Lambda\) positive diagonal. All entries can be computed in
+polynomial time and bit length, since the successive Schur
+complement entries are ratios of minors of \(G\). Clearing a
+common denominator and bounding determinants by products of
+row norms gives the required bit bound.
+For a diagonal entry \(a/b\) with positive integers \(a,b\),
+write \(ab\) as a sum of distinct powers of two. An even power
+of two is an integer square, and an odd power is a sum of two
+equal integer squares. Dividing the corresponding integers
+by \(b\) expresses \(a/b\) as a sum of polynomially many
+rational squares. For each such square take the corresponding
+column of \(J\) scaled by its rational square root. The resulting
+matrix has row Gram matrix \(G\), so its rows and the origin
+give exactly the prescribed distances.
+\end{proof}
+
+Use this metric on the cycle construction and divide every
+distance by \(C_*\). Every observation and the projection of its
+row differ by at most one cyclic step in each coordinate.
+The completeness bound of Lemma~\ref{sc:yes} therefore still
+holds. In soundness use the near test in the mean cyclic
+distance \(d_1\). Far connections have length above
+\(L/(64C_*)\). Replacing 32 by 64 in the estimate of
+Lemma~\ref{sz:far} still gives \(q^{16}/L\) for large \(h\).
+All other estimates apply directly. For unit coverage apply
+the metric construction on the final list of points including
+copies. Restrict it to one copy per original client when
+comparing with the stochastic problem in Lemma~\ref{sz:unweight}.
+
+\subsection{Encoding a unit coverage price by rank}
+
+We record the conversions of~\cite{Explicit} in the needed form.
+Take \(N\) clients, \(F\) facilities and \(M_0\) unit features,
+and let \(b\ge1\) bound the number of features incident to any
+client. The optimum is \(\OPT_{\rm cov}\), with connection
+charges \(a_{iv}\). Copies of a client will have identical
+distances to the facilities before the indicated rescaling.
+For general metrics, and in particular for the cycle with
+the discrete correction, make all copies before adding the
+off-diagonal correction and computing the coordinates.
+For Euclidean metrics use Lemma~\ref{ex:metric} on all
+copies at once, and again define the original distances by
+restriction. The comparison above is uniform in the number
+of copies. Repeated features may be counted separately.
+
+\begin{lemma}\label{ex:rank}
+There is a transversal rank instance with optimum
+\(\OPT_{\rm cov}\). For every rational
+\(0<\epsilon\le1/2\) there are a binary rank instance and
+a rational rank instance, each with a known scale \(\ell\ge1\),
+whose optimum satisfies
+\[
+       (1-\epsilon)\ell\OPT_{\rm cov}
+          \ \le\ \OPT_{\rm rank}\ \le\ \ell\OPT_{\rm cov}.
+\]
+All the changes in connection charges are common metric rescalings.
+The construction is polynomial in the explicit input length and
+\(1/\epsilon\).
+\end{lemma}
+
+\begin{proof}
+Each representation replaces every client by a group of copies.
+We describe how to encode the touched features and how to decode
+an arbitrary assignment of these copies.
+
+\paragraph{Transversal rank.}
+Make \(b\) copies per client with charges \(a_{iv}/b\).
+On the left of a bipartite graph put the copies, and on the
+right put one vertex per unit feature. Join each copy to all
+the features containing its client. The rank of a batch is
+the maximum size of a matching from it to the right side.
+Indeed matchable left sets are hereditary, and for two such
+sets of different sizes an alternating path in the symmetric
+difference of their saturating matchings augments the smaller
+set by a member of the larger one.
+
+A batch of whole groups has rank equal to its coverage price.
+Only touched features can be matched, and each touched feature
+can be assigned to one present incident group, which can cover
+all its assigned features by distinct copies.
+Conversely, fixing all other groups at a facility, write
+\(r(t)\) for the rank with \(t\) members of one group there.
+The copies are interchangeable. Diminishing returns gives
+\[
+              r(t)\ge(1-t/b)r(0)+(t/b)r(b).
+\]
+Send that group to one facility with probabilities equal to
+its current fractions at the facilities. The expected new rank
+at each facility is the right side of the inequality, and the
+expected connection charge is unchanged. Some choice therefore
+does not increase the cost. Consolidating the groups in turn
+proves equality of optima.
+
+\paragraph{Matrix ranks.}
+Give each feature its own block of \(\ell\) coordinates.
+For a client \(i\) the coordinate blocks of its incident features
+form a space of dimension \(d_i\le\ell b\).
+Replace the client by \(J_0\) columns in that space, padded by
+zeros on the other blocks. The columns are indexed separately
+even when identical. The connection charge of a column at \(v\)
+is \(\ell a_{iv}/J_0\).
+
+We ensure that whenever a facility receives at least
+\(\epsilon J_0/F\) columns of a group, their span intersects
+each of that group's coordinate blocks in dimension at least
+\((1-\epsilon)\ell\). Call such facilities heavy for that
+group. We also ensure that the whole group spans its full
+coordinate space. Keeping the groups together then gives the
+upper bound. For the converse, at least \(1-\epsilon\) of each
+group is at its heavy facilities. Send the corresponding original
+client to a cheapest one among them. Its connection charge is
+at most the group's total charge divided by
+\((1-\epsilon)\ell\). For each feature touched after this
+decoding at a facility, choose a witnessing group sent there.
+Its intersection space in the feature block has dimension at
+least \((1-\epsilon)\ell\) and is contained in the span of the
+columns originally sent to this facility. These spaces for
+distinct features form a direct sum. Thus the same divisor
+bounds the decoded coverage price in terms of the original rank.
+
+Over the rationals take \(\ell=1\),
+\(J_0=\ceil{Fb/\epsilon}\), and the Vandermonde columns
+\((1,x,\ldots,x^{d_i-1})^\top\) for \(1\le x\le J_0\),
+using the empty vector for \(d_i=0\). Any \(d_i\) of them
+span the coordinate space, which proves both requirements.
+
+Over the binary field put
+\[
+ p_*=\ceil{\log_2(4F/\epsilon)},\qquad
+ \ell=\ceil{p_*/\epsilon}.
+\]
+Let \(Q_*\) be the least power of two at least
+\(4F\ell b/\epsilon\), and take \(J_0=Q_*^2\).
+We use the small-bias construction of Alon, Goldreich, H{\aa}stad
+and Peralta~\cite[Construction~3]{ex:AGHP}. In a fixed binary
+basis of the field \(\mathbb F_{Q_*}\), take the column
+indexed by \(x,y\in\mathbb F_{Q_*}\) to have entries
+\[
+            \langle x^j,y\rangle_{\mathbb F_2}
+                      \qquad(0\le j<d_i),
+\]
+with \(x^0=1\). A nonzero parity of these entries is the dot
+product of \(y\) with a nonzero binary polynomial in \(x\)
+of degree below \(d_i\), evaluated in the field.
+The parity is balanced over \(y\) unless the polynomial
+vanishes. Its sign therefore has absolute mean at most
+\(d_i/Q_*\le\epsilon/(4F)\). This proves full span for the
+whole group. A subspace of codimension \(p_*\) contains at
+most a fraction
+\[
+                     2^{-p_*}+\epsilon/(4F)\le\epsilon/(2F)
+\]
+of the columns, by averaging the parity signs over its
+annihilator, which has just one constant sign.
+Thus a heavy facility receives a span of codimension less than
+\(p_*\). Its intersection with each incident feature block
+has dimension at least \(\ell-p_*\ge(1-\epsilon)\ell\).
+
+The field can be constructed by enumerating monic binary
+polynomials of degree \(\log_2 Q_*\) and using trial division
+through half that degree. This takes polynomial time in \(Q_*\).
+The rational entries use \(O(1+b\log(2J_0))\) bits.
+All counts, including the number of rows \(\ell M_0\) of a
+matrix and its number of columns \(NJ_0\), are polynomial
+in the explicit input length and \(1/\epsilon\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{ex:main}]
+We proved the Euclidean claim after Lemma~\ref{ex:metric}.
+For the rank claims apply Lemma~\ref{ex:rank} with
+\(\epsilon=1/h\). The new input size and the time needed
+to generate it are still polynomial in \(n\). Dividing all
+costs by the known scale loses only \(O(1)\) in the ratio since
+\(\ln\ln S=O(h)\). In the decision test one may multiply
+the old separating threshold by the scale and \(1-1/h\).
+This leaves the separation in Section~\ref{sz:sec} intact.
+\end{proof}
+
+\section{The leading coefficient of the LP gap}\label{loc:sec}
+
+We now determine the first-order asymptotics of the gap.
+An assignment chosen separately for each scenario can use the
+correlations among the clients in that scenario. We allow the LP
+to exploit these correlations subject only to consistency of each
+client's assignment probabilities.
+
+For a scenario \(E\) let \(w_E\) be its probability and put
+\(a_i=\sum_{E\ni i}w_E\). An assignment \(z\) costs
+\[
+       \sum_E w_E|\{z_i:i\in E\}|+\sum_i a_i d(i,z_i).
+\]
+For ordinary unit coverage use one feature per \(E\), set
+\(w_E=1\) and use \(a_i=1\). We may omit empty scenarios from
+all sums, since they cost zero. In both models a fractional assignment
+has one probability vector \(x_i\) on the facilities per client.
+The configuration LP minimizes
+\begin{equation}\label{loc:config}
+      W+J=\sum_E w_E\sum_v\max_{i\in E}x_{iv}
+                    +\sum_{i,v}a_i d(i,v)x_{iv},
+\end{equation}
+where \(W\) and \(J\) denote the opening and connection terms.
+Indeed the mass of configurations at \(v\) meeting \(E\) is at
+least the indicated maximum. The threshold sets of the column
+\(x_{\cdot v}\) attain all these maxima at once.
+
+The \emph{local-distribution LP} chooses, for each \(E\), a joint
+law on the destinations of its clients, with prescribed one-client
+marginals \(x_i\) common to all occurrences of \(i\). It minimizes
+the same expression with the sum of maxima replaced by the expected
+number of destinations used in \(E\). This number is at least the
+sum of maxima. A single integral assignment induces feasible laws
+in every scenario.
+
+\begin{theorem}\label{loc:main}
+For metric facility location with a common unit coverage fee and
+for universal stochastic facility location with unit opening prices
+and explicitly listed scenarios,
+the worst-case integrality gap of each of these two LPs is
+\[
+                \ln\ln N+O(\ln\ln\ln N).
+\]
+Here the smaller of the client and facility counts is at most \(N\).
+The statement also holds with \(N\) bounding the number of clients
+or the total input bit length. The stochastic lower bound uses
+uniform distinct scenarios. The constructions give explicit local
+laws with polynomial support.
+\end{theorem}
+
+\subsection{The upper bound}
+
+Theorem~13 of~\cite{Ordered} gives configuration-LP rounding in
+general metrics with ratio \(O(1+\ln\ln N)\), where its size
+parameter is the smaller of the client and facility counts.
+It allows arbitrary nonnegative client weights and a common
+monotone submodular fee. Here that fee is
+\(g(S)=\sum_{E:E\cap S\ne\varnothing}w_E\), and the client
+weights are \(a_i\), as in the stochastic specialization of
+\cite[Corollary~17]{Ordered}. To obtain the leading coefficient
+we adjust the number of rounds in the proof.
+
+Apply the terminal embedding of~\cite[Section~7.3, Lemma~15]{Ordered}
+to the weights \(a_i x_{iv}\). It gives an
+ultrametric dominating each client-to-facility distance, with
+total fractional connection price at most \((2+32H_N)J\),
+where \(H_N=\sum_{j=1}^N1/j\).
+
+In each of \(t\) independent rounds sample a uniform threshold
+independently in each facility column. Serve the clients above
+threshold there. The total expected cost of all sampled batches
+is \(t(W+J)\). We can keep just one occurrence of each served
+client over all rounds. A client's probability of surviving one
+round is \(\prod_v(1-x_{iv})\le e^{-1}\). Keep the original
+fractional assignment of all surviving clients. Its opening term
+is at most \(W\) by monotonicity, and its expected ultrametric
+connection term is at most \(e^{-t}(2+32H_N)J\).
+The ultrametric rounding in~\cite[equation~(6)]{Ordered}
+multiplies the first term by \(O(1+\ln\ln\ln N)\) and the second
+by two. Returning to the original metric and merging batches
+cannot increase the price. The total bound is therefore
+\[
+    \big(t+O(1+\ln\ln\ln N)\big)W
+       +\big(t+2e^{-t}(2+32H_N)\big)J .
+\]
+Taking \(t=\ceil{\ln(2+32H_N)}\) proves the upper bound in
+Theorem~\ref{loc:main} for both LPs. The same deterministic choice
+of thresholds by conditional expectations as in~\cite{Ordered}
+works here. To select \(t\) using rational arithmetic, one may
+take the least positive integer with
+\(\sum_{j=0}^{4t}t^j/j!\ge2+32H_N\). This truncated sum lies
+between \(3e^t/4\) and \(e^t\) by Markov's inequality for a
+Poisson variable of mean \(t\), so the change is at most \(O(1)\).
+
+\subsection{Transversal scenarios}
+
+We use Section~\ref{sm:sec} with a different choice of parameters.
+For a sufficiently large integer \(h\), put
+\begin{equation}\label{loc:parameters}
+ \begin{gathered}
+     L=2^h,\qquad \ell=\ln L,\qquad q=h^2,\qquad R=2q,\\
+     D=q^5,\qquad k=q^4,\qquad m=qk,\qquad K=k^q .
+ \end{gathered}
+\end{equation}
+There are \(T_0=M^D\) facilities at the sites of that section,
+with \(M=2^{2L}\). Sample \(m\) slots, and order each \(q\)-set
+\(A\subseteq[m]\) increasingly. Write \(Z_A\) for its tuple of
+observations and use \(Z_{\min A}\) for its projection.
+
+Draw an independent uniform partition of the \(m\) slots into
+\(q\) blocks of size \(k\). A transversal consists of one slot
+from every block. For each of the \(K\) transversals \(A\), activate
+a client named by \((A,Z_A)\), located at its projection.
+This name does not include the partition, the hidden states
+or any other observations. Use only client names with positive
+probability. In particular, every \(q\)-set can occur as a transversal.
+
+For a uniform list of distinct scenarios use an independent uniform
+integer in \([R]\) for each single-coordinate observation, also
+when the state is an original vertex. Include a private marker
+client for every elementary outcome of all these choices, the
+hidden states and the partition. Activate just its own marker in
+each outcome, located at \(Z_1\). For distinct indexed points take distance
+\[
+                \frac{d_0(\text{projections})+1}{K+1},
+\]
+with the diagonal set to zero. Adding the discrete metric
+separates coincident projections.
+
+The following local law uses only \(q\) outcomes. Choose one
+uniform block of the partition. For every transversal \(A\),
+assign its client to \(Z_i\) for the unique \(i\in A\) in that block.
+Assign the marker to its projection. The marginal of every tuple
+client is uniform on its indexed observations, counting repetitions,
+and is therefore consistent. At most \(k+1\) facilities are used.
+Each connection costs at most \(2/(K+1)\), so
+\begin{equation}\label{loc:yes}
+                        \LP_{\rm loc}\le k+3 .
+\end{equation}
+
+To analyze a common assignment, expose the states and observations
+first. The assignment gives each prospective transversal a color,
+its chosen destination. There is one rule per \(q\)-set, depending
+only on that tuple's observations. By Lemma~\ref{sm:intersect},
+each near color class is intersecting except on an event of
+probability
+\[
+          \eta\le m^{2q} 2^{-D/(4\cdot 10^6R^3)}
+                      \le \exp(-\Omega(q^2)).
+\]
+The remaining random partition determines which members of each
+class are active.
+
+\subsection{Hitting a family after slots are removed}
+
+Write \((b)_j=b(b-1)\cdots(b-j+1)\) and \((b)_0=1\).
+For a family \(\mathcal A\subseteq\binom{[m]}q\) let
+\(b_{\mathcal A}\) be the probability that the uniform balanced
+partition has a transversal in \(\mathcal A\).
+
+\begin{lemma}\label{loc:hit}
+For any \(U_0\subseteq[m]\) of size \(u\ge m/2\), set
+\(\delta=|\mathcal A\cap\binom{U_0}q|/\binom uq\).
+There is an absolute constant \(C\) such that
+\[
+              b_{\mathcal A}\ge
+                \frac{\delta}{(1+Cq^2/m)\delta+Cq^4/m^2}.
+\]
+\end{lemma}
+\begin{proof}
+Every \(q\)-set is a transversal with probability
+\(\tau=q!k^q/(m)_q\). For two \(q\)-sets \(A,A'\) overlapping
+in \(j\) slots, condition on \(A\) being a transversal. The first
+set uses one slot of each block. Among the remaining \(m-q\)
+slots, \(A'\) must use one of the \(k-1\) remaining slots in
+each of the \(q-j\) blocks absent from the intersection. Hence
+\[
+ \frac{\Pr[A'\text{ transversal}\mid A\text{ transversal}]}{\tau}
+   =\frac{(q-j)!(k-1)^{q-j}}{(m-q)_{q-j}\tau}
+   \le \left(\frac m{m-2q}\right)^q\frac{q^j}{(q)_j}.
+\]
+This also covers \(A=A'\). The first factor on the right is
+\(1+O(q^2/m)\). The last factor is one for \(j=0,1\) and at
+most \(e^j\) otherwise. Indeed the geometric mean of the \(j\)
+largest numbers among \(1,\ldots,q\) is at least
+\((q!)^{1/q}\ge q/e\).
+
+Fix \(A\in\binom{U_0}q\). A uniform \(A'\in\binom{U_0}q\)
+has overlap at least \(j\) with probability at most
+\[
+             \binom qj\frac{(q)_j}{(u)_j}
+                  \le \frac1{j!}(q^2/u)^j .
+\]
+Even after weighting by \(e^j\), the sum of these bounds over
+\(j\ge2\) is \(O(q^4/m^2)\). Let \(Z\) count transversal
+members of \(\mathcal A\cap\binom{U_0}q\).
+Then \(\E Z=\tau\binom uq\delta\). In summing over ordered
+pairs, for each first member use the density bound \(\delta\)
+for the second member with overlap zero or one, and the preceding
+sum for all larger overlaps. This gives
+\[
+         \E Z^2\le \left(\tau\binom uq\right)^2
+          \big((1+O(q^2/m))\delta^2+O(q^4/m^2)\delta\big).
+\]
+For \(\delta>0\), apply \(b_{\mathcal A}\ge\Pr[Z>0]\ge
+(\E Z)^2/\E Z^2\). The zero case is immediate.
+\end{proof}
+
+\subsection{The lower bound}
+
+Fix observations satisfying the intersecting conclusion of
+Lemma~\ref{sm:intersect}. Suppose that the expected cost over
+the partition is below \(k(\ell-5\ln q)\). We will remove one
+slot from each of certain frequently occurring color classes.
+The surviving sets will have too few possible colors.
+
+First, if a fraction \(\beta\) of the \(q\)-sets have far outputs,
+then \(\beta K\) of them are active in expectation. Each such
+connection costs at least \(L/(32(K+1))\). Therefore
+\begin{equation}\label{loc:far}
+                          \beta\le64k\ell/L .
+\end{equation}
+Second, over all near color classes \(\mathcal A\),
+\[
+            \sum_{\mathcal A}b_{\mathcal A}
+                         \le k(\ell-5\ln q)
+\]
+because each class hit costs at least one opening.
+Call a class frequent if \(b_{\mathcal A}\ge1-1/q\).
+From each frequent class having a slot common to all its members,
+delete one such slot from \([m]\). The number \(a\) of deleted
+slots satisfies
+\[
+                  a\le k(\ell-5\ln q)/(1-1/q).
+\]
+Write \(U_0\) for the rest. Its size \(u\)
+is at least \(m/2\), and
+\[
+   \frac{\binom uq}{\binom mq}
+       \ge (1-a/(m-q+1))^q
+       \ge \exp(-\ell+5\ln q-O(1)).
+\]
+Indeed \(a/(m-q+1)=O(q^{-1/2})\), its product with \(q\)
+is at most \(\ell-5\ln q+O(1)\), and the quadratic term
+in the logarithm contributes \(O(\ell^2/q)=O(1)\).
+By~\eqref{loc:far} only a fraction \(O(k\ell/q^5)=o(1)\)
+of \(\binom{U_0}q\) can have far outputs.
+
+Every frequent class remaining has no common slot in its original
+family. Such an intersecting family is covered by at most \(q^2\)
+pairs of slots. Indeed take any member \(A_0\), and for each
+\(i\in A_0\) choose a member \(A_i\) omitting \(i\). Every
+member meets \(A_0\) in some \(i\), then meets \(A_i\) in
+some \(j\ne i\), and so contains one of the pairs \(\{i,j\}\).
+Even after the deletions this bounds the density of the family
+in \(\binom{U_0}q\) by
+\[
+                  q^2\binom{u-2}{q-2}/\binom uq=O(q^4/m^2).
+\]
+There are \(O(k\ell)=O(q^{9/2})\) frequent classes, of total
+remaining density \(O(q^{-3/2})\).
+
+For each infrequent class, Lemma~\ref{loc:hit} gives
+\[
+           \frac{|\mathcal A\cap\binom{U_0}q|}{\binom uq}
+                       \le O(q^5/m^2)\, b_{\mathcal A},
+\]
+since \(1-(1+Cq^2/m)b_{\mathcal A}\ge1/(2q)\) for large \(q\).
+Since \(\sum_{\mathcal A} b_{\mathcal A}=O(k\ell)\), their total
+remaining density is \(O(q^5 k\ell/m^2)=O(q^{-1/2})\).
+Together these estimates contradict the fact that every \(q\)-set
+in \(U_0\) has an assignment. Removing the conditioning proves
+\[
+                     \OPT\ge(1-\eta)k(\ell-5\ln q).
+\]
+Comparing with~\eqref{loc:yes} gives the gap
+\(\ell-O(\ln q)\).
+
+\subsection{Unit coverage and input sizes}
+
+For unit coverage, let \(r_i\) be the number of scenarios containing
+client \(i\). Replace it by \(r_i\) copies, all included in each of
+these scenarios. Use one unit feature per scenario. Give all copies
+the original projection and retain the same formula for the
+distance between distinct points.
+From any integral assignment choose, for each original client, a
+cheapest destination among its copies' choices. The number of
+destinations in each feature can only decrease. All copies have
+identical distances to the facilities, so the original connection
+counted \(r_i\) times costs no more than their total. The integral
+lower bound is thus multiplied by the number of scenarios.
+For the upper bound on the local LP, assign copies together. Each
+feature still uses at most \(k+1\) facilities and the sum of
+connection costs is at most twice the number of scenarios.
+
+The number of distinct scenarios is
+\[
+             s=|V(H')|^D R^{mD}\frac{m!}{(k!)^q q!}.
+\]
+There are at least \(s\ge T_0\) clients by the private markers,
+and at most \(s(K+1)\) in either model. Moreover
+\[
+  \ln T_0=2LD\ln 2,\qquad
+  \ln s=\ln T_0+O(D\ln R+mD\ln R+m\ln q)=(1+o(1))\ln T_0 .
+\]
+We have \(\ln K=q\ln k=o(\ln T_0)\).
+All outcomes, including the balanced partitions, are enumerable
+in time polynomial in \(T_0\). For the partitions one may try all
+\(q^m\) block labelings, keeping only balanced ones in canonical
+order.
+The full metric table, feature list and local laws have polynomial
+bit length in \(T_0\).
+
+Finally \(\ln\ln T_0=\ell+\ln D+\ln(2\ln2)=\ell+O(\ln q)\),
+with \(\ln q=O(\ln\ln\ln T_0)\). The same relation holds for
+the client count and the total input length. For an arbitrary
+large bound \(N\), the instances for consecutive \(h\) suffice
+since the double logarithms of their sizes differ by at most
+a constant. This proves Theorem~\ref{loc:main}.
+
+\begin{corollary}\label{loc:rank}
+The configuration-LP gap of Theorem~\ref{loc:main} also holds
+in general metrics for the three explicit matroid rank
+representations in Theorem~\ref{ex:main}.
+\end{corollary}
+\begin{proof}
+The upper bound used only a common monotone submodular fee.
+For the lower bound use the unit coverage instances above
+and apply Lemma~\ref{ex:rank} with \(\epsilon=1/q\).
+Write \(\lambda\) for its rank scale, equal to one for the
+transversal construction. Keep
+\((d_0+\I_{\rm distinct})/(K+1)\) on all indexed copies before
+the common rescaling of charges. In particular each group has
+identical client-to-facility distances. Give all members of a
+group the same fractional profile. Every threshold configuration
+is a union of whole groups, so its price is exactly \(\lambda\)
+times the original coverage price. The total fractional connection
+cost also scales by \(\lambda\). The integral price is at least
+\((1-1/q)\lambda\) times the old price. This loses \(O(\ell/q)\)
+in the lower bound and all encodings remain polynomial in \(T_0\).
+\end{proof}
+
+Elmachtoub, Natura and Neuwohner~\cite[Corollary~30]{ENN}
+already give an \(\Omega(\log\log N)\) configuration gap for
+a common matroid rank. Here the additions are the leading term
+and the graph and matrix descriptions. The stronger local-law
+statement above concerns inputs with specified features or
+scenarios.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{AFAbbasi}
+F.~Abbasi, M.~Adamczyk, M.~Bosch-Calvo, J.~Byrka, F.~Grandoni,
+K.~Sornat, and A.~Tinguely.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2024.5}{An
+\(O(\log\log n)\)-Approximation for Submodular Facility Location}.
+ICALP, 2024, 5:1--5:20.
+
+\bibitem{AGLW}
+M.~Adamczyk, F.~Grandoni, S.~Leonardi, and M.~W{\l}odarczyk.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2017.35}
+{When the optimum is also blind: A new perspective on universal
+optimization}. ICALP, 2017, 35:1--35:15.
+
+\bibitem{ENN}
+A.~N.~Elmachtoub, B.~Natura and M.~Neuwohner.
+\href{https://arxiv.org/abs/2610.18828v2}{Settling the approximability of submodular facility location}.
+Preprint, 2026.
+
+\bibitem{Explicit}
+\emph{Explicit costs and sparse coverage in submodular assignment}.
+Companion manuscript, December 2026.
+
+\bibitem{Ordered}
+\emph{Submodular joint replenishment and facility location on lines
+and trees}. Companion manuscript, December 2026.
+
+\bibitem{Transfer}
+\emph{Deterministic hardness for submodular allocation and facility
+location}. Companion manuscript, December 2026.
+
+\bibitem{pg:DS}
+I.~Dinur and D.~Steurer.
+\href{https://doi.org/10.1145/2591796.2591884}{Analytical approach to parallel repetition}.
+\emph{STOC}, 2014, 624--633.
+Numbering follows the \href{https://arxiv.org/pdf/1305.1979\#page=4}{full version}.
+
+\bibitem{pg:MR}
+D.~Moshkovitz and R.~Raz.
+\href{https://doi.org/10.1145/1754399.1754402}{Two-query PCP with subconstant error}.
+\emph{Journal of the ACM} 57(5), 2010, article~29.
+Numbering follows the \href{https://www.wisdom.weizmann.ac.il/~ranraz/publications/Ptwo-prover.pdf\#page=6}{authors' version}.
+
+\bibitem{pg:Mosh}
+D.~Moshkovitz.
+\href{https://doi.org/10.4086/toc.2015.v011a007}{The Projection
+Games Conjecture and the NP-Hardness of \(\ln n\)-Approximating
+Set-Cover}. \emph{Theory of Computing} 11 (2015), 221--235.
+
+\bibitem{ex:AGHP}
+N.~Alon, O.~Goldreich, J.~H{\aa}stad and R.~Peralta.
+\href{https://doi.org/10.1002/rsa.3240030308}{Simple constructions
+of almost \(k\)-wise independent random variables}.
+\emph{Random Structures \& Algorithms} 3 (1992), 289--304.
+
+\bibitem{loc:HLW}
+S.~Hoory, N.~Linial and A.~Wigderson.
+\newblock Expander graphs and their applications.
+\newblock \emph{Bulletin of the American Mathematical Society}
+43(4), 439--561, 2006.
+\newblock \href{https://doi.org/10.1090/S0273-0979-06-01126-8}{doi:10.1090/S0273-0979-06-01126-8}.
+\end{thebibliography}
+\end{document}

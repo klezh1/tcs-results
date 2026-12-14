@@ -1,0 +1,1447 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={A graph sketch for symmetric submodular functions},pdfsubject={Deterministic estimation of the entire Lovasz seminorm from value queries}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\LP}{\operatorname{LP}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink} A graph sketch for symmetric submodular functions\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+Given a value oracle for a normalized symmetric submodular function
+on \(n\) elements, we construct one weighted graph on the same
+ground set. The square root of every graph cut underestimates the
+corresponding value by a factor of at most
+\(O(\sqrt n\log^9(2n))\). The square root of the graph energy gives the same guarantee
+for the entire Lov\'asz extension. The algorithm is deterministic and runs
+in polynomial time. There is no restriction on the range of
+positive values or the family of zero cuts.
+The construction uses two procedures. The first tests a proposed
+graph using disjoint nonnegative vectors. The second converts a
+list of failed tests into a greedy base of large Euclidean norm
+in a prescribed geometry. A matrix averaging argument combines
+them. The proof also distinguishes finding a suitable ellipsoid
+from estimating the support function of the maximum-volume
+inscribed ellipsoid.
+\end{abstract}
+
+\section{Introduction}
+
+A symmetric submodular function assigns a cost to splitting a finite
+set into two parts. Suppose we can evaluate a proposed split, but
+would like to answer all future queries from a short description.
+A natural representation is an undirected graph with one vertex
+per element. Using the cut weight itself can require distortion of
+order \(n\)~\cite{DDSSS}. We use the square root of the cut weight.
+The graph then describes a seminorm on arbitrary real labels as well.
+
+A function \(h:2^V\to\mathbb R\) is normalized if
+\(h(\varnothing)=0\), symmetric if \(h(S)=h(V\setminus S)\),
+and submodular if
+\[
+          h(S)+h(T)\ge h(S\cup T)+h(S\cap T).
+\]
+Together these imply \(h(V)=0\) and \(h\ge0\).
+Its Lov\'asz extension in this setting is
+\[
+           N_h(y)=\int_{\mathbb R}h(\{i:y_i>t\})\,dt .
+\]
+
+\begin{theorem}\label{sym:main}
+For a normalized symmetric submodular function on \(n\ge2\)
+elements there is a deterministic polynomial-time value-oracle
+algorithm producing nonnegative edge weights \(w_{ij}\) with
+\[
+  \left(\sum_{i<j} w_{ij}(y_i-y_j)^2\right)^{1/2}
+    \ \le\ N_h(y)\ \le\
+  C\sqrt n\,\log^9(2n)
+  \left(\sum_{i<j} w_{ij}(y_i-y_j)^2\right)^{1/2}
+                      \qquad(y\in\mathbb R^V).
+\]
+The number of value queries and exact arithmetic operations
+is polynomial in \(n\). For rational oracle values the running
+time in bits is polynomial in \(n\) and the maximum length of
+an oracle answer.
+\end{theorem}
+
+For an indicator vector the middle quantity is \(h(S)\) and the
+two graph expressions use just the edges crossing \(S\). The same
+weights work for all subsets, with no further access to \(h\).
+Even the function equal to one on every nontrivial cut requires
+distortion \(\Omega(\sqrt n)\) for square roots of quadratic
+forms. For general data structures the polynomial-query lower
+bound is \(\Omega(\sqrt{n/\log n})\)~\cite{BHI,GHIM,SF}.
+We give both arguments in the last section.
+
+\paragraph{Why the statement uses real labels.}
+An estimate on cuts alone can lose another factor of order
+\(\sqrt n\) on general vectors. Let \(h\) be one on all nontrivial
+cuts and zero elsewhere. Then \(N_h(y)=\max y-\min y\).
+A path with all edge weights \(1/(n-1)\) gives distortion
+\(\sqrt{n-1}\) on indicators, since every nontrivial cut crosses
+between one and \(n-1\) edges. On the equally spaced labels
+\(0,1/(n-1),\ldots,1\) the square root of the energy is
+\(1/(n-1)\) while the range is one.
+
+\paragraph{Previous results.}
+Goemans, Harvey, Iwata and Mirrokni~\cite{GHIM} studied
+approximation everywhere from value queries, with algorithms for
+monotone submodular functions. Balcan, Harvey and Iwata~\cite{BHI}
+gave an existential ellipsoidal description for symmetric functions
+and an efficient distributional learner. Their geometric proof
+applies John's theorem in the span of the base polytope.
+It implies that a quadratic form with distortion at most
+\(\sqrt n\) exists. The form need not be specified by a graph.
+Here we obtain a graph algorithm, at a polylogarithmic loss.
+No distribution on the inputs is assumed. We make no assertion
+about the volume of the ellipsoid produced.
+
+Devanur, Dughmi, Schwartz, Sharma and Singh~\cite{DDSSS} obtained
+an \(n-1\) factor by ordinary graph cuts and a matching linear-order
+obstruction for that representation. The distinction matters
+already for one hyperedge meeting every vertex. Their cut tree
+also gives an \(n-1\) bound for the square-root representation
+on real labels. Indeed let \(c_e\) be the cost of the fundamental
+cut of a tree edge, minimum among cuts separating its endpoints.
+For the edge difference \(\Delta_e y\), coarea at these endpoints
+and decomposition along the rooted tree give
+\[
+     \max_e c_e|\Delta_e y|\le N_h(y)\le\sum_e c_e|\Delta_e y| .
+\]
+The upper bound expands \(y\), up to its root value, as a sum of
+subtree indicators times signed edge differences. Weights
+\(c_e^2/(n-1)\) now suffice by Cauchy--Schwarz.
+
+Chekuri, Ueltzen and Vondr\'ak~\cite{CEV} studied universal
+families for maximization. We use their inequality for Boolean
+combinations of cuts in the proof of a scalar comparison.
+Our decomposition of Euclidean labels uses finite padded
+partitions, following the geometric partition method in~\cite{MN}.
+
+\paragraph{Why a graph helps.}
+For a candidate graph \(L\), one needs to test all directions
+\(y\), including linear combinations of many indicators. A graph
+energy has a useful property. If nonnegative profiles have
+disjoint supports, at most two contribute to the difference
+on any edge. The energy of a sum is controlled by the sum of
+the energies. At the same time, choosing a subset of the profiles
+and evaluating \(N_h\) on their sum gives a submodular function
+of the subset. These two facts lead to an efficient test for a
+graph, in Section~\ref{sym:graph-section}.
+
+\paragraph{How the graph is chosen.}
+Consider pricing the edge \(ij\) by a squared Euclidean distance
+\(\|b_i-b_j\|^2\). An unsuccessful search for a graph of a given
+budget produces a second labeling \(Y\) with shorter pairwise
+distances. Its columns have large total squared Lov\'asz cost.
+Theorem~\ref{sym:metric} turns these columns into one greedy base
+\(x\) for which \(\|\sum_i x_i b_i\|^2\) pays for the budget,
+up to a factor \(n\) times logarithms. Its proof uses the same
+disjoint profiles as the graph test. This time a balanced tree
+of cuts isolates their supports, charging the square root of
+the number of involved points at each node.
+
+A rational matrix averaging procedure in
+Section~\ref{sym:averaging} combines these two guarantees in
+Section~\ref{sym:minimax}. The resulting normalized graph has
+energy at most \(N_h^2\) and at least \(N_h^2/(n\log^{O(1)}n)\)
+when nontrivial values are polynomially bounded above and below.
+Section~\ref{sym:glue} handles arbitrary values. When pair
+minimum cuts occur at very different scales, we use only the
+representatives involved in merges at a given scale. The sum of
+the sizes of the resulting ground sets is \(O(n)\).
+
+\paragraph{Conventions.}
+Write \(x(S)=\sum_{i\in S}x_i\). The base polytope
+\[
+      B_h=\{x\in\mathbb R^V:x(V)=0,\ x(S)\le h(S)\text{ for all }S\}
+\]
+is centrally symmetric. Sorting \(y\) in decreasing order and
+taking successive differences of \(h\) on the prefixes gives
+a greedy base. Diminishing returns bounds its sum on any set
+by that set's cost. Summation by parts gives
+\(N_h(y)=\max_{x\in B_h}x^\top y\), proving the seminorm property.
+Below \(N=N_h\) when the function is clear.
+All submodular minimizations, including ones with prescribed
+coordinates, may use Schrijver's strongly polynomial oracle
+algorithm~\cite{Sch}. Pinning leaves a submodular function of the
+free coordinates, from which a constant may be subtracted.
+We make no effort to optimize the degree of the polynomial.
+An undirected graph is identified with its Laplacian, the
+symmetric matrix whose quadratic form is its weighted energy.
+All matrix inequalities are in the positive semidefinite order.
+
+\section{A constructive comparison of Euclidean labels}\label{sym:metric-section}
+
+Let \(h\) be a nonnegative symmetric submodular function on \(V\), with
+\(h(\varnothing)=0\) and \(n=|V|\ge2\). Write \(N\) for its Lov\'asz
+seminorm and \(B_h\) for its base polytope. We use
+\[
+ N(f)=\int_{\mathbb R}h(\{i:f_i>t\})\,dt
+     =\max_{x\in B_h}x^\top f.
+\]
+Sorting the coordinates gives both the integral and a greedy base
+attaining the maximum. All vector norms in this section are Euclidean
+unless indicated otherwise. To allow the ground set to be part of a
+larger instance, fix an integer \(M\ge n\) and put
+\(\ell=\lceil\log_2(2M)\rceil\).
+
+\begin{theorem}[Metric comparison]\label{sym:metric}
+Fix constants \(a\ge1\) and \(p>0\), and suppose \(h\le M^a\).
+Let \(B,Y\) be rational matrices with rows indexed by \(V\) and at most
+\(M^a\) columns each. Denote their rows by \(b_i,Y_i\), respectively,
+and the columns of \(Y\) by \(y^j\). Suppose
+\[
+ \max_i\|Y_i\|\le M^a,\qquad
+ \|Y_i-Y_k\|\le\|b_i-b_k\|\quad(i,k\in V).
+\]
+A deterministic procedure using value queries to \(h\), in time
+polynomial in \(M\) and the input and oracle bit lengths, returns a greedy base \(x\in B_h\) satisfying
+\begin{equation}\label{sym:metric-main}
+ \sum_j N(y^j)^2
+ \le C_{a,p}\,n\ell^{13}\|B^\top x\|^2+M^{-p}.
+\end{equation}
+There is no lower bound on the nonzero distances.
+\end{theorem}
+
+The main estimate concerns nonnegative functions on disjoint supports.
+We isolate a collection of these supports by successively bisecting the
+collection. At each bisection, only the points of the current supports
+matter for the cost of a separating cut. Summing the square roots of
+these local dimensions will give the factor \(\sqrt n\) before squaring.
+A separate decomposition of the rows of \(Y\) reduces the general case
+to this estimate.
+
+\subsection{Scalar labels and local tests}
+
+We record a consequence of symmetry. For \(A,D\subseteq V\),
+\begin{equation}\label{sym:split}
+ h(A\cap D)+h(A\setminus D)
+ \le 2h(A)+2h(D)-h(A\cup D)-h(A\cup (V\setminus D))
+ \le h(A)+2h(D).
+\end{equation}
+The first inequality uses submodularity twice and symmetry.
+The second uses submodularity of the two unions and \(h(V)=0\).
+Also \(h(A\triangle D)\le h(A)+h(D)\), since symmetry and
+submodularity bound the sum of the costs of the two differences
+by \(h(A)+h(D)\).
+
+\begin{lemma}[Chekuri, Ueltzen and Vondr\'ak~{\cite[Lemma~2.5]{CEV}}]\label{sym:boolean}
+For cuts \(D_1,\ldots,D_m\), any union \(A\) of cells of their common
+refinement satisfies \(h(A)\le\sum_i h(D_i)\).
+\end{lemma}
+\begin{proof}
+We recall their splitting argument. For a nonempty block \(U\),
+put \(p_U(X)=(h(X)+h(U\setminus X)-h(U))/2\) for \(X\subseteq U\).
+This is normalized, symmetric and submodular. For a nontrivial
+cut \(D\), subadditivity on \(X\) and its complement gives the
+first of the two bounds
+\[
+ h(X)-h(D)\le p_D(X\cap D)+p_{V\setminus D}(X\setminus D)
+             \le h(X).
+\]
+The second follows from~\eqref{sym:split} on \(X\) and its
+complement. Split at \(D=D_m\), ignoring trivial cuts. Apply the
+first inequality to \(A\) and use induction on each block with
+the other \(m-1\) cuts restricted to it. The second inequality
+charges each of those cuts at most its original value. With no
+cuts, \(A\) is empty or full and has value zero.
+\end{proof}
+
+\begin{lemma}[Scalar comparison]\label{sym:scalar}
+For nonnegative weights \(\lambda_A\), let
+\(d(i,k)=\sum_A\lambda_A|\mathbf1_A(i)-\mathbf1_A(k)|\).
+If \(|f_i-f_k|\le d(i,k)\) for all pairs, then
+\[
+                   N(f)\le C\ell^2\sum_A\lambda_A h(A).
+\]
+\end{lemma}
+\begin{proof}
+By conic Carath\'eodory, applied to the pair distances and the cost
+together, we may use \(m\le\binom n2+1\) positive weights. The zero
+metric is immediate. At a dyadic scale \(s>0\), discard weights
+below \(s/(2m)\) and independently select each remaining cut with
+probability \(\min(1,C_0\ell\lambda_A/s)\). For a pair at distance
+at least \(s\), the remaining separating weights sum to at least
+\(s/2\). The probability of missing the pair is at most
+\(\exp(-C_0\ell/2)\). With \(C_0\) large enough, all such pairs are
+separated with probability at least \(1/2\). Fix a successful family
+\(\mathcal D_s\) with cost at most twice the unconditional expectation.
+
+On each cell of the refinement by \(\mathcal D_s\), replace \(f\) by
+a representative value, giving \(f_s\). Then
+\(\|f_s-f\|_\infty\le s\). Start with \(s\) large enough that every
+cut is discarded, and end below the smallest positive distance.
+The first label is constant and the last equals \(f\).
+All level sets of \(f_{s/2}-f_s\) are unions of cells of the common
+refinement at the two scales, and its range has length at most \(3s\).
+By Lemma~\ref{sym:boolean}, coarea and the triangle inequality,
+\[
+               N(f)\le C\sum_s s\sum_{A\in\mathcal D_s}h(A).
+\]
+For each weight \(\lambda_A\), the sum of
+\(\min(s,C_0\ell\lambda_A)\) over dyadic \(s\le2m\lambda_A\)
+is \(O(\ell^2\lambda_A)\). Indeed the small scales contribute a
+geometric series and there are \(O(\ell)\) larger scales.
+This proves the bound. The sampled families are used only in the
+proof of this inequality.
+\end{proof}
+
+For a nonempty \(W\subseteq V\), define
+\[
+ h_W(A)=\min\{h(S):S\cap W=A\}\quad(A\subseteq W).
+\]
+Optimal extensions and their unions, intersections and complements
+show that \(h_W\) is again normalized, symmetric and submodular.
+Denote its Lov\'asz seminorm by \(N_W\).
+For a nonnegative \(f\) supported in \(W\) we will use
+\begin{equation}\label{sym:restrict}
+       N(f)\le N_W(f|_W)+\|f\|_\infty h(W).
+\end{equation}
+Indeed each positive level set \(A\) of \(f\) is the intersection
+of \(W\) with an optimal extension of \(A\). Submodularity and
+nonnegativity give \(h(A)\le h_W(A)+h(W)\). Integrating gives
+\eqref{sym:restrict}.
+
+Throughout the proof of Theorem~\ref{sym:metric}, let \(R\) be the
+largest \(\|B^\top x\|\) among all greedy bases tested by the
+procedure, beginning with any one base. Upper bounds expressed in
+terms of \(R\) apply also after any further tests. All Lipschitz
+constants on \(V\) refer to the distances \(\|b_i-b_k\|\).
+
+\begin{lemma}[Local test]\label{sym:local}
+For any specified nonempty \(W\subseteq V\), a polynomial number
+of greedy tests suffices to ensure that every \(D\)-Lipschitz
+scalar label \(f\) on \(W\) satisfies
+\begin{equation}\label{sym:local-bound}
+                N_W(f)\le C\ell^2 D\sqrt{|W|}\,R .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use the span of the differences of the \(b_i\) on \(W\), of dimension
+\(d\le |W|-1\). When \(d=0\) the label is constant. Otherwise take
+a rational orthogonal basis with lengths between one and two.
+One can obtain it by rational orthogonalization and dyadic rescaling.
+The orthogonal projections are solutions of rational linear systems,
+so the bit lengths are polynomial.
+
+Let \(z\) be the signed sum of this basis with four-wise independent
+uniform signs. Thus \(\|z\|\le2\sqrt d\), and for each difference
+\(v=b_i-b_k\) on \(W\) we have
+\(\mathbb E|\langle z,v\rangle|\ge c_0\|v\|\) for an absolute
+\(c_0>0\). Indeed the second moment is at least \(\|v\|^2\)
+and the fourth moment is at most three times the square of the
+second moment. Interpolation between the first and fourth moments
+gives the assertion.
+
+For each outcome test a greedy base on the whole label
+\(u_i=\langle z,b_i\rangle\), \(i\in V\). Then
+\(N_W(u|_W)\le N(u)\le2\sqrt d\,R\). Coarea on \(W\) gives
+a weighted family of cuts representing the distances
+\(\mathbb E|u_i-u_k|\), of cost \(\mathbb E N_W(u|_W)\).
+Apply Lemma~\ref{sym:scalar} on \(W\) to these weights multiplied
+by \(D/c_0\).
+
+Here and below we enumerate fixed orders of independence over finite
+sample spaces. On a binary field with at least as many elements as
+indices, evaluate a uniform polynomial of degree less than \(k\)
+at distinct field elements to obtain \(k\)-wise independent uniform
+field elements. For signs take one nonzero binary linear functional.
+For dyadic probabilities use a field of size at least the denominator
+as well, and select an appropriate number of field elements. In all
+applications \(k\) is fixed and the least suitable field size is
+polynomial. A defining irreducible polynomial can even be found by
+exhaustive search and trial division in logarithmic degree.
+\end{proof}
+
+\subsection{Isolating disjoint supports}
+
+\begin{lemma}\label{sym:isolating}
+Suppose \(0\le g_i\le1\) are \(D\)-Lipschitz labels with pairwise
+disjoint supports \(A_i\), and points in distinct supports are at
+distance at least \(1/D\), where \(D>0\).
+Polynomially many greedy tests and submodular minimizations suffice
+to ensure
+\begin{equation}\label{sym:isolate-squares}
+                \sum_i N(g_i)^2\le C n\ell^5 D^2 R^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Discard zero labels and order the rest by nonincreasing \(N(g_i)\),
+computed by coarea. For each prefix of length \(m\), construct
+disjoint regions \(U_i\supseteq A_i\) for its \(m\) labels.
+Use a balanced binary tree with these supports as leaves. Give the
+root the region \(V\). At a node let \(W\) be the union of the
+supports below it. The two children prescribe a binary label on
+\(W\), constant on each of their two unions. This label is
+\(D\)-Lipschitz. Find an extending minimum cut \(Z\) by submodular
+minimization with the prescribed pins. Apply Lemma~\ref{sym:local}
+on \(W\), giving \(h(Z)\le C\ell^2 D\sqrt{|W|}R\).
+
+If the node has region \(U\), give its children the regions
+\(U\cap Z\) and \(U\setminus Z\). This permits the unrestricted
+minimizer to split supports from other branches of the tree.
+By \eqref{sym:split} the sum of region costs increases by at most
+\(2h(Z)\). At depth \(j\) the sum of the square roots of the
+sizes of the sets \(W\) is at most \(\sqrt{2^j n}\) by disjointness.
+Summing to depth \(\lceil\log_2 m\rceil\) gives
+\[
+               \sum_{i=1}^m h(U_i)\le C\ell^2 D\sqrt{mn}\,R .
+\]
+At the leaves, apply Lemma~\ref{sym:local} once more to the
+individual \(U_i\). Using \eqref{sym:restrict} and
+\(\sum_{i=1}^m\sqrt{|U_i|}\le\sqrt{mn}\) gives
+\[
+              \sum_{i=1}^m N(g_i)\le C\ell^2 D\sqrt{mn}\,R .
+\]
+The \(m\)-th value is at most this bound divided by \(m\).
+There are at most \(n\) nonempty supports. Squaring and summing the
+harmonic series proves \eqref{sym:isolate-squares}.
+\end{proof}
+
+We next remove the distance requirement. In the next two estimates
+all label magnitudes and column counts are bounded by fixed powers
+of \(M\). The symbol \(\varepsilon\) may be any prescribed inverse
+polynomial. The implicit constants may depend on all these fixed
+exponents. We write
+\[
+        \mathcal N(Z)=\left(\sum_j N(z^j)^2\right)^{1/2}
+\]
+for a matrix with columns \(z^j\). This is a seminorm, and
+\(\mathcal N(Z)\le 2\sqrt r\,(\max h)\max_{i,j}|Z_{ij}|\)
+for \(r\) columns by coarea.
+
+For disjoint nonnegative \(D\)-Lipschitz labels \(f_i\), the
+procedure ensures
+\begin{equation}\label{sym:disjoint}
+      \left(\sum_i N(f_i)^2\right)^{1/2}
+        \le C\sqrt n\,\ell^{7/2}D R+\varepsilon .
+\end{equation}
+When \(D=0\) all labels are constant. Otherwise at each positive
+dyadic height \(t\), form
+\[
+           g_{i,t}=\min\{1,\max\{0,(f_i-t)/t\}\}.
+\]
+These labels satisfy Lemma~\ref{sym:isolating} with constant \(D/t\).
+Indeed on the support of \(g_{i,t}\) the original \(f_i\) exceeds
+\(t\), whereas \(f_i\) vanishes on all other supports.
+The identity \(f_i=\sum_t t g_{i,t}\) follows by partitioning
+the positive half-line into the intervals \([t,2t]\).
+Keeping all heights down to a sufficiently small inverse polynomial
+introduces only the displayed additive error. Each of the
+\(O(\ell)\) retained heights contributes at most
+\(C\sqrt n\,\ell^{5/2}D R\) by \eqref{sym:isolate-squares}.
+The triangle inequality proves \eqref{sym:disjoint}.
+
+\subsection{Mixing disjoint profiles}
+
+A profile here is a nonnegative scalar function on \(V\).
+Suppose that \(\psi_C\) are disjoint \(D\)-Lipschitz profiles and
+\(a_C\) are vectors of norm at most one. For
+\(Z=\sum_C\psi_C a_C^\top\) we claim that polynomially many tests
+ensure
+\begin{equation}\label{sym:mix}
+                 \mathcal N(Z)
+                 \le C_1\sqrt n\,\ell^{9/2} D R+\varepsilon .
+\end{equation}
+We can treat positive and negative coefficients separately by the
+triangle inequality. For one sign, group the magnitudes in bands
+\((s/2,s]\) with \(s\) a dyadic number at most one. At a fixed band
+let \(F_j\) be the sum of the profiles for column \(j\), using the
+absolute coefficients in that band divided by \(s\).
+Each \(F_j\) is \(D\)-Lipschitz, as is any sum obtained by deleting
+whole profiles from it. In fact, such a sum is the pointwise maximum
+of its nonnegative disjoint summands. Each profile occurs in at most
+\(4/s^2\) columns in the band, since \(\|a_C\|\le1\).
+
+Select columns with pairwise independent indicators, each having
+probability \(s^2/16\). Set the unselected labels to zero. In the
+selected labels delete every profile used by more than one selected
+column. The resulting \(F'_j\) are disjoint and \(D\)-Lipschitz.
+Conditional on selecting column \(j\), each of its profiles remains
+with probability at least \(3/4\) by the union bound.
+For every level set \(A\) of \(F_j\) at a positive level, its
+retained level set \(A'\) is a subset in which each point of \(A\)
+remains with probability at least \(3/4\). Consequently
+\[
+        \mathbb E h(A')\ge N(\mathbb E\mathbf1_{A'})
+                      \ge \tfrac34 h(A)
+\]
+under this conditioning. The first inequality uses convexity.
+For the second, all levels strictly between zero and \(3/4\) of
+the mean indicator give precisely \(A\), and \(h\) is nonnegative.
+Integration and Jensen's inequality now give, without conditioning,
+\[
+             s^2\sum_j N(F_j)^2
+                   \le (256/9)\,\mathbb E\sum_j N(F'_j)^2 .
+\]
+Apply \eqref{sym:disjoint} to every outcome of the finite sample
+space. It follows that the contribution of the band to
+\(\mathcal N(Z)\) is at most \(C_2\sqrt n\,\ell^{7/2}D R\)
+plus any prescribed inverse polynomial error.
+
+We may truncate the coefficient bands at an inverse polynomial,
+since at most one profile is nonzero at each point and the profile
+heights are polynomially bounded. Thus \(O(\ell)\) bands and both
+signs suffice, proving \eqref{sym:mix}. The smallest retained
+probability has polynomial denominator. The finite enumeration
+described in Lemma~\ref{sym:local} therefore takes polynomial time.
+The factor \(s\) cancels the loss from the selection probability
+after taking square roots, also for the additive error.
+
+\subsection{A rational decomposition into disjoint profiles}
+
+The following geometric lemma will also be useful for separation
+on a graph. It does not access the oracle for \(h\).
+
+\begin{lemma}[Profile decomposition]\label{sym:profiles}
+Given a rational matrix \(F\) with \(n\) rows \(F_i\) and an integer
+\(k\ge1\), one can compute
+\[
+              F'=\sum_{j=0}^k\mathbb E Z_j,\qquad
+              \|F'_i-F_i\|\le 3\cdot 2^{-k}\|F_i\|.
+\]
+Each expectation is an explicit finite distribution of rational
+matrices with rational probabilities. Each outcome has the form
+\(Z_j=\sum_C\psi_C a_C^\top\), where the \(\psi_C\) are pairwise
+disjoint profiles and \(\|a_C\|\le1\). The profiles satisfy
+\begin{equation}\label{sym:profile-lip}
+ \begin{split}
+       0\le\psi_C(i)&\le24\|F_i\|,\\
+       \sum_C\big(\psi_C(i)-\psi_C(l)\big)^2
+         &\le C_0\log^2(2n)\|F_i-F_l\|^2
+                      \qquad(i,l\in V).
+ \end{split}
+\end{equation}
+All the data, including the profiles and coefficients, are rational
+and computable deterministically in time polynomial in \(k\) and
+the input length.
+\end{lemma}
+
+\begin{proof}
+For a nonzero vector \(v\), put
+\[
+   r(v)=\min_{m\in\mathbb Z}
+          \big(2^m+2^{-m}\|v\|^2\big),\qquad
+   u(v)=v/r(v).
+\]
+Set \(r(0)=0\) and \(u(0)=0\).
+At a minimizing power, \(2^m\) lies between
+\(\|v\|/\sqrt2\) and \(\sqrt2\,\|v\|\), by comparing adjacent
+powers. Hence \(2\|v\|\le r(v)\le3\|v\|\), and the continuous
+piecewise quadratic function of the radius defining \(r\) has
+slope bounded by four on each piece. The values are rational for
+rational inputs, with the minimizing power determined by comparisons
+of squared lengths. Write \(r_i=r(F_i)\) and \(u_i=u(F_i)\).
+The \(u_i\) lie in the unit ball and
+\begin{equation}\label{sym:radial}
+     |r_i-r_l|+\min(r_i,r_l)\|u_i-u_l\|
+               \le C_1\|F_i-F_l\|.
+\end{equation}
+Indeed the second summand is bounded by
+\(\|F_i-F_l\|+|r_i-r_l|\).
+
+\paragraph{Finite partitions.}
+On the set of distinct \(u_i\), for each scale
+\(\delta=2^{-j}\), \(0\le j\le k\), we construct a distribution of
+partitions into cells of diameter at most \(\delta\). For each
+point \(u\), the ball about it of radius
+\(\rho=\delta/m_0\), \(m_0=1024\lceil\log_2(2n)\rceil\), is contained
+in its cell with probability at least \(1/2\).
+We give a discrete version of the C\u alinescu--Karloff--Rabani
+partition, as used for example in the proof of
+Mendel and Naor~\cite[Lemma~3.1]{MN}.
+
+Choose a uniform radius from \(m_0\) equally spaced values in
+\([\delta/4,\delta/2]\). Independently order all points as
+centers by five-wise independent priorities uniform in
+\(\{0,\ldots,Q-1\}\), for a power of two \(n\le Q<2n\).
+Break ties deterministically. Assign each point to its earliest
+center within the radius. The diameter bound is immediate.
+
+Among any \(j\) specified centers the probability a given center
+comes first is at most \(24/j\). For \(j\ge2\), condition on its
+priority \(v\). The number of other priorities strictly below \(v\)
+is a sum of four-wise independent indicators of mean sum
+\(\mu=(j-1)v/Q\). By expansion its fourth central moment is at
+most \(\mu+3\mu^2\). The chance that the count is zero is at most
+\(\min(1,4/\mu^2)\) for \(\mu>0\). Averaging over the priority grid
+gives at most \(1/Q+4/(j-1)\), by bounding the decreasing sum
+after its first term by the corresponding integral.
+
+Fix a point \(u\) and list centers in order of distance to it, breaking
+ties arbitrarily. If padding fails, the first center in priority order
+within the chosen radius plus \(\rho\) must have distance from \(u\)
+within \(\rho\) of the radius. A center of distance rank \(j\)
+can be this center only if it is earliest among the first \(j\)
+in the list. Independently, the probability of the required
+radius interval is at most \(9/m_0\). The union bound over ranks
+is at most \(216(1+\log n)/m_0\le1/2\). The radius grid and the
+five-wise independent priorities have polynomial joint support.
+
+\paragraph{Smooth weights.}
+For each cell \(C\) of a sampled partition define
+\[
+ p_C(u)=\min\{1,\operatorname{dist}(u,C^c)^2/\rho^2\},\qquad
+ w_C(u)=\frac{p_C(u)}{\mathbb E\sum_D p_D(u)}.
+\]
+The complement is within the finite metric space, and \(p_C=1\)
+for a full cell. The denominator averages over the partition law
+at this scale. It lies in \([1/2,1]\) by padding.
+Thus at most one weight is positive at any point, every weight
+is at most two, and \(\mathbb E\sum_C w_C(u)=1\).
+For each outcome the vector \(w(u)=(w_C(u))_C\)
+is \(O(1/\rho)\)-Lipschitz in Euclidean norm. Indeed each cutoff
+is \(2/\rho\)-Lipschitz. Disjointness gives the vector estimate
+and the same order for the sum of the cutoffs. Averaging that
+sum and dividing by a function bounded away from zero preserves
+the estimate. All calculations use squared distances and rational
+operations.
+
+Choose a representative \(u_C\) per nonempty cell and write
+\(U_\delta(u)=\mathbb E\sum_C w_C(u)u_C\).
+The exact normalization and the diameter bound imply
+\(\|U_\delta(u)-u\|\le\delta\).
+For \(j=0\) use the profiles \(r_i w_C(u_i)\) at scale one
+and coefficients \(u_C\). This represents the rows
+\(r_i U_1(u_i)\) in expectation.
+
+\paragraph{Differences of successive approximations.}
+For \(\delta=2^{-(j-1)}\), \(1\le j\le k\), take independent
+partitions at scales \(\delta/2\) and \(\delta\). Use \(C\)
+for a finer cell and \(D\) for a coarser cell. The identity
+\[
+ r_i\big(U_{\delta/2}(u_i)-U_\delta(u_i)\big)
+    =\mathbb E\sum_{C,D}
+       \big(2\delta r_i w_C(u_i)w_D(u_i)\big)
+       \frac{u_C-u_D}{2\delta}
+\]
+follows from independence and the expectation normalization at
+each scale. Retain only pairs with nonempty intersection.
+The coefficients have norm at most one, and the profiles in
+parentheses are nonnegative, disjoint and at most \(24\|F_i\|\).
+The product-weight vector has norm at most four and is
+\(O(\log(2n)/\delta)\)-Lipschitz. This follows by changing
+one factor at a time in the tensor product of the weight vectors.
+After multiplication by \(2\delta r_i\), inequality
+\eqref{sym:radial} gives \eqref{sym:profile-lip} by separating
+the change of radius from the change of direction at the smaller
+radius. The initial scale obeys the same bounds.
+
+Telescoping gives \(F'_i=r_i U_{2^{-k}}(u_i)\), proving the error
+estimate. Only two adjacent partition spaces are multiplied at
+any one time. Computing the pointwise denominators uses sums over
+polynomially many rational outcomes. All data have polynomial
+bit length by common denominators, since each scale is constructed
+directly from the input and there is no iterated normalization
+across scales.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{sym:metric}]
+Apply Lemma~\ref{sym:profiles} to \(F=Y\), with
+\(k=O_{a,p}(\ell)\) large enough that
+\(\mathcal N(Y-F')\le M^{-p/2}/4\).
+Such a choice is possible by the entrywise estimate on
+\(\mathcal N\), since \(r\le M^a\), \(\max h\le M^a\) and all
+row norms are at most \(M^a\).
+For every outcome at every scale, the profiles are
+\(O(\ell)\)-Lipschitz in the \(b\)-metric by
+\eqref{sym:profile-lip} and the hypothesis on distances.
+Use \eqref{sym:mix} for every outcome, choosing its additive
+error at most \(M^{-p/2}/(4(k+1))\). The triangle inequality
+over the expectations and over the \(k+1\) scales gives
+\[
+           \mathcal N(Y)
+             \le C_{a,p}\sqrt n\,\ell^{13/2}R+M^{-p/2}/2 .
+\]
+Squaring gives \eqref{sym:metric-main} after increasing the
+constant. Return a tested base attaining \(R\).
+
+All truncations above may use dyadic cutoffs at least \(M^{-C_{a,p}}\).
+For example, in \eqref{sym:mix} the omitted coefficients cost at
+most twice their maximum magnitude times the largest profile
+height, \(\sqrt r\), and \(\max h\). In \eqref{sym:disjoint}
+the analogous bound uses the smallest retained height and at most
+\(n\) nonzero labels. Choosing these errors smaller than the
+respective target errors divided by the number of retained bands
+requires only a fixed increase of the cutoff exponents.
+All tests use finite enumerations of polynomial size, with a
+fixed number of nested loops. Submodular minimization is invoked
+only with prescribed elements pinned inside or outside. This proves
+the claimed deterministic complexity.
+\end{proof}
+
+\section{A finite matrix averaging procedure}\label{sym:averaging}
+
+We give a short rational implementation of a matrix averaging
+step using an inverse trace potential. The point of the formulation is that the response
+may itself be chosen by another instance of the procedure.
+
+\begin{lemma}[Averaging]\label{sym:mw}
+Let \(d\ge1\) be an integer and let \(W\ge1\), \(0<\delta\le1\), and \(b\) be rational.
+For each rational positive semidefinite \(d\times d\) matrix \(Z\)
+of trace one, suppose one can obtain a rational symmetric matrix
+\(D\) with
+\[
+          \|D\|_{\rm op}\le W,\qquad
+          \operatorname{tr}(ZD)\le b .
+\]
+There is a deterministic procedure returning a list of responses
+whose mean satisfies \(\overline D\preceq(b+\delta)I\).
+Its number of calls and the bit lengths of its test matrices are
+polynomial in \(d,W,1/\delta\) and the bit lengths of the fixed
+parameters. Its other computations take polynomial time in those
+quantities and the lengths of the responses. The same procedure
+works if the oracle can terminate the algorithm early with a
+different valid output.
+\end{lemma}
+
+\begin{proof}
+If \(b\ge W\) one response suffices, and the premise forces
+\(b\ge -W\) whenever a response is returned.
+Put \(L=2W+1\), \(K=8L^2/\delta\) and start with \(A=dK I\).
+Maintain
+\[
+                   A\succ0,\qquad \operatorname{tr}(A^{-1})\le1/K .
+\]
+In particular \(A\succeq KI\). Query \(Z=A^{-2}/\operatorname{tr}(A^{-2})\).
+Round \(D-bI\) symmetrically on the largest dyadic mesh at most
+\(\delta/(4d)\), obtaining \(V\) with
+\(\|V-(D-bI)\|_{\rm op}\le\delta/4\).
+Set \(H=V-(\delta/2)I\). Then
+\(\|H\|_{\rm op}\le L\) and \(\operatorname{tr}(ZH)\le-\delta/4\).
+
+Update \(A'=A-H\succeq(K/2)I\). The identity
+\[
+ (A')^{-1}=A^{-1}+A^{-1}HA^{-1}
+               +A^{-1}H(A')^{-1}HA^{-1}
+\]
+shows that the change in the inverse trace is at most
+\[
+           \left(-\frac{\delta}{4}+\frac{2L^2}{K}\right)
+                                 \operatorname{tr}(A^{-2})\le0.
+\]
+Indeed \(H(A')^{-1}H\preceq (2L^2/K)I\).
+This proves the invariant. After \(q=\lceil4dK/\delta\rceil\)
+updates, positivity yields
+\(\sum_t V_t\preceq(dK+q\delta/2)I\).
+Undoing the rounding gives the result.
+Only fixed-grid sums and fixed rational offsets enter \(A\).
+The determinant bounds for rational matrix inversion give the
+claimed bit complexity, independently of earlier responses.
+\end{proof}
+
+\section{Testing an upper bound given by a graph}
+\label{sym:graph-section}
+
+Write \(\ell=\lceil\log_2(2M)\rceil\). We test a quadratic
+upper bound on the entire Lov\'asz seminorm by reducing it to
+maximization over disjoint nonnegative profiles. The graph alone
+determines which profiles to test.
+
+\begin{lemma}[Graph test]\label{sym:sep}
+Fix \(a\ge1\) and let \(2\le n\le M\). Let \(L\) be the Laplacian
+of a simple connected undirected graph on \(n\) vertices with rational
+edge weights in \([M^{-a},M^a]\). There is a deterministic
+value-oracle algorithm that either returns a rational vector \(y\)
+with
+\[
+                      N(y)^2>2y^\top Ly
+\]
+or certifies
+\[
+             N(y)^2\le C_a\ell^5\, y^\top Ly
+                      \qquad\text{for all }y\in\mathbb R^V .
+\]
+Here \(C_a\) depends only on \(a\), and the running time is
+polynomial in \(M\) and the input and oracle bit lengths.
+\end{lemma}
+
+\begin{proof}
+Choose an orientation of each edge \(e=ij\) and use
+\(d_e(e_i-e_j)^\top\) as the corresponding row of a matrix \(A\),
+where \(d_e\) is a power of two with \(w_e/4\le d_e^2\le w_e\)
+for the given edge weight \(w_e\). Put
+\[
+  L_0=A^\top A,\qquad
+  P=A L_0^\dagger A^\top,\qquad
+  L/4\preceq L_0\preceq L .
+\]
+The dagger denotes the inverse on \(\mathbf1^\perp\), extended by
+zero on constants. Thus \(P\) is the orthogonal projection onto
+the image of \(A\). The positive eigenvalues of \(L_0\) lie in
+\([M^{-a}/(4n^2),nM^a]\). Indeed the edge differences along
+a path between the extrema of a centered vector control its
+squared norm up to a factor \(n^2\) by Cauchy--Schwarz.
+The upper bound follows by comparison with the complete graph
+of edge weight \(M^a\).
+
+\paragraph{Disjoint profiles.}
+For a family \(\mathcal P\) of nonconstant, nonnegative vectors
+with pairwise disjoint supports, define
+\[
+     B_{\mathcal P}=\sum_{\psi\in\mathcal P}
+          \frac{(A\psi)(A\psi)^\top}{\psi^\top L_0\psi}.
+\]
+For all real coefficients \(s_\psi\),
+\begin{equation}\label{sym:sep-energy}
+  \left\|A\sum_{\psi\in\mathcal P}s_\psi\psi\right\|_2^2
+       \le 2\sum_{\psi\in\mathcal P}s_\psi^2\|A\psi\|_2^2 .
+\end{equation}
+At each edge at most two profiles contribute. Applying this
+inequality to the matrix with columns \(A\psi/\|A\psi\|_2\)
+gives \(0\preceq B_{\mathcal P}\preceq2P\).
+
+We first construct a polynomial-size list of families satisfying
+\begin{equation}\label{sym:sep-mixture}
+              \mathbb E B_{\mathcal P}\succeq(\gamma/2)P,
+              \qquad \gamma=\Omega_a(\ell^{-4}),
+\end{equation}
+where the expectation is uniform on the list, with repetitions,
+and \(0<\gamma\le1\) is dyadic.
+To apply Lemma~\ref{sym:mw}, take any rational positive
+semidefinite test \(Z\) of trace one in the edge space. We show
+how to find a family with
+\begin{equation}\label{sym:sep-pairing}
+        \operatorname{tr}(ZB_{\mathcal P})
+                  \ge\gamma\operatorname{tr}(ZP).
+\end{equation}
+
+First compute an exact rational factorization
+\(Z=Q\operatorname{diag}(p_i)Q^\top\) by symmetric elimination.
+Take \(s_i=0\) if \(p_i=0\), and otherwise choose a power of
+two \(s_i\) with \(p_i/4\le s_i^2\le p_i\).
+Then \(R=Q\operatorname{diag}(s_i)\) satisfies
+\(Z/4\preceq RR^\top\preceq Z\). Set
+\[
+        F=L_0^\dagger A^\top R,\qquad
+        \tau=\|AF\|_{\rm F}^2=\operatorname{tr}(RR^\top P)
+                  \ge \tfrac14\operatorname{tr}(ZP),
+\]
+where \(\|\cdot\|_{\rm F}\) is the Frobenius norm.
+If \(\tau=0\) the empty family suffices.
+
+Apply Lemma~\ref{sym:profiles} to \(F\) with
+\(k=(\lceil a\rceil+6)\ell\). Its approximation \(F'\) satisfies
+\[
+        \|A(F'-F)\|_{\rm F}
+         \le 3\cdot2^{-k}\|A\|_{\rm op}\|F\|_{\rm F}
+         \le \tfrac12\sqrt{\tau}.
+\]
+The last inequality follows from the eigenvalue ratio above
+since the columns of \(F\) are centered.
+The lemma expresses \(F'\) as a sum of \(k+1\) expectations
+of matrices \(\sum_\psi\psi a_\psi^\top\), where each family
+has disjoint nonnegative profiles and \(\|a_\psi\|_2\le1\).
+In every realization the squared difference estimate of the lemma,
+summed with the graph weights \(d_e^2\), gives
+\[
+                 \sum_\psi\|A\psi\|_2^2
+                          \le C\ell^2\|AF\|_{\rm F}^2
+                          = C\ell^2\tau .
+\]
+Constant profiles may be discarded since \(A\) kills constants.
+The Frobenius inner product of \(AF\) with \(AF'\) is at least
+\(\tau/2\). By expanding the expectations, some family therefore
+satisfies
+\[
+       \frac{\tau}{2(k+1)}
+           \le \sum_\psi\|F^\top L_0\psi\|_2
+           =   \sum_\psi\|R^\top A\psi\|_2 .
+\]
+By Cauchy--Schwarz, the square of the last sum is at most
+\[
+       \left(\sum_\psi\|A\psi\|_2^2\right)
+                \operatorname{tr}(RR^\top B_{\mathcal P})
+            \le C\ell^2\tau\,\operatorname{tr}(ZB_{\mathcal P}).
+\]
+This proves~\eqref{sym:sep-pairing} whenever
+\(\gamma\le c_a\ell^{-4}\) for a sufficiently small \(c_a>0\).
+We can enumerate the polynomial supports from
+Lemma~\ref{sym:profiles} and maximize the rational trace
+in~\eqref{sym:sep-pairing}.
+
+Use Lemma~\ref{sym:mw} with response
+\(D=\gamma P-B_{\mathcal P}\), bound \(b=0\), norm bound \(2\)
+and tolerance \(\gamma/2\). Start with \(\gamma=1\).
+If the maximizing family ever fails~\eqref{sym:sep-pairing},
+halve \(\gamma\) and restart the averaging procedure. The bound
+just proved ensures termination at
+\(\gamma=\Omega_a(\ell^{-4})\) without knowing \(c_a\).
+On the image of \(A\) the completed run gives
+\eqref{sym:sep-mixture}, and both sides vanish on its orthogonal
+complement. All matrix operations above use polynomial-bit
+rational arithmetic. In particular the projections and the
+elimination factors can be computed by rational linear algebra.
+
+\paragraph{Testing a family.}
+For every \(\psi\) in a listed family scale it by an integer
+power of two to a vector \(v_\psi\)
+with \(1/2\le\|Av_\psi\|_2\le1\).
+For each \(s=1,\ldots,|\mathcal P|\), approximately maximize
+\[
+                  p(I)=N\!\left(\sum_{\psi\in I}v_\psi\right),
+                 \qquad I\subseteq\mathcal P,\quad |I|\le s .
+\]
+This is a nonnegative submodular function of \(I\). At each
+positive threshold the level set is a union of fixed disjoint
+sets indexed by \(I\), so the assertion follows by integration.
+Sorting the labels evaluates \(p\) with polynomially many queries.
+
+For completeness, a deterministic factor seven suffices.
+Greedily take up to \(s\) elements with largest positive marginal
+to form \(U\), and repeat on the complement of \(U\) to form \(W\).
+If \(O\) is an optimum, then \(p(O\cup U)\le2p(U)\).
+Indeed, if \(s\) elements were taken each remaining marginal is at
+most the average gain of the chosen elements, and otherwise it is
+nonpositive. The same argument gives
+\(p((O\setminus U)\cup W)\le2p(W)\).
+By submodularity and subadditivity,
+\[
+         p(O)\le p(O\cup U)+p(O\cup W)
+                    \le2p(U)+2p(W)+p(O\cap U).
+\]
+On \(U\) start with the two sets \(\varnothing,U\). Process each
+element once, choosing the larger of the gains from adding it to
+the lower set and deleting it from the upper set. At least one
+gain is nonnegative. Keeping \(O\cap U\) between the two sets
+by the forced changes loses at most the chosen gain at each step,
+by diminishing returns. The sets meet at a set \(J\) and the sum
+of the gains is at most \(2p(J)\). Thus \(p(O\cap U)\le3p(J)\),
+and the best of \(U,W,J\) gives the required factor.
+
+Test \(y=\sum_{\psi\in I}v_\psi\) for the returned set \(I\).
+If any test satisfies \(N(y)^2>2y^\top Ly\), return it.
+Otherwise~\eqref{sym:sep-energy} gives
+\[
+                       p(I)^2\le 8 y^\top L_0y\le16s .
+\]
+Fix any \(x\in B_h\) and sort the values \(|x^\top v_\psi|\)
+in nonincreasing order, denoting the \(s\)-th by \(b_s\).
+Some subset of the first \(s\) has at least \(s/2\) members with
+the same sign. Since \(B_h=-B_h\), its value of \(p\) is at
+least \(s b_s/2\). Consequently \(s^2 b_s^2/14^2\le16s\).
+Summing the resulting harmonic bound gives, for every family,
+\[
+    \sum_{\psi\in\mathcal P}
+                 \frac{(x^\top\psi)^2}{\psi^\top L_0\psi}
+        \le 4\sum_s b_s^2\le C'\ell .
+\]
+Apply~\eqref{sym:sep-mixture} to \(A L_0^\dagger x\).
+The preceding sum is exactly the corresponding quadratic form
+of \(B_{\mathcal P}\), as \(x\) is centered. It follows that
+\[
+              x^\top L_0^\dagger x\le 2C'\ell/\gamma .
+\]
+Finally \((x^\top y)^2\le(x^\top L_0^\dagger x)(y^\top L_0y)\)
+for all \(y\). Taking the maximum over \(x\in B_h\) and using
+\(L_0\preceq L\) proves the claimed bound.
+\end{proof}
+
+\section{Building a graph for a bounded range}\label{sym:minimax}
+
+We now combine the two geometric ingredients. The construction uses
+two averaging steps. One distributes a budget over edges.
+The other chooses a graph for every matrix test. Neither step needs
+a separation oracle for a general ellipsoid given by an unknown base
+polytope.
+
+\begin{proposition}\label{sym:bounded}
+Suppose \(2\le n\le M\), write \(\ell=\lceil\log_2(2M)\rceil\),
+and assume that every nonempty proper subset of \(V\) has
+\(h\)-value in \([M^{-10},M^3]\). A deterministic algorithm
+constructs a rational nonnegatively weighted graph on \(V\)
+whose Laplacian \(H\) satisfies
+\begin{equation}\label{sym:bounded-ineq}
+        \frac{N(y)^2}{C n\ell^{18}}\le y^\top H y\le N(y)^2
+                     \qquad(y\in\mathbb R^V).
+\end{equation}
+The number of value queries is polynomial in \(M\).
+The running time is polynomial in \(M\) and the oracle bit lengths.
+\end{proposition}
+
+\begin{proof}
+Put \(r=M^{-40}\). Write \(d_e=e_i-e_j\) for each unordered pair
+\(e=ij\), with either orientation, and \(J=\sum_e d_ed_e^\top\).
+Thus \(J\) is the Laplacian of the unit complete graph and
+\(J\preceq nI\). Since \(|x_i|\le h(\{i\})\) for every \(x\in B_h\),
+we have \(\|x\|_2^2\le M^7\). For any centered \(y\), coarea gives
+\begin{equation}\label{sym:range}
+  M^{-10}\frac{\|y\|_2}{\sqrt n}\le
+  M^{-10}(\max y-\min y)\le N(y)\le M^3(\max y-\min y).
+\end{equation}
+
+\paragraph{A budget test.}
+Fix a rational positive semidefinite \(n\times n\) test \(Z\)
+of trace one and let \(Z'=Z+rI\). Charge the price
+\(c_e=d_e^\top Z'd_e\in[2r,4]\) for one unit of edge weight.
+For a positive rational budget \(w\) and a probability vector
+\(p\) on the pairs, try
+\[
+       L=rJ+w\sum_e \frac{p_e}{c_e}d_e d_e^\top ,
+       \qquad \operatorname{tr}(ZL)\le nr+w .
+\]
+Use Lemma~\ref{sym:sep}. Acceptance supplies the bound
+\(N(y)^2\le C_1\ell^5 y^\top Ly\) for all \(y\).
+On a rejection, center the returned vector and divide by its
+seminorm, obtaining \(v\) with
+\[
+        N(v)=1,\quad v^\top L v<1/2,\quad
+        \|v\|_2^2\le1/(2nr).
+\]
+Here and below budgets run from \(r\) to at most \(2M^{12}\),
+so all graph weights are in a fixed polynomial range.
+
+Apply Lemma~\ref{sym:mw} in the space indexed by the pairs.
+Use the diagonal of the test matrix as \(p\), and either terminate
+early upon acceptance or return the diagonal response
+\[
+              D_{ee}=\frac{w}{c_e}(d_e^\top v)^2 .
+\]
+It has norm at most \(2M^{12}r^{-2}\) and pairing less than
+\(1/2\) with the test. With \(b=\delta=1/2\), if the procedure
+does not accept, the resulting list \(v_1,\ldots,v_q\) satisfies
+\[
+         \frac wq\sum_{j=1}^q (v_{ji}-v_{jk})^2\le c_{ik}
+                                    \qquad(i\ne k),
+\]
+where \(v_{ji}\) is coordinate \(i\) of \(v_j\).
+In this case choose a power of two \(s\) with
+\(w/(4q)\le s^2\le w/q\), and form \(Y\) with columns \(sv_j\).
+We have
+\begin{equation}\label{sym:failed}
+    \|Y_i-Y_k\|_2^2\le c_{ik},\qquad
+                       \sum_j N(sv_j)^2\ge w/4 .
+\end{equation}
+This is the point of the edge prices. A failed attempt produces a
+Euclidean labeling which contracts all the distances of the test.
+
+\paragraph{Pricing the first acceptance.}
+Start at \(w=r\), doubling up to the first acceptance. There is
+one by the first budget at least \(M^{12}\). Indeed a failed attempt
+would have \(\sum_jN(sv_j)^2\le M^6\sum_{i<k}\|Y_i-Y_k\|_2^2
+\le 2M^8\), contradicting~\eqref{sym:failed}. If the accepted
+budget \(w\) exceeds \(r\), take \(Y\) from the preceding attempt
+at \(w/2\). Factor \(Z'\) approximately with a rational matrix \(B\)
+so that
+\[
+                  Z'\preceq BB^\top\preceq4 Z'.
+\]
+As in the graph test, this uses rational elimination and dyadic
+rounding of square roots, now upward. Thus the distances of the
+rows of \(B\) dominate those of \(Y\). The number of columns of
+\(Y\) and its row norms are at most fixed powers of \(M\), by the
+round and vector bounds in the budget test. Theorem~\ref{sym:metric}
+with \(p=40\) gives a greedy base \(x\) with
+\[
+       w/8\le \sum_j N(y^j)^2
+           \le 4C_2 n\ell^{13} x^\top Z'x+r .
+\]
+For \(w=r\), use any greedy base. In either case the computable
+quantity
+\[
+         k=\frac{w}{x^\top Z x+r(1+\|x\|_2^2)}
+                \quad\text{satisfies}\quad k\le C_3 n\ell^{13}.
+\]
+
+\paragraph{Averaging over all tests.}
+For the original matrix test \(Z\), return the response
+\[
+      D=L-kxx^\top-\big[nr+kr(1+\|x\|_2^2)\big]I .
+\]
+It has \(\operatorname{tr}(ZD)\le0\). A polynomial norm bound,
+for instance \(M^{70}\), follows from \(k\le2M^{12}/r\),
+the bound on \(\|x\|_2^2\), and the formula for \(L\).
+Apply Lemma~\ref{sym:mw} with \(b=0,\ \delta=r\).
+Let \(A\) be the maximum of \(1\) and the observed values of \(k\),
+and let \(\overline L\) be the mean of the accepted graphs.
+For centered \(y\), the inequality \(|x^\top y|\le N(y)\) gives
+\[
+  y^\top\overline L y
+       \le A N(y)^2+r\big[1+n+A(1+M^7)\big]\|y\|_2^2
+       \le 2A N(y)^2
+\]
+by~\eqref{sym:range}. Every accepted graph satisfies the lower
+bound \(y^\top L y\ge N(y)^2/(C_1\ell^5)\). Hence
+\(H=\overline L/(2A)\) satisfies~\eqref{sym:bounded-ineq}.
+All forms vanish on constants. This extends the conclusion to all
+\(y\) and completes the construction.
+
+The nesting depth is fixed. Each averaging step
+uses polynomially many bounded-length tests independently of the
+response lengths. The budget loop takes \(O(\log M)\) iterations.
+The only oracle operations are value evaluations and the operations
+inside the two geometric procedures. All scaling, comparison and
+rounding operations can be carried out on rationals of polynomial
+bit length.
+\end{proof}
+
+\section{Combining scales without a range assumption}\label{sym:glue}
+
+We prove Theorem~\ref{sym:main}. In this section \(M=|V|\ge2\),
+\(\rho=M^{-10}\) and \(\ell=\lceil\log_2(2M)\rceil\).
+For distinct \(i,j\) compute
+\[
+          \mu_{ij}=\min\{h(S):i\in S,\ j\notin S\}
+\]
+by submodular minimization. The values are symmetric.
+For \(u\ge0\), being equal or having \(\mu_{ij}>u\)
+is an equivalence relation. Indeed every cut separating \(i,j\)
+separates one of them from any third point. Write \(\mathcal P(u)\)
+for this partition. Every cut of cost at most \(u\) is a union
+of its classes.
+
+\paragraph{Choosing the scales.}
+For a nontrivial cut \(S\) put
+\(b(S)=\max_{i\in S,j\notin S}\mu_{ij}\). We have
+\[
+                  b(S)\le h(S)\le M^2 b(S).
+\]
+Indeed, for each \(i\in S\), intersect separating minimizers
+excluding each \(j\notin S\), then take the union over \(i\).
+At each step the cost is bounded by the sum of the input costs.
+
+Thus every positive cost lies in the union of the intervals
+\([\mu_{ij},M^2\mu_{ij}]\) for positive \(\mu_{ij}\).
+While any points remain in this union, take the largest remaining
+point \(T\) and remove \((T/M,T]\). The remaining set is a union
+of closed intervals. Consecutive scales decrease by at least a
+factor \(M\), so each original interval contains at most three
+chosen points. Every positive cut belongs to exactly one window.
+This needs only comparisons and arithmetic on the original pair
+minima, even when they are widely separated.
+
+\paragraph{Only vertices involved in a merge are used.}
+For each chosen \(T\)
+consider the refinement \(\mathcal P(T)\) of \(\mathcal P(\rho T)\).
+A fine class is active if its coarse class contains at least two
+fine classes. Choose one representative per active fine class,
+forming \(R_T\) with \(m_T=|R_T|\). Since some pair satisfies
+\(T/M^2\le\mu_{ij}\le T\), there are at least two representatives.
+More importantly,
+\begin{equation}\label{sym:sumdim}
+          \sum_T m_T\le 20(M-1).
+\end{equation}
+A parent with \(s\ge2\) children contributes \(s\le2(s-1)\).
+Hence \(m_T\le 2(|\mathcal P(T)|-|\mathcal P(\rho T)|)\).
+Group decreasing scales by their index modulo ten. Within each
+group the next scale is at most \(\rho\) times the preceding one.
+The partition-count differences in each group therefore sum to at
+most \(M-1\).
+
+On \(R_T\) define the projected function and its regularization by
+\[
+  g_T(A)=\min_{X\cap R_T=A}h(X),\qquad
+  h_T(A)=g_T(A)/T+\rho\,\mathbf1_{\varnothing\ne A\ne R_T}.
+\]
+Minimizing over extensions preserves symmetry, normalization and
+submodularity, by taking complements, intersections and unions.
+The added function has the same properties. Distinct representatives
+can be separated by cuts of cost at most \(T\). Intersecting one
+such oriented cut per other representative isolates a singleton
+at cost at most \(M T\), by nonnegativity and submodularity.
+Subadditivity now gives \(g_T\le M^2 T\). Thus \(h_T\) satisfies
+the hypotheses of Proposition~\ref{sym:bounded} with \(n=m_T\).
+
+Let \(H_T\) be the resulting normalized graph, and let \(G_T\)
+be obtained from \(H_T\) by deleting each edge \(ik\) with
+\(\mu_{ik}\le\rho T\). View both as graphs on \(V\), adding
+isolated vertices. A minimum separating cut for a deleted edge
+restricts to a cut of \(h_T\)-value at most \(2\rho\).
+By~\eqref{sym:bounded-ineq}, that edge weighed at most \(4\rho^2\).
+We use \(G[y]=y^\top G y\) and \(G[S]=G[\mathbf1_S]\) for any
+graph Laplacian \(G\). Put
+\[
+           G_*=\sum_T T^2 G_T .
+\]
+
+\paragraph{Upper bound.}
+For a cut of cost \(s=h(S)>0\), if \(\rho T\ge s\) no edge
+of \(G_T\) crosses \(S\). For the other scales,
+\[
+       T^2 G_T[S]\le
+       \min\{(s+\rho T)^2,\ (M^2+\rho)^2T^2\}.
+\]
+This follows by using \(S\) itself as an extension and by the
+uniform bound on \(g_T\). The sum for \(T<s/M^3\) is at most
+\(2s^2\) by a geometric series. There are at most fourteen
+remaining scales, each costing at most \(4s^2\). A zero cut has
+no surviving crossing edge. Consequently \(G_*[S]\le64 h(S)^2\).
+The square root of a graph energy is a seminorm. Integrating the
+triangle inequality over the nested level sets of \(y\), discarding
+the constant part, gives
+\begin{equation}\label{sym:glue-upper}
+                     G_*[y]\le64 N(y)^2 .
+\end{equation}
+
+\paragraph{Retaining the charge of a level set.}
+Every inactive fine class \(U\) is itself a class of
+\(\mathcal P(\rho T)\), so \(h(U)\le M\rho T\). To see this,
+fix one member and intersect cuts of cost at most \(\rho T\)
+separating it from each outside point. These cuts all respect \(U\),
+and their intersection is \(U\).
+Suppose \(T/M<h(S)\le T\). An extension attaining
+\(g_T(S\cap R_T)\) has cost at most \(T\). Both it and \(S\)
+respect all fine classes, and they agree on active ones.
+Their symmetric difference is a union of inactive classes. Thus
+\begin{equation}\label{sym:kept}
+       g_T(S\cap R_T)\ge h(S)-M^2\rho T\ge h(S)/2
+\end{equation}
+by the symmetric difference inequality in
+Section~\ref{sym:metric-section}. This also proves \(m_T\ge2\)
+for such a scale. Indeed if there are no active classes, comparison
+with the empty extension gives a contradiction.
+
+\paragraph{Lower bound for all real labels.}
+For \(S_t=\{i:y_i>t\}\) and each scale \(T\), put
+\[
+    I_T=\{t:T/M<h(S_t)\le T\},\quad
+    a_T=\int_{I_T}h(S_t)\,dt,\quad
+    z_T=\int_{I_T}\mathbf1_{S_t}\,dt.
+\]
+Then \(\sum_T a_T=N(y)\), and
+\(\max z_T-\min z_T\le |I_T|\le M a_T/T\).
+Each edge difference of \(z_T\) is bounded in absolute value by
+the corresponding difference of \(y\). The level sets remain
+nested when restricted to \(R_T\). By the coarea identity applied
+to their nonnegative linear combination,
+\[
+       T N_{h_T}(z_T|_{R_T})
+       =\int_{I_T}T h_T(S_t\cap R_T)\,dt\ge a_T/2 .
+\]
+Here \(N_{h_T}\) is the Lov\'asz seminorm of \(h_T\).
+For \(a_T>0\), Proposition~\ref{sym:bounded} and the deleted
+weight bound imply
+\begin{align*}
+  T^2G_T[y]&\ge T^2G_T[z_T]\\
+  &\ge \frac{a_T^2}{4C m_T\ell^{18}}
+                         -4M^4\rho^2 a_T^2
+   \ \ge\ \frac{a_T^2}{8C m_T\ell^{18}}
+\end{align*}
+for all sufficiently large \(M\). The last comparison is uniform
+since \(m_T\le M\). Summing and using~\eqref{sym:sumdim} yields
+\[
+       N(y)^2
+       \le\Big(\sum_T m_T\Big)\sum_{T:m_T>0}\frac{a_T^2}{m_T}
+       \le C' M\ell^{18}G_*[y].
+\]
+This use of the total number of representatives avoids a factor
+depending on the number of distinct cost scales.
+
+\paragraph{A single algorithm for all sizes.}
+To avoid any size threshold in the algorithm, include a graph \(Q\)
+of weights \(\mu_{ij}^2/M^2\) and return
+\[
+                         H=\frac{G_*+Q}{65}.
+\]
+On each cut \(Q[S]\le h(S)^2\), hence \(Q[y]\le N(y)^2\).
+By the bound on \(b(S)\), integrating over thresholds gives
+\[
+ N(y)\le M^2\sum_{i<j}\mu_{ij}|y_i-y_j|
+                      \le M^4\sqrt{Q[y]} .
+\]
+This handles the finitely many remaining sizes by increasing the
+absolute constant. Together with~\eqref{sym:glue-upper} this proves
+the asserted guarantee, including every null direction.
+All projected values are computable by pinning a subset of
+coordinates in the original oracle and minimizing over the rest.
+The number of scales, queries and arithmetic operations required by
+these minimizations is bounded polynomially independently of the
+ratio of the largest to smallest positive values. Only the binary
+lengths of the numbers affect the remaining bit complexity.
+
+\paragraph{Exact real oracles.}
+To use only rational numbers in the bounded-range algorithm, a
+small modification suffices. For \(\sigma=M^{-16}\) substitute
+\[
+   \widetilde h_T(A)=
+   \sigma\lceil h_T(A)/\sigma\rceil
+       +\sigma |A|(m_T-|A|).
+\]
+The ceiling is determined by \(O(\log M)\) exact comparisons.
+Symmetry and normalization are preserved. For incomparable \(A,B\)
+the added term contributes submodularity slack
+\(2\sigma |A\setminus B||B\setminus A|\), covering any rounding
+loss. Comparable pairs give equality. We have
+\(h_T\le\widetilde h_T\le2h_T\) and
+\(\widetilde h_T\le M^3\). Coarea gives the same multiplicative
+comparison of seminorms. Divide the resulting local graph by four
+before pruning. The local upper bounds are unchanged and the lower
+bound loses at most a factor four. This proves the claim in the
+exact real arithmetic model as well.
+
+\section{Lower bounds and the choice of ellipsoid}
+
+Even with complete knowledge, a quadratic sketch for all cuts can
+lose a factor of order \(\sqrt n\). Take the symmetric submodular
+function equal to one on every nontrivial cut and zero otherwise.
+Let \(H\succeq0\) satisfy
+\(\mathbf1_S^\top H\mathbf1_S\le h(S)^2\) for every \(S\).
+We have \(H\mathbf1=0\). Taking a uniform random subset gives
+\(\operatorname{tr}(H)/4\le1\). Some diagonal entry is at most
+\(4/n\), so the corresponding singleton forces distortion at least
+\(\sqrt n/2\) for the square root estimate.
+
+On arbitrary real labels an exact \(\sqrt{n-1}\) lower bound
+already holds for a unit star. Pin the center at zero. On
+\(m=n-1\) leaves the Lov\'asz extension becomes the \(\ell_1\)
+norm. A quadratic underestimate of its square has trace at most
+\(m\), by the singleton tests. A vector of independent random signs
+has expected energy at most \(m\) but norm \(m\). The ordinary
+star energy meets the resulting bound by Cauchy--Schwarz.
+For a graph sketch the same obstruction applies on cuts alone.
+Each leaf has weighted degree at most one, so the center has
+weighted degree at most \(m\) against a target cut cost \(m\).
+
+\subsection{Pointwise estimation of the John ellipsoid}\label{sym:john}
+
+The ellipsoid in a sandwich for the base polytope need not be its
+maximum-volume inscribed ellipsoid. To distinguish the two guarantees,
+consider the pointwise interpretation of the John ellipsoid
+approximation discussed in~\cite[Section~5]{BHI}. Let \(J_h\) be the
+maximum-volume ellipsoid in \(B_h\), with volume taken in its span,
+and write
+\[
+                 j_h(S)=\max_{x\in J_h}\sum_{i\in S}x_i .
+\]
+
+\begin{proposition}\label{sym:john-lower}
+Suppose a randomized algorithm uses at most \(n^C\) value queries to
+\(h\) and, with probability at least \(2/3\) on every input, returns
+estimates satisfying
+\[
+          \widehat j(S)\le j_h(S)\le D\,\widehat j(S)
+                         \qquad(S\subseteq V)
+\]
+simultaneously. Then
+\(D=\Omega_C(n^{1/4}/(\log n)^{3/4})\), even for integer-valued
+normalized symmetric submodular functions positive on all nonempty
+proper sets.
+\end{proposition}
+
+\begin{proof}
+We use the hidden-set construction of~\cite{GHIM,SF} and the
+terminal reduction of~\cite[Claim~5]{BHI}. Put \(m=n-1\),
+\(k=\lceil\sqrt{m\log m}\rceil\), \(b=\lceil c\log m\rceil\), with
+\(c\) a sufficiently large constant depending on \(C\). For large
+\(m\) and a uniform \(k\)-set \(R\subseteq[m]\), consider
+\[
+ f_0(T)=\min\{|T|,k\},\qquad
+ f_R(T)=\min\{|T|,k,b+|T\setminus R|\}.
+\]
+These are monotone submodular functions. The latter is the truncation
+at \(k\) of \(\min\{|T\cap R|,b\}+|T\setminus R|\).
+Add a terminal \(o\) and define \(h_f(S)\) by applying \(f\) to
+the side of the cut missing \(o\). This gives a normalized symmetric
+submodular function. For two sets both missing \(o\), or both
+containing it, submodularity follows from that of \(f\). In the mixed
+case it follows from monotonicity.
+
+In the coordinates \(z\mapsto(z,-\sum_i z_i)\), the base polytope
+of \(h_f\) is the image of
+\[
+       Q_f=\{z\in\mathbb R^m: |z(T)|\le f(T)
+                                  \text{ for all }T\subseteq[m]\}.
+\]
+The map scales all \(m\)-volumes by the same factor, so it transports
+the John ellipsoid as well. The body \(Q_{f_0}\) lies in the unit
+cube \([-1,1]^m\) and contains the Euclidean unit ball, since
+\(\sqrt{|T|}\le f_0(T)\). The ball is the John ellipsoid of the cube
+by symmetry, hence also of \(Q_{f_0}\). It follows that
+\[
+            j_{h_{f_0}}(R)=\sqrt k,\qquad j_{h_{f_R}}(R)\le b .
+\]
+
+Every fixed query reduces to some \(T\subseteq[m]\).
+If the answers differ, a fixed subset of \(T\) of size
+\(\min\{|T|,k\}\) contains more than \(b\) members of \(R\).
+The probability is at most
+\[
+           \binom{k}{b}(k/m)^b\le(ek^2/(mb))^b
+                                      \le n^{-C-2}
+\]
+for the chosen \(c\) and all large \(n\).
+Fix the algorithm's coins and follow its queries on \(h_{f_0}\).
+A union bound shows that the transcript on \(h_{f_R}\) is identical
+except with probability at most \(n^{-2}\). Averaging over the coins,
+there is positive probability of identical transcripts and success
+on both inputs. The common estimates at \(R\) then force
+\(D\ge\sqrt k/b\), as claimed.
+\end{proof}
+
+The same indistinguishability argument applied directly to the
+values \(h_{f_0}(R)=k\) and \(h_{f_R}(R)=b\) gives the usual
+\(\Omega_C(\sqrt{n/\log n})\) bound for arbitrary sketches of
+the function itself~\cite{BHI,GHIM,SF}.
+
+For the John ellipsoid a polylogarithmic factor is impossible even if one
+allows that factor on both sides of the estimates, since rescaling
+would square it. This obstruction concerns the support function of
+the specified ellipsoid. It imposes no comparable requirement on
+the volume of an ellipsoid approximating \(B_h\).
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{2pt}
+\setlength{\parsep}{0pt}
+\bibitem{BHI} M.-F. Balcan, N. J. A. Harvey and S. Iwata.
+\href{https://www.cs.cmu.edu/~ninamf/papers/LearningSubmodular-symmetric.pdf}{Learning symmetric non-monotone submodular functions}.
+NIPS Workshop on Discrete Optimization in Machine Learning, 2012.
+
+\bibitem{CEV} C. Chekuri, R. Ueltzen and J. Vondr\'ak.
+\href{https://arxiv.org/abs/2609.19528}{Universal set families for maximization of nonnegative submodular and XOS functions}.
+arXiv:2609.19528, 2026.
+
+\bibitem{DDSSS} N. R. Devanur, S. Dughmi, R. Schwartz, A. Sharma and M. Singh.
+\href{https://arxiv.org/abs/1304.4948}{On the approximation of submodular functions}.
+arXiv:1304.4948, 2013.
+
+\bibitem{GHIM} M. X. Goemans, N. J. A. Harvey, S. Iwata and V. Mirrokni.
+\href{https://www.cs.ubc.ca/~nickhar/papers/SubmodularEverywhere/SubmodularEverywhereFull.pdf}{Approximating submodular functions everywhere}.
+SODA 2009, 535--544.
+
+\bibitem{MN} M. Mendel and A. Naor.
+\href{https://arxiv.org/abs/cs/0511084}{Ramsey partitions and proximity data structures}.
+arXiv:cs/0511084, 2006 revision.
+
+\bibitem{Sch} A. Schrijver.
+\href{https://ir.cwi.nl/pub/2108/2108D.pdf}{A combinatorial algorithm minimizing submodular functions in strongly polynomial time}.
+Journal of Combinatorial Theory, Series B 80 (2000), 346--355.
+
+\bibitem{SF} Z. Svitkina and L. Fleischer.
+\href{https://arxiv.org/abs/0805.1071}{Submodular approximation\textup{:} sampling-based algorithms and lower bounds}.
+SIAM Journal on Computing 40 (2011), 1715--1737.
+\end{thebibliography}
+\end{document}

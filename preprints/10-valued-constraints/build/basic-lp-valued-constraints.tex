@@ -1,0 +1,2201 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Recovery above the basic LP for valued constraint satisfaction},pdfsubject={A classification by local minimizers under unary prices}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\Maj}{\operatorname{maj}}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\bits}{\{0,1\}}
+
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\definecolor{ink}{HTML}{163452}
+
+\setlength{\parindent}{1.3em}
+\widowpenalty=5000
+\clubpenalty=5000
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{plain}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink} Recovery above the basic LP for\\[3pt]
+valued constraint satisfaction\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+Let \(P\) be the minimum cost of a labeling and \(L\) the basic
+LP bound. We classify fixed finite languages of integer cost
+tables on any finite alphabet, allowing forbidden tuples and
+arbitrary nonnegative integer unary costs. The test asks whether
+one conservative majority preserves the minimizers of every
+individual table under all unary prices.
+
+If so, an optimal labeling can be recovered in
+\(4^{P-L}\operatorname{poly}(|I|)\) time using only LP minima
+under label restrictions, with absolute error strictly below
+\(1/4\) and an infeasibility flag. The original LP need not
+be half-integral. Otherwise it is NP-hard to recover a
+\(1+\varepsilon\) approximation for some fixed \(\varepsilon>0\)
+even at \(P=L\) with optimal primal and dual solutions supplied.
+Hardness persists at \(P-L=1/(3\cdot 2^h)\), \(h=\Theta(n)\),
+with a unique LP optimum and one identified reduced cost equal
+to the gap. Both reductions have bounded occurrences and
+bounded coefficients.
+
+We also determine the least common denominator of basic LP
+values over the languages passing the test on \(d\ge2\) labels.
+It is \(\tau_{d-1}\) for LP-feasible instances and \(2\tau_{d-2}\)
+for integrally feasible instances, where
+\(\tau_j=\prod_{p\ {\rm prime}}p^{\lfloor j/(p-1)\rfloor}\).
+If every label at every variable extends to a feasible
+labeling, the sharp common denominator is \(2^{d-1}\).
+The proof separates the distinctions transmitted as bits
+from the remaining choices within each label class.
+\end{abstract}
+
+\section{Which languages allow recovery?}
+\label{sec:intro}
+
+The basic linear programming relaxation of a valued constraint
+satisfaction problem (VCSP) assigns each local term a distribution
+on its allowed tuples. Terms sharing a variable must agree on
+its marginal. Suppose the LP gives exactly the cost of the
+best labeling. Can one find such a labeling? If so, what happens
+when the LP underestimates that cost by one?
+
+For a triangle whose edges charge one for equal endpoints and zero
+otherwise, the basic LP pays zero by anticorrelating each pair of
+bits. Every labeling pays at least one. This language already
+contains maximum cut, yet a small additive gap suffices for
+efficient recovery. Charging for unequal endpoints also allows
+efficient recovery on bits. With three labels and arbitrary
+unary costs, this second problem is hard even at equality.
+We give a test that distinguishes these behaviors, and prove that
+the boundary for recovery at equality is also the boundary for
+fixed-parameter tractability above this LP.
+
+Wahlstr\"om~\cite[\S9]{PACS} asked how the complexity of a VCSP
+parameterized by its relaxation gap depends on the language and
+the choice of lower bound. We answer this for the basic LP in
+the conservative setting below. The choice of bound matters. A discrete
+relaxation on a larger domain, as in Reidl and
+Wahlstr\"om~\cite{RW}, may have a different gap on the same instance.
+
+\subsection{Model and classification}
+Let \(D\) be a nonempty finite alphabet. Fix a finite collection
+\(\Gamma\) of cost tables
+\(\varphi\colon D^k\to\mathbb Z_{\ge0}\cup\{+\infty\}\), each
+with at least one finite word. We allow all finite nonnegative
+integer unary costs. An instance \(I\) has \(n\) variables and objective
+\[
+  \sum_v u_v(s_v)+\sum_f K_f\varphi_f(s_{v_{f1}},\ldots,s_{v_{fk_f}}),
+  \qquad K_f\in\mathbb Z_{>0},\quad\varphi_f\in\Gamma .
+\]
+The variables in one occurrence \(f\) are distinct. Different
+scopes may overlap arbitrarily. Integers are encoded in binary.
+A feasible labeling has finite cost. Write \(P\) for the minimum.
+
+In the basic LP choose a law \(\mu_v\) on \(D\) for each variable
+and a law \(p_f\) on the finite words of each occurrence. Minimize
+the sum of expected costs subject to
+\begin{equation}\label{eq:marginals}
+    \sum_{s:s_i=a}p_f(s)=\mu_{v_{fi}}(a)
+            \qquad\text{for every } f,i \text{ and } a\in D,
+\end{equation}
+where \(i\) ranges over the positions of \(f\). Write \(L\) for
+the LP optimum.
+
+For each table add an arbitrary rational price to each label at
+each position. Keep the relation of minimizers
+\[
+ R_\varphi(q)=\argmin_{s\in D^k}
+          \left\{\varphi(s)+\sum_{i=1}^k q_i(s_i)\right\}.
+\]
+Let \(\Lambda\) consist of these relations and all unary relations
+on \(D\). A \emph{conservative majority} is an operation
+\(m\colon D^3\to D\) returning a repeated argument if present,
+and one of its three arguments otherwise. An operation preserves
+a relation if applying it coordinatewise to any three words
+of the relation gives another word of the relation. In CSP
+terminology a common preserving operation is a polymorphism.
+
+\begin{theorem}[Recovery above the basic LP]\label{thm:main}
+For each fixed \((D,\Gamma)\), the following
+dichotomy holds.
+\begin{enumerate}
+\item If a conservative majority preserves \(\Lambda\), one can
+find an optimal labeling of any feasible \(I\) in
+\(4^{P-L}\operatorname{poly}(|I|)\) time. It suffices to know
+the alphabet, language and variable set, with access to
+LP minima after restricting variables to subsets of labels.
+The oracle may report each finite value with absolute error
+strictly below \(1/4\) and must flag LP infeasibility.
+\item Otherwise, for constants \(C,\eta>0\), it is NP-hard to
+distinguish \(P=Ch\) from \(P\ge(C+\eta)h\) on feasible instances
+with \(L=Ch\), where \(h=\Theta(n)\) is a supplied positive
+integer. An optimal LP solution with probabilities in thirds
+and an optimal dual with integral reduced costs can be supplied.
+\end{enumerate}
+The hard instances have bounded occurrences per variable and
+bounded coefficients. On a Boolean alphabet one offending
+table together with unary costs suffices.
+\end{theorem}
+
+In particular a logarithmic additive gap suffices on the positive
+side. On the hard side, an algorithm guaranteed only on \(P=L\)
+to return a labeling within \(1+\eta/(2C)\), even given \(P\),
+would decide the distinction. Run it with target \(Ch\) in both
+cases, impose its polynomial clock, and accept only a verified
+labeling of cost below \((C+\eta)h\). A randomized polynomial-time
+guarantee with constant success probability would give
+\(\mathrm{NP}=\mathrm{RP}\).
+
+\begin{theorem}[A unique LP optimum]\label{thm:unique}
+In the second case of Theorem~\ref{thm:main} there exists a
+constant \(\varepsilon>0\) such that it is NP-hard to distinguish
+\(P=M\) from \(P\ge(1+\varepsilon)M\) on feasible instances with
+\[
+             L=M-\delta,\qquad \delta=\frac{1}{3\cdot 2^h},
+             \qquad M,h=\Theta(n).
+\]
+Here \(M,h\) are supplied positive integers. The optimal family
+of all LP distributions is unique. It can be supplied together
+with an optimal dual in which every positive reduced cost is
+bounded below by a constant except for one identified unary entry
+equal to \(\delta\). Every labeling of cost \(M\) uses that entry
+and no other positive entry. The same occurrence, coefficient and
+Boolean single-table restrictions hold.
+\end{theorem}
+
+The same clock argument gives hardness within \(1+\varepsilon/2\)
+when \(P=M\). At equality, uniqueness would force integrality.
+The gap in Theorem~\ref{thm:unique} has the smallest possible
+exponential order for a fixed language (Section~\ref{sec:unique}).
+
+When a common majority exists, the original LP has a uniform
+precision bound even before preprocessing. Write
+\[
+ \tau_j=\prod_{p\ {\rm prime}}p^{\lfloor j/(p-1)\rfloor}
+        \qquad(j\ge0).
+\]
+These integers \(1,2,12,24,720,\ldots\) are the Todd
+numbers~\cite[\S3.8]{Todd}. Only their elementary divisibility
+properties are used here.
+
+\begin{theorem}[Sharp common denominators]\label{thm:grid}
+Suppose a conservative majority preserves \(\Lambda\) and
+\(d=|D|\ge2\). Every finite basic LP value satisfies
+\[
+             \tau_{d-1}L\in\mathbb Z.
+\]
+If there exists a feasible integral labeling, then
+\[
+             2\tau_{d-2}L\in\mathbb Z.
+\]
+If every available label at every variable occurs in some
+feasible labeling, then
+\[
+             2^{d-1}L\in\mathbb Z.
+\]
+After label restrictions one can use the maximum remaining
+domain size for \(d\) if it is at least two. Otherwise all
+finite values are integral. Each multiplier is the least
+common denominator valid over all languages in this case
+on \(d\) labels. Sharpness already holds with hard binary
+relations and finite unary costs.
+\end{theorem}
+
+Thus for a fixed language the existence of a common
+denominator on feasible instances, the absence of arbitrarily
+small positive gaps and the majority criterion are equivalent.
+Indeed Theorem~\ref{thm:unique} supplies the converse examples
+by taking satisfiable source systems of growing size.
+For one label all finite values are integral.
+
+The criterion is finite. Each proposed relation of allowed
+words can be tested by linear equalities on its members and
+strict inequalities on the remaining words. A real solution
+implies a rational one. For fixed \(D,\Gamma\), each restricted
+LP is solvable in polynomial time on explicit inputs. The
+oracle version assumes polynomial-length replies.
+
+\subsection{The role of a single priced table}
+\label{sec:active}
+
+Write the LP as \(\min\{c^\top p:Ap=b,\ p\ge0\}\),
+including the variable laws in \(p\). At a dual optimum \(y\)
+the reduced costs \(c-A^\top y\) are nonnegative. The entries
+selected by an integral labeling sum to its cost minus \(L\).
+We give dual certificates by moving unary costs via
+\eqref{eq:marginals} and subtracting constants by normalization.
+Nonnegative resulting entries and an LP solution using only
+zeros certify optimality.
+
+In particular, attaining \(L\) amounts to solving a CSP on the
+zero entries. This observation goes back at least to Sontag
+and Jaakkola~\cite[Lemma~6.2]{SJ} and
+Werner~\cite[Theorems~8--9]{Werner}. Every nonunary relation
+in this CSP belongs to \(\Lambda\), since the dual changes
+a local table only by unary prices and a constant. Conversely,
+after rejecting empty unary relations, each constraint from \(\Lambda\)
+can be realized by fixing prices exposing its relation.
+Clear denominators and translate unary terms to be
+nonnegative. The sum of the individual minima
+bounds the LP from below. A satisfying assignment attains it.
+An equality recovery algorithm, run with this target and checked
+for satisfaction, would therefore decide the CSP.
+
+To handle repeated positions in a CSP of maximum arity \(r\),
+take \(r|D|\) copies of each variable. Impose each constraint
+on all choices of distinct copies for its positions. Identical
+labels lift a solution, and taking the most frequent label in
+each class recovers one since that label occurs at least \(r\)
+times. Thus the conservative CSP
+dichotomy of Bulatov~\cite{Bulatov} already gives a classification
+at equality in terms of a test on each pair of labels. For relational encodings and gap
+hardness with perfect completeness see also~\cite{Geiger,JKK}. Our task is to extend the boundary to positive gaps
+and enforce uniqueness of the entire fractional solution.
+
+A related criterion of Thapper and \v{Z}ivn\'y~\cite[Lemma~2.9
+and Theorem~3.24]{TZ} for tractability of conservative VCSPs
+uses a majority in the support clone. Such operations preserve
+optimal assignments of \emph{all instances}. Our test uses
+the minimizers of \emph{one table} at a time. For example,
+every relation on two bits is majority-closed, since among three
+words at least one agrees with both majority coordinates.
+The three optimal singleton cuts \(100,010,001\) on the triangle
+have majority \(000\), which is suboptimal. Likewise, the
+characterization of languages solved exactly by the basic LP on
+every instance~\cite{VCSPKTZ} addresses a different property.
+
+For hard relations with unary costs, Kozik and
+\v{Z}ivn\'y~\cite[Theorem~3.2]{KZapprox} study constant-factor
+approximation under a conservative majority on the given
+relations. Here all exposed subrelations of a table enter the
+test, even for a hard relation. Furthermore, the upper bound
+uses the gap of the original full-marginal LP.
+
+\paragraph{Proof outline.}
+On bits the test is equivalent to submodularity after reversing
+selected arguments (Section~\ref{sec:bool}). On arbitrary
+alphabets we study conditional minimizers of one table.
+Their compositions on restricted domains reveal Boolean
+predicates. Labels agreeing on all predicates can still
+interact. We prove that any such interaction forces the relevant
+classes to occur together and that their internal cost separates
+from all other positions (Section~\ref{sec:codes}).
+
+The resulting quotient alphabets are chains or squares.
+Two exceptional cases require care. A domain with no observable
+predicate can transmit a permutation on three or more classes.
+A square can transmit a whole joint distribution even though
+its two bit marginals leave the correlation undetermined.
+Section~\ref{sec:perms} handles both cases.
+Section~\ref{sec:algorithm} gives the recursive algorithm
+and its implementation from LP values. Section~\ref{sec:grid}
+proves Theorem~\ref{thm:grid}. Examples follow in
+Section~\ref{sec:examples}. On the other side, one local failure
+produces a signed exact-one test with deterministic completions
+(Section~\ref{sec:test}). We use it at equality
+(Section~\ref{sec:eq}) and to impose one exceptional reduced cost
+(Section~\ref{sec:unique}).
+
+\section{Boolean tables and recovery by branching}
+\label{sec:bool}
+
+A table is \emph{switchable submodular} if flipping some of its
+arguments gives a function \(f\) satisfying
+\[
+        f(a\wedge b)+f(a\vee b)\le f(a)+f(b)
+\]
+whenever both right-hand values are finite. The choice of flips
+is local. A variable shared by two occurrences can occur flipped
+in just one of them.
+
+On bits the only majority operation is bitwise majority. Unary
+prices reduce to linear functions up to constants.
+
+\subsection{From priced minimizers to one choice of flips}
+
+Yokoyama, Iwamasa and Kimura~\cite[Theorems~2--3 and Lemma~5]{YIK}
+characterize switchability, called D-convexity there, by a
+discrete convexity property of the convex extension on the
+half grid. Their common orientation argument uses a cube center
+shared by maximal cells and pairs of words opposite on every
+nonconstant coordinate. We use the same center idea. Here the
+majority condition alone on every priced relation suffices.
+It forces the facets of every maximal cell to be box boundaries
+or signed coordinate comparisons.
+
+For a table \(\varphi\) and \(w\in\mathbb R^k\) put
+\[
+                R(w)=\arg\min_s\{\varphi(s)-w^\top s\}.
+\]
+A relation is majority-closed if it contains the coordinatewise
+majority of any three of its words.
+
+\begin{lemma}\label{vcsp:local}
+A table is switchable submodular if and only if \(R(w)\) is
+majority-closed for every \(w\). Rational prices suffice.
+\end{lemma}
+\begin{proof}
+In the switched orientation every minimizing relation of a
+submodular function at linear prices is closed under meet and join.
+These operations generate majority, which commutes with bit flips.
+
+Conversely, let \(g\) be the lower convex closure of \(\varphi\)
+on the hull \(K\) of its finite words. Thus \(g(x)\) is the least
+expected cost with marginals \(x\). The lower cells
+\(\operatorname{conv}R(w)\) are projections of lower faces of
+the lifted hull of \((s,\varphi(s))\). The cells of dimension
+\(\dim K\) cover \(K\) and \(g\) is affine on each cell. Every
+face of a cell is again a cell, by slightly perturbing the price
+towards a vector exposing that face. All cells admit rational
+exposing prices by rationality.
+
+The affine hull of a majority-closed relation is defined by
+constant coordinates and equal or complementary pairs of
+coordinates. Indeed remove the constants and keep one representative
+of each class of equal or complementary coordinates. For any
+remaining coordinate \(i\), choose words \(a,b\) differing at
+\(i\) with minimum Hamming distance. If they also differ at
+\(j\), a third word \(c\) can take its \(i,j\) bits from different
+endpoints, since the two positions are neither equal nor
+complementary throughout the relation. The majority of \(a,b,c\)
+agrees with \(c\) where \(a,b\) differ and inherits all their
+agreements. Paired with the appropriate endpoint it contradicts
+minimality. Thus the reduced relation spans every coordinate
+direction.
+
+Apply this observation to one cell of dimension \(\dim K\), whose
+affine hull is that of \(K\). After the indicated contractions all
+maximal cells are full-dimensional. The dimension-zero case is
+immediate. Applying the same observation to their facets shows that
+each supporting hyperplane is a box boundary or has equation
+\(x_i=x_j\) or \(x_i=1-x_j\). In particular the cube center belongs
+to every maximal cell.
+
+Take an optimal distribution at the center and a word \(z\) of
+positive probability. The affine lower bound exposing any maximal
+cell is tight at the center. Hence \(z\) belongs to every such
+cell. Each non-box facet inequality is tight at the center, so
+it is tight also at \(z\). Flip the positions with \(z_i=1\).
+All non-box facets now give comparisons \(x_i\le x_j\) or their
+reverses. Thus every maximal cell is closed under meet and join.
+
+In this orientation take finite words \(a,b\) and a maximal cell
+containing their midpoint. In any convex representation of that
+midpoint by vertices of the cell, the meet and join of the
+positive-weight vertices are \(a\wedge b\) and \(a\vee b\).
+Both belong to the cell. Affineness there and convexity give
+\[
+ f(a\wedge b)+f(a\vee b)
+           =2g_{\rm sw}((a+b)/2)\le f(a)+f(b),
+\]
+where \(g_{\rm sw}\) denotes the switched convex closure and we
+used that Boolean points are extreme. Restore omitted coordinates,
+flipping each copy to agree with its representative. This proves
+the assertion for the original table.
+\end{proof}
+
+For a hard relation, with zero cost on all allowed words, the
+lemma tests every face of its exact hull. For example the relation
+allowing at most one of three bits is majority-closed. The face
+requiring exactly one fails the test. Thus replacing three pairwise
+constraints by their joint table can change the classification.
+
+\subsection{Recovery by fixing variables}
+\label{vcsp:positive}
+
+Kolmogorov~\cite{VCSPRoof} established the bisubmodular
+persistency principle. Iwata, Wahlstr\"om and
+Yoshida~\cite[Lemma~3.3 and Corollary~3.5]{VCSPIWY} give
+the branching algorithm and explicitly treat sums of
+independently flipped submodular functions. We include the
+argument to identify the value of the basic LP under every
+restriction, including for tables with forbidden words.
+Existence of some discrete extension is a different condition.
+For instance, every finite-valued table admits a \(k\)-submodular
+relaxation by Hirai and Iwamasa~\cite[Theorem~1]{HI}.
+
+\begin{lemma}\label{lem:branch}
+For individually switchable Boolean tables, all finite LP
+minima after partial bit fixings are half-integral. On feasible
+instances the algorithm of Theorem~\ref{thm:main} applies.
+The table entries may vary with the input, provided the arities
+are bounded and the finite costs are integral.
+\end{lemma}
+\begin{proof}
+After switching, the finite domain of a table is a lattice of
+sets. It is described by pins and implications. Indeed take its
+least set and, for each element ever present, the least set
+containing it. A set respecting all pins and implications is
+the union of the least set with the least sets for its elements.
+The same linear inequalities in the unit box give the domain hull,
+since taking all coordinates above a common uniform threshold
+in \([0,1]\) gives allowed sets with the specified marginals.
+
+The expected cost under thresholding equals the lower convex closure.
+Among optimal distributions choose one maximizing expected squared
+cardinality. Two incomparable positive-mass sets can be replaced
+at equal small mass by their intersection and union. This preserves
+marginals, weakly reduces cost and strictly increases the tie-break.
+Thus the distribution is a chain, precisely the threshold law.
+
+Let \(G(x)\) sum these local convex closures and the unary terms
+in the original variables \(x_i=\mu_i(1)\). Minimizing \(G\)
+gives exactly the basic LP bound, since for fixed marginals
+the local laws may be chosen separately. A literal means \(x_i\)
+or \(1-x_i\).
+On fixing the order of the literals in each occurrence at an LP
+optimum, \(G\) is affine on the resulting region. The region is
+defined by pins, boxes and comparisons of literals. Its vertices
+are half-integral. In a connected component of tight comparisons,
+each coordinate equals a root coordinate or its complement.
+Either a pin or tight box bound fixes the root, a cycle forces it to be \(1/2\), or
+a perturbation is possible. This argument respects any prior
+partial bit fixing. Every finite restricted LP therefore has a
+minimizer on \(H^n\), where \(H=\{0,1/2,1\}\). Its value is
+half-integral because thresholding each table uses two equally
+weighted words, possibly identical.
+
+For \(x,y\in H^n\) define \(x\sqcap y\) and \(x\sqcup y\)
+from \(m=(x+y)/2\). Keep coordinates in \(H\) unchanged.
+For \(\sqcap\) send both \(1/4,3/4\) to \(1/2\), and for
+\(\sqcup\) send them to \(0,1\), respectively. Both maps
+are nondecreasing and commute with complementation, so they
+preserve the literal orders and domain comparisons at \(m\).
+Their outputs have midpoint \(m\). This gives bisubmodularity,
+\[
+ G(x\sqcap y)+G(x\sqcup y)=2G(m)\le G(x)+G(y)
+\]
+for \(x,y\) of finite cost satisfying the restrictions. If \(x\)
+minimizes the restricted LP and \(y\) is an optimal integral
+labeling under the same restrictions, optimality of \(x\)
+implies \(G(x\sqcup y)\le G(y)\). Applying the same argument
+again shows \(G(x\sqcup(x\sqcup y))\le G(y)\). This last word is
+\(y\) overwritten at all integral coordinates of \(x\), proving
+persistency.
+
+Probe both fixings of each free bit. If any preserves the LP
+value, a half-integral minimizer of the child is a parent minimizer, so
+persistency permits that fixing at no loss. Otherwise branch on
+any free bit. Each LP-feasible child increases the LP bound by at
+least \(1/2\). For a target \(B\), prune above \(B\).
+Every path to an unpruned node has at most
+\(\lfloor 2(B-L)\rfloor\) branching steps. Each node requires
+polynomial work, including free fixings and testing pruned children.
+On a full assignment the LP returns its true cost. Try targets
+\(\lceil L\rceil,\lceil L\rceil+1,\ldots\) until success.
+Summing the geometric bound proves the running time. The LP
+values can be rounded to the half-integer grid at the stated
+precision.
+\end{proof}
+
+\section{What a priced table can transmit}
+\label{sec:codes}
+
+Within a single occurrence we call an argument a position and
+write \(E_i\subseteq D\) for its current domain. We can restrict
+domains, including fixing positions, by large finite unary
+penalties whenever some finite word remains. Thus any minimizing
+relation on restricted domains, extended back by the fixed
+positions, belongs to \(\Lambda\). A positive multiplier on a
+table only rescales the prices needed to expose it.
+
+\subsection{Maps and predicates on subsets}
+
+Consider a table \(T\) on restricted domains, including any
+unary prices. Fix an input position \(i\) at which every
+label has a finite completion. At generic prices on the other
+positions each \(a\in E_i\) has a unique minimizing completion.
+Reading its label at \(j\ne i\) gives a \emph{conditional map}
+\(f\colon E_i\to E_j\). The prices are fixed before seeing \(a\).
+
+Let \(\mathcal M\) contain the identities on subsets of \(D\)
+and all these maps for all restricted tables of the language.
+Close it under restriction, composition wherever defined and
+inverse sections. A section of \(f\) chooses one preimage of
+each label in its image. This is a finite effective construction.
+One can test prescribed unique completions by strict linear
+inequalities, and use rational prices. Related constructions
+for pairs of labels appear in the interaction and move arguments
+of Greilhuber et al.~\cite[Lemmas~4.3, 4.6 and~4.8]{GM}.
+Here each generating map comes from a single occurrence.
+This will also allow termwise dual certificates in
+Section~\ref{sec:test}.
+
+If a conservative majority \(m\) preserves \(\Lambda\), each
+\(f\in\mathcal M\) commutes with \(m\) on its domain. For
+a generator, subtract the conditional minimum as an input unary.
+All its prescribed words now minimize simultaneously. Apply
+\(m\) to three of them. For an inverse section, the output of
+\(m\) on three representatives must be one of them and its
+image under \(f\) determines which one. Restriction and
+composition preserve the assertion.
+
+On any nonempty \(E\subseteq D\), each map in \(\mathcal M\)
+defined throughout \(E\) and taking exactly two values there
+gives a Boolean predicate on \(E\). Call these splits
+\emph{observable}. Identify duplicates and complements, orient
+each split, and write
+\[
+             \pi_E(a)=(b(a))_{b\text{ observable on }E},
+             \qquad A_E=\pi_E(E).
+\]
+An observable class is a fiber of \(\pi_E\). With no predicates
+there is just one class. A two-element domain always has a
+predicate, by the identity. Every map in \(\mathcal M\) from
+\(E\) into \(F\) sends a class into a class, since an
+\(F\)-predicate pulls back to a constant or an \(E\)-predicate
+up to reversal.
+
+\begin{lemma}\label{lem:geometry}
+If a conservative majority \(m\) preserves \(\Lambda\), then
+\[
+ \pi_E(m(x,y,z))=\Maj(\pi_E(x),\pi_E(y),\pi_E(z))
+                 \qquad(x,y,z\in E).
+\]
+After bit flips and reordering, \(A_E\) is a chain of consecutive
+threshold vectors or the full two-bit square.
+\end{lemma}
+\begin{proof}
+The identity follows by commutation, since a majority is forced
+on a pair. In particular the majority of any three codes is
+one of the three. This gives the conservative median classification
+of Couceiro, Marichal and Teheux~\cite{VCSPMedian}.
+For a direct proof take a pair at maximum Hamming distance.
+If they agree in a position and a third word differs there,
+the majority must be an endpoint. Then the third word is farther
+from the other endpoint, a contradiction. Orient the endpoints
+as \(\mathbf0,\mathbf1\). Incomparable words have meet
+\(\mathbf0\) and join \(\mathbf1\), by taking majorities with
+the endpoints. Thus they are complements. Any fifth word
+would have to be comparable with both, which forces it to be
+an endpoint. With no duplicate splits the incomparable case
+therefore has exactly two bits. In a chain, at each consecutive
+step exactly one bit changes, since two changing there would
+be duplicates.
+\end{proof}
+
+\paragraph{Varying the prices.}
+For the rest of this section assume each position has full
+projection, meaning that every label in its domain has a finite
+completion. We record two facts that hold with or without \(m\).
+
+\begin{lemma}\label{lem:wall}
+For a fixed ordered pair of positions, any two generic
+conditional maps can be connected by steps in which some
+inputs change from a single output label to a single other
+label and all other inputs stay unchanged. In particular the
+rank (number of outputs) changes by at most one. The graphs
+of all the maps together cover every feasible pair of labels.
+A nonconstant map in one direction implies there is a
+nonconstant conditional map in the reverse direction.
+\end{lemma}
+\begin{proof}
+Cross the finite arrangement of tie hyperplanes on a path
+avoiding intersections of distinct hyperplanes. If several
+conditional optimizers change at one crossing, their changes
+in label indicator vectors on the priced positions are parallel
+and point in the same direction, by the direction of crossing.
+All nonzero entries are \(\pm1\), so the changes are identical.
+Making any desired output sufficiently cheap and perturbing
+generically realizes every feasible pair.
+
+For reversal, take two inputs with different outputs, subtract
+the two conditional minima and penalize the other inputs heavily.
+At the two outputs the reverse choices now select the original
+inputs uniquely. A small generic perturbation preserves them.
+\end{proof}
+
+\subsection{When the labels inside a class interact}
+
+The next two lemmas are the reason forbidden words can be
+handled recursively. Neither requires a common majority.
+
+\begin{lemma}\label{lem:link}
+Suppose a conditional map from \(i\) to \(j\) sends two labels
+\(a,a'\) in one observable class \(U\) to distinct labels
+\(b,b'\), necessarily in one class \(V\). Every finite word
+\(s\) of \(T\) satisfies
+\[
+                    [s_i\in U]=[s_j\in V].
+\]
+\end{lemma}
+\begin{proof}
+In the bipartite graph of feasible label pairs mark the two
+edges \(ab,a'b'\). In components containing neither, mark
+one arbitrary edge each. We construct maps in \(\mathcal M\)
+retracting each side to its marked vertices.
+
+In the forward map prefer right vertices of smaller graph
+distance from the set of all marked vertices, using a price
+scale dominating all previous prices and costs. Within ties
+keep the old prices. Both marked forward choices are preserved.
+For the reverse map start with the prices used for reversal in
+Lemma~\ref{lem:wall}, giving the analogous preference on the
+left. In a component with one marked edge both choices are
+automatic. Every unmarked vertex moves strictly nearer the
+marked set, and on marked vertices the two maps undo each
+other. Sufficiently many alternating pairs of steps give the
+two retractions.
+
+Every left vertex \(x\) in the components of \(ab,a'b'\)
+belongs to \(U\). For example, if the retraction sends \(x\)
+to \(a\), choose its inverse section taking \(a\) to \(x\)
+and \(a'\) to \(a'\). A predicate separating \(x\) from \(a'\)
+would pull back along the section after the retraction to
+separate \(a\) from \(a'\). The case mapping to \(a'\) is
+symmetric. Likewise all right vertices there belong to \(V\).
+
+For an \(x\in U\) in another component, its forward image
+belongs to \(V\) and differs from \(b\). Repeat the argument
+with \(a,x\) as the two inputs. For any \(y\in V\) in another
+component, use the reverse map fixing the first two marked
+choices and repeat with \(b,y\). This proves both implications.
+\end{proof}
+
+Make a vertex \((i,U)\) for every position and class of that
+position. Join two vertices whenever Lemma~\ref{lem:link}
+applies in either direction. A finite word \emph{activates}
+\((i,U)\) if \(s_i\in U\). Each connected component \(H\),
+including each isolated vertex, is activated all at once.
+It involves at most one class \(U_i\) per position \(i\) in
+its set \(S_H\) of positions, since every class occurs in a
+finite word. Put \(\pi(s)=(\pi_{E_i}(s_i))_i\).
+
+\begin{lemma}[Separation within classes]\label{lem:factor}
+With \(F(z)=\min_{\pi(s)=z}T(s)\), there are terms \(T_H\)
+of minimum zero on the products of the \(U_i\), allowing
+forbidden tuples, such that for each finite \(F(z)\)
+\begin{equation}\label{eq:factor}
+ T(s)=F(z)+\sum_{H\text{ active at }z}T_H(s_{S_H})
+                  \qquad(\pi(s)=z).
+\end{equation}
+The active components partition the positions and their finite
+supports form a Cartesian product. Each \(T_H\) is a restriction
+of \(T\) with the exterior positions fixed, up to a constant.
+\end{lemma}
+\begin{proof}
+Fix \(H\), put \(S=S_H\), and consider words activating it.
+For \(i\in S\) let \(h_i(x)\) be the conditional minimum of
+\(T\) minus arbitrary unary prices at all other positions, with
+\(s_i=x\in U_i\). This condition already forces activation.
+For \(x,x'\in U_i\) the two generic conditional optimizers agree
+at every position outside \(S\), since otherwise the differing
+position would be joined to \((i,U_i)\). Thus every derivative
+of \(h_i(x)-h_i(x')\) in exterior prices vanishes at generic
+prices. The difference is continuous and piecewise affine,
+so it is independent of those prices, by taking generic
+segments and then limits.
+
+Write \(W(p,q)\) for the minimum over the activated words
+after subtracting prices \(p\) on \(S\) and \(q\) outside.
+For fixed \(p_{-i},q,q'\), the change in \(h_i(x)\) between
+\(q\) and \(q'\) is independent of \(x\in U_i\).
+Minimizing \(h_i(x)-p_i(x)\) over \(x\) shows that
+\(W(p,q)-W(p,q')\) is independent of \(p_i\).
+This holds at every \(i\in S\), so the difference is
+independent of \(p\).
+
+Consequently the inside tables conditional on any two
+attainable exterior words differ by a constant. Indeed force
+each exterior word with a penalty per mismatch tending to
+infinity. For every fixed \(p\) the two limiting minima
+differ by the same constant as at \(p=0\). Now force any
+given inside word in the same way. Boundedness detects
+whether it is allowed, and the finite limit gives its cost.
+This proves the claimed separation of support as well as cost.
+
+Normalize this inside table to minimum zero to obtain \(T_H\).
+At fixed attainable \(z\) we can replace each activated block
+in turn by any allowed inside word, with its cost change
+independent of the exterior. Minimizing the blocks gives
+\(F(z)\), proving~\eqref{eq:factor}.
+\end{proof}
+
+There is a useful version without classes. Call a pair of
+positions \emph{active} if some conditional map between them
+is nonconstant. A table separates additively, with product
+support, across the components of this graph on positions.
+Indeed for a component \(S\) the preceding proof applies to
+all labels at each \(i\in S\), without any activation condition.
+This separation preserves both integral and LP optima.
+For the LP one can couple the projected component laws
+independently to reconstruct an occurrence law.
+
+\subsection{A canonical choice on triples}
+\label{sec:canonical}
+
+Given three labels let \(E\) be their underlying set.
+When the majority of the three \(\pi_E\) codes is one of
+them, choose the \emph{first} argument with that code.
+If this works for all triples it defines a conservative
+majority \(m_*\), since the identity distinguishes a pair.
+
+\begin{lemma}\label{lem:earliest}
+For three finite words of one table, restrict each position
+to the labels occurring in the three words. Suppose \(m_*\)
+is defined and the majority of their code tuples is the code
+of some finite word. Then their coordinatewise \(m_*\) is
+finite. If the three words minimize the table and the majority
+code occurs among minimizers, their \(m_*\) also minimizes.
+\end{lemma}
+\begin{proof}
+At every activated component of the majority code tuple, the
+set of input words activating that component is nonempty
+and the same at each of its positions. Thus \(m_*\) copies
+the whole block from the first such input. Apply
+Lemma~\ref{lem:factor}. In the minimizing case every copied
+block has value zero in its normalized term.
+\end{proof}
+
+\begin{corollary}\label{cor:support}
+If a conservative majority preserves \(\Lambda\), then \(m_*\)
+is defined and preserves the finite support of every table.
+\end{corollary}
+\begin{proof}
+In any restriction with full projections, regard \(F\) of
+Lemma~\ref{lem:factor} as a Boolean table on the code bits,
+infinite off the codes. Under arbitrary unary prices on whole
+codes its minimizing relation is bitwise majority-closed.
+Indeed lift the prices to labels and use Lemma~\ref{lem:geometry}
+on the minimizing words. In particular this holds for linear
+bit prices, so Lemma~\ref{vcsp:local} makes \(F\) switchable.
+Its finite support is therefore majority-closed. Apply this
+argument to the restriction of Lemma~\ref{lem:earliest}.
+\end{proof}
+
+\section{Permutations and full marginals}
+\label{sec:perms}
+
+There are two reasons why a purely Boolean reduction may
+overlook information. A domain can have no observable split,
+even though an occurrence distinguishes some of its labels.
+Also, two bits of a square do not determine their joint law.
+
+\subsection{Domains without a predicate}
+
+For a nonsingleton domain \(E\) with no observable split, choose
+a map \(e_E\in\mathcal M\) of smallest nonconstant rank \(r_E\)
+on \(E\). The identity ensures existence and \(r_E\ge3\).
+
+\begin{lemma}\label{lem:rank}
+Suppose \(E\) is as above and a position with domain \(E\)
+is in an active pair with a position of domain \(B\), in a
+table with full projections. Then \(B\) has no predicate,
+\(r_B=r_E\), and some bijection \(\sigma\) of the image sets
+satisfies
+\[
+                e_B(y)=\sigma(e_E(x))
+\]
+for every feasible pair \(x,y\) at these positions.
+\end{lemma}
+\begin{proof}
+Every nonconstant \(f\in\mathcal M\) defined on \(E\)
+distinguishes labels in different fibers of \(e_E\).
+Indeed choose a transversal of the fibers by a section \(s\).
+The rank of \(f\) on that transversal is the rank of
+\(f\circ s\circ e_E\), hence is one or \(r_E\). Changing
+one representative at a time changes rank by at most one,
+so the rank is the same on all transversals. Rank one would
+force equal \(f\)-values across any two different fibers,
+making \(f\) constant.
+
+By Lemma~\ref{lem:wall}, some conditional map \(f\) from
+\(E\) to \(B\) is nonconstant, and all have rank at least
+three since no step can cross rank two. A predicate on
+\(B\) would be constant on each image. Consecutive images
+intersect and their union is \(B\), a contradiction.
+Thus \(B\) has no predicate either.
+
+For the same reason the maps \(e_B\circ f\) are all
+nonconstant. Indeed their ranks also change by at most one,
+and if all were constant, \(e_B\) would be constant on \(B\).
+By the transversal property \(r_B\ge r_E\). Reverse the
+argument to get equality. The images under \(e_B\circ f\)
+of the \(r_E\) fibers are disjoint, hence singletons.
+The resulting bijection cannot change in a step moving
+outputs from only one label to one other label.
+Every feasible pair occurs in some map, proving the claim.
+\end{proof}
+
+Consequently in any connected component of active pairs
+containing such a domain, the choice of one root image
+determines all images. Fixing them strictly shrinks every
+domain in the component.
+
+\subsection{Which squares transport a joint law?}
+
+Assume now that a common majority exists. Consider quotient
+tables \(F\) of Lemma~\ref{lem:factor} on the code alphabets
+of Lemma~\ref{lem:geometry}. The categorical LP on these
+tables requires each occurrence to match the full distribution
+of a variable's code.
+
+\begin{lemma}\label{lem:square}
+A generic conditional map out of a square position of \(F\)
+either depends on at most one bit, or is a signed permutation
+of the two bits onto another square. In the latter case
+the same permutation holds on every finite word of \(F\).
+\end{lemma}
+\begin{proof}
+Every such map on classes is induced by a conditional map on
+the original labels. Lift the class prices to labels, then make
+a sufficiently small generic perturbation at all positions,
+including the input. For each input class this selects a
+particular input representative and a word with the prescribed
+output classes. The original conditional map sends the whole
+class into one class, so every representative gives the same
+output class.
+
+Thus each output bit is constant or an input bit up to
+complementation. Two independent bits cannot occur in
+a chain, whose thresholds are nested up to reversal.
+The only possibilities are rank one, rank two depending on
+one bit, and rank four onto a square. Apply
+Lemma~\ref{lem:wall} directly to \(F\). No step from rank
+four can cross rank three or turn one permutation into
+another. Coverage of all feasible pairs gives the assertion.
+\end{proof}
+
+Record all the permutation equations of
+Lemma~\ref{lem:square}. Within each occurrence separately
+keep one position per group linked by such equations and
+omit its determined duplicates. Finite shortened words have
+unique finite extensions. All priced majority properties
+persist by putting the prices on the retained positions.
+Every generic conditional map between retained positions
+also arises before shortening, since finite extensions are
+unique. Thus every such map out of a square depends on at
+most one bit.
+
+\begin{lemma}\label{lem:prices}
+In each shortened table one can transfer integral unary costs
+to the variables so that the remaining table has the following
+property. For any prescribed full label distributions its
+minimum expected cost equals the minimum obtained by imposing
+only their bit marginals, including in the infeasible case.
+The remaining Boolean table on the code bits is switchable.
+\end{lemma}
+\begin{proof}
+Write \(G\) for the shortened table. For a square position \(i\)
+and arbitrary prices at the others, put
+\[
+ h_i(x)=\min_{s_i=x}\left(G(s)-\sum_{j\ne i}p_j(s_j)\right).
+\]
+All four values are finite by full projection.
+At generic prices the derivative with respect to \(p_j(y)\)
+is minus the indicator that the conditional optimizer has
+output \(y\) at \(j\). This indicator depends on at most one
+bit of \(x\). Hence all price derivatives of
+\[
+ h_i(00)+h_i(11)-h_i(01)-h_i(10)
+\]
+vanish at generic prices. The difference is continuous and
+piecewise affine, so is constant. Its value \(c_i\) at
+zero prices is integral. Subtract \(c_i ab\) at label \((a,b)\)
+from \(G\) and transfer that unary to the variable. Changing
+unaries elsewhere only reparametrizes the other prices.
+After all the transfers each \(h_i\) is affine in its two
+bits for all choices of the other prices.
+
+For the resulting table \(G'\), the LP dual for prescribed
+label laws \(\mu_i\) is
+\[
+ \sup_p\ \sum_{i,x}\mu_i(x)p_i(x)
+ \quad\text{subject to}\quad
+                \sum_i p_i(s_i)\le G'(s)
+                         \quad\text{on every finite word}.
+\]
+Starting at any feasible prices, successively raise each
+square price vector to its current tight conditional bound
+\(h_i\), computed with \(G'\). Feasibility is preserved and
+the objective cannot decrease. The resulting prices are affine
+in the bits, since any price on a chain is affine in its
+threshold bits. Every law with just the prescribed bit
+marginals therefore costs at least the full dual supremum.
+This also proves infeasibility when no full law exists,
+since the dual is feasible and then unbounded. The reverse
+bound follows by relaxation.
+
+Finally the transfers and any linear bit prices lift to
+ordinary unary prices on the original labels. Priced minimizers
+are bitwise majority-closed, so Lemma~\ref{vcsp:local}
+gives switchability, with infinite costs off the codes.
+\end{proof}
+
+\subsection{Combining the square unaries}
+
+\begin{proposition}\label{prop:master}
+Consider an instance of the quotient tables with full
+projections, in which every code of every variable occurs
+in some feasible labeling. Then allow arbitrary additional
+integer unary costs, including exclusions. The resulting
+integral problem and full categorical LP are equivalent in
+value to their Boolean versions with individually switchable
+terms. This holds after any further bit fixings. It suffices
+to probe bits of the original codes.
+\end{proposition}
+\begin{proof}
+In the global graph of the recorded square permutations choose
+one root per connected component, including isolated squares.
+Every cycle acts as the identity, since before the additional
+unaries every root label has a feasible extension. Express
+each square as a signed permutation of its root by a spanning
+tree. The original categorical LP already forces the whole
+square law to be the signed image of the root law.
+
+Combine all square unaries, including the transfers in
+Lemma~\ref{lem:prices}, into one joint table at each root.
+It is an arbitrary two-bit table, hence switchable by
+Lemma~\ref{vcsp:local}, since every relation on two bits is
+majority-closed. A chain unary on its threshold bits is
+submodular, with infinite cost off the permitted chain.
+Empty unary domains simply give infeasibility.
+Use the shortened, normalized Boolean tables and separate
+copies of bits at their positions, connected by equality or
+complement to the appropriate variable or root bits.
+This avoids repeated variables within any table.
+Constant shifts can make all finite entries nonnegative.
+
+Integral equivalence follows by restoring the omitted
+positions. The categorical LP projects to the Boolean one
+at the same cost. Conversely use each root's joint unary law
+and its signed images as the prescribed distributions of
+all squares. Read the chain distributions from their unary
+tables. By Lemma~\ref{lem:prices} each shortened occurrence
+can realize these full laws at no higher cost than its
+Boolean LP law. Restore omitted positions deterministically.
+This gives the required full marginals even if several
+retained positions correspond to the same global root.
+The unary transfers cancel in expectation.
+
+Any bit fixing is just a label restriction. The copies in
+the construction have the same bit or its complement at
+their original position, both integrally and in LP marginals.
+Thus probing all original code bits suffices for the free
+fixings and branching of Lemma~\ref{lem:branch}.
+\end{proof}
+
+\section{Recovery from restricted LP values}
+\label{sec:algorithm}
+
+Assume a common conservative majority exists. We give the
+algorithm directly in the oracle model. Each call works on
+a restriction of the original variable domains. Fixed
+positions are suppressed in the reasoning, and their costs
+remain in all oracle replies. The call with parameter
+\(k\in\mathbb Z_{\ge0}\) must return an optimum whenever
+its instance is feasible with gap at most \(k\). Otherwise
+it may return any feasible labeling or report failure.
+Only the final Boolean search in a call requires a
+half-integral bound.
+
+\subsection{Learning the feasible projections}
+
+\begin{lemma}\label{lem:learn}
+Polynomially many feasibility queries to the restricted LP
+suffice to find a feasible labeling and all unary and binary
+projections of the feasible labelings, or to prove infeasibility.
+\end{lemma}
+\begin{proof}
+By Corollary~\ref{cor:support} all finite supports are
+\(m_*\)-closed. We use the two-coordinate property for
+majorities of Baker and Pixley~\cite{BP}, also used in
+the MinCostCSP setting by Kozik and
+\v{Z}ivn\'y~\cite[\S3]{KZapprox}. A majority-closed relation
+is determined by its projections to at most two positions.
+Indeed, by induction on arity, for a word passing all these
+tests and each of three distinct positions there is a witness
+agreeing with it except possibly at that position.
+The majority of these three witnesses is the word.
+
+Test LP feasibility first, then under every pin of one
+variable and of two distinct variables. For each such scope
+take the list of pins admitting a feasible LP and close it
+under \(m_*\). These lists contain all actual feasible
+projections. They are also contained in the projections of
+each incident table on that scope. Before closure this
+follows from the occurrence law with pinned marginals, and
+closure preserves the inclusion. Thus the binary CSP of the
+lists has exactly the original feasible labelings, by the
+two-coordinate property applied to each table.
+
+For completeness, eliminate one variable at a time. The
+relation on its neighbors expressing existence of a value
+satisfying all incident constraints is majority-closed.
+Its projections to one or two neighbors can be computed by
+trying the eliminated value and checking every other neighbor
+separately for an available compatible value. Check emptiness
+as well. The projections exactly replace the incident
+constraints, and one can intersect constraints on identical
+scopes throughout. Back substitution gives witnesses.
+Repeat under each proposed pin or pair of pins to obtain
+the actual projections.
+\end{proof}
+
+At the start of a call apply Lemma~\ref{lem:learn}, discarding
+labels outside the true unary projections. This preserves
+the integral optimum and can only raise the LP bound.
+Fail on infeasibility, and return the assignment if everything
+is fixed. All domains below refer to this stage. Every
+remaining label occurs in a global feasible labeling.
+
+\subsection{Separating components without seeing the terms}
+
+Form the graph on variables with an edge for each active
+pair of positions in an occurrence. By the separation
+following Lemma~\ref{lem:factor}, these components have
+Cartesian-product supports and additive objectives, both
+integrally and in the LP. In particular their gaps are
+nonnegative and add.
+
+We can identify exactly those components containing a
+nonsingleton domain with no predicate. By
+Lemma~\ref{lem:rank}, all their domains have no predicate,
+and the true binary projections force bijections between
+the \(e_E\)-values of any two variables in such a component.
+Conversely two different components cannot force such a
+bijection, since all their labels occur and their feasible
+choices are independent. We know the maps \(e_E\) from the
+fixed language, so the projections locate these components.
+
+Solve each such component separately. Fix all other variables
+to a feasible witness from Lemma~\ref{lem:learn}. This adds
+the same constant to both the integral and LP values of the
+component. Try every image at one root and propagate the
+corresponding images through the known bijections. Each
+choice strictly shrinks all domains in the component.
+Call the algorithm recursively with the same \(k\), keeping
+the least-cost success and failing if there is none.
+A full pin has integral cost, recovered by rounding. For an
+optimal root choice the integral optimum is preserved and
+the LP bound cannot decrease. Hence if the initial gap was
+at most \(k\), this procedure obtains a component optimum.
+
+Treat all remaining variables together, fixing the exterior
+to a feasible witness as before. Every one of their domains
+has at least two observable classes.
+
+\subsection{Choosing one representative per class}
+
+Consider the events \(s_v\in U\), one for every variable \(v\)
+and each of its classes \(U\). Group two events if they
+are equivalent on all feasible labelings, using the true
+binary projections. Each group \(B\) contains at most one
+class per variable because every class occurs. An activated
+block in any one table from Lemma~\ref{lem:factor} lies wholly
+in one group by Lemma~\ref{lem:link}. A group may contain
+several such blocks, even blocks whose activation probabilities
+need not agree in the LP.
+
+For each \(B\), obtain a feasible witness activating it by
+pinning one of its labels in the binary CSP. Restrict the
+variables of \(B\) to their indicated classes and fix all
+other variables to this witness. This gives a child instance
+\(J_B\) with strictly smaller domains.
+
+\begin{lemma}\label{lem:budget}
+Up to an additive constant the integral and LP problems in
+\(J_B\) are independent of the choice of activating witness.
+If an optimal labeling activates \(B\), then
+\[
+                       P(J_B)-L(J_B)\le P(J)-L(J),
+\]
+where \(J\) denotes the current problem on the remaining
+variables.
+\end{lemma}
+\begin{proof}
+Every occurrence has its class tuple fixed in the child.
+By~\eqref{eq:factor}, the terms that can vary are exactly
+the internal terms of the activated blocks belonging to \(B\)
+and the unaries on those variables. Every such block is
+activated in every activating witness. Other terms contribute
+constants. The same description holds in the LP by projecting
+to block laws or coupling them independently in each occurrence.
+
+Now take a parent optimum activating \(B\). Its internal
+labeling must minimize the child, since any improvement can
+replace it with the same exterior. Replace just these internal
+blocks by the optimal LP laws of the child, leaving everything
+else integral. The resulting parent LP solution has cost
+\(P(J)-(P(J_B)-L(J_B))\), proving the inequality.
+\end{proof}
+
+Call the procedure on every \(J_B\) with the same \(k\).
+On failure delete all classes in \(B\). On success retain
+only the returned representative of each class in \(B\).
+Take these restrictions simultaneously and fail if a domain
+becomes empty. If the parent gap is at most \(k\), an optimal
+labeling survives. Indeed every group active in an optimum
+is solved optimally by Lemma~\ref{lem:budget}. For that fixed
+tuple of classes all those replacements can be made together
+by~\eqref{eq:factor}.
+
+\begin{lemma}\label{lem:restricted}
+The LP after retaining representatives, including after
+further bit pins, has exactly the value of a Boolean LP as
+in Proposition~\ref{prop:master}. All finite replies here
+can be rounded to the nearest half-integer.
+\end{lemma}
+\begin{proof}
+Use the code alphabets and quotient tables from just after
+pruning to actual feasible labels, before choosing the
+representatives. Every code occurred in a feasible labeling
+then. In any allowed class tuple the internal word of every
+active local block is now fixed and feasible, since it was
+supplied by a feasible child solution for its group. Its
+cost is a constant times the activation indicator, so charge
+it as a unary at any one position of \emph{that block}.
+This uses only the local equivalences of Lemma~\ref{lem:link}.
+No equality of LP probabilities across a whole group \(B\)
+is required. Add the original unary costs on the representatives
+and exclude deleted classes by unary restrictions.
+
+Projection to the classes and deterministic insertion of the
+representatives now give exact LP equivalence with this
+categorical problem. Apply Proposition~\ref{prop:master}
+and Lemma~\ref{lem:branch}. Neither the induced unaries nor
+the occurrence lists are needed to issue the bit queries.
+\end{proof}
+
+\begin{proof}[Proof of the positive part of Theorem~\ref{thm:main}]
+On the restricted instance of Lemma~\ref{lem:restricted}
+apply the Boolean algorithm using all original code bits.
+Try integer targets from the rounded-up LP minimum through
+the LP minimum plus \(k\), reporting failure if none succeeds.
+When the initial gap is at most \(k\), an optimum survived
+and restrictions have not decreased the LP bound.
+Thus the Boolean search finds an optimum. Combine it with
+the independent choices made for the components without
+predicates. This proves the guarantee by induction on
+maximum remaining domain size.
+
+The recursive calls all precede the Boolean search. Their
+work adds to its cost. Each call has polynomially many
+children and strictly reduces the maximum domain size in
+each child. Since \(D\) is fixed the work for parameter
+\(k\) is \(4^k\operatorname{poly}(|I|)\).
+
+At the root let \(\widetilde L\) be the original oracle reply.
+Try \(k=0,1,\ldots\) until a returned labeling has verified
+integer cost
+\[
+                         C\le\widetilde L+k+1/4.
+\]
+For \(k\ge P-L\) an optimum is guaranteed and passes this test.
+For \(k<P-L\) the test implies \(C<P+1/2\), hence \(C=P\).
+Summing up to \(\lceil P-L\rceil\) proves the claimed time
+without rounding the original LP to any prescribed grid.
+\end{proof}
+
+\section{The sharp grid of LP values}
+\label{sec:grid}
+
+The algorithm worked with restrictions that preserve integral
+optima and can raise the LP bound. Here we keep the original
+LP. In particular neither an inconsistent permutation cycle
+nor a class missing from all integral labelings can simply
+be discarded.
+
+\subsection{Square marginals before preprocessing}
+
+\begin{lemma}\label{lem:quarter}
+In Proposition~\ref{prop:master} drop the assumption that
+every code occurs in some feasible labeling and allow
+rational unary costs. When its LP is feasible, the quotient
+problem has an optimal LP solution with chain label probabilities
+in halves and square label probabilities in quarters. If the
+quotient tables themselves have integer costs, their total
+expected cost in this solution is in quarters, excluding the
+rational unaries.
+\end{lemma}
+\begin{proof}
+Repeat the local shortening and unary transfers. At a square
+root choose a spanning tree as before. The remaining equations
+now require the root law to be invariant under a group \(G\)
+of signed permutations of two bits, obtained by following
+closed walks from the root. Aggregate the root unaries in
+tree coordinates into \(u\) and use instead the average
+\[
+              \bar u(x)=|G|^{-1}\sum_{g\in G}u(gx).
+\]
+An excluded label excludes its entire orbit. Require only
+the two bit marginals to be fixed by \(G\), using equality
+and complement constraints on bits, with fresh copies if
+needed. These requirements may be feasible only fractionally.
+
+An invariant law gives a Boolean LP law of the same cost.
+Conversely, average the two-bit unary law of the Boolean LP
+over \(G\). This leaves the bit marginals unchanged and
+converts its expected \(\bar u\) to the same expected \(u\).
+The averaged law and its tree images meet all permutation
+equations. Lemma~\ref{lem:prices} lifts every shortened
+occurrence at no additional cost. Hence the values agree.
+
+After clearing denominators, Lemma~\ref{lem:branch} gives
+an optimum with each Boolean law supported on two equally
+weighted words, allowing repetition. A chain therefore has
+half-integral probabilities. The group \(G\) has order
+dividing eight, so its label orbits have size one, two or
+four. If any orbit has size four the averaged law is uniform.
+Otherwise averaging the two half-masses gives probabilities
+in quarters. The normalized occurrence costs at the Boolean
+optimum are in halves. Lifting cannot reduce their sum
+strictly by optimality. Adding back the integral unary
+transfers, evaluated at the averaged square laws, proves
+the last assertion.
+\end{proof}
+
+\subsection{Disintegrating the original LP}
+
+\begin{proof}[Proof of the bounds in Theorem~\ref{thm:grid}]
+Induct on the maximum current domain size \(d\), allowing
+restricted original occurrences with positions fixed and
+integral constants. For \(d=1\) the claim is immediate.
+Delete labels missing from a finite projection of any
+incident term until stable. Such labels have zero LP mass.
+Split each occurrence into the additive pieces on its active
+pair components, as after Lemma~\ref{lem:factor}, keeping
+constants separately. Each piece is a restriction up to
+a constant. We can consider one connected instance component
+at a time.
+
+We use the divisibilities
+\begin{equation}\label{eq:todd}
+      \tau_i\mid\tau_{i+1},\qquad
+      m\tau_i\mid\tau_{i+m-1}\quad(i\ge0,\ m\ge1).
+\end{equation}
+Indeed if \(p^a\mid m\) then \(a(p-1)\le p^a-1\le m-1\).
+The second divisibility follows prime by prime.
+
+\paragraph{A domain without a predicate.}
+Use Lemma~\ref{lem:rank} to identify the \(r\ge3\) image
+labels at each variable with the \(r\) labels at one root,
+along a spanning tree. The common image law in these tree
+coordinates must be invariant under the permutations around
+closed walks. Hence it is a mixture of uniform laws on
+orbits \(O\). Within one occurrence a specified image at
+one reference position determines all other images uniquely,
+since the occurrence piece is connected. Full projections
+ensure all reference images occur. In tree coordinates the
+images in each such tuple belong to the same orbit.
+
+For a fixed orbit \(O\) of size \(m\), make a variable
+\((v,b)\) for every \(v\) and \(b\in O\), with domain the
+fiber at image \(b\) in tree coordinates. Include one copy
+of each occurrence for every reference image \(b\in O\).
+Restrict its positions to their determined fibers and use
+the corresponding variables. Include unary costs in the
+same way. Write \(L_O\) for this LP value. Then the component
+value is
+\[
+                      \min_O L_O/|O|.
+\]
+Indeed, conditional on an orbit of positive mass, each
+reference image has probability \(1/m\). Conditioning the
+occurrence laws on these images gives consistent laws for
+the copies, since the image at each other position determines
+the reference image in return. Conversely, mix the copy laws
+with weight \(1/m\) at every occurrence. Every image is used
+exactly once at each position, giving a feasible original LP
+law on that orbit. Infeasible copy problems receive no mass.
+
+Each copy domain has size at most \(d-r+1\). By induction
+a finite \(L_O/|O|\) has denominator dividing
+\(m\tau_{d-r}\), which divides \(\tau_{d-1}\)
+by~\eqref{eq:todd}. With an integral solution the group of
+closed walks has a common fixed image. Thus every orbit has
+\(m\le r-1\), and \(m\tau_{d-r}\) divides \(\tau_{d-2}\).
+If every label extends to a feasible labeling then all
+orbits are singletons. Every label of each copy problem
+also extends, by using a parent labeling with that label.
+Thus induction gives denominator dividing \(2^{d-r}\)
+in this last case.
+
+\paragraph{All nonsingleton domains have predicates.}
+Use one node \((v,U)\) per variable and class. Join nodes
+only by the local links of Lemma~\ref{lem:link}, and take
+connected components \(H\) of this graph. In the LP every
+node of \(H\) has the same activation probability \(t_H\).
+Unlike the groups used in Section~\ref{sec:algorithm}, an
+\(H\) here may contain two classes of a single variable.
+Keep them as distinct nodes.
+
+Let \(L_H\) be the LP value on these nodes, with their
+class domains, their original unary costs restricted to
+the classes, and all their local block terms from
+Lemma~\ref{lem:factor}. The original LP equals the
+categorical quotient LP with one extra charge \(t_H L_H\)
+per component. This is a unary at any node of \(H\).
+If \(L_H=+\infty\), omit that charge and require \(t_H=0\).
+To prove the equality, in a given original LP solution
+condition each block's law on its activation whenever
+\(t_H>0\). Its marginals are precisely the corresponding
+label laws conditional on those classes, giving a feasible
+LP for \(H\). In reverse, sample a class tuple in each
+occurrence and insert optimal block laws independently
+for the activated blocks. Their product support and costs
+are given by~\eqref{eq:factor}. Each label law on \(U\)
+has the required conditional distribution multiplied by
+\(t_H\), even if another class of the same variable also
+belongs to \(H\).
+
+Apply Lemma~\ref{lem:quarter} with these extra charges.
+If \(H\) has a chain node, \(t_H\) is half-integral and
+the domains in \(H\) have size at most \(d-1\). Thus
+\(t_H L_H\) has denominator dividing \(2\tau_{d-2}\).
+If every node is a square, the domains have size at most
+\(d-3\) and the charge has denominator dividing
+\(4\tau_{d-4}\), which divides \(2\tau_{d-2}\)
+by~\eqref{eq:todd}. The integral quotient terms contribute
+in quarters when there are squares, and otherwise in halves.
+Thus \(2\tau_{d-2}\) always suffices in this case, and it
+divides \(\tau_{d-1}\).
+
+If all labels extend, so do all labels in each problem
+defining \(L_H\), by restricting the corresponding parent
+labelings to its activated blocks. Thus for a component
+with a chain node the charge has denominator dividing
+\(2\cdot 2^{d-2}\), and for a component consisting entirely
+of square nodes it divides \(4\cdot 2^{d-4}\).
+This proves the last bound and finishes the induction.
+\end{proof}
+
+The same grids hold simultaneously for the variable marginals
+and the expected original table costs at some LP optimum.
+Indeed, project the feasible polytope to these coordinates
+and choose an optimal vertex of the projection. A small
+rational perturbation exposes it uniquely while maintaining
+positive table coefficients. Unary coefficients may be shifted
+by constants. Scale to integral coefficients and then by
+a sufficiently large integer so that adding one to any
+single coefficient leaves that vertex optimal. The difference
+of the two LP values is the corresponding vertex coordinate.
+
+\subsection{Sharpness on hard binary relations}
+
+\begin{proof}[Proof of sharpness in Theorem~\ref{thm:grid}]
+It suffices to realize the full power of each prime in
+the asserted common denominator, possibly in different
+languages. We use a repeated extension of a label set.
+Partition the extended set into one old block and several
+new singleton blocks. Lift each old hard binary relation
+by allowing also the diagonal pair on each new singleton.
+We can add any relation that matches blocks by a permutation,
+allowing all pairs inside the matched rectangles. With just
+two blocks we can more generally allow any binary relation
+on their indices, again using complete rectangles.
+
+All these operations preserve the existence of a common
+majority for priced minimizers. For inputs all in one block
+use the old operation or the singleton label. Otherwise
+take the first argument in the majority block, taking the
+first argument overall if the three blocks differ. For lifted
+relations a mixed triple of words selects the same input
+index at both positions. For matched rectangles the chosen
+blocks correspond by the permutation, and with two blocks
+any minimizing binary relation on block indices is majority-closed.
+Inside a selected rectangle the input labels used have
+minimum unary price within their respective blocks. Thus
+the resulting pair is still minimizing.
+
+Start with a single label and one variable \(x\). For a
+prime \(p\) extend by \(p-1\) singleton blocks each round.
+Introduce one new variable and require equality of its
+block with that of every old variable. On its pair with
+\(x\) impose also the cyclic shift of the \(p\) blocks.
+All old relations are lifted as above. Every LP solution
+must give each block probability \(1/p\) at every variable.
+Conditional on the old block we recover the previous LP
+constraints, and conversely any previous LP solution extends
+by uniform block masses. The new rectangles admit the
+required conditional marginals. After \(a\) rounds the
+original label has probability \(p^{-a}\) at \(x\), on
+\(1+a(p-1)\) labels. Charging one for this label realizes
+the desired prime power in \(\tau_{d-1}\).
+
+For integral feasibility add one further singleton and lift
+all relations. The all-new labeling is feasible, and for
+\(a\ge1\) it is the only integral labeling by connectedness
+and the cyclic shift. The LP can mix this labeling with the
+preceding LP. Charge one at \(x\) except on the original
+label. Then \(P=1\) and \(L=1-p^{-a}\), realizing the full
+odd prime powers in \(2\tau_{d-2}\) with
+\(a=\lfloor(d-2)/(p-1)\rfloor\).
+
+For the power of two, start again with one label. Each
+round add one singleton and impose the same block equalities
+to a new variable. On its pair with \(x\) forbid just the
+case that both blocks are old. The common probability of
+the old block is at most \(1/2\), and \(1/2\) is attainable
+by anticorrelating the two blocks in the last constraint.
+Conditioning as before, after \(d-1\) rounds the largest
+possible probability of the original label is \(2^{1-d}\).
+Every integral solution uses the last singleton. Charging
+one at \(x\) except on the original label gives
+\(P-L=2^{1-d}\). Unused alphabet elements in these constructions
+can be excluded from every binary relation, extending the
+majority arbitrarily subject to conservation and the majority
+identities.
+
+Finally, to keep all labels feasible start with one vertex
+on one label of cost one. At each round add one singleton,
+lift the previous relations and give the new label unary
+cost zero everywhere. Take three disjoint copies and link
+one chosen vertex of each to the other two chosen vertices,
+forbidding just the pair of new labels. Each copy is connected,
+so it is either entirely on old labels or entirely on the
+new one. Every label extends, by keeping all three copies old
+or making just the desired copy new. In the LP let \(t_i\)
+be the common probability of using an old label in copy \(i\).
+The new constraints impose precisely \(t_i+t_j\ge1\)
+for distinct copies, since conditional label laws can be
+coupled freely once the block pair is chosen. The objective
+is minimized at
+\[
+        \min_{t}\sum_{i=1}^3 t_i L_{\rm old}
+             =\tfrac32 L_{\rm old},
+\]
+attained by \(t_i=1/2\) and optimal conditional laws.
+After \(d-1\) rounds \(L=(3/2)^{d-1}\), proving sharpness.
+\end{proof}
+
+\section{Examples and consequences}
+\label{sec:examples}
+
+\subsection{Why the original LP need not be half-integral}
+
+A permutation constraint \(y=\sigma(x)\) admits the majority
+returning the first argument on three distinct inputs, even
+after any pricing. On \(\{0,1,2,3\}\) let \(\sigma=(1\,2\,3)\)
+and impose both \(y=\sigma(x)\) and \(x=\sigma(y)\). Charge
+one if \(x\in\{0,1\}\), zero otherwise. The only integral
+solution is \(x=y=0\). The LP can use the uniform law on
+the three-cycle, and invariance forces \(L=1/3\).
+
+The last construction in the proof of Theorem~\ref{thm:grid}
+illustrates a different obstacle. Already for \(D=\{*,0,1\}\)
+one obtains the two hard binary relations
+\[
+ R=\{(*,*),(0,1),(1,0),(1,1)\},\qquad
+ S=D^2\setminus\{(*,*)\}.
+\]
+Use three triangles of \(R\)-edges, charging one per vertex
+labeled \(1\). Link one vertex of each triangle to the other
+two chosen vertices by \(S\)-edges. Every label is globally
+feasible at every vertex. A triangle using labels \(0,1\)
+costs at least two integrally, and at least two triangles
+must do so. Hence \(P=4\), whereas \(L=9/4\). Here the
+internal choices account for the extra factor of two in the
+denominator even after pruning to feasible labels.
+
+\subsection{Finite costs and orders}
+
+For finite-valued tables we can describe the classes more
+directly. If two labels of \(D\) have identical codes, changing
+between them in one position changes the cost by a constant
+independent of the other positions. Otherwise two contexts
+differing in just one position already give different changes.
+Pin the common positions, restrict the differing output to
+its two labels and price their difference strictly between
+the conflicting thresholds, avoiding ties at all inputs.
+This gives an observable split separating the two labels.
+Related notions of modularity and additive equivalence occur
+in Helaoui and Naanaa~\cite{HN} and Greilhuber et
+al.~\cite[Definition~2.4 and Lemma~5.11]{GM}.
+
+Thus a finite-valued table is its class minimum table \(F\)
+plus unary costs on labels. Write \(A=A_D\).
+An order on \(D\) gives a submodularity test on a product of
+chains, using coordinatewise minimum and maximum in the chosen
+orders. If one order works for all tables with independent
+reversals at the argument positions, its median is a common
+conservative majority. Indeed every unary price is modular
+on a chain, priced minimizers are closed under meet and join,
+and reversal leaves the median unchanged. The argument orders
+may disagree between two uses of a shared variable. Coherent
+orders across an entire instance are studied, for example, by
+Schlesinger~\cite{Schlesinger} and Werner~\cite[Theorem~16]{Werner}.
+
+Conversely, when \(A\) is a chain and the test passes, a valid
+switch of \(F\) must flip either all the bits of each argument
+or none of them. Otherwise the meet and join of the switched
+endpoints of that argument would require two nonconstant
+complementary words in the original chain. Hence the switches
+give precisely argument reversals. Expand each class to
+consecutive labels in any order. The projection to classes
+preserves meet and join, and restoring unary terms preserves
+submodularity. Thus for finite-valued tables on at most three labels
+it suffices to try all common orders up to reversal.
+
+On three labels \(0,1,2\), the three tables
+\(\varphi_i(x,y)=|\I_{\{x=i\}}-\I_{\{y=i\}}|\) together fail.
+Every singleton is observable, so the codes of the three labels
+have a majority outside the code set. Any two tables pass by
+placing their distinguished labels at opposite ends of a chain.
+This explains why a single offending table need not exist on
+larger alphabets.
+On a four-label square, the cost
+\(\varphi((a,b),(c,d))=ad\) passes. At either position the cost reads a single bit. A price
+rewarding the other position's active bit by \(1/2\) makes
+its output bit the complement of the input bit. Both bit
+splits are therefore observable. Bitwise majority is
+conservative on the square and preserves every priced minimum.
+Indeed the active bits form a binary relation of minimizers,
+and for each chosen active bit the other bit comes from an
+input with that active bit and minimum possible unary price.
+Lemma~\ref{lem:geometry} now rules out other splits.
+These two splits cannot both be thresholds
+of a single chain. Indeed on oriented chains conditional
+minimizers at two ordered inputs have minimizing meet and join
+at the respective inputs, by submodularity. A uniquely prescribed
+output is therefore monotone in the oriented orders, so both displayed splits would
+have to be thresholds.
+
+\begin{corollary}\label{cor:metric}
+For a fixed integer metric \(d\) on \(D\), consider metric
+labeling with arbitrary finite nonnegative integer unary costs
+and positive integer edge weights. If \(D\) embeds isometrically
+in the line, the basic LP is always exact. For every other
+metric both hardness conclusions hold.
+\end{corollary}
+\begin{proof}
+For line metrics the classical common-threshold rounding
+of Chekuri et al.~\cite[\S3.2]{CKNZ} attains the LP bound.
+Indeed write each distance as a sum of successive lengths
+times the disagreements of threshold bits. Round all cumulative
+distributions at one common uniform random number. This preserves
+the unary laws and achieves the minimum possible disagreement
+for every threshold on every edge.
+
+For any pair \(y\ne z\), each nonconstant strict threshold of
+\(g(x)=d(x,y)-d(x,z)\), chosen away from ties, is observable by
+pricing a choice between \(y\) and \(z\). Thus the codes
+distinguish all labels. Suppose the test passes. A square has
+no two strictly nested nonconstant threshold sets among its
+bit splits. Yet for a diameter pair \(y,z\) and a third label
+\(x\) we have \(-d(y,z)<g(x)<d(y,z)\). This excludes a square.
+Order the labels by the chain. For \(y<z\) all sublevel sets of
+\(g\) separating \(y\) from \(z\) are initial segments, since
+\(g\) has its minimum at \(y\) and maximum at \(z\).
+These are all the nontrivial sublevel sets. Hence
+\(g(x)=g(y)\) whenever \(x<y<z\), or
+\(d(x,z)=d(x,y)+d(y,z)\). The chain embeds in the line.
+\end{proof}
+
+For the three-label disagreement cost, the LP and integral
+representations of exact sums by Pr\r{u}\v{s}a and
+Werner~\cite{PWPotts,PWJournal} already give a close
+precedent for equality hardness. The corollary uses a fixed
+metric with arbitrary unary costs. Results for induced tree
+metrics above a discrete relaxation~\cite{RW} use a different
+bound and additional hypotheses on unary costs.
+
+\section{A local test with unique completions}
+\label{sec:test}
+
+Assume now that the majority condition fails. We reduce both
+hardness assertions to the same construction. A \emph{local loss}
+is a nonnegative integer-valued function on the allowed words
+of one occurrence, with minimum zero, of the form
+\[
+       A(s)=K\varphi(s)+\sum_i v_i(s_i)-c .
+\]
+Here \(K\) is a positive integer and \(v_i\) are nonnegative
+integer unary costs. We also allow a unary loss on its own.
+Any rational unary pricing of a table gives such a loss by
+clearing denominators, shifting unary minima to zero and
+subtracting the resulting minimum \(c\ge0\). Forbidden words
+stay forbidden. Implementing the loss by the original costs
+adds the fixed baseline \(c\). The same identity holds in the LP
+by~\eqref{eq:marginals}. Thus a loss on a nonunary occurrence
+is one table of reduced costs, while a pure unary loss is
+placed directly on its variable. We will scale losses so that every
+positive value is at least two.
+
+\begin{lemma}\label{lem:center}
+There is a local loss with three Boolean predicates \(b_i\)
+of its arguments, each depending on one position, for which
+the zero words project to exactly the three patterns
+\[
+                      100,\qquad 010,\qquad 001 .
+\]
+Each pattern has a unique zero word. In the Boolean case the
+predicates are literals on distinct positions of one offending
+table. In the larger-alphabet case they are signed observable
+splits and the positions may coincide.
+\end{lemma}
+\begin{proof}
+Use the codes on subsets from Section~\ref{sec:codes}.
+If the majority code of some three labels, on their
+underlying set \(E\), differs from all three input codes,
+then the three labels are distinct. Each is the unique
+minority on some coordinate. Use a single unary loss with
+zero set \(E\) and these three signed predicates.
+
+Otherwise the operation \(m_*\) of Section~\ref{sec:canonical}
+is a conservative majority. By assumption some table at
+rational prices has three minimizing words whose coordinatewise
+\(m_*\) does not minimize. Restrict each position to the labels
+used in the three words. They remain minimizing and the
+failure persists. By Lemma~\ref{lem:earliest} the bitwise
+majority \(M\) of their code tuples is missing from the
+projection of the minimizing relation onto the bits.
+
+Choose a minimal set \(J\) of bits on which \(M_J\) is
+missing. Every pair of majority bits occurs together, so
+\(|J|\ge3\). By minimality changing any one bit of \(M_J\)
+gives a pattern that occurs. Select three bits of \(J\)
+and charge one unit per difference from \(M\) on the chosen
+bits and two elsewhere in \(J\). Give these extra charges
+a sufficiently small positive rational weight to keep the
+minimizers within the original relation. They are ordinary
+label prices. Now the three selected differences give the
+desired patterns. Use large finite penalties for all domain
+restrictions. The predicates can be extended arbitrarily
+as bits outside their restricted domains. On a Boolean
+alphabet \(m_*\) is ordinary majority, the selected bits
+are on distinct positions and this uses one failing table.
+
+Finally let \(A\) be the resulting loss in original labels.
+Choose an integer sum \(q(s)\) of unary terms distinguishing
+all words, for example by place values in base \(|D|\).
+Let \(q_i\) be the minimum of \(q\) on zero words with
+\(b_i=1\). Replace \(A\) by
+\[
+                 R A(s)+q(s)-\sum_{i=1}^3 q_i b_i(s)
+\]
+with \(0\le q(s)\) and \(R>3\max_s q(s)\) integral.
+On old zero words this retains precisely the unique cheapest
+completion of each pattern. Every other allowed word has positive
+loss. Shift the unary costs to nonnegative values and scale by two.
+\end{proof}
+
+\subsection{Transmitting the three bits}
+
+Each predicate in Lemma~\ref{lem:center} can be read on an
+output pair by a path of deterministic steps. For a generating
+map of \(\mathcal M\) subtract each conditional minimum
+as an input unary, enforcing all restrictions by large finite
+penalties. This gives a local loss with exactly one zero word
+per permitted input, including a unique assignment of private
+positions. To compose maps use fresh private variables and
+identify only successive endpoints. To realize an inverse
+section, restrict a path to the chosen representatives and
+their successive images and run it backwards. The intermediate
+labels for different output labels are distinct, since a
+deterministic suffix cannot separate equal labels. Thus
+all reversed steps are deterministic as well. Enforce each
+intermediate restriction in \emph{both} incident steps.
+The identity needs no step. All paths have constant length
+since the language is fixed.
+
+The three output pairs need not coincide, and their input
+domains can differ. We use the center itself to connect them.
+Let \(p_i\) be the position of predicate \(b_i\), let \(w^i\)
+be the unique zero word with \(b_i=1\), and let \(P_i\)
+be a path reading \(b_i\) on an output pair \(D_i\).
+Use \(D_1=\{d_0,d_1\}\) for all terminals. Keep \(P_1\).
+For \(i=2,3\) start with \(P_i\) and append the following
+steps, always using fresh copies.
+\begin{enumerate}
+\item Reverse \(P_i\) on the section given by
+\(w^i_{p_i},w^1_{p_i}\). These two labels have different
+values of \(b_i\).
+\item Send these labels to \(w^i_{p_1},w^1_{p_1}\),
+respectively. If the positions differ, use a copy of the
+central loss penalizing the third singleton, so only
+\(w^i,w^1\) remain zero. At both positions their labels are
+distinct, giving a bijection with unique private completion.
+If the positions coincide use the identity.
+\item Apply \(P_1\) on the indicated pair of representatives.
+\end{enumerate}
+When an identity is omitted, identify its endpoints and place
+any restrictions in the adjacent steps. A path of length zero
+uses the center position itself as terminal. Two such paths
+cannot share a position, since two different singleton bits
+on the three words cannot both be functions of the same
+two-label input. Every nonempty step has distinct input and
+output variables. On bits we simply use the three distinct
+center positions as terminals and no paths.
+
+The resulting test has fixed signs \(m_i\in\bits\).
+At zero loss terminal \(i\) has raw label \(d_{b_i\oplus m_i}\),
+where \(\oplus\) denotes addition modulo two. The three
+singleton patterns each extend uniquely to all private
+variables. Each step separately respects its prescribed
+input and output domains at zero loss.
+
+\paragraph{Moving dual prices.}
+On a path of length \(r\), decode each allowed intermediate
+label by following the deterministic suffix to the terminal
+bit. Denote the decoded bits by \(b'_0,\ldots,b'_r\), with
+\(b'_0=b_i\), extending them arbitrarily but consistently
+off the prescribed domains. Every individual zero word of
+step \(j\) has \(b'_j=b'_{j-1}\). To move a terminal
+charge to the center write
+\begin{equation}\label{eq:move}
+           \xi b'_r=\xi b'_0+\sum_{j=1}^r\xi(b'_j-b'_{j-1}).
+\end{equation}
+Add the \(j\)-th difference to the corresponding path loss.
+For \(|\xi|\le3/2\) all its zeros are unchanged and its
+positive values remain at least \(1/2\). The identity
+holds in expectation by marginal consistency alone.
+
+\subsection{Four tests for one equation}
+\label{sec:four}
+
+The source equations will be triples of distinct Boolean
+variables required to sum to one. Use one raw label variable
+per source variable. For each triple \(x_1,x_2,x_3\), introduce
+fresh label variables representing \(y_i,s_i\) and implement
+four tests with decoded terminal equations
+\begin{equation}\label{eq:four}
+             y_1+y_2+y_3=1,\qquad
+             y_i+(1-x_i)+s_i=1\quad(1\le i\le3).
+\end{equation}
+To realize the signs, let \(\tau\) be the majority of the three
+\(m_i\). The main test and consistency test \(i\) share terminal
+\(i\) with raw label \(d_{y_i\oplus m_i}\). In consistency test
+\(i\) choose a different position \(j\) with \(m_j=\tau\).
+Such a position always exists. Use there the global label
+\(d_{(1-x_i)\oplus\tau}\), consistently across all its tests.
+The remaining position \(\ell\) has label \(d_{s_i\oplus m_\ell}\).
+These are names for raw variables and require no substitution
+of functions inside a table. Decode any global label outside
+the common pair as \(x_i=0\), and extend the private decodings
+arbitrarily but consistently. Any off-pair terminal forces
+a positive loss in its own test.
+
+Thus zero losses imply \(y_i\le x_i\) and \(s_i=x_i-y_i\).
+A triple summing to one extends at zero loss with \(x_i=y_i\)
+and \(s_i=0\). There is also a feasible labeling for \emph{any}
+system of source triples. Take all \(x=1\), choose one \(y_i=1\)
+in each triple and set \(s_i=1-y_i\). Every test has a zero
+completion. Let \(c_*\) denote the total fixed baseline for
+the four tests on one triple.
+
+\section{Hardness at equality}
+\label{sec:eq}
+
+We use positive one-in-three satisfiability, one of Schaefer's
+classical hard problems~\cite{VCSPSchaefer}. We need a fixed
+gap with bounded occurrences. By Paradise~\cite[Definition~1.6
+and Corollary~1.7]{VCSPParadise}, for constants \(b,\alpha>0\)
+it is NP-hard to distinguish satisfiable 3-CNF formulas of
+occurrence bound \(b\) from those for which every assignment
+violates at least an \(\alpha\) fraction of the clauses.
+We can assume there is at least one clause and none is empty.
+For a formula with an empty clause use all eight signed triples
+on three fresh variables. For a formula with no clauses use one
+satisfiable triple. Decrease the gap constant to at most \(1/8\)
+and increase the occurrence bound to at least eight if needed.
+
+Here is the short transfer to triples of distinct positive
+variables required to sum to one. Repeat literals in short
+clauses to give three positions. For each clause introduce
+fresh \(s_i,t_i\) and require the triples
+\[
+              (s_1,s_2,s_3),\qquad (s_i,y_i,t_i)\quad(1\le i\le3),
+\]
+where \(y_i\) is the falsity of literal \(i\). For a negative
+literal on \(x\) take \(y_i=x\). For a positive literal use a
+fresh \(y_i\) and fresh \(a,b,c,d,e\) with triples
+\[
+                (a,b,c),\quad(a,b,d),\quad(c,d,e),\quad(x,y_i,c).
+\]
+Exactness forces \(c=d=0\) and \(y_i=1-x\), and every such
+assignment extends. A selector can choose any true literal.
+Each false clause forces at least one of its own triples to fail.
+There are at most sixteen triples per clause and occurrences are
+still bounded. Discard unused variables.
+Thus for some \(\eta>0\) the distinction between
+all \(h\) triples exact and at least \(\eta h\) failures is NP-hard.
+
+\begin{proof}[Proof of the negative part of Theorem~\ref{thm:main}]
+Use~\eqref{eq:four} for the \(h\) triples. Additionally charge
+one for each \(s_i=1\) and add a constant unary of value one
+on the first private \(s_i\) of each triple. Put \(C=c_*+1\). A zero total
+loss above \(Ch\) requires \(x_i=y_i\) throughout and hence
+satisfies every source equation. Conversely every satisfying
+assignment extends at cost \(Ch\). Any violated source triple
+costs at least one extra unit in its own tests or penalties.
+There is always a feasible labeling by Section~\ref{sec:four}.
+
+In the LP give each decoded global bit marginal \(1/3\).
+Within each triple, choose the one true \(y_i\) uniformly
+and put \(x_i=y_i,\ s_i=0\). Sample the corresponding unique
+zero completions. These local laws agree on every shared
+marginal, with all probabilities in \(\{0,1/3,2/3,1\}\).
+Subtracting all baselines and the unit constants by the LP
+equalities leaves just the nonnegative integral losses and
+penalties. This gives an optimal dual and proves \(L=Ch\).
+Each triple uses a fixed number of variables and bounded costs. All occurrences have distinct arguments, and the
+occurrence bound follows from that of the source problem.
+\end{proof}
+
+\section{Hardness with a unique fractional optimum}
+\label{sec:unique}
+
+We next give a system of triples with a distinguished fractional
+solution. A linear identity will set its value just below an
+integer and provide the dual prices for the four tests. We use
+the doubling recurrence of Chung, F\"uredi, Garey and
+Graham~\cite[Example~3.2]{CFGG}. Charging degrees to enforce
+exact sums is related to Pr\r{u}\v{s}a and
+Werner~\cite[Theorems~4.1 and~4.4]{PW}. Here a boundary equation
+and a unit change in one coefficient leave a prescribed small
+residual.
+
+\subsection{A system with one exceptional price}
+
+Use the \(h\) source triples of Section~\ref{sec:eq}, with
+variables \(x_1,\ldots,x_d\) after discarding unused variables.
+We use vertex names for their
+coordinates. Add \(a_0,\ldots,a_{h+1}\), and for each
+\(0\le i\le h\) introduce \(b_i,c_i,d_i\) and the four rows
+\begin{equation}\label{eq:chain}
+   (a_i,b_i,c_i),\qquad(a_{i+1},c_i),\qquad
+   (a_i,d_i),\qquad(b_i,d_i).
+\end{equation}
+Add the final row \((a_h,a_{h+1},w)\) with \(w\) new.
+Set \(u_0=a_h\) and for \(1\le j\le d\) introduce fresh
+\(u_j,v_j,t_j,z_j\) and add
+\begin{equation}\label{eq:link}
+   (u_{j-1},v_j),\qquad(u_j,v_j),\qquad
+   (x_j,t_j),\qquad(u_j,t_j,z_j).
+\end{equation}
+Enlarge each two-element row \(e\) by its own fresh vertex
+\(p_e\). Let \(\mathcal E\) be the resulting set of triples,
+including the source triples, and \(N=|\mathcal E|=\Theta(h)\).
+All degrees are bounded. For a vector \(X\) on these vertices put
+\[
+  r_e=\sum_{v\in e}X_v-1,\qquad
+  K_v=\deg(v)-\I_{\{v=a_0\}}+\I_{\{v\text{ is a }p_e\}} .
+\]
+The \(K_v\) are bounded positive integers.
+
+\begin{lemma}\label{lem:identity}
+For \(\delta=1/(3\cdot 2^h)\) there are prices
+\(1/2\le\lambda_e\le3/2\) and \(q_v\ge0\) satisfying
+\begin{equation}\label{eq:certificate}
+   \sum_v K_v X_v
+    =N-\delta+\sum_{e\in\mathcal E}\lambda_e r_e+\sum_v q_v X_v
+\end{equation}
+identically. Only \(q_w=\delta\) and the \(q_{p_e}\ge1/2\)
+are positive. There is a unique vector in the unit box with
+all \(r_e=0\) and \(q_v X_v=0\). If the source triples are
+satisfiable, there is a Boolean vector with all \(r_e=0\),
+all \(p_e=0\), and \(w=1\).
+\end{lemma}
+\begin{proof}
+Write \(r'_e\) for the residual before enlargement, hence
+\(r'_e=r_e-p_e\) on enlarged rows. The alternating sum of the
+four original residuals in~\eqref{eq:chain}, starting with
+a plus, is \(2a_i-a_{i+1}\). Use coefficients
+\((\rho_i,-\rho_i,\rho_i,-\rho_i)\) on those rows, where
+\(\rho_i=2^{-i-1}\) for \(i<h\) and \(\rho_h=\delta\).
+Use coefficient \(\delta\) on the final row containing \(w\)
+and zero elsewhere. Denote these coefficients by \(\beta_e\).
+The sum through step \(h-1\) is \(a_0-2^{-h}a_h\).
+Adding the last step and the final row gives
+\[
+             a_0=\delta+\sum_e\beta_e r'_e-\delta w .
+\]
+Substitute into \(\sum_v K_v X_v=N+\sum_e r_e-a_0+\sum_e p_e\),
+where the last sum is over enlarged rows. This proves
+\eqref{eq:certificate} with \(\lambda_e=1-\beta_e\) and
+\(q_{p_e}=1+\beta_e\).
+
+With \(p_e=w=0\) and all sums one, the chain forces
+\(a_{i+1}=2a_i\) and \(3a_h=1\). The links force
+\(u_j=a_h\) and \(x_j=u_j+z_j\ge1/3\). Since every \(x_j\)
+occurs in a source triple, all must equal \(1/3\).
+The remaining values are uniquely fixed and feasible,
+\[
+\begin{aligned}
+  a_i&=2^{i-h}/3,\quad b_i=a_i,\quad c_i=1-a_{i+1},
+                      \quad d_i=1-a_i,\\
+  v_j&=t_j=2/3,\quad z_j=0 ,
+\end{aligned}
+\]
+where the first line applies to each existing coordinate.
+For a satisfying Boolean assignment set
+\(a_i=b_i=u_j=p_e=0\), \(c_i=d_i=v_j=w=1\) and
+\(t_j=1-x_j,\ z_j=x_j\). All rows then have sum one.
+\end{proof}
+
+\subsection{The dual certificate on the original tables}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unique}]
+Apply the four tests~\eqref{eq:four} to every row in
+\(\mathcal E\). Give each global label the unary cost
+\(K_v X_v\), where \(X_v\) denotes its decoded bit.
+There are no additional penalties on \(s_i\).
+Set \(M=(c_*+1)N\). We exhibit reduced costs certifying
+\(L=M-\delta\).
+
+By~\eqref{eq:certificate} the global unary reduced costs
+are \(q_v X_v\) if we charge each row
+\(\lambda_e(\sum_i x_i-1)\), using the local names \(x_i\)
+for its three global bits. Move these charges onto the tests
+by writing
+\begin{equation}\label{eq:distribute}
+  \lambda_e\Big(\sum_i x_i-1\Big)
+    =\lambda_e\Big(\sum_i y_i-1\Big)
+       +\sum_i\lambda_e(x_i-y_i).
+\end{equation}
+The first term goes to the main test and the other three
+to the corresponding consistency tests. These are affine
+functions of their own terminal bits. In particular the
+consistency correction is \(\lambda_e(1-b_j-b_i)\) in its
+two relevant literals \(b_j=1-x_i,\ b_i=y_i\).
+Move each terminal charge to its central occurrence
+using~\eqref{eq:move}. Thus the same formulas apply to the
+central predicates, with the path differences placed on the
+individual transmissions.
+
+Every reduced entry is nonnegative. On a positive central
+loss the correction is at least \(-3/2\), leaving at least
+\(1/2\). On a zero central loss, the main correction vanishes
+and each consistency correction is \(\lambda_e s_i\).
+The path losses have the same strictness by~\eqref{eq:move}.
+Consequently, up to the deterministic transmission of the bits,
+the main test retains precisely its three zero words and each
+consistency test retains its two words with \(x_i=y_i,\ s_i=0\).
+These are statements about individual reduced tables, so they
+apply even without a joint distribution across tests. The
+only positive reduced cost below \(1/2\) is the unary entry
+of \(w\) for its unique raw label with decoded bit one.
+All other unaries, except the specified \(q_v X_v\), were
+moved into their occurrences by~\eqref{eq:marginals}.
+
+Take the unique vector of Lemma~\ref{lem:identity}. At each
+row use its three coordinates as the probabilities that the
+respective \(y_i\) is the single one. Set \(x_i=y_i,\ s_i=0\)
+locally and take the unique completions. This gives consistent
+marginals and zero expected reduced cost, proving optimality.
+Conversely, any LP optimum is supported on the indicated zeros.
+Along each transmission the next label and the whole step word
+are determined by the preceding label on its support. In
+particular, terminal distributions are supported on the common
+pair. Each row therefore has decoded global marginals summing
+to one, and every expected \(q_v X_v\) vanishes. Lemma~\ref{lem:identity} forces the global marginals. These determine
+the three main probabilities and both consistency probabilities
+on every row. Unique completions at the center and along each
+path now force all occurrence laws and all remaining marginals.
+
+If the source is satisfiable, the Boolean vector of
+Lemma~\ref{lem:identity} extends to cost \(M\), which is
+optimal by integrality. In the other case at least \(\eta h\)
+source triples fail under any global decoding. Each such
+row has at least one positive reduced entry in its own four
+tests, costing at least \(1/2\). Thus
+\[
+                 P\ \ge\ M-\delta+\eta h/2 .
+\]
+The construction has \(n=\Theta(h)\), \(M=\Theta(h)\), bounded
+coefficients and bounded occurrences. This gives the claimed
+constant separation for all sufficiently large \(h\).
+The feasible fallback of Section~\ref{sec:four} still applies.
+All certificates have polynomial bit length. Finally, any
+labeling of cost \(M\) spends exactly \(\delta\) in reduced
+costs and must use the one exceptional entry.
+\end{proof}
+
+\paragraph{Why the exponential order is sharp.}
+For each table take the convex hull of its allowed words written
+as vectors of label indicators. The minimum expected cost at
+given marginals is polyhedral on this hull. Choose a lower cell
+of this function containing the optimal marginals for each
+occurrence. On the intersection of their inverse images in
+the product of the \(n\) label simplices the objective is affine,
+so some vertex is optimal. Each defining row after clearing
+denominators has Euclidean norm at most a constant \(B\), since
+the local cell descriptions come from a fixed finite list and
+involve only a bounded number of variables. The local affine
+functions can likewise be chosen with one common denominator
+\(R\), unchanged by integer multiplicities. By Cramer's rule
+and Hadamard's bound \(L\) has denominator at most
+\(R B^{n|D|}\). Every positive gap on a feasible instance
+is therefore at least \(1/(R B^{n|D|})\).
+
+\begin{thebibliography}{99}
+\small
+
+\bibitem{BP}
+K.~A. Baker and A.~F. Pixley.
+\href{https://doi.org/10.1007/BF01187059}{Polynomial interpolation
+and the Chinese remainder theorem}.
+\emph{Mathematische Zeitschrift} 143 (1975), 165--174.
+
+\bibitem{Bulatov}
+A.~A. Bulatov. \href{https://arxiv.org/abs/1408.3690}{Conservative
+constraint satisfaction re-revisited}. arXiv:1408.3690, 2014.
+
+\bibitem{CKNZ}
+C. Chekuri, S. Khanna, J. Naor and L. Zosin.
+\href{https://doi.org/10.1137/S0895480101396937}{A linear programming
+formulation and approximation algorithms for the metric labeling
+problem}. \emph{SIAM Journal on Discrete Mathematics} 18 (2005), 608--625.
+
+\bibitem{CFGG}
+F.~R.~K. Chung, Z. F\"uredi, M.~R. Garey and R.~L. Graham.
+\href{https://doi.org/10.1137/0401005}{On the fractional covering
+number of hypergraphs}.
+\emph{SIAM Journal on Discrete Mathematics} 1 (1988), 45--49.
+
+\bibitem{VCSPMedian}
+M. Couceiro, J.-L. Marichal and B. Teheux.
+\href{https://doi.org/10.1007/s11083-015-9356-x}{Conservative
+median algebras and semilattices}. \emph{Order} 33 (2016), 121--132.
+
+\bibitem{Geiger}
+D. Geiger. \href{https://doi.org/10.2140/pjm.1968.27.95}{Closed
+systems of functions and predicates}.
+\emph{Pacific Journal of Mathematics} 27 (1968), 95--100.
+
+\bibitem{GM}
+J. Greilhuber, D. Marx, G. Osipov, M. Piecyk, P. Rz\k{a}\.zewski
+and S. \v{Z}ivn\'y.
+\href{https://arxiv.org/abs/2611.16729}{Tight algorithms for conservative
+finite-valued CSPs parameterized by treewidth}.
+arXiv:2611.16729, 2026.
+
+\bibitem{HN}
+M. Helaoui and W. Naanaa.
+\href{https://doi.org/10.1007/s10472-013-9351-0}{Modularity-based
+decompositions for valued CSP}.
+\emph{Annals of Mathematics and Artificial Intelligence} 67 (2013), 165--187.
+
+\bibitem{HI}
+H. Hirai and Y. Iwamasa.
+\href{https://arxiv.org/abs/1504.07830}{On \(k\)-submodular relaxation}.
+arXiv:1504.07830, 2015.
+
+\bibitem{VCSPIWY}
+Y. Iwata, M. Wahlstr\"om and Y. Yoshida.
+\href{https://doi.org/10.1137/140962838}{Half-integrality,
+LP-branching, and FPT algorithms}.
+\emph{SIAM Journal on Computing} 45 (2016), 1377--1411.
+
+\bibitem{JKK}
+P. Jonsson, A. Krokhin and F. Kuivinen.
+\href{https://doi.org/10.1016/j.tcs.2009.05.022}{Hard constraint
+satisfaction problems have hard gaps at location 1}.
+\emph{Theoretical Computer Science} 410 (2009), 3856--3874.
+
+\bibitem{VCSPRoof}
+V. Kolmogorov.
+\href{https://doi.org/10.1016/j.dam.2011.10.026}{Generalized
+roof duality and bisubmodular functions}.
+\emph{Discrete Applied Mathematics} 160 (2012), 416--426.
+
+\bibitem{VCSPKTZ}
+V. Kolmogorov, J. Thapper and S. \v{Z}ivn\'y.
+\href{https://doi.org/10.1137/130945648}{The power of linear
+programming for general-valued CSPs}.
+\emph{SIAM Journal on Computing} 44 (2015), 1--36.
+
+\bibitem{KZapprox}
+M. Kozik and S. \v{Z}ivn\'y.
+\href{https://arxiv.org/abs/2607.10667}{Constant-factor approximation
+of MinCostCSP with a conservative majority polymorphism}.
+arXiv:2607.10667, 2026.
+
+\bibitem{VCSPParadise}
+O. Paradise.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2020.2}{Smooth and
+strong PCPs}. \emph{ITCS}, 2020, Article 2.
+
+\bibitem{PWPotts}
+D. Pr\r{u}\v{s}a and T. Werner.
+\href{https://doi.org/10.1007/978-3-319-14612-6_5}{How hard is the
+LP relaxation of the Potts min-sum labeling problem?}
+\emph{EMMCVPR}, 2015, 57--70.
+
+\bibitem{PWJournal}
+D. Pr\r{u}\v{s}a and T. Werner.
+\href{https://doi.org/10.1109/TPAMI.2016.2582165}{LP relaxation
+of the Potts labeling problem is as hard as any linear program}.
+\emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}
+39 (2017), 1469--1475.
+
+\bibitem{PW}
+D. Pr\r{u}\v{s}a and T. Werner.
+\href{https://doi.org/10.1137/17M1142922}{Solving LP relaxations of
+some NP-hard problems is as hard as solving any linear program}.
+\emph{SIAM Journal on Optimization} 29 (2019), 1745--1771.
+
+\bibitem{RW}
+F. Reidl and M. Wahlstr\"om.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2018.94}{Parameterized
+algorithms for Zero Extension and Metric Labelling problems}.
+\emph{ICALP}, 2018, Article 94.
+\href{https://arxiv.org/abs/1802.06026}{Full version}, arXiv:1802.06026.
+
+\bibitem{VCSPSchaefer}
+T. J. Schaefer.
+\href{https://doi.org/10.1145/800133.804350}{The complexity of
+satisfiability problems}. \emph{STOC}, 1978, 216--226.
+
+\bibitem{Schlesinger}
+D. Schlesinger.
+\href{https://doi.org/10.1007/978-3-540-74198-5_3}{Exact solution of
+permuted submodular MinSum problems}. \emph{EMMCVPR}, 2007, 28--38.
+
+\bibitem{SJ}
+D. Sontag and T. Jaakkola.
+\href{https://proceedings.mlr.press/v5/sontag09a.html}{Tree block
+coordinate descent for MAP in graphical models}.
+\emph{AISTATS}, 2009, 544--551.
+
+\bibitem{TZ}
+J. Thapper and S. \v{Z}ivn\'y.
+\href{https://arxiv.org/abs/1606.02577}{The power of Sherali--Adams
+relaxations for general-valued CSPs}.
+arXiv:1606.02577, 2016, revised 2017.
+
+\bibitem{PACS}
+M. Wahlstr\"om.
+\href{https://pacs2024.github.io/pacs2024-open-problems.pdf\#page=6}{VCSPs
+parameterized above lower bounds}.
+\emph{Workshop on Parameterized Algorithms and Constraint Satisfaction},
+Open Problems, \S9, 2024, 6--7.
+
+\bibitem{Werner}
+T. Werner.
+\href{https://doi.org/10.1109/TPAMI.2009.134}{Revisiting the linear
+programming relaxation approach to Gibbs energy minimization and
+weighted constraint satisfaction}.
+\emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}
+32 (2010), 1474--1488.
+
+\bibitem{YIK}
+K. Yokoyama, Y. Iwamasa and K. Kimura.
+\href{https://arxiv.org/abs/2610.38287}{A characterization of functions
+on the integer lattice that are L-extendable through local convex
+extensions}. arXiv:2610.38287, 2026.
+
+\bibitem{Todd}
+K. Zainoulline.
+\href{https://arxiv.org/abs/0808.2592}{Degree formula for
+connective \(K\)-theory}.
+\emph{Inventiones Mathematicae} 179 (2010), 507--522.
+
+\end{thebibliography}
+\end{document}

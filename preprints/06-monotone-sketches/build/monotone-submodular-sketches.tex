@@ -1,0 +1,1976 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,tikz,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!30!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Optimal pointwise sketches for monotone submodular functions},pdfsubject={Approximating every subset by a short list of additive prices}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\LP}{\operatorname{LP}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\lca}{\operatorname{LCA}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\definecolor{ink}{HTML}{163452}
+\definecolor{accent}{HTML}{006C6E}
+\definecolor{ember}{HTML}{AE4222}
+\setlength{\parindent}{1.3em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\textfraction}{.10}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink} Optimal pointwise sketches for\\[3pt]
+monotone submodular functions\par}
+\vspace{6pt}
+{\large Approximating every subset by a short list of additive prices\par}
+\vspace{6pt}
+{\small Research draft \(\,\cdot\,\) December 2026}
+\end{center}
+
+\begin{abstract}
+Given a monotone submodular function on \(n\) elements through
+a value oracle, we learn a maximum of additive functions that
+approximates it on \emph{every} subset. We achieve distortion
+\(O(\sqrt{n/\ln(en)})\) in randomized polynomial time, matching
+the lower bound of Svitkina and Fleischer for arbitrary estimates.
+For every fixed \(\xi>0\), this order requires only
+\(O_\xi(n^{1+\xi})\) queries. A separate algorithm uses at most
+\(34n\) queries and two arrays of length \(n\) for distortion
+\(18\sqrt n\).
+We give a tradeoff between the number of batches and the distortion.
+At a polynomial query budget the optimal order first becomes
+attainable in \(\log^* n+O(1)\) batches in general and in a
+single batch for matroid ranks. The proofs combine greedy prices
+with a change of sampling probabilities on one test set at a time.
+In the lower bound, each batch reveals only one more level of a nested random family, except on a low-probability event.
+\end{abstract}
+
+\section{The result}
+
+For a finite set \(V\) of \(n\ge1\) elements, let
+\(f:2^V\to\mathbb R_+\) be monotone and submodular,
+with \(f(\varnothing)=0\). Thus adding a given element has
+nonnegative gain, and the gain can only decrease as the set grows.
+We learn \(f\) from a value oracle. After learning we must answer
+queries on arbitrary sets without calling that oracle again.
+We write \(a(S)=\sum_{i\in S}a_i\) and use natural logarithms
+unless a base is specified. The distortion of a lower estimate \(w\)
+is the least \(D\) for which \(w\le f\le Dw\) pointwise.
+
+\begin{theorem}\label{mono:main}
+For any integer \(1\le J\le n\), a list \(\mathcal A\) of at most
+\(n^{O(1)}2^J\) nonnegative price vectors can be constructed with
+\(n^{O(1)}2^J\) value queries so that
+\[
+     w(S)=\max_{a\in\mathcal A}a(S),\qquad
+     w(S)\le f(S)\le 14\sqrt{n/J}\,w(S)\quad(S\subseteq V).
+\]
+There is a deterministic construction with unrestricted computation.
+For polynomial-bit rational values there is a randomized construction
+running in time polynomial in \(n\), \(2^J\), and the input bit bound,
+succeeding simultaneously for every set with probability at least
+\(1-e^{-n}\). Its lower estimates never exceed the true values.
+\end{theorem}
+
+For \(J\) of order \(\ln(en)\) the list has polynomial length.
+One common list must work even for sets chosen after reading it.
+Theorem~\ref{mono:lb} shows that allowing arbitrary output
+formats or separate success on each test set does not improve
+the order. The maximum in Theorem~\ref{mono:main} is also
+called an explicit XOS function. To handle a nonnegative
+monotone function with \(f(\varnothing)>0\), subtract the
+empty-set value and add it back to each answer.
+
+\subsection{How query resources change the answer}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Queries or batches & Distortion guarantee & Reference\\
+\midrule
+\(34n\) queries & \(18\sqrt n\) & Theorem~\ref{mono:linear-thm}\\
+\(O(n2^J\ln(2n))\) queries & \(O(\sqrt{n/J})\) &
+Corollary~\ref{mono:fast-prefix}\\
+One batch & \(\Theta(n/\ln(en))\) & Theorem~\ref{mono:one-round}\\
+Two batches & \(\Theta(\sqrt n)\) & Theorem~\ref{mono:rounds-thm}\\
+Three batches & \(\Theta(\sqrt{n\ln\ln n/\ln n})\) & Theorem~\ref{mono:rounds-thm}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last three rows assume polynomially many queries and large \(n\).
+The upper bounds are simultaneous and randomized, with a deterministic
+option for the one-batch bound. Theorem~\ref{mono:rounds-thm} gives
+the full dependence on the number of batches, including the effect of
+known singletons and of a lower bound on positive marginal gains.
+Corollary~\ref{mono:rounds-inverse} gives the corresponding query
+cost for prescribed distortion.
+Proposition~\ref{mono:storage-lb} shows why an explicit list at the
+sharp distortion can require more than linearly many price entries,
+even for a uniform rank function known in advance. This last bound
+concerns the representation, independently of oracle access.
+
+\paragraph{Context.}
+Goemans, Harvey, Iwata and Mirrokni~\cite{MOGHIM} gave a
+polynomial-query \(O(\sqrt n\log n)\) estimate and a hidden-rank
+lower bound. Cohavi and Dobzinski~\cite[Corollary~3.4]{MOCD}
+obtained a sketch within this order with
+\(O(n^{3/2}\log^3 n)\) value queries. Svitkina and
+Fleischer~\cite[Section~6]{MOSF} proved the
+\(\Omega(\sqrt{n/\ln n})\) polynomial-query lower bound.
+The present proof achieves that order with a different upper bound.
+The task of approximating one maximum using a universal family
+\cite{MOCUV} differs from answering all subsequent subset queries.
+For comparison, applying the general convex-body estimate
+of Barvinok~\cite[Theorem~1.1]{MOBar} to the symmetrized
+polymatroid gives distortion \(O(\sqrt{n/k})\) with
+\(O(\binom{n+k}{k})\) linear forms for \(1\le k\le n\).
+Here one symmetrizes by allowing independent coordinate sign
+changes and then takes the absolute values of the linear forms.
+Zero singleton coordinates may be removed. In the cited theorem
+one can take \(\tau=6\sqrt{2en/k}\) since
+\(\binom{n+k}{k}\le(2en/k)^k\).
+At \(k\) of order \(\ln n\) that size bound is quasipolynomial.
+
+\paragraph{Idea.}
+Take a greedy ordering, skipping some elements. A price vector
+records the successive gains of the accepted elements. For a target
+\(S\), either the vector puts enough weight on \(S\), or we try to
+make all remaining gains on \(S\) small. Simply adding every element
+can achieve the second goal at high cost outside \(S\).
+We restrict the expected spend outside the target, then compare
+the sampling rule to one that knows \(S\). The next lemma permits
+nonmonotone functions as well, for use with reduced costs. In the
+monotone case its implementation is an ordinary greedy pass.
+
+\section{How to sample greedy increments}
+\label{tilt:sec}
+
+Let \(V\) have \(n\) elements and let \(h\) be a normalized nonnegative
+submodular function. It may be nonmonotone. For a nonnegative vector
+\(a\) with \(a(X)\le h(X)\) for every \(X\subseteq V\), define the
+remaining price of element \(i\) by
+\[
+             \mu_i(a)=\min_{X\ni i}\,[h(X)-a(X)].
+\]
+It is the largest amount by which we can increase \(a_i\) while
+keeping all inequalities valid. Each \(\mu_i\) can only decrease
+as the coordinates of \(a\) increase. Computing it and a minimizing
+set takes polynomially many oracle calls by submodular minimization
+\cite{RCSFM}. For monotone \(h\) the construction below needs only
+ordinary marginal gains.
+
+\begin{lemma}\label{tilt:lemma}
+Let \(1\le J\le n\) be an integer, \(T,B>0\), and set
+\[
+                    \delta=\min\{1,JB/(nT)\}.
+\]
+A list of \(n^{O(1)}2^J\) feasible vectors \(a\ge0\) can be constructed
+such that each \(S\subseteq V\) satisfies at least one of the following
+conditions.
+\begin{enumerate}
+\item A listed vector satisfies \(a(S)>T\).
+\item A listed vector satisfies
+\begin{equation}
+  a(S)\le T,\qquad a(V\setminus S)\le3B,\qquad
+                \sum_{i\in S}\mu_i(a)\le3T/\delta .
+  \label{tilt:success}
+\end{equation}
+\end{enumerate}
+A deterministic construction uses \(n^{O(1)}2^J\) queries, with
+unrestricted computation. A randomized construction uses the same
+order of queries and succeeds simultaneously for all sets with
+probability at least \(1-e^{-n}\). Its running time is polynomial in
+the input bit bound, \(n\), and \(2^J\).
+\end{lemma}
+
+\begin{proof}
+One pass starts with \(a=0\) and visits elements in any fixed order.
+On reaching \(i\) compute \(\mu_i=\mu_i(a)\). Store the tentative
+vector \(a+\mu_i\mathbf e_i\). With probability
+\[
+                   p_i=\min\{1,B/(n\mu_i)\}
+\]
+accept the increment, otherwise leave \(a\) unchanged. When
+\(\mu_i=0\), use \(p_i=1\). Also store the final \(a\).
+The tentative vectors are stored even when the increment is declined.
+
+Fix a set \(S\) for the analysis. Compare the original experiment
+with one that uses
+\(q_i=\max\{p_i,\delta\}\) on \(S\), and \(q_i=p_i\) elsewhere.
+Write \(D_S\) for the likelihood of the observed prefix in the
+second experiment divided by its likelihood in the first. This is
+a product of conditional ratios. A declined increment contributes
+at most one. An accepted increment can contribute more than one
+only when \(i\in S\) and \(q_i>p_i\), in which case
+\[
+     \ln(q_i/p_i)\le (q_i/p_i)/e
+           =\delta n\mu_i/(eB)\le J\mu_i/(eT).
+\]
+Consequently, as long as \(a(S)\le T\),
+\(D_S\le \exp(J/e)\le2^J\).
+
+At the start of a step, if the tentative vector already exceeds
+\(T\) on \(S\), declare the first alternative for \(S\).
+Until this happens, let the potential for \(S\) after \(i\)
+steps be
+\begin{equation}
+ D_S\left(1+\frac{i}{n}+\frac{a(S)}{T}
+       -\frac{\delta}{T}\sum_{\substack{j\le i\\j\in S}}\mu_j
+       -\frac{a(V\setminus S)}B\right).
+ \label{tilt:potential}
+\end{equation}
+The sum uses the prices at the times of the visits, including
+declined increments. Freeze this potential at \(3\cdot2^J\)
+when the first alternative is declared. This never decreases it.
+
+Conditional on the prefix, the expected potential under the original
+probabilities cannot decrease. Indeed, after multiplying by the
+likelihood ratio we can take the expectation of the parenthesis
+under \(q_i\). Inside \(S\), the expected increment of \(a(S)\) is at
+least \(\delta\mu_i\). Outside \(S\), the expected increment of
+\(a(V\setminus S)\) is at most \(B/n\). Both changes are covered
+in \eqref{tilt:potential}. All potentials are at most \(3\cdot2^J\)
+and start at one. A strictly positive final potential certifies
+one of the alternatives, since each final remaining price is at
+most its value at the visit.
+
+Thus for each \(S\) a pass succeeds with probability at least
+\(1/(3\cdot2^J)\). Taking \(12(n+1)2^J\) independent passes
+and a union bound proves the randomized assertion. For a strict
+worst-case running time on a random-bit machine one may round each
+coin probability to a dyadic grid of mesh at most
+\(1/(100n2^J)\). Coupling changes the success probability of a
+pass by at most \(1/(100\cdot2^J)\), still sufficient.
+
+To make the construction deterministic, start with all sets \(S\).
+In a pass, compute the sum of their potentials for each possible
+next decision of positive probability and take the better decision.
+Its sum cannot be below the previous sum. Hence at least a
+\(1/(3\cdot2^J)\) fraction of the sets have strictly positive final
+potential. Remove them and repeat on the remainder, restarting at
+\(a=0\). After the same number of passes all sets have been removed.
+The potential calculations require no additional queries.
+
+For bounded-bit data, every positive accepted price makes its
+coordinate belong to a tight set. The union of tight sets stays
+tight since \(h-a\) is nonnegative submodular. The new price is
+therefore a difference of two values of \(h\), obtained by taking
+the old tight union and then adjoining a new minimizing set.
+This also bounds every tentative increment. The arithmetic in
+one pass has polynomial bit length.
+\end{proof}
+
+\section{From greedy gains to additive prices}
+\label{mono:prices}
+
+\paragraph{The implementation.}
+For \(h=f\), let \(A\) be the set of elements accepted so far.
+At each step the vector is supported on \(A\), its sum equals
+\(f(A)\), and the remaining price of the next element is
+\[
+                       \mu_i(a)=f(A+i)-f(A).
+\]
+Here \(A+i=A\cup\{i\}\). To verify this by induction, suppose
+\(i\notin A\) and \(X\ni i\). Since \(a\) is supported on \(A\),
+\[
+ f(X)-a(X)\ \ge\ f(X)-f(X\cap A)
+       \ \ge\ f(A+i)-f(A).
+\]
+The first inequality uses feasibility. The second uses monotonicity
+and submodularity. Taking \(X=A+i\) gives equality, and accepting
+the price preserves the induction. The same formula gives zero
+for accepted elements. Thus each trial uses at most \(n\) new
+value queries. It can record a vector by a prefix of accepted
+elements together with one tentative element.
+
+\begin{proof}[Proof of Theorem~\ref{mono:main}]
+Write \(K=\sqrt{n/J}\). Use Lemma~\ref{tilt:lemma} with
+\(B=KT\), so \(\delta=1/K\). Suppose a set \(S\) gets no price
+above \(T\) on the resulting list. By~\eqref{tilt:success}
+there is a vector arising from an accepted set \(A\) such that
+\[
+ \begin{aligned}
+ f(S)&\le f(A\cup S)
+      \le f(A)+\sum_{i\in S}\bigl(f(A+i)-f(A)\bigr)\\
+     &=a(V)+\sum_{i\in S}\mu_i(a)
+      \le T+3KT+3KT\le7KT.
+ \end{aligned}
+\]
+Consequently any \(S\) with \(f(S)>7KT\) is assigned more than
+\(T\) by some vector.
+
+For each positive singleton \(u=f(\{i\})\) run the trials at scales
+\[
+           T=2^j u/(14K),\qquad
+                  0\le j\le\lceil\log_2 n\rceil .
+\]
+If \(f(S)>0\), its largest singleton \(u\) satisfies
+\(u\le f(S)\le nu\). Taking
+\(j=\lceil\log_2(f(S)/u)\rceil\) gives a tested scale with
+\(7KT<f(S)\le14KT\), including when \(f(S)/u\) is a power of two.
+Taking the maximum over the lists proves the theorem. Add the
+zero vector to handle the identically zero function.
+
+For the randomized guarantee, double the number of passes in the
+lemma at each scale. The single-pass failure estimate and the union
+bound over at most \(n(1+\lceil\log_2 n\rceil)2^n\) tests then
+give total failure probability at most \(e^{-n}\).
+All prices are differences of oracle values. The budget \(KT\)
+is rational at these scales and only the analysis uses \(T\)
+itself. For the deterministic algorithm comparisons involving \(K\)
+can be performed exactly by arithmetic in a quadratic extension.
+\end{proof}
+
+One may extend each stored greedy prefix to a permutation of the
+ground set. The resulting vector dominates the prefix coordinatewise
+and remains feasible. This gives an alternative representation
+by full greedy bases. In the case of a matroid rank the list then
+consists of bases, and \(w(S)\) is the largest size of the
+intersection of \(S\) with a listed basis.
+
+\section{Why the order is sharp}
+\label{mono:lower}
+
+The following proof uses the capped rank of~\cite{MOGHIM,MOSF}.
+We include it to track \(J\), and to cover the weaker guarantee
+of success separately for each test set.
+
+\begin{theorem}\label{mono:lb}
+For \(\ln(en)\le J\le n\), any randomized learner making at most
+\(e^J\) queries needs distortion \(\Omega(\sqrt{n/J})\) even for
+transversal matroid ranks. This holds if, for each fixed input
+and each fixed test set, its answer satisfies the two inequalities
+with probability at least \(2/3\). The test set is given after learning.
+\end{theorem}
+
+\begin{proof}
+We may assume \(n/J\) exceeds a sufficiently large constant,
+as distortion is at least one. Let
+\[
+  m=\lfloor\sqrt{nJ}\rfloor,\qquad b=\lceil8J\rceil<m,\qquad
+  r_0(X)=\min\{m,|X|\}.
+\]
+Take a uniform \(m\)-subset \(H\) and put
+\[
+                r_H(X)=\min\{r_0(X),b+|X\setminus H|\}.
+\]
+Give elements of \(H\) access to the first \(b\) of \(m\) slots and
+all other elements access to every slot. Maximum matching realizes
+\(r_H\)~\cite[Appendix~C]{MOBalcan}.
+
+For a fixed query \(X\) a difference from \(r_0\) implies a
+difference on a fixed \(m\)-set. If \(|X|\le m\), extend it to \(m\)
+elements, preserving dependence. Otherwise take any \(m\)-subset,
+using monotonicity. In either case these choices are independent
+of \(H\). The resulting set must contain at least \(b+1\) hidden
+elements. By a union bound its probability is at most
+\[
+             \binom mb(m/n)^b\le (em^2/(bn))^b
+                         \le(e/8)^b\le e^{-8J}.
+\]
+Run the learner on public answers. For each fixed random tape the
+queries are fixed, and the hidden transcript coincides with the
+public one until the first difference. The probability of any
+difference, averaged also over the tape, is at most \(e^{-7J}\).
+
+Now test on \(H\), coupling the answer coins as well.
+The public value is \(m\) and the hidden value is \(b\).
+For distortion below \(m/b\) the two allowed intervals are
+disjoint. Averaged over \(H\), the two success requirements imply
+probability at least \(1/3\) of joint success. On identical transcripts joint success is impossible. The chance
+of different transcripts is below \(1/3\), proving the bound.
+\end{proof}
+
+\begin{corollary}
+Let \(Q(n,D)\) be the least worst-case number of value queries for
+distortion at most \(D\ge1\). For deterministic simultaneous
+guarantees or randomized guarantees as in Theorem~\ref{mono:lb},
+\[
+          \ln(2+Q(n,D))=\Theta\bigl(\ln(en)+n/D^2\bigr).
+\]
+\end{corollary}
+\begin{proof}
+For \(D\ge14\) use Theorem~\ref{mono:main} with
+\(J=\lceil196 n/D^2\rceil\). Below this range query all sets.
+For the lower bound the preceding argument with
+\(J=\max\{\ln(en),\ln(2+Q)\}\) suffices for the \(n/D^2\) term,
+once \(\ln(2+Q)=\Omega(\ln(en))\) is established. If \(J>n\)
+the conclusion already holds.
+
+For the latter estimate take the rank-one matroid with a uniformly
+random subset of nonloops. Each answer is one bit. Any finite
+distortion detects a positive singleton, so each of the \(n\)
+independent uniform membership bits can be recovered with error
+probability at most \(1/3\). To see the counting bound directly,
+obtain all singleton answers using the same stored output, and
+average the number of wrong bits. Its expectation is at most \(n/3\).
+With probability at least \(1/5\) there are at most \(5n/12\)
+wrong bits. Fix all coins to achieve this probability over the input.
+At most \(2^Q\) possible outputs of the deterministic query tree
+must cover this fraction of the Boolean cube by Hamming balls of
+radius \(5n/12\). Each ball covers only an exponentially small
+fraction, proving \(Q=\Omega(n)\).
+\end{proof}
+
+\section{Nearly linear query bounds}
+\label{mono:fast}
+
+Cohavi and Dobzinski~\cite[after Corollary~3.4]{MOCD} asked
+whether one could use only \(\widetilde O(n)\) value queries
+for a \(\widetilde O(\sqrt n)\) sketch of a general monotone
+submodular valuation. They achieved this query bound for matroid
+ranks~\cite[Proposition~A.1]{MOCD}. We give an affirmative
+answer with a randomized algorithm.
+
+\begin{theorem}\label{mono:fast-thm}
+For any integer \(1\le J\le n\), a randomized algorithm uses
+\[
+                  O\bigl(nJ2^J\ln^2(2n)\bigr)
+\]
+value queries in the worst case and outputs a list of nonnegative
+additive prices with at most that many nonzero entries in total.
+Its maximum \(w\) always satisfies \(w\le f\). With probability
+at least \(1-n^{-2}\), simultaneously for all \(S\subseteq V\),
+\[
+                     f(S)\le128\sqrt{n/J}\,w(S).
+\]
+For rational oracle values its running time is polynomial in
+\(n,2^J\) and the input bit bound.
+\end{theorem}
+
+At \(J=1\) this gives distortion \(O(\sqrt n)\) with
+\(O(n\ln^2(2n))\) queries. For any fixed \(\xi>0\), taking
+\(J=\lfloor(\xi/2)\log_2 n\rfloor\) for sufficiently large \(n\)
+gives distortion \(O_\xi(\sqrt{n/\ln n})\) with
+\(O_\xi(n^{1+\xi})\) queries.
+
+\paragraph{Why fewer passes suffice.}
+We will query only a random sample of the elements on each pass.
+To make a union bound over targets affordable, we first use the
+\emph{average} price of each element across passes. A small
+average price forces a small marginal gain on at least half the
+passes. These passes can differ from element to element.
+Submodularity lets us combine their bounds on all the elements
+with small average prices. This leaves a small set of elements
+to which we apply the likelihood argument.
+
+\subsection{One scale}
+
+Suppose \(I\subseteq V\) has \(m\ge1\) elements, each with
+singleton value at most \(D>0\). Write \(j=\min\{J,m\}\).
+Let \(K\) be the smallest power of two at least
+\(\sqrt{m/j}\), and put
+\[
+ R=Kj,\qquad b=\lceil\log_2(2n)\rceil,\qquad
+ P=256\cdot 2^j R b.
+\]
+In particular \(m/K\le R\), \(m/R\le K\) and \(R^2\le4mj\).
+We will prove that, with failure probability at most \((2n)^{-6}\),
+\begin{equation}
+ Y\subseteq I,\quad f(Y)>31KD
+       \quad\Longrightarrow\quad
+       a(Y)>D\ \text{for a listed vector }a .
+ \label{mono:fast-scale}
+\end{equation}
+
+Make \(P\) independent greedy passes through \(I\), all in the
+same order. In a pass let \(A\) be the set accepted so far.
+At \(i\) the marginal \(\mu=f(A+i)-f(A)\) belongs to \([0,D]\).
+Accept \(i\) at price \(\mu\) with probability \(p\) equal to
+the largest power of two at most
+\[
+                    \min\{1/K,3D/(R\mu)\},
+\]
+using \(p=1/K\) at \(\mu=0\). Store the final vector \(a\),
+zero outside the accepted set. As in Section~\ref{mono:prices},
+it is feasible and has sum \(f(A)\) for the final \(A\).
+We will use
+\begin{equation}
+ p\ge1/R,\qquad
+ \min\{\mu/K,D/R\}\le p\mu\le3D/R .
+ \label{mono:fast-coin}
+\end{equation}
+Indeed \(K\) is a power of two, and rounding the second term down
+loses at most a factor of two.
+
+To implement a pass, independently propose each element with
+probability \(1/K\). Only for proposals do we query the marginal
+and accept with conditional probability \(Kp\). The analysis
+can still refer to all marginals at the times of the visits.
+The number of proposals has mean \(Pm/K\le PR\). Abort the
+batch if it would exceed \(4PR\) queries, keeping only completed
+vectors. For the untruncated proposal count \(Z\),
+\(\mathbb E e^Z\le\exp((e-1)PR)\), so the probability of an
+abort is at most \(e^{-2PR}\). We analyze the untruncated
+experiment and add this failure probability at the end.
+
+\subsection{What the average prices certify}
+
+Denote the final sets and vectors by \(A_\ell,a^\ell\) for
+\(1\le\ell\le P\). Write \(\bar a=P^{-1}\sum_\ell a^\ell\).
+First, with failure probability at most \(e^{-(9-3e)KP}\),
+\begin{equation}
+                \bar a(I)=P^{-1}\sum_\ell f(A_\ell)\le6KD .
+ \label{mono:fast-cost}
+\end{equation}
+Each successive price divided by \(D\) is in \([0,1]\) with
+conditional mean at most \(3/R\). By the chord bound
+\(e^x\le1+(e-1)x\) on this interval, iteration gives
+\(\mathbb E\exp(P\bar a(I)/D)\le\exp(3(e-1)mP/R)\).
+Use \(m/R\le K\) and Markov's inequality.
+
+Let \(\mu_i^\ell\) be the marginal just before visiting \(i\)
+on pass \(\ell\), and let \(t_i\) be a median of these \(P\)
+numbers. With failure probability at most \(m e^{-P/(16R)}\),
+\begin{equation}
+     \bar a_i\ \ge\ \frac14\min\{t_i/K,D/R\}
+               \qquad(i\in I).
+ \label{mono:fast-median}
+\end{equation}
+For the proof, expose the passes one element at a time across
+all \(P\) copies. Immediately before \(i\), condition on their
+joint history. All the marginals for \(i\) are fixed and the
+acceptance coins are independent. Put \(u=\min\{t_i/K,D/R\}\)
+and suppose \(u>0\). On at least \(P/2\) passes
+\(\mu_i^\ell\ge t_i\). By~\eqref{mono:fast-coin},
+on each of these passes
+\[
+  \mathbb E\bigl[\min\{a_i^\ell,Ru\}\mid\text{history}\bigr]
+     =\min\{p\mu_i^\ell,pRu\}\ge u .
+\]
+Divide these independent truncated prices by \(Ru\). Their sum
+has conditional mean at least \(P/(2R)\), so the probability it
+falls below \(P/(4R)\) is at most \(e^{-P/(16R)}\) by the
+multiplicative Chernoff bound for independent variables in
+\([0,1]\). Removing the conditioning and taking a union bound
+proves~\eqref{mono:fast-median}.
+
+Assume~\eqref{mono:fast-cost} and~\eqref{mono:fast-median}.
+Consider any \(Y\subseteq I\) with all \(a^\ell(Y)\le D\).
+Partition it into
+\[
+       H=\{i\in Y:\bar a_i\ge D/(4R)\},\qquad T=Y\setminus H .
+\]
+Then \(|H|\le4R\), since \(\bar a(Y)\le D\).
+For \(i\in T\) we have \(t_i\le4K\bar a_i\). Define
+\(T_\ell=\{i\in T:\mu_i^\ell\le t_i\}\).
+Each element of \(T\) belongs to at least \(P/2\) of these sets.
+Taking a nonnegative greedy vector tight on \(T\) and applying
+it to each \(T_\ell\) gives the first inequality below.
+Monotonicity and diminishing returns give the second.
+\[
+ \begin{aligned}
+ \tfrac P2 f(T)&\le\sum_\ell f(T_\ell)
+       \le\sum_\ell\left(f(A_\ell)
+                         +\sum_{i\in T_\ell}\mu_i^\ell\right)\\
+    &\le P\bigl(\bar a(I)+4K\bar a(T)\bigr)
+       \le10PKD .
+ \end{aligned}
+\]
+Thus \(f(T)\le20KD\). It remains to handle \(H\), which may
+depend on the entire experiment.
+
+\subsection{All small sets at once}
+
+Fix a set \(H\subseteq I\) with \(f(H)>11KD\). In one pass
+compare the original acceptance law to the law that uses
+probability \(1/K\) on \(H\) until its accepted price first
+exceeds \(D\). The crossing step is included. Outside \(H\)
+and after the crossing, use the original probabilities.
+For this comparison consider the history of acceptance decisions,
+averaging out the proposal coins.
+
+The price accepted on \(H\) through the crossing is at most
+\(2D\), since each marginal is at most \(D\). A rejection
+contributes at most one to the likelihood ratio. At any
+acceptance with increased probability the ratio is at most
+\[
+               \frac{1}{Kp}\le\frac{2R\mu}{3KD}
+                              =\frac{2j\mu}{3D}.
+\]
+Using \(\ln x\le x/e\), the entire likelihood ratio is at most
+\(\exp(4j/(3e))\le2^j\).
+
+Consider the prefix through the crossing, or the whole pass if
+there is none. Let \(B\) be the price accepted outside \(H\)
+in this prefix plus the sum of all marginals at visits to \(H\)
+in the prefix, including rejections. Under the changed law,
+\[
+                 \mathbb E B\le 3mD/R+2KD\le5KD.
+\]
+Indeed, membership of each step in the prefix is known before
+its coin is drawn. On \(H\) the conditional expected accepted
+price is exactly its marginal divided by \(K\), and the total
+price accepted there in the prefix is at most \(2D\).
+If there is no crossing, diminishing returns give
+\(f(H)\le f(A)+\sum_{i\in H}\mu_i\le D+B\), where \(\mu_i\)
+is the marginal at the visit. Thus \(B\le10KD\) forces a
+crossing, which has probability at least \(1/2\) under the
+changed law. The original pass therefore records \(a(H)>D\)
+with probability at least \(1/(2\cdot2^j)\).
+
+There are at most \((m+1)^{4R}\) sets of size at most \(4R\).
+The probability that any such set of value above \(11KD\)
+gets no witness is at most
+\[
+                 (m+1)^{4R}\exp\bigl(-P/(2\cdot2^j)\bigr).
+\]
+Together with the preceding error bounds, including truncation,
+this is a total failure probability below \((2n)^{-6}\).
+On success, any \(Y\) with no witness has
+\(f(Y)\le f(H)+f(T)\le31KD\).
+This proves~\eqref{mono:fast-scale}. The number of queries
+and nonzero entries is \(O(PR)=O(mj2^j b)\).
+
+\subsection{Combining scales}
+
+\begin{proof}[Proof of Theorem~\ref{mono:fast-thm}]
+Query every singleton \(v_i=f(\{i\})\) and store its price
+vector \(v_i\mathbf e_i\), as well as the zero vector.
+The case \(n=1\) is immediate. For powers of two \(D>0\)
+use the preceding construction on each nonempty set
+\[
+                    I_D=\{i:D/n<v_i\le D\}.
+\]
+Each positive singleton appears at at most \(\lceil\log_2 n\rceil\)
+scales. Thus both the number of scales and the sum of their sizes
+are at most \(nb\), independently of price spread. For rational
+values one can list the scales from the binary exponents of
+the singletons. The acceptance and proposal probabilities are
+powers of two bounded below by \(1/R\), so each uses
+\(O(\ln(2n))\) random bits. Summing the query and storage bounds
+and taking a union bound gives the stated resource and probability
+guarantees.
+
+Suppose \(f(S)>0\), write \(K_*=\sqrt{n/J}\), and take the
+power of two \(D\) satisfying
+\[
+                   64K_*D\le f(S)<128K_*D.
+\]
+If a singleton in \(S\) exceeds \(D\), we already have a
+sufficient price. Otherwise the elements of \(S\) outside
+\(I_D\) have total singleton value at most \(D\). Consequently
+\(Y=S\cap I_D\) is nonempty and
+\(f(Y)\ge f(S)-D>31KD\), as the local \(K\) is at most
+\(2K_*\). By~\eqref{mono:fast-scale} a listed vector gives
+\(Y\), and hence \(S\), price above \(D\). This completes
+the proof.
+\end{proof}
+
+
+\subsection{Reusing the beginning of each pass}
+
+\begin{corollary}\label{mono:fast-prefix}
+Under the same assumptions and success guarantee, distortion
+\(256\sqrt{n/J}\) can be achieved with
+\[
+             O\bigl(nJ2^J\ln(2J)\ln(2n)\bigr)
+\]
+value queries and nonzero entries. In particular, \(O(n\ln(2n))\)
+queries suffice at distortion \(O(\sqrt n)\).
+More generally, \(O(n2^J\ln(2n))\) queries suffice at distortion
+\(O(\sqrt{n/J})\).
+\end{corollary}
+
+\begin{proof}
+Use the same singleton vectors and the same dyadic scales \(D\)
+as above. At each such scale run the experiment on
+\(\{i:v_i\le D\}\), now including the small singletons.
+Use common parameters on all scales, taking \(j=J\), \(K\)
+the smallest power of two at least \(\sqrt{n/J}\),
+\(R=KJ\) and \(P=256\cdot 2^J R b\).
+The proof of~\eqref{mono:fast-scale} for untruncated passes
+still applies. It uses \(m\le n\), \(m/K\le R\), \(m/R\le K\)
+and \(R=Kj\). The local bound on \(R^2\) was needed only
+for counting queries.
+
+Order elements by increasing singleton value, breaking ties
+consistently. First generate \(P\) independent passes on all
+elements with constant acceptance probability \(1/K\).
+For scale \(D\), every element with \(v_i\le3D/J\) has
+\(\mu\le3D/J\), hence the desired acceptance probability
+is exactly \(1/K\). For each pass reuse its prefix through
+\(v_i\le\min\{D,3D/J\}\), including the accepted set and its
+cached value. Continue independently from there on the suffix
+\[
+                         3D/J<v_i\le D
+\]
+with the usual proposal and acceptance rule. Each individual
+scale has precisely the required joint law of its \(P\) passes.
+Dependence between scales does not affect the union bound.
+
+Store the \(P\) full vectors from the constant probability passes.
+For each continuation store only the prices on its suffix,
+putting zero elsewhere. Such a restriction preserves feasibility.
+Whenever a combined vector gives a target price above \(D\),
+either its prefix or its suffix gives price above \(D/2\).
+The full stored vector dominates the prefix. The argument
+combining scales therefore applies with twice the distortion.
+
+An element is in at most \(1+\lceil\log_2 J\rceil\) suffixes
+over the scales, so the total count of independent proposals,
+including the first \(P\) passes, has mean at most
+\[
+               Q=(2+\lceil\log_2 J\rceil)Pn/K .
+\]
+Truncate globally at \(4Q\) proposals. As above the additional
+failure probability is at most \(e^{-2Q}\), and adding the
+scale errors still gives at most \(n^{-2}\). Each proposal
+requires at most one query and produces at most one stored
+entry. This proves the first bound since \(R/K=J\).
+The last assertion follows by using parameter
+\(\lceil J/2\rceil\) in place of \(J\), absorbing the factor
+\(J\ln(2J)\) into the exponential.
+\end{proof}
+
+\subsection{How many nonzero prices are necessary?}
+\label{mono:storage}
+
+The factor exponential in \(J\) in Theorem~\ref{mono:fast-thm}
+is necessary up to constants in the exponent for the total number
+of nonzero entries.  This holds even if the target rank is known.
+
+\begin{proposition}\label{mono:storage-lb}
+For every \(n\ge1\) and \(\alpha\ge1\) there is a uniform matroid
+rank \(f\) on \(n\) elements with the following property.
+If \(w(S)=\max_{a\in\mathcal A}a(S)\) satisfies
+\(w\le f\le\alpha w\) everywhere, then
+\[
+ M=\sum_{a\in\mathcal A}|\{i:a_i\ne0\}|
+     \ \ge\ \frac{n}{2e}\exp\!\left(\frac{n}{32\alpha^2}\right).
+\]
+The vectors may have signed entries.
+\end{proposition}
+\begin{proof}
+We can replace each \(a\) by its positive part, since
+\[
+    a(S)\le a^+(S)=a(S\cap\{i:a_i>0\})\le f(S).
+\]
+This can only decrease the number of nonzeros.  When \(n<8\alpha\)
+use rank one.  Every singleton needs a positive price somewhere,
+so \(M\ge n\), which suffices.
+
+Otherwise set \(r=\lfloor n/(8\alpha)\rfloor\) and
+\(f(S)=\min\{r,|S|\}\).  Each vector has \(0\le a_i\le1\)
+and \(\sum_i a_i\le r\).  Include each element in \(T\)
+independently with probability \(\rho=2r/n\).  Put \(q=r/\alpha\).
+For any \(i\) in the support of \(a\), independence gives
+\begin{align*}
+ \Pr(i\in T,\ a(T)\ge q)
+ &\le \rho e^{a_i-q}\prod_{j\ne i}\bigl(1+\rho(e^{a_j}-1)\bigr)\\
+ &\le \rho\exp\bigl(1-q+(e-1)\rho r\bigr)
+ \le \rho\exp(1-q/2).
+\end{align*}
+Here \(e^x-1\le(e-1)x\) on \([0,1]\) and \(\rho r\le q/4\).
+
+For each vector with \(a(T)\ge q\), delete from \(T\) all
+elements of its support.  On the remaining set \(T'\) every
+vector has price strictly below \(q\), so \(|T'|<r\).
+Counting deletions by incidences gives
+\[
+              r>\E|T'|\ge 2r-M\rho\exp(1-q/2).
+\]
+Rearranging and using \(q\ge n/(16\alpha^2)\) proves the claim.
+\end{proof}
+
+In particular, distortion \(O(\sqrt{n/\ln n})\) can require
+\(n^{1+\Omega(1)}\) nonzero entries in an explicit list.
+This counts entries with multiplicity across vectors.  The same
+uniform rank has a short description by its rank parameter alone,
+so the conclusion concerns this specific representation.
+
+\paragraph{One vector and the singletons.}
+For distortion \(\sqrt n\), \(2n\) entries suffice.  Discard
+zero singletons, which have zero marginal everywhere, and write
+\(E\) for the remaining ground set.  Use Fujishige's unweighted
+minimum-norm base~\cite{mono:Fujishige}.  This is a vector \(x\)
+minimizing \(\sum_{i\in E}x_i^2\) subject to \(x\ge0\),
+\(x(E)=f(E)\) and \(x(U)\le f(U)\) for every \(U\subseteq E\).
+A greedy base gives feasibility.
+
+Recall why every sublevel set \(\{i:x_i\le t\}\) is tight.
+For \(x_i<x_j\) some tight set must contain \(i\) and omit \(j\),
+since otherwise moving a sufficiently small amount from \(j\)
+to \(i\) would preserve feasibility and reduce the norm.
+Tight sets are closed under intersection and union by
+submodularity.  For each element in the sublevel set intersect
+its separating sets over elements outside, then take the union
+over elements inside.  This proves tightness, including the
+trivial cases of the empty set and \(E\).  In particular
+\(x_i>0\) on \(E\).
+
+For nonempty \(S\subseteq E\) take a nonnegative greedy price
+vector \(y\) tight on \(S\), and put \(u=\max_{i\in S}f(\{i\})\).
+The weights \(1/x_i\) are a nonnegative combination of the
+sublevel indicators.  Hence \(\sum_{i\in E}y_i/x_i\le |E|\).
+By Cauchy--Schwarz and the singleton bounds,
+\[
+ f(S)^2\le x(S)\sum_{i\in S}\frac{y_i^2}{x_i}
+          \le n u\,x(S)
+          \le n\max\{u,x(S)\}^2 .
+\]
+This proves the guarantee using \(x\) and the singleton vectors.
+For uniform rank \(r=\lfloor\sqrt n\rfloor\), any one additional
+feasible vector has total price at most \(r\).  On its \(r\)
+cheapest coordinates its price is at most \(r^2/n\le1\).
+Thus this format can require distortion at least \(r\).
+
+\section{A linear number of queries at square-root distortion}
+\label{mono:linear}
+
+At the square-root scale one can remove the remaining logarithm.
+The algorithm keeps one extra set \(B\) alongside several greedy
+sets. If an element is difficult to place, we occasionally send
+it to \(B\). The unsuccessful placements make the cost of these
+additions to \(B\) small in aggregate. The same bound pays for
+the number of attempts.
+
+\begin{theorem}\label{mono:linear-thm}
+For a normalized monotone submodular function on \(n\ge1\)
+elements, a randomized algorithm makes at most \(34n\) value
+queries and stores at most \(2n\) nonzero entries in a list of
+nonnegative additive prices. Its maximum \(w\) always satisfies
+\(w\le f\). With probability at least \(1-n^{-2}\),
+\[
+                       f(S)\le 18\sqrt n\,w(S)
+                       \qquad (S\subseteq V).
+\]
+For rational oracle values it runs in time polynomial in \(n\)
+and the input bit bound.
+\end{theorem}
+
+\subsection{The algorithm}
+
+Query and store the singleton prices \(v_i=f(\{i\})\) as
+separate vectors \(v_i\mathbf e_i\), and include the zero vector.
+Discard zero singletons, which have zero marginal at every set.
+The case \(n=1\) is immediate. Let \(K\) be the least power of
+two at least \(\sqrt n\), so \(K\ge2\). Process the remaining
+elements in order of nondecreasing \(v_i\), breaking ties
+arbitrarily. Maintain initially empty sets \(B,A_1,\ldots,A_K\)
+and their values. Each \(A_j\) has a greedy vector \(a^j\)
+as in Section~\ref{mono:prices}.
+
+When visiting \(i\) query
+\[
+                    \lambda_i=f(B+i)-f(B).
+\]
+If \(\lambda_i\le v_i/K\), put \(i\) in \(B\) immediately.
+Otherwise let \(\rho_i\) be the smallest power of two at least
+\(v_i/(K\lambda_i)\). Make independent attempts until the
+element is placed.
+\begin{enumerate}
+\item With probability \(\rho_i\), put \(i\) in \(B\) and finish
+this element.
+\item Otherwise draw \(j\) uniformly from \(\{1,\ldots,K\}\).
+Query \(f(A_j+i)-f(A_j)\). If this is at least \(\lambda_i/2\),
+put \(i\) in \(A_j\), recording the marginal as \(a_i^j\),
+and finish this element. If it is smaller, repeat the attempt.
+\end{enumerate}
+A failed attempt changes none of the sets. Count an immediate
+placement in \(B\) as one attempt. Stop after \(32n\) attempts
+if necessary and store the vectors constructed so far.
+There is at most one new query per attempt, in addition to the
+singleton and \(B\)-marginal queries. The \(A_j\)'s are disjoint,
+so their vectors have at most \(n\) nonzero entries altogether.
+Every stored vector remains feasible even on early termination.
+The choices use \(O(\ln(2n))\) bits each since \(K\) is a power
+of two and \(\rho_i\ge1/K\).
+
+\subsection{Accounting for difficult elements}
+
+Consider first the algorithm without the cap. Call an element
+\emph{difficult} if \(\lambda_i>v_i/K\) and fewer than half
+the \(A_j\)'s have marginal at least \(\lambda_i/2\) at the
+start of its visit. Call the others easy. This classification
+is used only in the proof. It stays fixed throughout the attempts
+for that element.
+
+Let \(U\) consist of the difficult elements placed in \(B\).
+We claim the deterministic bound
+\begin{equation}
+                   \sum_{i\in U}\frac{\lambda_i}{v_i}
+                                    \le \frac{4n}{K}.
+ \label{mono:hard-budget}
+\end{equation}
+Consider any prefix of the element order. For each \(i\) of \(U\)
+in this prefix, select exactly \(K/2\) indices \(j\) for which
+the tested marginal would have been below \(\lambda_i/2\).
+Let \(U_j\) consist of those elements selecting \(j\).
+Write \(A_j\) for the set at the end of this prefix.
+Each \(\lambda_i\) for \(i\in U\) is a greedy price on \(B\),
+so \(\sum_{i\in U_j}\lambda_i\le f(U_j)\).
+By diminishing returns, each marginal on \(A_j\) for
+\(i\in U_j\) is still at most \(\lambda_i/2\). Thus
+\[
+ \frac K2\sum_{i\in U\text{ in prefix}}\lambda_i
+ \ \le\ \sum_j f(U_j)
+ \ \le\ \sum_j f(A_j)
+           +\frac K4\sum_{i\in U\text{ in prefix}}\lambda_i.
+\]
+The disjoint \(A_j\)'s have total value at most the sum of
+singleton values in the prefix. Hence every prefix satisfies
+\[
+           \sum_{i\in U\text{ in prefix}}\lambda_i
+                 \le \frac4K\sum_{i\text{ in prefix}}v_i.
+\]
+Weighting by the nonincreasing sequence \(1/v_i\) preserves this
+inequality by summation by parts. Indeed, each nonnegative
+nonincreasing weight sequence is a nonnegative combination of
+prefix indicators. This proves~\eqref{mono:hard-budget}.
+
+\subsection{Probability and approximation}
+
+For an easy element the probability of finishing at each attempt
+is at least \(1/2\). For a difficult one each attempt places it
+in \(B\) with probability at least \(1/K\). Thus the uncapped
+process finishes almost surely. Let \(W_i=\lambda_i/v_i\)
+if \(i\) is easy and placed in \(B\), and \(W_i=0\) otherwise.
+Conditionally on the history before the visit, \(W_i\in[0,1]\)
+and
+\[
+                      \mathbb E[W_i\mid\text{history}]\le4/K.
+\]
+This is immediate for an automatic placement. In the other
+easy case the chance of eventual placement in \(B\) is at most
+\(2\rho_i\), and \(\rho_i\le 2v_i/(K\lambda_i)\).
+Iterating \(e^x\le1+(e-1)x\) for \(0\le x\le1\) gives
+\[
+ \Pr\left[\sum_i W_i>12n/K\right]
+       \le\exp\bigl(-(12-4(e-1))n/K\bigr)\le e^{-5n/K}.
+\]
+
+We next bound the number of attempts. Give an attempt a score
+\(X=1/K\) if it finishes an easy element, \(X=\lambda_i/v_i\)
+if it places a difficult element in \(B\), and \(X=0\)
+otherwise. The sum of the scores during the entire run is at
+most \(5n/K\) by~\eqref{mono:hard-budget}. At each attempt,
+conditionally on the past, \(0\le X\le1\) and
+\[
+                 \mathbb E[X\mid\text{past}]\ge 1/(2K).
+\]
+For a difficult element this follows from
+\(\rho_i\lambda_i/v_i\ge1/K\).
+For the tail estimate take the first \(32n\) attempts,
+padding with scores one after completion if necessary.
+Applying \(e^{-x}\le1-(1-e^{-1})x\) on \([0,1]\)
+at each step gives
+\[
+ \Pr[\text{more than }32n\text{ attempts}]
+ \le \Pr\left[\sum_{t=1}^{32n}X_t\le5n/K\right]
+ \le \exp\bigl((5-16(1-e^{-1}))n/K\bigr)
+ \le e^{-5n/K}.
+\]
+Together these failures have probability at most
+\(2e^{-5n/K}\le n^{-2}\), using \(K\le2\sqrt n\).
+
+On success the elements placed in \(B\) have total normalized
+price \(\sum_{i\in B}\lambda_i/v_i\le16n/K\).
+For any target \(S\) with maximum singleton \(v>0\), let \(B'\)
+be the reference set immediately after all elements with
+singleton at most \(v\) have been processed. Then
+\(f(B')\le16nv/K\). For an element of \(S\) placed in \(A_j\)
+its marginal on \(B'\) is at most \(\lambda_i\le2a_i^j\).
+Consequently
+\[
+    f(S)\le f(B')+2\sum_{j=1}^K a^j(S)
+          \le (16n/K+2K)w(S)\le18\sqrt n\,w(S).
+\]
+The last bound uses \(16/x+2x\le18\) for
+\(1\le x=K/\sqrt n\le2\).
+The zero case follows from subadditivity. This proves
+Theorem~\ref{mono:linear-thm}.
+
+Only the sum of the greedy prices was used. Thus one may replace
+their \(K\) vectors by the single feasible vector
+\(\bar a=K^{-1}\sum_j a^j\), and answer with
+\(\max\{\bar a(S),\max_{i\in S}v_i\}\), taking a maximum over
+no items to be zero. This answer takes \(O(1+|S|)\) arithmetic
+operations given the elements of \(S\).
+
+\section{Parallel rounds of value queries}
+\label{mono:adapt}
+
+In one round the learner submits a batch of queries before receiving
+any of their answers. Later batches can depend on earlier answers.
+With polynomially many queries, Goemans, Harvey, Kleinberg and
+Mirrokni~\cite[Section~3]{MOGHKM} proved the optimal one-round
+distortion \(\Theta(n/\ln(en))\). We first give a version tracking
+the full budget. We then show that a second round improves the
+order to \(\sqrt n\), and that matroid ranks need only one round
+to attain the unrestricted order.
+
+\begin{theorem}\label{mono:one-round}
+For \(Q\ge n\), the optimal one-round distortion with at most \(Q\)
+queries and simultaneous success probability at least \(2/3\) is
+\[
+              \Theta\left(\max\left\{1,
+                   \frac{n}{\ln(2+Q/n)}\right\}\right).
+\]
+The upper bound is deterministic and uses a maximum of additive
+prices. The lower bound allows arbitrary output formats.
+\end{theorem}
+
+\begin{proof}
+Use the block construction of~\cite[Section~3.1]{MOGHKM} with
+\(k=\min\{n,1+\lfloor\log_2(Q/n)\rfloor\}\). Partition the ground
+set into \(\lceil n/k\rceil\) blocks of size at most \(k\) and query
+each nonempty subset of each block. A block of size \(s\) costs
+\(2^s-1\le s2^{k-1}\) queries. For each queried subset store its
+greedy prices, extended by zeros. Their maximum on \(S\) equals
+the largest value of \(S\) within a single block. Subadditivity
+gives distortion at most \(\lceil n/k\rceil\).
+
+For the converse we encode independent bits inside the random
+half used in~\cite[Section~3.2]{MOGHKM}. Assume \(n\ge64\).
+Let \(m=\lfloor n/4\rfloor\), \(b=\lceil4\log_2(16Q/n)\rceil\).
+Choose a uniform set \(U\) of size \(2m\). Pair its elements in
+a fixed order, then choose one element of each pair uniformly
+and independently to form \(H\). Use
+\[
+ f_H(X)=
+ \begin{cases}
+ n & X\not\subseteq U,\\
+ |X\setminus H|+\min\{b,|X\cap H|\} & X\subseteq U .
+ \end{cases}
+\]
+This is a monotone submodular function. Indeed, add weight \(n\)
+per element outside \(U\) to the inner function and cap the sum
+at \(n\).
+
+Fix the random tape. Given \(U\), a query \(X\) can convey
+information about \(H\) only if \(X\subseteq U\) and \(|X|>b\).
+Let \(L\) sum \(\log_2(|X|+1)\) over these queries, so the
+number of possible transcripts for this \(U\) is at most \(2^L\).
+Any fixed query of size \(s\) lies in \(U\) with probability
+at most \(2^{-s}\). Thus
+\[
+ \mathbb E_U L\le Q\max_{s>b}s2^{-s}
+                \le Q2^{-b/2}\le n/256 .
+\]
+With probability at least \(7/8\) we have \(L\le m/4\).
+
+Given \(U\) and the output \(w\), choose any transversal \(H'\)
+of the pairs with \(w(H')\le b\), if one exists. Simultaneous
+success at distortion \(D\) ensures such a choice since \(H\)
+qualifies. Moreover, \(|H'\setminus H|\le f_H(H')\le Db\).
+If \(Db<m/16\), each transcript therefore covers at most
+\(\sum_{j\le m/16}\binom mj\le2^{m/2}\) possibilities for \(H\),
+by the binary entropy bound. The success probability is at most
+\(1/8+2^{-m/4}\), even after averaging the tape. This proves
+the claim since \(D\ge1\).
+\end{proof}
+
+\paragraph{Matroid rank functions.}
+For ranks the randomized guarantee of Theorem~\ref{mono:main}
+needs only one round. The only positive singleton value is one,
+so all scales can be fixed in advance. At each scale each positive
+marginal is one. Draw a mask at the corresponding fixed probability
+\(\min\{1,B/n\}\) with the dyadic rounding of
+Lemma~\ref{tilt:lemma}. For each element \(i\), let \(A_i\) be
+the intersection of the mask with the elements preceding \(i\).
+Query \(A_i\) and \(A_i\cup\{i\}\) whether or not \(i\) belongs
+to the mask. A skipped
+element of marginal zero never changes a later marginal, by
+diminishing returns. Thus the answers reproduce the greedy pass
+of Lemma~\ref{tilt:lemma}, including every tentative vector.
+Theorem~\ref{mono:lb} supplies the matching lower order.
+
+\section{The tradeoff between rounds and distortion}
+\label{mono:rounds}
+
+A lower bound on positive marginal gains changes the number of
+batches needed to learn a sketch. Let \(u=\max_i f(\{i\})\).
+For an integer \(W\ge1\), consider the promise
+\begin{equation}
+       f(A+i)-f(A)>0
+       \quad\Longrightarrow\quad
+       f(A+i)-f(A)\ge u/W .
+       \label{mono:granularity}
+\end{equation}
+The bound \(W\) is given. We use \(W=\infty\) for no promise.
+Integer-valued functions with singleton values at most \(W\)
+satisfy~\eqref{mono:granularity}. At \(W=1\), dividing a
+nonzero function by \(u\) gives a matroid rank, since the
+normalized submodular function then has only zero and unit gains.
+
+For \(v\ge1\) put \(\ell(v)=\max\{1,\lceil\log_2 v\rceil\}\).
+Write \(\ell^{\circ k}\) for \(k\)-fold composition, with
+\(\ell^{\circ0}(v)=v\).
+
+\begin{theorem}\label{mono:rounds-thm}
+Let \(1\le J\le n\) and \(r\ge1\) be integers. Set
+\[
+   \rho=n/J,\qquad
+   U=\begin{cases}
+      \min\{W,\rho\} & \text{in the ordinary value oracle model},\\
+      \min\{W,\rho,J\} & \text{if all singleton values are supplied}.
+   \end{cases}
+\]
+The distortion scale for \(r\) rounds is
+\[
+                   \sqrt{\rho\,\ell^{\circ(r-1)}(U)} .
+\]
+More precisely, there are absolute constants \(c,C>0\),
+independent of the number of rounds, with the following properties.
+\begin{enumerate}
+\item A randomized algorithm using at most \(r\) batches returns
+a maximum of feasible nonnegative additive prices within \(C\)
+times the displayed scale, simultaneously with probability at
+least \(1-n^{-2}\). Both the worst-case number of queries and
+the total number of nonzero price entries are
+\(O(n2^J\ln(2n))\). The running time is polynomial in \(n,2^J\)
+and the input bit lengths for rational values.
+\item For \(\ln(en)\le J\le n\), any randomized learner in at
+most \(r\) batches using at most \(e^J\) queries needs distortion
+at least \(c\) times the displayed scale. This allows arbitrary
+representations and success probability \(2/3\) separately on
+each test set. The examples have integer values. For finite
+\(W\) they have singleton values at most \(W\), all equal to
+\(W\) in the supplied-singleton model.
+\end{enumerate}
+\end{theorem}
+
+In the ordinary model at \(W=\infty\), the upper bound below
+for \(r\ge2\) is explicitly
+\begin{equation}
+  128\sqrt{\rho\,\ell^{\circ(r-2)}
+                   \bigl(\min\{J,\ell(\rho)\}\bigr)} .
+  \label{mono:rounds-fast}
+\end{equation}
+With polynomially many queries, two rounds give order \(\sqrt n\)
+and three give order \(\sqrt{n\ln\ln n/\ln n}\) for large \(n\).
+Attaining the unrestricted order \(\sqrt{n/\ln(en)}\) takes
+\(\log_2^* n+O(1)\) rounds. Indeed the iterated logarithm must
+be bounded, which puts it within a bounded number of further
+iterations of one. For every fixed \(\xi>0\) the upper orders
+at all these round counts use \(O_\xi(n^{1+\xi})\) queries by
+taking \(J=\lfloor(\xi/2)\log_2 n\rfloor\) for large \(n\).
+Multiplying the initial argument of the iterates by a constant
+changes each iterate by at most a constant factor, since
+\(\ell(av)\le a\ell(v)\) for integers \(a\ge2\).
+
+Knowing the singletons saves a round in the polynomial-budget
+hierarchy at \(W=\infty\). In particular one batch with known
+unit singletons has optimal order \(\sqrt n\), while one batch
+for matroid ranks gives the unrestricted order. In either
+model, for \(J\ge\ln(en)\) we can raise the simultaneous
+success probability to \(1-e^{-n}\) with \(e^{O(J)}\) queries
+by running \(2n\) copies in parallel. The case \(n=1\) is exact.
+
+\subsection{One trial with updated probabilities}
+
+The construction combines a sequence of samples with the
+average-price argument of Section~\ref{mono:fast}. We give
+the details since the samples must be chosen in batches.
+Fix an integer \(x_0\ge1\), and let \(x_k=\ell(x_{k-1})\).
+Use \(t\ge1\) sampling stages, stopping the sequence of
+parameters at the first \(t\) with \(x_{t-1}=1\) if reached
+earlier. Put
+\[
+ \alpha=x_{t-1},\qquad
+ K=\text{least power of two at least }\sqrt{\rho\alpha},
+ \quad h=n/K^2,\qquad q=1/(2K).
+\]
+In particular \(h\le J/\alpha\). The choice of \(x_0,t\)
+and the ground set of each trial will be specified below.
+
+At a scale \(D>0\), start with \(A=\varnothing\). At the
+beginning of stage \(j=1,\ldots,t\), let \(v_i=f(A+i)-f(A)\).
+In the first stage we may instead use any available upper
+bound for this gain. Independently include each element with
+probability \(p_i\) satisfying
+\[
+  \beta_j=\tfrac72\,2^{j-t},\qquad
+  p_i^0=\min\{q,\beta_j KD/(nv_i)\},\qquad
+  p_i^0\le p_i\le\min\{q,(17/16)p_i^0\}.
+\]
+When \(v_i=0\) use \(q\). Round up on the coarsest dyadic grid
+of mesh at most \(p_i^0/16\), capping at \(q\).
+Process the sample in a fixed order, adding selected elements
+to \(A\) at their actual greedy gains \(\mu_i\). An element
+selected again has price zero. Store the resulting greedy vector
+at the end. Each vector is feasible.
+
+\paragraph{Implementing a stage.}
+Independently propose each position with probability \(q\)
+and accept proposals with conditional probability \(p_i/q\).
+Predraw the proposal sets for all stages. Once the current
+sample has been selected, its final set is known even before
+its value is returned. Query all its successive prefixes
+joined to the preceding \(A\) and also query its final set with
+each proposal of the next stage adjoined. This determines the
+prices and the next stage's needed starting marginals in a
+single batch. The value of an unchanged set is already known.
+There is at most one prefix query and one preceding marginal
+query per proposal.
+
+In the analysis, integrate out the proposals and initially
+ignore the query cap specified below. The auxiliary answers
+for future proposals are never used in the present selection.
+Thus we can expose the effective acceptance bits in order,
+visiting even the rejected positions. The actual marginal
+at a visit is determined before the current bit is exposed.
+Only the analysis needs those rejected marginals.
+
+\begin{lemma}\label{mono:staged-trial}
+Let \(H\) be a target in the trial with all singleton values
+at most \(D\). Suppose either of the following holds.
+\begin{enumerate}
+\item The initial upper bounds on \(H\) are at most \(7x_0D/J\).
+\item The initial upper bounds on \(H\) are at most \(x_0\)
+and every positive marginal is at least one.
+\end{enumerate}
+If \(f(H)>14KD\), the trial gives \(H\) a price above \(D\)
+with probability at least \(e^{-J/2}/20\).
+\end{lemma}
+
+\begin{proof}
+Stop the analysis just after the accepted price on \(H\) first
+exceeds \(D\), or at the end if it never does. This price
+through the stop is at most \(2D\). In a comparison law,
+initially declare all elements of \(H\) unresolved. At a visit
+to an unresolved element, if
+\begin{equation}
+     \mu_i\ge\frac{4D}{J}
+              \ln_+\left(\frac{h v_i}{2\beta_jD}\right),
+       \qquad \ln_+ z=\ln\max\{1,z\},
+       \label{mono:resolution}
+\end{equation}
+use probability \(q\) on this visit and mark the element
+resolved, regardless of the coin. Keep all other decisions
+unchanged in law, including decisions after the stop.
+On rejection the likelihood factor is at most one. On a boosted
+acceptance its logarithm is at most
+\(\ln(q/p_i^0)\le J\mu_i/(4D)\). The entire likelihood ratio
+is therefore at most \(e^{J/2}\).
+
+Assume there is no crossing. For an element still unresolved
+after stage \(j\) let \(y_j\) be its marginal then, multiplied
+by \(h/(2D)\), with \(y_0\) using its initial upper bound.
+By diminishing returns and failure of~\eqref{mono:resolution},
+\[
+                 y_j< (2/\alpha)\ln_+(y_{j-1}/\beta_j).
+\]
+Put \(z_t=0\) in case 1 and \(z_t=h/(2D)\) in case 2.
+Set \(z_{j-1}=\beta_j e^{\alpha z_j/2}\) and
+\(F=(7/2)(1+\alpha z_t/2)\). We claim
+\(\alpha z_{t-k}\ge F x_{t-k}\) for \(1\le k\le t\).
+For \(k=1\) use \(e^u\ge1+u\) and \(x_{t-1}=\alpha\).
+For \(k\ge2\) let \(x=x_{t-k+1}\). We have \(x\ge k-1\)
+by strict decrease through the first one. Induction gives
+\[
+ z_{t-k}\ge (7/2)2^{1-k}e^{Fx/2}
+              \ge F\,2^x\ge F x_{t-k}.
+\]
+Indeed \(e^{Fx/2}/F\) increases for \(F\ge7/2\), and
+\(7/4>2\ln 2\).
+
+In case 1 we have \(y_0\le(7/2)x_0/\alpha\), and in case 2
+we have \(y_0\le x_0 z_t\). In both cases \(y_0\le z_0\).
+Thus any element still unresolved at the end has \(y_t<z_t\).
+This is impossible in case 1. In case 2 its final marginal
+is strictly below one and hence zero.
+
+The expected sum of the marginals at resolving visits through
+the stop is at most \(2D/q=4KD\) under the changed law.
+The expected spend outside \(H\) is at most
+\((17/16)KD\sum_j\beta_j\le(119/16)KD\), since the conditional
+mean at a stage-\(j\) visit there is at most
+\((17/16)\beta_j KD/n\). Without a crossing, monotonicity
+and diminishing returns bound \(f(H)\) by \(D\) plus these
+two random sums. Markov's inequality gives crossing probability
+at least \(1-(4+119/16)/13>1/20\) in the changed law.
+The likelihood bound gives the claim.
+\end{proof}
+
+\subsection{Controlling all targets with few proposals}
+
+For an integer \(L\ge J^2\) specified below use
+\[
+     b=\lceil\log_2(2n)\rceil,\qquad
+     P=2^{18}KL b\,2^{\lceil3J/4\rceil}
+\]
+independent trials. Let their final vectors and sets be
+\(a^\lambda,A_\lambda\), and let \(\bar a\) be their average
+vector. In this subsection each failure bound is at most
+\(e^{-64Jb}\) per stated event.
+
+\paragraph{Small targets.}
+With the indicated probability bound, every set \(H\) of
+size at most \(64KL\) satisfying the hypotheses of
+Lemma~\ref{mono:staged-trial} and having value above \(14KD\)
+has a price above \(D\). Indeed the failure probability is at most
+\[
+       (n+1)^{64KL}\exp(-P e^{-J/2}/20)
+                    \le e^{-100KLb},
+\]
+since \(2^{3J/4}\ge e^{J/2}\).
+
+\paragraph{Average cost.}
+Let \(M\) bound each singleton on the working set \(I\), and
+assume \(K^2LD\ge M\). Except with probability at most
+\(\exp(-PKD/(240M))\),
+\begin{equation}
+                         \bar a(I)\le8KD .
+                         \label{mono:round-cost}
+\end{equation}
+The conditional mean bounds on accepted prices sum to at most
+\((119/16)PKD\). Divide each price by \(M\) and use
+\(e^{x/16}\le1+x/15\) on \([0,1]\). Iteration and Markov's
+inequality give the result since
+\(8/16-(119/16)/15=1/240\). If \(M=0\) the conclusion
+is immediate.
+
+\paragraph{Final marginals.}
+Let \(s_i\) be a median of the \(P\) actual marginals at the
+final-stage visit to \(i\), including rejections. We will
+verify in each application that, with the stated failure
+bound per coordinate and step,
+\begin{equation}
+            \bar a_i\ge D/(64KL)
+                 \quad\text{or}\quad s_i\le5K\bar a_i .
+            \label{mono:round-median}
+\end{equation}
+Here and below expose a visit across all trials together.
+Conditionally on their joint past, the current probabilities
+and marginals are fixed and the coins are independent.
+In particular if at least \(15P/16\) trials use probability
+\(q\) at the final visit, at least \(7P/16\) of them also
+have marginal at least \(s_i\). Their accepted count has
+conditional mean at least \(7P/(32K)\). The probability that
+it falls below \(15/16\) of this mean is at most
+\(e^{-P/(4096K)}\) by Chernoff. This proves the second
+alternative since \((15/16)(7/32)>1/5\).
+
+When all vectors give a target \(Y\subseteq I\) price at most
+\(D\), split it into
+\[
+ H=\{i\in Y:\bar a_i\ge D/(64KL)\},\qquad T=Y\setminus H .
+\]
+Then \(|H|\le64KL\). To bound \(T\), let \(T_\lambda\)
+consist of those members of \(T\) whose final visit marginal
+is at most \(s_i\) in trial \(\lambda\). Each member occurs in
+at least \(P/2\) such sets. A greedy vector tight on \(T\),
+then monotonicity and diminishing returns, give
+\begin{align}
+ \tfrac P2 f(T)
+    &\le \sum_\lambda f(T_\lambda)
+     \le \sum_\lambda\left(f(A_\lambda)
+                     +\sum_{i\in T_\lambda}s_i\right)
+     \le P\bigl(\bar a(I)+5K\bar a(T)\bigr).
+      \label{mono:round-cover}
+\end{align}
+Thus \(f(T)\le26KD\). If every \(s_i\) on \(T\) is zero,
+this improves to \(16KD\).
+
+\paragraph{A common sample for the remaining scales.}
+We also use \(P\) independent greedy passes with the single
+probability \(q\), in one batch. For any fixed prefix with
+singleton bound \(M\) and \(qnM\le KD/2\), the preceding
+average-cost argument gives \(\bar a(I)\le KD\) on that
+prefix, with failure probability at most
+\(e^{-PKD/(80M)}\) when \(K^2LD\ge M\).
+The final-visit median bound \(s_i\le5K\bar a_i\) applies
+to all coordinates, with no exceptional set. Hence any \(Y\)
+inside the prefix whose prices are all at most \(D\) satisfies
+\(f(Y)\le12KD\) by~\eqref{mono:round-cover}. Each stored
+full vector dominates its prefix prices.
+
+\subsection{Choosing the first batch and the scales}
+
+\paragraph{No restriction on gains.}
+We first prove~\eqref{mono:rounds-fast}. For \(\rho\le2^{13}\)
+use blocks of size \(J\) as in Theorem~\ref{mono:one-round}.
+The distortion is at most \(\lceil\rho\rceil\le128\sqrt\rho\),
+and the total number of nonzero entries is at most \(n2^{J-1}\).
+Otherwise set
+\[
+  x_0=\min\{J,\ell(\rho)\},\quad t=r-1,\quad L=J^2,\qquad
+  m=\lceil J/(7x_0)\rceil .
+\]
+Apply the stopping convention for \(t\) above. In batch one
+query all sets of size at most \(m\) and store greedy prices
+tight on each of them. Let \(N_0\) count the starting sets
+\(A_0\) of size below \(m\). The initial queries number at most
+\((n+1)N_0\). If \(m=1\), \(N_0=1\). Otherwise
+\(x_0=\ell(\rho)\ge14\), and
+\[
+   N_0\le\left(\frac{en}{m-1}\right)^{m-1}
+       \le(7e\rho x_0)^{J/(7x_0)}\le 2^{8J/35}.
+\]
+Indeed \(v\ln(en/v)\) increases through \(v=n\), and
+\(7e x_0\le2^{3x_0/5}\) for \(x_0\ge14\).
+
+For each starting set work on the remaining elements with
+the function \(Y\mapsto f(A_0\cup Y)-f(A_0)\). Its singleton
+values \(u_i\) are already known. Its greedy vectors extended
+by zeros are feasible for \(f\), by diminishing returns. Use
+this function throughout the next two paragraphs, discarding
+zero singletons.
+
+Take the common \(q\)-passes in order of increasing singleton
+value. For each singleton level \(v>0\) apply the prefix
+bound through \(u_i\le v\), with \(M=v\) and \(D=Jv\).
+This is permitted since \(qn v\le KJv/2\). Hence for any
+scale \(D>0\) the part of a target with \(u_i\le D/J\)
+has value at most \(12KD\) if all its prices are at most
+\(D\). To see this, take the prefix through its largest
+positive singleton. The cost bound on that prefix is at
+most \(KD\), and~\eqref{mono:round-cover} applies with the
+target price bound \(D\).
+
+For \(D=(6/5)^z\), \(z\in\mathbb Z\), run the staged trials
+on each nonempty band
+\[
+                    I_D=\{i:D/J<u_i\le D/m\}.
+\]
+Use the exact initial singleton bounds. Case 1 of
+Lemma~\ref{mono:staged-trial} applies since \(1/m\le7x_0/J\).
+Equation~\eqref{mono:round-cost} applies with \(M=D\).
+To prove~\eqref{mono:round-median}, if \(t=1\) then
+\(h v_i/D\le h/m\le7=2\beta_t\), so all final probabilities
+are \(q\). If \(t\ge2\), each penultimate acceptance probability
+is at least \(q/J\), by \(v_i\le D\), \(h\le J\) and
+\(\beta_{t-1}=7/4\). If at least \(P/16\) penultimate
+marginals for \(i\) exceed \(D/J\), the accepted count among
+them has conditional mean at least \(P/(32KJ)\). Except with
+probability \(e^{-P/(256KJ)}\), at least \(P/(64KJ)\) are
+accepted, giving the first alternative. Otherwise at least
+\(15P/16\) trials start the final stage at \(v_i\le D/J\)
+and therefore use probability \(q\), giving the second
+alternative as above. The small-target and median arguments
+now bound the band part of an unwitnessed target by
+\((14+26)KD\).
+
+Return to \(f\) and write \(w\) for the maximum of all stored
+prices. Suppose \(w(S)\le D\). Starting from the empty set,
+add elements of \(S\) with marginal greater than \(D/m\)
+while possible. Taking \(m\) such steps would already give
+a first-batch price above \(D\). The resulting set is thus
+one of our starts, with \(f(A_0)\le D\) and all remaining
+target marginals at most \(D/m\). Subadditivity in its
+shifted instance gives
+\[
+               f(S)\le D+(12+14+26)KD\le53KD .
+\]
+If \(f(S)>0\), take a power of \(6/5\) with
+\(53KD<f(S)\le(6/5)53KD\). Then \(w(S)>D\), giving
+\eqref{mono:rounds-fast} since \(K<2\sqrt{\rho\alpha}\).
+An empty band contributes zero. With singleton values supplied
+we also have the option to take \(x_0=J,\ t=r,\ m=1\).
+Keep the supplied singleton vectors, use only the empty start
+and omit the first batch, giving
+distortion at most \(128\sqrt{\rho\,\ell^{\circ(r-1)}(J)}\).
+
+\paragraph{Using a bound on positive gains.}
+Suppose \(W\) is finite and \(W\le\rho\). Use this construction
+when \(r=1\) or \(W\le\max\{J,2^{J/8}\}\). Set
+\[
+           x_0=W,\qquad t=r,\qquad
+           L=\max\{J^2,\lceil h W\rceil\}.
+\]
+Again shorten \(t\) at the first one. Normalize \(f\) by
+multiplying by \(W/u\) so that all singletons are at most
+\(W\) and every positive gain is at least one. If \(u=0\)
+the zero vector suffices. Ask for the singleton values in
+the same batch as the first-stage queries. This is possible
+because we use the common initial upper bound \(W\) and the
+scales below, which are fixed before learning \(u\). Retain
+the singleton prices and undo the normalization in the output.
+
+On the entire ground set run the staged trials for powers of
+two \(1\le D\le L\). Case 2 of Lemma~\ref{mono:staged-trial}
+applies to targets of maximum singleton value at most \(D\).
+Use~\eqref{mono:round-cost} with \(M=W\), since \(K^2 L\ge nW\).
+In the last stage every acceptance probability is at least
+\(qD/L\). If \(s_i>0\), at least \(P/2\) actual final marginals
+are at least one. Their accepted count has conditional mean
+at least \(P qD/(2L)\). Except with probability
+\(e^{-PqD/(16L)}\), at least \(PqD/(4L)\) are accepted.
+Thus every element failing the first alternative of
+\eqref{mono:round-median} has median zero. A target with
+all stored prices at most \(D\) has value at most
+\((14+16)KD\).
+
+Also take the common \(q\)-passes on the full set in any fixed
+order. Their average cost is at most \(KL\) with the stated
+probability bound, since \(qnW\le KL/2\). Hence if
+\(w(S)\ge L/2\),~\eqref{mono:round-cover} gives
+\(f(S)\le2(KL+5K w(S))\le14K w(S)\).
+If \(f(S)>0\) and \(w(S)<L/2\), then \(w(S)\ge1\) by the
+singleton prices. Rounding \(w(S)\) up to a power of two
+gives a tested scale \(D\le2w(S)\). In this case
+\(f(S)\le60K w(S)\).
+
+\paragraph{Choice between the constructions.}
+If \(U=\rho\), use the unrestricted construction, with blocks
+of size \(J\) when \(r=1\). If singletons are supplied and
+\(U=J\), use the empty start with \(t=r\). Otherwise
+\(U=W\). Use the positive-gain construction whenever permitted
+above. In the remaining case \(r\ge2\) and \(W>2^{J/8}\),
+so \(J\le8\ell(W)\). Equation~\eqref{mono:rounds-fast}
+then gives the required bound by \(\ell(8v)\le8\ell(v)\).
+
+\paragraph{Resources and failure probability.}
+All starts, scales and trials run in parallel. In the unrestricted
+construction a coordinate occurs in at most
+\(g=1+\lceil\log_{6/5} J\rceil\le5J\) bands per start.
+The total number of proposals, including the common passes,
+has mean at most \(Z=N_0Pqn(1+tg)\). In the positive-gain
+construction use \(Z=Pqn(1+t(1+\lfloor\log_2 L\rfloor))\).
+In this case \(L=O(J^2 2^{J/8})\), since for \(r=1\)
+we have \(hW\le J\), and otherwise
+\(W\le\max\{J,2^{J/8}\}\). In all cases \(t\le 2J+2\).
+After fixing the working sets, predraw the independent proposals.
+If they number more than \(4Z\), retain just the singleton
+prices, querying them if necessary. By the exponential moment
+at one the probability of this event is at most \(e^{-2Z}\).
+
+Each proposal costs at most two queries and one stored entry.
+In the unrestricted construction the initial sets cost at most
+\(m(n+1)N_0\) price entries. Thus the number of queries and
+entries is \(O(n2^J\ln(2n))\) in both cases. Indeed the factors
+other than \(n\ln(2n)\) are bounded by a polynomial in \(J\)
+times \(2^{(3/4+8/35)J}\) and \(2^{(3/4+1/8)J}\), respectively.
+Both exponents have coefficient strictly below one.
+The number of events in the preceding bounds, counting each
+coordinate, band and prefix separately, is at most
+\(100n^3 2^{8J/35}\). With the displayed \(P\), the individual
+failure bounds are at most \(e^{-64Jb}\), giving total failure
+below \(n^{-2}\) for \(n\ge2\). The bands can be enumerated
+from the positive rational singleton values by integer comparisons,
+and the probabilities have polynomial bit lengths. In the
+positive-gain construction the decision to use it can be made
+before asking for the singleton values, as required.
+
+\subsection{A sequence of hidden subsets}
+
+For the lower bound fix the model and set
+\[
+             x_0=\lfloor U\rfloor,\qquad
+             x_j=\ell(x_{j-1}),\qquad
+             \alpha=x_{r-1}.
+\]
+Taking the floor changes the claimed distortion by at most
+a factor \(\sqrt2\). If \(\alpha<1024\), use the rank lower
+bound of Theorem~\ref{mono:lb}. Its nontrivial examples have
+all singleton values one, so they can be multiplied by \(W\)
+when finite. We may therefore suppose \(\alpha\ge1024\).
+
+The examples use a common set \(H\) as the test. A sequence
+of ambient subsets contains \(H\). The queries chosen in
+each batch can exploit only the ambient sets disclosed in
+previous batches. A query with many ordinary members of the
+next ambient set fills a cap, masking the contribution of \(H\).
+A shorter query typically has too few hits on \(H\) to detect
+its exceptional price.
+
+Put
+\[
+        B=1024,\qquad m=\lfloor\sqrt{nJ\alpha}/32\rfloor .
+\]
+We may assume \(m>4BJ\), since otherwise the claimed order
+is bounded and distortion is at least one. We have \(m\le n/32\)
+by \(\alpha\le x_0\le\rho\).
+
+Let \(E_0=V\). For \(1\le j<r\) choose \(E_j\) uniformly
+inside \(E_{j-1}\) with size
+\(\lfloor(1-p_j)|E_{j-1}|\rfloor\), where
+\[
+      d_j=r+1-j,\qquad p_1=1/2,\qquad
+      p_j=1/(2d_j^2)\quad(2\le j<r).
+\]
+Use \(d_r=1\) as well. If \(r\ge2\) then
+\(x_1\le2J\) and \(r-1\le x_1\le\lceil\log_2 n\rceil\).
+Since \(\sum_{j=2}^{r-1}p_j<1/3\), we have
+\(|E_{r-1}|\ge n/4\) even with the floors.
+Let \(E_r=H\) be a uniform \(m\)-subset of \(E_{r-1}\).
+
+Use decreasing integer charges
+\[
+   c_0=x_0,\qquad
+   c_{j-1}=\lceil x_{j-1}/d_j^2\rceil\quad(2\le j\le r),
+   \qquad c_r=1,\qquad \delta_j=c_{j-1}-c_j .
+\]
+In particular \(c_{r-1}=\alpha\) also when \(r=1\).
+For \(2\le j\le r\) let \(b_j=\lceil BJ/d_j^2\rceil\),
+and set \(b_1=0\). Define
+\[
+          M_i=\max\left\{BJ,\
+                    \left\lceil\frac{4m}{p_i c_{i-1}}
+                    \right\rceil\right\}
+                       \quad(1\le i<r).
+\]
+All ranges involving \(1\le i<r\) are empty for one round.
+
+For \(1\le j\le r\) the \(j\)-th term is
+\begin{align*}
+  g_j(X)={}&\delta_j|X\setminus E_j|\\
+           &+\min\{C_j,\ \delta_j|X\cap(E_j\setminus H)|
+                            +\min\{b_j,\delta_j|X\cap H|\}\}.
+\end{align*}
+Use \(C_1=0\), \(C_j=\delta_j M_{j-1}\) for \(2\le j<r\),
+and \(C_r=\infty\) if \(r\ge2\). Thus the first term charges
+only outside \(E_1\). At the final term all elements outside
+\(H\) pay \(\delta_r\), regardless of the number of rounds.
+Take two further possible charges
+\[
+             g_0(X)=|X|,\qquad
+             g_H(X)=|X\setminus H|+\min\{BJ,|X\cap H|\}.
+\]
+For \(a=0,H\), define the two oracles by
+\[
+        f_a(X)=\min\left\{m,\ g_a(X)+\sum_{j=1}^r g_j(X)\right\}.
+\]
+They are normalized monotone integer submodular functions by
+addition and truncation, with singleton values at most \(x_0\).
+Moreover
+\[
+               f_0(H)=m,\qquad
+               f_H(H)\le BJ+\sum_{j=2}^r b_j<3BJ ,
+\]
+using \(r-1\le2J\) and \(\sum_{d\ge1}1/d^2<5/3\).
+The inverse squares keep this bound uniform in \(r\).
+
+\paragraph{Estimates on the layers.}
+For \(2\le j\le r\) write \(x=x_{j-1}\). Then
+\(x_{j-2}>2^{x-1}\), and backwards induction gives
+\(x\ge1024d_j^2\). In particular \(d_j^2\le J\) and
+\[
+ \frac{x}{d_j^2}\le c_{j-1}\le\frac{2x}{d_j^2},\qquad
+ \frac{BJ}{2x}\le\frac{b_j}{\delta_j}
+               \le\frac{2(B+1)J}{x}\le M_{j-1}.
+\]
+Here \(\delta_j\ge c_{j-1}/2\) since each consecutive
+\(x\)-ratio exceeds \(32\). This also proves positivity
+of the first charge difference. The \(M_i\) are nondecreasing.
+Indeed \(p_i c_{i-1}\) decreases, since the ratios from the
+fourth powers of consecutive \(d_i\)'s are at most \(16\),
+and the first comparison uses \(p_1=1/2\). We will also use
+\[
+       M_{j-1}\le BJ+\frac{9m(d_j+1)^4}{x_{j-2}}
+                   \qquad(2\le j\le r),
+\]
+by the lower bound on \(c_{j-2}\) or the definition of
+\(c_0\) when \(j=2\).
+
+\subsection{What the batches reveal}
+
+Fix the learner's tape and enforce its query budget on all
+transcripts. Simulate batches \(i<r\) using replies independent
+of \(H\). Keep the overall cap \(m\) and the charge \(g_0\).
+For \(j\le i\) use
+\[
+           \delta_j|X\setminus E_j|
+                     +\min\{C_j,\delta_j|X\cap E_j|\}
+\]
+and for \(j>i\) use \(\delta_j |X|\).
+The simulated answers in batch \(i\) use only \(E_1,\ldots,E_i\),
+so the queries in that batch depend only on the ambient sets
+through \(E_{i-1}\). All simulated queries, including the last
+batch, are fixed given all the ambient sets \(E_1,\ldots,E_{r-1}\).
+
+\paragraph{Large queries before the final batch.}
+Condition on the ambient sets through \(E_{i-1}\).
+For a query of size \(s>M_i\), except with probability
+at most \(e^{-p_i s/8}\), at least \(p_i s/2\) elements
+lie outside \(E_i\). Indeed, any specified \(k\) elements
+all lie inside with probability at most \((1-p_i)^k\).
+For \(Z=|X\cap E_i|\), expanding the product for \(e^Z\)
+gives \(\mathbb E e^{Z-s}\le(1-p_i(1-e^{-1}))^s\).
+Markov's inequality now proves the estimate. Each outsider
+contributes at least
+\(\sum_{j=i}^r\delta_j+1=c_{i-1}\) before the overall cap,
+in both oracles and in the simulation. Thus all replies are
+\(m\). The error is at most \(e^{-BJ/16}\) for \(i=1\),
+and at most \(e^{-m/(2c_{i-1})}\le e^{-BJ}\) for \(i\ge2\).
+For the latter inequality use \(c_{i-1}\le2x_1\) and
+\(m\ge J\sqrt{\rho\alpha}/64\), with
+\(\rho>2^{x_1-1}\) and \(x_1\ge1024\).
+
+\paragraph{Small queries before the final batch.}
+Condition now on all the ambient sets. For \(s\le M_i\)
+the ambient caps at \(i<j<r\) do not affect the answer.
+For \(2\le j<r\), take the first \(2M_{j-1}\) members of
+\(X\cap E_j\) in a fixed order, or all if fewer.
+If fewer than \(b_j/\delta_j\) of these belong to \(H\),
+the exceptional cap at \(j\) has no effect. Either the list
+is complete or it already contains \(M_{j-1}\) ordinary
+members, filling the ambient cap. For \(j=r\) use the entire
+query, since \(s\le M_{r-1}\). The charge \(g_H\) likewise
+cannot differ from \(g_0\) unless there are at least \(BJ\)
+hits, and the first layer has no exceptional charge to detect.
+
+For each such list let \(x=x_{j-1}\) and \(k=BJ/(2x)\).
+As \(|E_{r-1}|\ge n/4\), a union bound over
+\(\lceil k\rceil\) positions bounds the probability of
+at least \(k\) hits by \((e\mu/k)^k\), provided the base
+is at most one, where \(\mu=8M_{j-1}m/n\).
+By the estimate on \(M_{j-1}\),
+\[
+ \frac{e\mu}{k}
+   \le 16e x\,\frac mn+
+            \frac{144e}{B}\frac{x(d_j+1)^4 m^2}{nJ x_{j-2}}
+   \le \frac{16e x^{3/2}}{\sqrt{2^{x-1}}}
+           +\frac{144e}{B}\frac{x^2(x+1)^4}{2^{x-1}}
+   \le e^{-x/4}.
+\]
+Here \(\rho\ge x_{j-2}>2^{x-1}\), \(m^2\le nJ\alpha\),
+\(\alpha\le x\) and \(x\ge1024\). The error is at most
+\(e^{-BJ/8}\) for each term.
+
+\paragraph{The last batch.}
+Only agreement between the two true oracles is required.
+For any simulated query take its first
+\(BJ+\lceil m/\alpha\rceil\) elements, or all if fewer.
+Unless there are at least \(BJ\) hits on this list,
+either the two final charges agree or at least \(m/\alpha\)
+elements outside \(H\) fill the overall cap using
+\(g_r\) and the final charge alone. The mean number of hits
+is bounded by
+\[
+             (BJ+\lceil m/\alpha\rceil)\frac{4m}{n}
+                  \le BJ/8+1/8+J/256\le BJ/7.
+\]
+The probability of a difference is thus at most \((e/7)^{BJ}\).
+This argument includes \(r=1\).
+
+None of these estimates conditions on the success of an earlier
+simulation. A union bound over \(e^J\) queries and at most
+\(2J+2\) terms per query gives total error below \(1/3\).
+Outside this event both true transcripts follow the simulation
+up to the final batch and then agree with each other.
+
+\paragraph{Supplying the singleton values.}
+In this case \(x_0\le J\). Every element of \(E_1\) has
+singleton charge \(c_1\), since the exceptional caps at
+\(j\ge2\) exceed their singleton contributions, and the first
+term charges zero there. The same statement holds when
+\(E_1=H\) and \(r=1\). Add to each oracle the common term
+\[
+              \delta_1\,\mathbf 1[X\cap E_1\ne\varnothing].
+\]
+Its singleton values now all equal \(x_0\). The simulated
+replies can include this term starting with batch one, since
+that batch may reveal \(E_1\). For \(r=1\) the common addition
+does not affect the comparison of final answers.
+For finite \(W\), multiply both functions by
+\(a=\lfloor W/x_0\rfloor\) and add
+\((W-a x_0)\mathbf 1[X\ne\varnothing]\).
+This makes every singleton exactly \(W\). These additions
+preserve monotonicity and submodularity. After removing the
+common multiplicative factor, the cost increase on \(H\)
+is at most \(2J\).
+
+Dividing by the common singleton value also gives the claimed
+unit-singleton examples at \(W=\infty\).
+The singleton information available before batch one is now
+independent of the hidden sets. In either model the two values
+on \(H\) have ratio at least \(m/(4BJ)\). Below this distortion
+the allowable answer intervals are disjoint. Coupling the tapes
+as in Theorem~\ref{mono:lb} contradicts the required success
+probabilities, since the transcripts disagree with probability
+strictly below \(1/3\). This proves Theorem~\ref{mono:rounds-thm}.
+
+\subsection{Queries for a prescribed distortion}
+
+For \(J\ge\ln(en)\) the amplified upper bound above is at most
+\(e^{C'J}\) queries for an absolute integer \(C'\ge2\).
+Thus the upper and lower orders also agree for an exact budget
+\(e^J\) whenever \(2C'\ln(en)\le J\le n\). Use
+\(\lfloor J/C'\rfloor\) in the upper bound. The new parameters
+satisfy \(\rho'\le2C'\rho\) and \(U'\le2C'U\), so every
+iterate increases by at most this factor as well.
+
+\begin{corollary}\label{mono:rounds-inverse}
+For integers \(n,r\ge1\) and finite real \(D\ge1\), let
+\(Q_r(n,D;W)\) be the least worst-case number of exact value
+queries needed by a randomized learner using at most \(r\)
+rounds for distortion at most \(D\) in the ordinary model
+under~\eqref{mono:granularity}. Require success probability
+\(2/3\), either simultaneously or separately for each test set.
+Under either requirement,
+\[
+ \ln(2+Q_r(n,D;W))
+   =\Theta\left(\ln(en)+
+         \frac{n\,\ell^{\circ(r-1)}(\min\{W,D\})}{D^2}\right)
+\]
+with absolute constants. For finite \(W\) the same formula
+holds for the subclass of integer functions with singleton
+values at most \(W\). At \(W=\infty\) the argument of the
+iterate is \(D\). For all \(W\) and \(D\ge n\) the query
+complexity is \(\Theta(n)\).
+\end{corollary}
+
+\begin{proof}
+Write \(L(v)=\ell^{\circ(r-1)}(\min\{W,v\})\) and
+\(Q=Q_r(n,D;W)\). Then \(L(v)\le v\) for \(v\ge1\).
+The rank-one counting argument after Theorem~\ref{mono:lb}
+gives \(Q=\Omega(n)\) for every finite \(D\).
+Querying the singletons and taking their maximum gives
+distortion \(n\), settling \(D\ge n\).
+
+For the upper bound take an integer \(C\ge2\) as in
+Theorem~\ref{mono:rounds-thm} and put
+\[
+         J=\max\left\{1+\lceil\log_2 n\rceil,\
+              \left\lceil 2C^2nL(D)/D^2\right\rceil\right\}.
+\]
+If \(J>n\) query all sets. Otherwise \(\rho=n/J\le D^2\).
+For \(r\ge2\) we have \(L(D^2)\le2L(D)\) by the first
+logarithm and \(\ell(2v)\le2\ell(v)\).
+Thus the upper bound gives distortion at most
+\(C\sqrt{\rho L(\rho)}\le D\). For \(r=1\), if \(W\ge D\)
+then \(L(D)=D\) gives \(\rho\le D/(2C^2)\), which also
+suffices since \(L(\rho)\le\rho\). If \(W<D\) use
+\(\rho W\le D^2/(2C^2)\).
+
+For the converse put \(J=\lceil\max\{\ln(en),\ln(2+Q)\}\rceil\).
+The linear lower bound gives \(J=O(\ln(2+Q))\). If
+\(J>n\) the claim follows from \(L(D)\le D\).
+Otherwise Theorem~\ref{mono:rounds-thm} gives
+\(D^2\ge c^2\rho L(\rho)\). If \(D\le\rho\), then
+\(L(D)\le L(\rho)\) and \(nL(D)/D^2\le J/c^2\).
+If \(D>\rho\), then \(nL(D)/D^2\le n/D<J\).
+\end{proof}
+
+The query bounds allow arbitrary computation between batches.
+The lower bounds already hold for integer values of polynomial
+bit length in the input parameters. For rational \(D\) and
+rational oracle values the upper constructions run in time
+polynomial in their query budget, \(n\), and the input bit
+lengths. The ceilings of binary logarithms can be found by
+integer comparisons. Once an iterate reaches one, later
+iterations need no computation. Distortion below one is
+impossible on any nonzero function. With singletons supplied,
+no queries are needed for \(D\ge n\), which is why the
+corollary specifies the ordinary model.
+
+
+\section{Finite variants and verification}
+
+The companion Lean development proves two finite statements.
+We give the details to distinguish them from the claims about
+the faster algorithms. Throughout, prices and function values in
+the formal upper bound are rational.
+
+\paragraph{Upper bound.}
+For \(K\ge1\), \(J\ge1\) integral in the second parameter, and
+\(n\le K^2J\), \texttt{Sketch.monotone\_sketch} gives at most
+\(1+3n^3(n+1)2^J\) feasible additive prices with simultaneous
+distortion at most \(8K\). The proof of Lemma~\ref{tilt:lemma}
+can be specialized to the monotone case with
+\(p_i=\min\{1,T/(KJ\mu_i)\}\) and \(\delta=1/K\).
+The likelihood increase at a boosted acceptance is at most
+\(J\mu_i/T\), hence at most \(2^{\lfloor J\mu_i/T\rfloor}\).
+This avoids logarithms in the arithmetic proof.
+Instead of bounding two negative contributions to the terminal
+potential separately, one charges their sum. This improves the
+threshold for the second alternative to \(4KT\) in the monotone
+case. The proof uses integer multiples of singleton prices divided
+by \(8K\) to choose the last scale. The theorem bounds the size
+of the list, with the oracle implementation and running time
+discussed in the mathematical proof.
+
+\paragraph{Lower bound.}
+On \(K^2J\) points for positive integers \(K,J\),
+\texttt{Sketch.monotone\_sketch\_lower} proves that \(2^J\)
+adaptive training queries cannot give distortion strictly below
+\(K/6\) on all matroid ranks. The learner has a finite uniform
+random tape and may use any answer rule after training.
+There is a fixed rank and a fixed test set where success has
+probability strictly below \(2/3\). The formal construction
+partitions the points into \(KJ\) groups of size \(K\), choosing
+one hidden point uniformly from each group. For an arbitrary
+\(KJ\)-element query with \(a_i\) points in group \(i\), the
+number \(X\) of hits satisfies
+\[
+                \E 2^X=\prod_i(1+a_i/K)
+                \le (1+1/K)^{KJ}\le4^J .
+\]
+The threshold \(6J\) suffices for a union bound. As in
+Section~\ref{mono:lower}, shorter and longer queries reduce to
+this size. The formal proof checks the matroid rank axioms,
+transcript comparison and final averaging over the random tape.
+
+\paragraph{Executable versions.}
+The Python reference implements the shared-prefix construction in
+Corollary~\ref{mono:fast-prefix} and the two-array construction
+of Theorem~\ref{mono:linear-thm}. It uses exact dyadic coin rules
+for integer and rational inputs. The implementation checks its
+query caps, and the sketches contain no reference to the oracle.
+Neither its execution nor the analysis of the linear-query
+algorithm is part of the formal proof.
+
+\begin{thebibliography}{99}\small
+\bibitem{MOBalcan}
+M.-F.~Balcan, F.~Constantin, S.~Iwata, and L.~Wang.
+\href{https://arxiv.org/abs/1108.5669}{Learning Valuation Functions}.
+arXiv:1108.5669, 2011.
+
+\bibitem{MOCUV}
+C.~Chekuri, R.~Ueltzen, and J.~Vondr\'ak.
+\href{https://arxiv.org/abs/2609.19528}{Universal set families for
+maximization of nonnegative submodular and XOS functions}.
+Preprint, 2026.
+
+\bibitem{MOCD}
+K.~Cohavi and S.~Dobzinski.
+\href{https://arxiv.org/abs/1407.7269}{Faster and Simpler Sketches
+of Valuation Functions}. arXiv:1407.7269, 2014.
+
+\bibitem{MOGHIM}
+M.~X. Goemans, N.~J.~A. Harvey, S.~Iwata, and V.~Mirrokni.
+\href{https://www.cs.ubc.ca/~nickhar/papers/SubmodularEverywhere/SubmodularEverywhereFull.pdf}{Approximating
+Submodular Functions Everywhere}. \emph{SODA}, 2009, 535--544.
+
+\bibitem{RCSFM}
+A.~Schrijver.
+\href{https://doi.org/10.1006/jctb.2000.1989}{A Combinatorial Algorithm
+Minimizing Submodular Functions in Strongly Polynomial Time}.
+\emph{Journal of Combinatorial Theory, Series B} 80 (2000), 346--355.
+
+\bibitem{MOSF}
+Z.~Svitkina and L.~Fleischer.
+\href{https://arxiv.org/abs/0805.1071}{Submodular Approximation:
+Sampling-Based Algorithms and Lower Bounds}.
+\emph{SIAM Journal on Computing} 40 (2011), 1715--1737.
+
+\bibitem{mono:Fujishige}
+S.~Fujishige.
+\href{https://doi.org/10.1287/moor.5.2.186}{Lexicographically
+Optimal Base of a Polymatroid with Respect to a Weight Vector}.
+\emph{Mathematics of Operations Research} 5 (1980), 186--196.
+
+\bibitem{MOGHKM}
+M.~X.~Goemans, N.~J.~A.~Harvey, R.~Kleinberg, and V.~S.~Mirrokni.
+\href{https://people.csail.mit.edu/mirrokni/learnsubm.pdf}{On Learning
+Submodular Functions}. Preliminary draft, Section~3.
+
+\bibitem{MOBar}
+A.~Barvinok.
+\href{https://arxiv.org/abs/1206.3993}{Thrifty approximations
+of convex bodies by polytopes}.
+\emph{International Mathematics Research Notices}, 2014,
+4341--4356.
+
+\end{thebibliography}
+\end{document}
