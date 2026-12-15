@@ -122,8 +122,10 @@ types, each with menu \(I_X\in\mathcal I\), fees \(g\) as above,
 and prices \(c_{Xt}\) in the specified model.
 Let \(G(g,c)\) be the minimum cost of assigning the types as
 indivisible clients. Each type has a probability vector
-\(p_X\) on \(I_X\). The incidence set consists of all
-\((X,t)\) with \(t\in I_X\), including those with \(p_{Xt}=0\).
+\(p_X\) on \(I_X\), extended by zero outside \(I_X\).
+The incidence set consists of all \((X,t)\) with \(t\in I_X\),
+including those with \(p_{Xt}=0\). Sums and minima involving
+assignment prices range only over allowed choices.
 Write \(B_X\) for the incidences at \(X\), and
 \(\operatorname{col}_t\) for all those at \(t\).
 For a subset \(A\) of incidences write
@@ -157,7 +159,15 @@ refinement, possibly expensive. In particular
 and assigning each type to a cheapest destination gives the
 upper inequality since \(C\ge g(\mathcal X)+\sum_X\min_t c_{Xt}\).
 
-For fixed marginals the ordinary configuration LP charges
+The ordinary configuration LP assigns nonnegative weights to
+pairs \((t,U)\) with \(U\subseteq\{X:t\in I_X\}\). Each type
+must be covered with total weight one. There is no capacity
+constraint at a destination. The LP minimizes the weighted sum
+of the costs \(g(U)+\sum_{X\in U}c_{Xt}\). Its dual maximizes
+\(\sum_X\pi_X\) over real prices satisfying
+\(\sum_{X\in U}(\pi_X-c_{Xt})\le g(U)\) for every such pair.
+
+For fixed assignment marginals \(p\) the LP charges
 \(\sum_t\widehat g(p_{\cdot t})+\sum_{X,t}c_{Xt}p_{Xt}\).
 Indeed, at each destination, taking the threshold sets of the
 column as configurations realizes this value. The greedy
@@ -1123,9 +1133,10 @@ consecutively and require all unused witness bits to be zero.
 Thus the \(\ell\)-bit predicate has polynomial size in \(\ell\)
 and the constructed circuit has polynomial size also in the
 client count. Run a sweep of trials
-\(j=1,\ldots,\ell+1\). In trial \(j\) append \(Aw=b\) with
-a uniform binary \(j\times\ell\) matrix and independent
-uniform \(j\)-bit target. With \(N>0\) satisfying assignments,
+\(j=1,\ldots,\ell+1\). In trial \(j\) append \(Aw=r_j\)
+over \(\mathbb F_2\) with a uniform \(j\times\ell\) matrix \(A\)
+and an independent uniform \(j\)-bit target \(r_j\).
+With \(N>0\) satisfying assignments,
 some trial has \(\mu=N2^{-j}\in[1/4,1/2]\).
 Pairwise independence bounds the probability of exactly one
 survivor from below by \(\mu-\mu^2\ge3/16\), by subtracting

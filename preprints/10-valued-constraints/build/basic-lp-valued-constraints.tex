@@ -203,8 +203,9 @@ If there exists a feasible integral labeling, then
 \[
              2\tau_{d-2}L\in\mathbb Z.
 \]
-If every available label at every variable occurs in some
-feasible labeling, then
+If every label in the prescribed domain of each variable
+\(v\) (initially \(D\)) occurs at \(v\) in some feasible
+labeling, then
 \[
              2^{d-1}L\in\mathbb Z.
 \]
@@ -883,12 +884,15 @@ unique. Thus every such map out of a square depends on at
 most one bit.
 
 \begin{lemma}\label{lem:prices}
-In each shortened table one can transfer integral unary costs
-to the variables so that the remaining table has the following
-property. For any prescribed full label distributions its
-minimum expected cost equals the minimum obtained by imposing
-only their bit marginals, including in the infeasible case.
-The remaining Boolean table on the code bits is switchable.
+For a shortened table with full projections, one can transfer
+unary costs to the variables so that for any prescribed full
+label distributions
+the minimum expected cost of the remaining table equals the
+minimum obtained by imposing only their bit marginals,
+including in the infeasible case. The remaining Boolean table
+on the code bits is switchable. The transfers can be chosen
+rational when the finite entries of the shortened table are
+rational and integral when they are integral.
 \end{lemma}
 \begin{proof}
 Write \(G\) for the shortened table. For a square position \(i\)
@@ -905,9 +909,11 @@ bit of \(x\). Hence all price derivatives of
  h_i(00)+h_i(11)-h_i(01)-h_i(10)
 \]
 vanish at generic prices. The difference is continuous and
-piecewise affine, so is constant. Its value \(c_i\) at
-zero prices is integral. Subtract \(c_i ab\) at label \((a,b)\)
-from \(G\) and transfer that unary to the variable. Changing
+piecewise affine, so is constant. Write \(c_i\) for its value
+at zero prices. Each \(h_i(x)\) at zero prices is a finite
+entry of \(G\), so \(c_i\) is a signed sum of four such entries.
+Subtract \(c_i ab\) at label \((a,b)\) from \(G\) and transfer
+that unary to the variable. Changing
 unaries elsewhere only reparametrizes the other prices.
 After all the transfers each \(h_i\) is affine in its two
 bits for all choices of the other prices.
@@ -1167,16 +1173,20 @@ and exclude deleted classes by unary restrictions.
 
 Projection to the classes and deterministic insertion of the
 representatives now give exact LP equivalence with this
-categorical problem. Apply Proposition~\ref{prop:master}
-and Lemma~\ref{lem:branch}. Neither the induced unaries nor
+categorical problem. Each finite quotient entry is a minimum
+of integer costs, so the transfers of Lemma~\ref{lem:prices}
+are integral. Apply Proposition~\ref{prop:master} and
+Lemma~\ref{lem:branch}. Neither the induced unaries nor
 the occurrence lists are needed to issue the bit queries.
 \end{proof}
 
 \begin{proof}[Proof of the positive part of Theorem~\ref{thm:main}]
-On the restricted instance of Lemma~\ref{lem:restricted}
-apply the Boolean algorithm using all original code bits.
-Try integer targets from the rounded-up LP minimum through
-the LP minimum plus \(k\), reporting failure if none succeeds.
+Query the restricted LP of Lemma~\ref{lem:restricted}.
+If it is infeasible, report failure for this call. Otherwise
+round the reply to the nearest half-integer \(L'\) and apply
+the Boolean algorithm using all original code bits. Try integer
+targets from \(\lceil L'\rceil\) through \(\lfloor L'+k\rfloor\),
+reporting failure if none succeeds.
 When the initial gap is at most \(k\), an optimum survived
 and restrictions have not decreased the LP bound.
 Thus the Boolean search finds an optimum. Combine it with
@@ -1253,9 +1263,10 @@ half-integral probabilities. The group \(G\) has order
 dividing eight, so its label orbits have size one, two or
 four. If any orbit has size four the averaged law is uniform.
 Otherwise averaging the two half-masses gives probabilities
-in quarters. The normalized occurrence costs at the Boolean
-optimum are in halves. Lifting cannot reduce their sum
-strictly by optimality. Adding back the integral unary
+in quarters. If the quotient tables have integral finite
+entries, the normalized occurrence costs at the Boolean optimum
+are in halves. Lifting cannot reduce their sum strictly by
+optimality. Adding back the integral unary
 transfers, evaluated at the averaged square laws, proves
 the last assertion.
 \end{proof}

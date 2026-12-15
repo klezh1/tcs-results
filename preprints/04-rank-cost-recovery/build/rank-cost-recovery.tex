@@ -666,6 +666,10 @@ spanning trees. The rank below is the truncated construction in
 \cite{GLPGHIM,GLPLearning}. We arrange the graph and the choices
 inside this rank to prescribe \(P-L\) while hiding the solution.
 
+An \emph{optimal basis price}, when supplied, is the indicator of a
+basis \(B\) of the cost matroid satisfying \(\min_T |B\cap T|=L\),
+where \(T\) ranges over spanning trees.
+
 \begin{theorem}[Spanning trees]\label{glp:tree}
 Let \(p,a\) be integers with \(0\le p,a\le10^{-5}n\). For all
 sufficiently large \(n\), either performance guarantee for cost
@@ -856,7 +860,7 @@ Markov's inequality on the excess, with exact success if \(a=0\).
 
 \subsection{The scheduling relaxation}
 
-A request \(i\) may be served once on any date of its interval
+A request \(i\) must be served once in its nonempty interval
 \(I_i\subseteq[T]\). A schedule partitions the \(n\) requests into
 eligible batches \(S_t\subseteq E_t=\{i:t\in I_i\}\). Its price is
 \(\sum_t r(S_t)\), where \(r\) is one matroid rank on the requests.
@@ -1022,8 +1026,9 @@ guards.  Including the central pool and separate slots, there are
 \(7m\) targets, \(38m\) guards and \(6m+2s\) sources, for a total of
 \(51m+2s\) requests.
 
-In a complete order on date \(t\), the guards can fill their slots
-first.  Their number equals the number of slots they collectively see,
+An eligible order on date \(t\) is \emph{complete} if it contains
+every request pinned to \(t\).  In a complete order the guards can
+fill their slots first.  Their number equals the number of slots they collectively see,
 and they can fill all of them.  Thus the maximum matching size equals
 their count plus the maximum on the remaining slots.  Call the latter
 slots active.  This description uses the pinned guards to evaluate the
@@ -2138,11 +2143,14 @@ It specifies some of the rows and partitions its marked dates into
 groups with pairwise disjoint interval hulls. There are singletons,
 called special groups, and ordinary groups with \(r=q-1\) marks each.
 In each ordinary group number the marks \(1,\ldots,r\) in order.
-A participating row uses only marks of the occurrence and meets at most
-one ordinary group. It therefore has at most one mark of each ordinary
-number. Every ordinary group also has a date strictly inside its hull that is unmarked
-in this occurrence, to be used later. The score of an occurrence on an assignment
-is the number of different dates used by its rows.
+All marks of a participating row belong to the occurrence and meet
+at most one ordinary group. The row therefore has at most one mark
+of each ordinary number. Every ordinary group also has a date strictly
+inside its hull that is unmarked in this occurrence, to be used later.
+
+An assignment chooses one date in each row's window, possibly
+unmarked, for use in all occurrences of that row. The score of an
+occurrence is the number of different dates assigned to its rows.
 
 \begin{lemma}\label{near:tests}
 For sufficiently large \(r\) there is such a system on \(F\) dates

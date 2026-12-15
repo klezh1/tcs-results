@@ -87,13 +87,15 @@ on the lower side. Equivalently, the estimates match up to
 constant factors on the logarithmic scale of the query budget.
 
 \paragraph{The scheduling relaxation.}
-A request \(i\) can be served on any one date in an interval \(I_i\).
-The \(n\) requests are partitioned into batches \(S_t\) of eligible
-requests at their respective dates, minimizing
-\(\sum_t f(S_t)\) for a common normalized monotone submodular fee
-\(f\). Let \(P\) be the integral optimum. The configuration LP buys
-nonnegative weights \(y_{t,S}\) of eligible sets \(S\) for cost
-\(f(S)\) per unit, covering each request to total weight at least one.
+On a known calendar of \(T\) dates, each request \(i\) must be
+served on one date in a nonempty interval \(I_i\subseteq[T]\).
+The requests eligible on date \(t\) form \(V_t=\{i:t\in I_i\}\).
+We partition the \(n\) requests into batches \(S_t\subseteq V_t\),
+minimizing \(\sum_t f(S_t)\) for a common normalized monotone
+submodular fee \(f\). Let \(P\) be the integral optimum.
+The configuration LP buys nonnegative weights \(y_{t,S}\) for
+\(S\subseteq V_t\) at cost \(f(S)\) per unit, covering each
+request to total weight at least one.
 Write \(L\) for its minimum cost. Its dual prices \(d_i\ge0\)
 satisfy \(d(S)=\sum_{i\in S}d_i\le f(S)\) for each eligible set.
 We refer to the complete optimal faces in these coordinates.
@@ -249,9 +251,10 @@ telescoping. This constructs the base in \(O(|F|)\) submodular
 minimizations.
 
 \begin{lemma}[Comparison]\label{lem:principal-comparison}
-If \(g'\) on \(F'\subseteq F\) has at least the marginal gains
-of \(g\) on \(F'\), its principal base with the restricted weights
-dominates \(v\) coordinatewise on \(F'\).
+Let \(g'\) be normalized and submodular on \(F'\subseteq F\).
+If its marginal gains on \(F'\) are at least those of \(g\),
+its principal base with the restricted weights dominates \(v\)
+coordinatewise on \(F'\).
 \end{lemma}
 \begin{proof}
 Write \(N,M\) for the largest minimizers at slope \(t\) for \(g',g\).
@@ -453,10 +456,11 @@ by taking \(U_r(X)=1000 H\ln(e/r)z+2r d(X)\) in this case.
 First minimize over legal partitions the sum of the best available
 upper estimates on their orders. Use the multiplicative estimate of
 Theorem~\ref{thm:sketch-upper} and Lemma~\ref{lem:principal-local}
-with dyadic \(r\in[1/H,1]\). At zero defect the multiplicative estimate
-gives exact recovery. Otherwise comparing to an optimum gives a price
-at most \(L+O(H\ln(eH))\Delta\). For \(1/H\le E\le1\) choose a
-dyadic \(E\le r<2E\) in the analysis. The price is then also at most
+with \(r=2^{-j}\) for integers \(0\le j\le\lfloor\log_2 H\rfloor\).
+At zero defect the multiplicative estimate gives exact recovery.
+Otherwise comparing to an optimum gives a price at most
+\(L+O(H\ln(eH))\Delta\). For \(1/H\le E\le1\), choose a tested
+\(r\) with \(E\le r<2E\) in the analysis. The price is then also at most
 \[
                    L+O(H\ln(e/E))\Delta+4E L .
 \]
@@ -1558,7 +1562,14 @@ nonnegative vector \(x\) in decreasing order makes the corresponding
 price tight on \(x\) for the Lov\'asz extension
 \cite{GLPEdmonds,GLPLovasz}. For a tuple \(v\) of such vectors,
 one per block, put \(\ell_v(x)=c(x)+\sum_j v_j^\top x_j\).
-The LP minimizes the maximum of these affine functions over \(K\).
+The epigraph LP minimizes \(z\) over \(x\in K\) subject to
+\(z\ge\ell_v(x)\), with a separate row for each tuple of block
+permutations even when their vectors coincide. We fix a public
+description of \(K\). Supplying the optimal faces gives the set
+of all optimal primal vectors \((x,z)\) and the set of all optimal
+dual multipliers for the constraints of \(K\) and the
+permutation rows. This advice omits the oracle-dependent row
+coefficients and slacks.
 Greedy separation and the rational separation theorem
 \cite{PrincipalGLS} give a polynomial list \(\mathcal V\) of
 tuples whose inequalities suffice to certify \(L\). In particular,
@@ -1695,7 +1706,7 @@ We can test all needed scales before seeing \(S\). Try the
 \(O(\ln(en))\) powers of two in \([1/H,1]\). For each one, use
 the least power of two \(\alpha\ge K\sqrt\epsilon\).
 If \(u\) is the largest singleton value in \(S\), then
-\(u/n\le h(S)\le nu\). Try dyadic multiples of every positive
+\(u/n\le h(S)\le nu\). Try power-of-two multiples of every positive
 singleton covering this interval, including the first power above
 the right endpoint. Use the minimum of all \(U_a\). Sets whose
 singleton prices all vanish have cost zero and are answered directly.
@@ -1748,7 +1759,8 @@ sum denotes the charges on the selected sets.
 The first estimate is exact at zero defect. For \(0<E\le1\),
 it gives an excess ratio \(O(E\ln(eH))\). When \(1/H\le E\le1\),
 using \(E\le r\le2E\), \(r\le1\), in the second gives an excess
-ratio \(O(E\ln(e/E))\). Test all dyadic \(r\) in \([1/H,1]\).
+ratio \(O(E\ln(e/E))\). Test \(r=2^{-j}\) for integers
+\(0\le j\le\lfloor\log_2 H\rfloor\).
 This proves the upper bound in Theorem~\ref{glp:general-rate}.
 Both small-error expressions are nondecreasing on \((0,1]\).
 
@@ -1905,8 +1917,10 @@ nonpositive coordinates on \(D\) and sum zero.
 Its scalar product with the displayed two-level point is zero
 precisely for the zero vector. This is equivalent to all its
 permutation prefixes having value zero, a public condition.
-Hence the active epigraph rows and their coefficients are common.
-Complementary slackness gives the same optimal dual face.
+Hence the epigraph rows tight at this point and their coefficients
+are common. Every optimal dual assigns zero weight to all other
+epigraph rows by complementary slackness. The remaining dual
+constraints and objective are common, giving the same optimal face.
 
 On a public transcript, count the eventual output among the queries.
 With probability at least \(1-(e^J+1)e^{-2J}\), the output on the
@@ -1922,7 +1936,9 @@ Finally, to obtain monotone fees, add \(w|S\cap D|\) to \(f\)
 for a public upper bound \(w\) on the absolute single-element
 changes. Subtract \(w(m-s)\) from \(c\). All prices on the
 feasible region, and all comparisons of epigraph rows there,
-are preserved. A value query still costs one original query.
+are preserved. The same public affine term is added to every
+epigraph row, so the rows tight at the two-level point still
+have common coefficients. A value query still costs one original query.
 \end{proof}
 
 For polynomial query budgets the threshold for a vanishing excess

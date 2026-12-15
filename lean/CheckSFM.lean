@@ -1,21 +1,35 @@
-import SFM
-import Lean.Util.CollectAxioms
-import Lean.Elab.Command
+module
+
+public import SFM
+meta import Lean.Util.CollectAxioms
+meta import Lean.Elab.Command
 
 /-!
 # SFM theorem signatures and dependency audit
 
-Print the exact hypothesis of the conditional bridge. Audit every visible
-declaration originating in an imported SFM module, including definitions.
-Unproved fields of structures are hypotheses and do not become axioms.
+Print the unrestricted query theorem, the value-oracle semantics and
+the specification of the search. Audit all visible SFM declarations,
+including definitions. The separate trace interface remains available.
 -/
 
-#check @SFM.PolicyCertificate.sfm_of_traces
-#print SFM.PolicyCertificate.HasTraces
-#print SFM.PolicyCertificate.Pathwise
-#print SFM.PolicyCertificate.Estimates
+#check @SFM.subquadratic_fair_bits
+#check @SFM.subquadratic_explicit
+#check @SFM.subquadratic_sfm
+#check @SFM.subquadratic_affine
+#check @SFM.subquadratic_exact_search
+#check @SFM.subquadratic_all_sizes
+#check @SFM.subquadratic_uniform
+#print SFM.ValueTree
+#print SFM.ValueTree.run
+#print SFM.ValueTree.Affine.Solves
+#print SFM.ValueTree.Affine.read
+#print SFM.ValueTree.Affine.Search.ExactAbove
+#print SFM.ValueTree.Affine.Search.Uniform
+#check @SFM.ValueTree.Affine.Search.exact_certified
+#check @SFM.ValueTree.Affine.Search.certified
 
 open Lean in
+set_option maxHeartbeats 20000000 in
 run_cmd do
   let env ← getEnv
   let allow := #[`propext, `Classical.choice, `Quot.sound]
@@ -28,13 +42,29 @@ run_cmd do
       for name in md.constNames do
         let some ci := env.find? name | continue
         checked := checked + 1
-        if ci.isTheorem then statements := statements + 1
+        if ← Elab.Command.liftTermElabM do Lean.Meta.isProp ci.type then
+          statements := statements + 1
         for ax in ← collectAxioms name do
           unless allow.contains ax do
             throwError "Unexpected axiom {ax} in {name}"
-  if statements = 0 then throwError "No SFM theorem was checked"
-  logInfo m!"SFM modules {modules}, visible declarations {checked}, theorem declarations {statements}. Only the three listed foundational axioms were allowed."
+  if statements = 0 then throwError "No SFM proposition was checked"
+  logInfo m!"SFM modules {modules}, visible declarations {checked}, proposition-valued declarations {statements}. Only the three listed foundational axioms were allowed."
 
+#print axioms SFM.subquadratic_fair_bits
+#print axioms SFM.subquadratic_explicit
+#print axioms SFM.subquadratic_sfm
+#print axioms SFM.subquadratic_affine
+#print axioms SFM.subquadratic_exact_search
+#print axioms SFM.subquadratic_all_sizes
+#print axioms SFM.subquadratic_uniform
+#print axioms SFM.ValueTree.Affine.Search.exact_certified
+#print axioms SFM.ValueTree.Affine.Search.certified
+#print axioms SFM.ValueTree.Affine.Search.correct
+#print axioms SFM.Prior.Control.sufficient
+#print axioms SFM.Prior.Control.sparse_maintenance
+#print axioms SFM.Prior.Control.Station.FrontLaw.Pilots.supply_word
+#print axioms SFM.Prior.Control.Station.FrontLaw.Pilots.lock
+#print axioms SFM.Prior.Control.Station.split_rows
 #print axioms SFM.Posterior.Model.expected_gap_identity
 #print axioms SFM.Posterior.Model.common_prices
 #print axioms SFM.Centerpoint.cubic_plan

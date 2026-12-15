@@ -54,9 +54,11 @@ polynomial time for all large \(m\) if \(\beta\ge1/2\) or
 \(\alpha+\beta\ge1\). Elsewhere it is NP-hard even when the system
 admits a partition and both LPs have the same explicitly given
 optimal face. The same boundary holds on nonsingular square matrices
-with unique, strictly fractional primal and dual optima common to
-both LPs. In this case the integral optima are consecutive and the
-covering error is \(2^{n+o(n)}n^{-n/2}\) for \(n=m\) sets, within a
+with \(n=m\) sets and unique, strictly fractional primal and dual
+optima common to both LPs, even with the additional promises that
+the integral optima are consecutive and the covering error lies in
+\((0,2^{(1+\xi)n}n^{-n/2}]\) for any fixed \(\xi>0\).
+On the hard families this error is \(2^{n+o(n)}n^{-n/2}\), within a
 subexponential factor of the determinant bound. On a separate family
 the packing LP has this precision with a unique fractional optimum,
 yet packing remains hard within either \(n^{1-\varepsilon}\) or
@@ -103,7 +105,8 @@ or a packing of size \(B\) must be a partition. In particular
 \(P=B\) if and only if \(P_{\rm p}=B\).
 
 \paragraph{The precision scale.}
-Every positive covering or packing error \(\Delta\) satisfies
+Let \(\Delta\) denote either the covering error \(P-L\) or
+the packing error \(L_{\rm p}-P_{\rm p}\). If \(\Delta>0\), then
 \begin{equation}\label{set:floor}
               \Delta\ \ge\ \frac{2^n}{(n+1)^{(n+1)/2}} .
 \end{equation}
@@ -149,7 +152,7 @@ In the square case the hard families satisfy
 \(P-L=2^{n+o(n)}n^{-n/2}\).
 \end{theorem}
 
-A unique LP optimum at exact equality would already be integral.
+A unique LP optimum at zero additive error would already be integral.
 In part~\ref{set:square-main} the covering error is positive and
 the packing error is \(1-(P-L)\). The sum must be one whenever
 the two LP values coincide between consecutive integer optima.
@@ -1661,13 +1664,14 @@ To require \(X_a+X_b=1/2\), add \(X_a+X_b+D\ge1\) and
 \(Y_a+Y_b+E\ge1\). In each case substituting the expressions for
 \(Y,R\) gives both inequalities of the required equality.
 
-Start with a triple representing a value \(X_1\). Form
-\((H-1)X_1\) by binary doubling and addition and set its sum
-with \(X_1\) equal to \(1/2\). Thus \(X_1=1/(2H)\).
-Form \(2Hp_i\) times \(X_1\) in the same way, with an output
-triple indexed by \(i\). Every index is an integer from one to
-\(H-1\), as are all intermediate multipliers if the binary
-expansions are read from most to least significant bit.
+Reserve triple indices \(1,\ldots,d\) for the outputs and start
+with a separate triple indexed by zero. Form \((H-1)X_0\) by
+binary doubling and addition and set its sum with \(X_0\) equal to
+\(1/2\). Thus \(X_0=1/(2H)\). For each column \(i\), form
+\(X_i=(2Hp_i)X_0=p_i\) in the same way. Each multiplier \(2Hp_i\)
+is an integer from one to \(H-1\), as are all intermediate
+multipliers if the binary expansions are read from most to least
+significant bit.
 Use fresh triples when operands must be distinct. These operations
 take \(O(d\log(2H))\) triples and all their coordinates are
 strictly between zero and one. Finally, for original column \(i\)

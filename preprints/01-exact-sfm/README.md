@@ -2,7 +2,7 @@
 
 [Abstract and proof status](../../README.md#paper-1) · [PDF](subquadratic-submodular-minimization.pdf) · [LaTeX](build/subquadratic-submodular-minimization.tex) · [Lean](../../lean/docs/1.md) · [Python](code/README.md)
 
-Start with the [proof outline](subquadratic-submodular-minimization.pdf#page=3) on pp. 3–6. The [policy construction](subquadratic-submodular-minimization.pdf#page=74) leads to [Theorem 19.2](subquadratic-submodular-minimization.pdf#page=76). The [Lean guide](../../lean/docs/1.md) states the remaining hypothesis precisely.
+Start with the [proof outline](subquadratic-submodular-minimization.pdf#page=3) on pp. 3–6. The [policy construction](subquadratic-submodular-minimization.pdf#page=73) leads to [Theorem 19.2](subquadratic-submodular-minimization.pdf#page=76). The [Lean guide](../../lean/docs/1.md) explains the full query proof and the terminating search for finite comparison plans. The running-time bounds in Appendix A have written proofs only.
 
 ## Sections
 
@@ -26,7 +26,7 @@ Start with the [proof outline](subquadratic-submodular-minimization.pdf#page=3) 
 | [56](subquadratic-submodular-minimization.pdf#page=56) | 15 · Measurements for a sparse direction |
 | [63](subquadratic-submodular-minimization.pdf#page=63) | 16 · What a sampled price reveals |
 | [64](subquadratic-submodular-minimization.pdf#page=64) | 17 · Individual positions and the common slab centers |
-| [69](subquadratic-submodular-minimization.pdf#page=69) | 18 · A common scale and the internal prices |
+| [70](subquadratic-submodular-minimization.pdf#page=70) | 18 · A common scale and the internal prices |
 | [72](subquadratic-submodular-minimization.pdf#page=72) | 19 · Progress, stopping and the number of queries |
 | [77](subquadratic-submodular-minimization.pdf#page=77) | A · Construction time and cost per run |
 | [79](subquadratic-submodular-minimization.pdf#page=79) | References |

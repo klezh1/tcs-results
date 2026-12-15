@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 
 PAPER = Path(__file__).resolve().parent.parent / "build" / "subquadratic-submodular-minimization.tex"
-DIGEST = "9ec133275e3e7568c03c3d20e0866c0c5051644b3c932552013925628123f2ca"
+DIGEST = "5857607c2c4435c707ce77143ced62f60a41561d2a30dd87c404e8dd3c034dc2"
 
 
 def main():

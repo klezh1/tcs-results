@@ -203,6 +203,8 @@ We make no effort to optimize the degree of the polynomial.
 An undirected graph is identified with its Laplacian, the
 symmetric matrix whose quadratic form is its weighted energy.
 All matrix inequalities are in the positive semidefinite order.
+Dyadic scales, heights and mesh sizes are powers \(2^j\) with
+\(j\in\mathbb Z\).
 
 \section{A constructive comparison of Euclidean labels}\label{sym:metric-section}
 
@@ -479,7 +481,7 @@ ensure
 \end{equation}
 We can treat positive and negative coefficients separately by the
 triangle inequality. For one sign, group the magnitudes in bands
-\((s/2,s]\) with \(s\) a dyadic number at most one. At a fixed band
+\((s/2,s]\) with \(s=2^{-\nu}\), \(\nu=0,1,\ldots\). At a fixed band
 let \(F_j\) be the sum of the profiles for column \(j\), using the
 absolute coefficients in that band divided by \(s\).
 Each \(F_j\) is \(D\)-Lipschitz, as is any sum obtained by deleting
@@ -980,7 +982,7 @@ a separation oracle for a general ellipsoid given by an unknown base
 polytope.
 
 \begin{proposition}\label{sym:bounded}
-Suppose \(2\le n\le M\), write \(\ell=\lceil\log_2(2M)\rceil\),
+For integers \(2\le n\le M\), write \(\ell=\lceil\log_2(2M)\rceil\),
 and assume that every nonempty proper subset of \(V\) has
 \(h\)-value in \([M^{-10},M^3]\). A deterministic algorithm
 constructs a rational nonnegatively weighted graph on \(V\)
@@ -990,10 +992,13 @@ whose Laplacian \(H\) satisfies
                      \qquad(y\in\mathbb R^V).
 \end{equation}
 The number of value queries is polynomial in \(M\).
-The running time is polynomial in \(M\) and the oracle bit lengths.
+For rational oracle values the running time is polynomial in
+\(M\) and the oracle bit lengths.
 \end{proposition}
 
 \begin{proof}
+First suppose that \(h\) is rational-valued, so the normalized
+vectors and the averaging responses below are rational.
 Put \(r=M^{-40}\). Write \(d_e=e_i-e_j\) for each unordered pair
 \(e=ij\), with either orientation, and \(J=\sum_e d_ed_e^\top\).
 Thus \(J\) is the Laplacian of the unit complete graph and
@@ -1107,6 +1112,27 @@ The only oracle operations are value evaluations and the operations
 inside the two geometric procedures. All scaling, comparison and
 rounding operations can be carried out on rationals of polynomial
 bit length.
+
+For an exact real oracle put \(\sigma=M^{-16}\) and define
+\[
+   \widetilde h(A)=\sigma\lceil h(A)/\sigma\rceil
+                     +\sigma |A|(n-|A|).
+\]
+The ceiling takes \(O(\log M)\) exact comparisons. Symmetry and
+normalization are preserved. For incomparable \(A,B\) the added
+term contributes submodularity slack
+\(2\sigma |A\setminus B||B\setminus A|\), covering any rounding
+loss. Comparable pairs give equality. On nonempty proper sets,
+\[
+ h+\sigma\le\widetilde h\le h+\sigma(1+n^2/4)\le 2h .
+\]
+The rational case applies to \(\widetilde h\) with parameter \(2M\),
+since its nontrivial values lie in \([(2M)^{-10},(2M)^3]\).
+Divide the resulting graph weights by four. By coarea,
+\(N_h\le N_{\widetilde h}\le 2N_h\), so the upper bound
+in~\eqref{sym:bounded-ineq} is preserved. The factor four and the
+increase from \(\ell\) to \(\ell+1\) in the lower bound are
+absorbed in the absolute constant \(C\).
 \end{proof}
 
 \section{Combining scales without a range assumption}\label{sym:glue}
@@ -1284,24 +1310,10 @@ ratio of the largest to smallest positive values. Only the binary
 lengths of the numbers affect the remaining bit complexity.
 
 \paragraph{Exact real oracles.}
-To use only rational numbers in the bounded-range algorithm, a
-small modification suffices. For \(\sigma=M^{-16}\) substitute
-\[
-   \widetilde h_T(A)=
-   \sigma\lceil h_T(A)/\sigma\rceil
-       +\sigma |A|(m_T-|A|).
-\]
-The ceiling is determined by \(O(\log M)\) exact comparisons.
-Symmetry and normalization are preserved. For incomparable \(A,B\)
-the added term contributes submodularity slack
-\(2\sigma |A\setminus B||B\setminus A|\), covering any rounding
-loss. Comparable pairs give equality. We have
-\(h_T\le\widetilde h_T\le2h_T\) and
-\(\widetilde h_T\le M^3\). Coarea gives the same multiplicative
-comparison of seminorms. Divide the resulting local graph by four
-before pruning. The local upper bounds are unchanged and the lower
-bound loses at most a factor four. This proves the claim in the
-exact real arithmetic model as well.
+For an exact real oracle, apply the rounding in
+Proposition~\ref{sym:bounded} to each \(h_T\) with \(n=m_T\)
+before pruning the graph. This uses only polynomially many
+exact operations and comparisons.
 
 \section{Lower bounds and the choice of ellipsoid}
 

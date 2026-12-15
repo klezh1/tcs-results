@@ -231,14 +231,17 @@ the lower bounds. Compare with~\eqref{sr:collision}.
 For a batch \(S\) of clients sent to one destination, write \(f(S)\)
 for its fee. Unit coverage has \(f(S)=|\{E:E\cap S\ne\varnothing\}|\),
 counting occurrences. Two other normalized monotone submodular fees
-will be the rank of the columns indexed by \(S\) in a given binary
-matrix, or the maximum number of clients of \(S\) matchable to
-distinct slots of a given bipartite graph (transversal rank).
+are the rank over \(\mathbb F_2\) of the columns indexed by \(S\)
+in a given binary matrix and the maximum number of clients of \(S\)
+matchable to distinct slots of a given bipartite graph (transversal rank).
 The same fee is used at every destination.
 
-In joint replenishment with linear holding costs, each unit request
-must be served no later than its due date. Serving it \(r\) days
-early costs \(\gamma r\) in addition to the batch fees.
+In our joint replenishment instances each client, including each
+copy, represents a distinct item with one unit request. The fee
+on a date is \(f(S)\) for the set \(S\) of items served that day.
+With linear holding costs each request must be served no later than
+its due date. Serving it \(r\) days early costs \(\gamma r\) in
+addition to the batch fees.
 The delay version reverses time. In metric facility location the
 additive charge for a client is its distance to the assigned facility.
 In universal stochastic facility location a single assignment is
@@ -719,8 +722,8 @@ consecutive interval of \(k\) ticket positions. A test has at most
 \(\ln\beta\le \xi+20\ln m+\ln500\) in the incidence case and
 \(\beta\le 2^{2q+O(\ln q)}\) in the calendar case.
 \item There are joint assignments in \(q\) equiprobable slots
-per test, uniform on the tickets of each member. Their expected
-cost, as well as
+per test, uniform on the tickets of each member. The mean cost
+over the random test and a uniform slot within it, as well as
 \(\E[|Y|/q+|\bigcup_{X\in\mathcal X}(X\setminus Y)|]\), is at most
 \[
                       A=\frac a{W_0}\left[\frac m q+
@@ -2147,7 +2150,8 @@ The following properties hold.
 \item The tickets of each tested row in \(Y\) form a consecutive
 portion of at most \(\tau q\) tickets. There are joint assignments
 in \(q\) equally likely slots per test, uniform on the tickets of
-each tested row. Their mean cost and the quantity
+each tested row. Average the cost over the random test and a
+uniform slot within it. Both this mean and the quantity
 \[
    \mathbb E\left[ |Y|/q+
        \left|\bigcup_{X\in\mathcal X}(X\setminus Y)\right|\right]
@@ -2222,8 +2226,10 @@ induction since labels and uniform child choices both preserve
 uniformity in mixture. We have \(X_i\le X_{i+1}\le Y_*\).
 
 \begin{lemma}\label{sp:slope}
-Put \(H=m\lambda+\lceil m^{2/3}\rceil\ln 2\). Uniformly over
-deterministic prefixes of a uniform path,
+Put \(H=m\lambda+\lceil m^{2/3}\rceil\ln 2\). For a deterministic
+prefix length, let \(Q\) be the map obtained from the random labels
+and uniform child choices along that prefix. Uniformly in the
+prefix length,
 \[
                     \Pr[Q'(0+)<e^{-H}]=o(1).
 \]

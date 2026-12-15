@@ -12,11 +12,11 @@
 | [7](ordered-submodular-assignment.pdf#page=7) | 4 · Rounding on the two residual calendars |
 | [9](ordered-submodular-assignment.pdf#page=9) | 5 · Repeated item types and timing costs |
 | [11](ordered-submodular-assignment.pdf#page=11) | 6 · Rounding affine opening costs |
-| [13](ordered-submodular-assignment.pdf#page=13) | 7 · Rounding on lines, trees and general metrics |
+| [14](ordered-submodular-assignment.pdf#page=14) | 7 · Rounding on lines, trees and general metrics |
 | [18](ordered-submodular-assignment.pdf#page=18) | 8 · Counting outputs before a random endpoint |
-| [20](ordered-submodular-assignment.pdf#page=20) | 9 · From shared prefixes to ordinary intervals |
-| [22](ordered-submodular-assignment.pdf#page=22) | 10 · A rank oracle hiding a cheap integral schedule |
-| [25](ordered-submodular-assignment.pdf#page=25) | 11 · Sizes, query budgets and the exactness promise |
+| [21](ordered-submodular-assignment.pdf#page=21) | 9 · From shared prefixes to ordinary intervals |
+| [23](ordered-submodular-assignment.pdf#page=23) | 10 · A rank oracle hiding a cheap integral schedule |
+| [26](ordered-submodular-assignment.pdf#page=26) | 11 · Sizes, query budgets and the exactness promise |
 | [27](ordered-submodular-assignment.pdf#page=27) | 12 · Laminar lists and tests with consistent marginals |
 | [31](ordered-submodular-assignment.pdf#page=31) | 13 · A transversal rank on a line or a tree |
 | [34](ordered-submodular-assignment.pdf#page=34) | A · Value queries without a bit bound |

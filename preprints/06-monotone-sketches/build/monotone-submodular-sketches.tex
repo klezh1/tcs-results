@@ -43,9 +43,9 @@ monotone submodular functions\par}
 \end{center}
 
 \begin{abstract}
-Given a monotone submodular function on \(n\) elements through
-a value oracle, we learn a maximum of additive functions that
-approximates it on \emph{every} subset. We achieve distortion
+Given a normalized monotone submodular function on \(n\) elements
+through a value oracle, we learn a maximum of additive functions
+that approximates it on \emph{every} subset. We achieve distortion
 \(O(\sqrt{n/\ln(en)})\) in randomized polynomial time, matching
 the lower bound of Svitkina and Fleischer for arbitrary estimates.
 For every fixed \(\xi>0\), this order requires only
@@ -70,7 +70,8 @@ We learn \(f\) from a value oracle. After learning we must answer
 queries on arbitrary sets without calling that oracle again.
 We write \(a(S)=\sum_{i\in S}a_i\) and use natural logarithms
 unless a base is specified. The distortion of a lower estimate \(w\)
-is the least \(D\) for which \(w\le f\le Dw\) pointwise.
+is the least \(D\ge1\) for which \(w\le f\le Dw\) pointwise,
+or infinity if no such finite \(D\) exists.
 
 \begin{theorem}\label{mono:main}
 For any integer \(1\le J\le n\), a list \(\mathcal A\) of at most
@@ -1205,9 +1206,9 @@ probability \(p_i\) satisfying
 When \(v_i=0\) use \(q\). Round up on the coarsest dyadic grid
 of mesh at most \(p_i^0/16\), capping at \(q\).
 Process the sample in a fixed order, adding selected elements
-to \(A\) at their actual greedy gains \(\mu_i\). An element
-selected again has price zero. Store the resulting greedy vector
-at the end. Each vector is feasible.
+to \(A\) at their actual greedy gains \(\mu_i\). A repeated
+selection adds zero and leaves the recorded price unchanged.
+Store the resulting greedy vector at the end. Each vector is feasible.
 
 \paragraph{Implementing a stage.}
 Independently propose each position with probability \(q\)
@@ -1675,8 +1676,8 @@ by the lower bound on \(c_{j-2}\) or the definition of
 \subsection{What the batches reveal}
 
 Fix the learner's tape and enforce its query budget on all
-transcripts. Simulate batches \(i<r\) using replies independent
-of \(H\). Keep the overall cap \(m\) and the charge \(g_0\).
+transcripts. Simulate batches \(i<r\) without consulting \(H\).
+Keep the overall cap \(m\) and the charge \(g_0\).
 For \(j\le i\) use
 \[
            \delta_j|X\setminus E_j|

@@ -60,12 +60,14 @@ for Grassmann or matrix graphs.
 
 \section{Two-to-one constraints}\label{eqg:intro}
 
-A \emph{two-to-one game} has a bipartite graph, label sets
-\(\Lambda,\Sigma\) on the two sides and a map
-\(\pi_e:\Lambda\to\Sigma\) for each edge \(e\). Every element
-of \(\Sigma\) has exactly two preimages under each map. An edge
-is satisfied when its left label projects to its right label.
-The value is the maximum fraction of satisfied edges.
+A \emph{two-to-one game} has a finite bipartite graph with
+at least one edge, finite nonempty label sets \(\Lambda,\Sigma\)
+on the two sides and a map \(\pi_e:\Lambda\to\Sigma\) for each
+edge \(e\). Every element of \(\Sigma\) has exactly two preimages
+under each map. A labeling assigns one label to each vertex.
+An edge is satisfied when its left label projects to its right
+label. The value is the maximum fraction of satisfied edges
+over all labelings.
 A projection game allows general maps. Our auxiliary games
 may have parallel edge occurrences, sampled uniformly.
 In the two-player description the verifier samples an edge
@@ -97,8 +99,9 @@ in time \(n^{O((s+\ell)\ell 2^{2\ell})}\,2^{2^{O(s+\ell)}}\).
 
 Taking \(\ell=12m+16\) gives large alphabet \(2^{16}t^{-12}\)
 and time \(n^{O(m^2 t^{-24})}2^{(1/t)^{O(1)}}\) at \(s=m\).
-Rounding down to a dyadic \(t\) changes the alphabet bound for
-a prescribed error by at most a constant factor. Thus, for every
+Rounding a prescribed error down to the largest \(2^{-m}\)
+no greater than it changes the alphabet bound by at most
+a constant factor. Thus, for every
 sufficiently small fixed soundness error, the same alphabet works
 for every positive fixed completeness error. All exponents in the
 running times are absolute. Polynomial time in \(n\) alone is
@@ -209,8 +212,9 @@ bipartite, the alphabet has size \(O(t^{-12})\), and all
 permutations are translations of a binary vector space.
 \end{corollary}
 \begin{proof}
-Take dyadic \(t\) and apply Theorem~\ref{eqg:main} at error
-\(t/2=1/D\) with the smallest stated alphabet. Every edge map
+First take \(t=2^{-m}\) for an integer \(m\) and apply
+Theorem~\ref{eqg:main} at error \(t/2=1/D\) with the smallest
+stated alphabet. Every edge map
 in~\eqref{eqg:edge} has form \(y\mapsto p_b y+w_e\),
 with \(p_b:K\to K/\langle b\rangle\) and \(b\) fixed by the
 right vertex. Choose a section \(s_b\) of \(p_b\) and replace
@@ -225,7 +229,8 @@ Take \(D\) disjoint copies of the resulting graph and add as
 many isolated identity edges as there were edges in a single
 copy. The new YES value is at least
 \((D(1-1/D)/2+1)/(D+1)=1/2\), while the NO value is at most
-\(2/(D+1)\le t\). For other \(t\) round down to a dyadic value.
+\(2/(D+1)\le t\). For other \(t\) round down to the largest
+\(2^{-m}\) no greater than \(t\).
 \end{proof}
 
 The dependence on the input length in Theorem~\ref{eqg:main}

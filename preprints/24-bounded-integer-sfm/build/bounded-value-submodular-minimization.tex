@@ -65,8 +65,9 @@ positive optimal dual.
 
 Let \(f:2^V\to\mathbb R\) satisfy
 \(f(A)+f(B)\ge f(A\cup B)+f(A\cap B)\) for all subsets.
-Equivalently, the gain from adding an element never increases
-when the current set grows. One query specifies any subset
+Equivalently, for \(A\subseteq B\subseteq V\) and \(e\notin B\),
+the gain from adding \(e\) to \(A\) is at least the gain from
+adding it to \(B\). One query specifies any subset
 of \(V\) and returns its exact value. We count only these
 queries. The algorithm may be adaptive, may randomize and
 may use unlimited intervening computation. We require success
@@ -164,8 +165,8 @@ random choices.
 Let \(\pi=(P_1,R_1,\ldots,P_k,R_k)\) range over ordered partitions
 into sets of size \(k\). Write
 \[
- V_i=\bigcup_{j\le i}(P_j\cup R_j),\qquad
- N_i=|V_i|=2ki,\qquad w_i=\prod_{j<i}N_j^2 .
+ V_i=\bigcup_{j=1}^i(P_j\cup R_j),\qquad
+ N_i=|V_i|=2ki,\qquad w_i=\prod_{j=1}^{i-1}N_j^2,\qquad w_1=1 .
 \]
 Start on \(V_0=\varnothing\) with \(g_0^+(\varnothing)=0\)
 and \(g_0^-(\varnothing)=-1\). At level \(i\ge1\) define, for
@@ -729,9 +730,11 @@ bound itself requires no decoding hypothesis.
 \label{rec:section}
 
 The range bound and the conditional query estimate have a consequence
-for joint replenishment. Each client must use one date from its menu.
-Both dates use the same normalized monotone submodular fee \(g\), and
-the cost of a schedule is the sum of the fees of the two batches. There
+for joint replenishment. Each of \(n\) clients represents one request
+for a distinct item and chooses one date from a nonempty menu
+in \(\{1,2\}\). Both dates use the same normalized monotone submodular
+fee \(g\) on sets of clients. A schedule costs the sum of the two
+batch fees. There
 are no other charges. We count evaluations of \(g\), allowing arbitrary
 queries, even on sets that are ineligible at either date.
 

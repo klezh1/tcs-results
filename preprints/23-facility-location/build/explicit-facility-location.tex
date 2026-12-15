@@ -1235,9 +1235,12 @@ Theorems~\ref{us:main} and~\ref{cy:main} and the Euclidean
 extension also hold for a common matroid rank specified by any
 of the following inputs.
 \begin{enumerate}
-\item A bipartite graph representing a transversal matroid.
-\item A binary matrix.
-\item A rational matrix.
+\item A bipartite graph representing a transversal matroid
+with clients on the left.
+\item A binary matrix with columns indexed by clients and
+rank taken over \(\mathbb F_2\).
+\item A rational matrix with columns indexed by clients and
+rank taken over \(\mathbb Q\).
 \end{enumerate}
 The coefficient of \(\ln\ln S\) is one for general metrics
 and rational \(\ell_\infty\), and \(1/2\) for each of rational
@@ -1500,7 +1503,12 @@ For ordinary unit coverage use one feature per \(E\), set
 \(w_E=1\) and use \(a_i=1\). We may omit empty scenarios from
 all sums, since they cost zero. In both models a fractional assignment
 has one probability vector \(x_i\) on the facilities per client.
-The configuration LP minimizes
+For a common fee \(f\), the configuration LP chooses these
+vectors and a distribution on client sets \(B_v\) at each
+facility \(v\) with \(\Pr[i\in B_v]=x_{iv}\). It minimizes
+\(\sum_v\E f(B_v)+\sum_{i,v}a_i d(i,v)x_{iv}\), with
+\(a_i=1\) for ordinary facility location.
+For the two coverage expressions above this reduces to minimizing
 \begin{equation}\label{loc:config}
       W+J=\sum_E w_E\sum_v\max_{i\in E}x_{iv}
                     +\sum_{i,v}a_i d(i,v)x_{iv},
@@ -1693,9 +1701,11 @@ For \(\delta>0\), apply \(b_{\mathcal A}\ge\Pr[Z>0]\ge
 
 \subsection{The lower bound}
 
-Fix observations satisfying the intersecting conclusion of
-Lemma~\ref{sm:intersect}. Suppose that the expected cost over
-the partition is below \(k(\ell-5\ln q)\). We will remove one
+Fix the hidden states and all observation digits, including
+ignored digits, so that the resulting observations satisfy the
+intersecting conclusion of Lemma~\ref{sm:intersect}. Suppose
+that the expected cost over the independent partition is below
+\(k(\ell-5\ln q)\). We will remove one
 slot from each of certain frequently occurring color classes.
 The surviving sets will have too few possible colors.
 

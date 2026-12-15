@@ -1029,7 +1029,8 @@ term after substitution.
 
 \section{Sampling signed prices}\label{sec:pilot}
 
-In a normalized minor on $N\le n$ labels fix a greedy vector $y$.
+In a normalized minor on $N\le n$ labels fix a public reference
+order $\pi$ and write $y=g^\pi$ for its greedy vector.
 Put $D=D_f^{\max}$, $Y=\|y\|_1$ and $M_*=Y+2D$. Every greedy
 vector has norm at most $M_*$. Throughout, $P$ denotes factors
 polynomial in $\log(2n)$, allowed to depend on the desired accuracy
@@ -1207,9 +1208,10 @@ two. They are still $1$-Lipschitz and separate within a logarithmic
 factor. For each coordinate use nested dyadic intervals with common
 random origin, starting with $[-U,2-U)$ for uniform $U\in[0,1)$.
 At parent length $s=2,1,1/2,\dots$ let $A_{as}$ be the union of the
-left children over all parents at this level. Stop when every pair
-of distinct representatives has separated. $O(\log(2n))$ levels
-suffice. In this proof sets of representatives denote unions of tiles.
+left children over all parents at this level. Process all coordinates
+at each level. Stop once every pair of distinct representatives has
+separated in at least one coordinate. $O(\log(2n))$ levels suffice.
+In this proof sets of representatives denote unions of tiles.
 Read
 \[
  H=\sum_{a,s}sD_f(A_{as}).
@@ -1306,8 +1308,9 @@ are conditional on the public history. In particular
  p_i=\E X_i,\quad b_{ij}=p_i-p_j,\quad d_{ij}=\Prb(X_i\ne X_j).
 \]
 The three quantities are bounded martingales. At a fixed time $d$ is a
-pseudometric and $|b_{ij}|\le d_{ij}$. A fixed endpoint as second
-argument measures the corresponding minority probability.
+pseudometric and $|b_{ij}|\le d_{ij}$. The distances to the fixed
+bits are $d_{i\bot}=p_i$ and $d_{i\top}=1-p_i$. Their minimum
+is the minority probability.
 
 The analysis is stopped at a deterministic polynomial horizon. We
 specify the stopping rule later. At a few points we condition on a
@@ -2005,11 +2008,11 @@ test is fixed between changes. This proves termination.
 
 \subsection{One potential for both laws}
 
-Let $\mathcal Z$ be the history of indicators of $G$, including
+Let $\mathcal Z_G$ be the history of indicators of $G$, including
 each new version and retaining earlier epochs. The initial
 indicator in each epoch is one. These bits are functions of
 the unknown input and public history. They are never revealed.
-For $u\ge\rej$ set $Y_u^+=(Y_u,\mathcal Z)$ and for smaller
+For $u\ge\rej$ set $Y_u^+=(Y_u,\mathcal Z_G)$ and for smaller
 $u$ use $Y_u^+=Y_u$. Define
 \[
  \mathcal V=\sum_u H(Y_u^+)/u-\frac1n\sum_{i,j}\phi_b(b_{ij}).
@@ -2226,9 +2229,11 @@ is at most $\exp(-\ln^2(2n))$. The bound persists as $U$ decreases.
 
 \subsection{Testing one slab at a time}
 
-Start the epoch with $G$ equal to the whole space. After the birth
-measurements and ordinary checks, consider for each slab the experiment
-of computing $m_s$ and reading an attaining set. Use a fixed allowance
+In this subsection $s$ ranges over the nonempty treated slabs at
+birth. Start the epoch with $G$ equal to the whole space. After the
+birth measurements and ordinary checks, consider for each $s$ the
+experiment of computing $m_s$ and reading an attaining set. Use a
+fixed allowance
 \begin{equation}\label{hidden:cost}
              Q_0=(\ceil{k}+1)(\ceil{k}^2+1)+1=O(k^3)
 \end{equation}
@@ -3088,8 +3093,9 @@ earlier centers in the permutation. The radius must also lie
 between its two distances. Summing the products of these two
 probability bounds gives at most $d_{ab}(1+\ln n)/(tL^2)$.
 
-Set $U_a=X_a$ minus the mean of $X$ in its part. The sum of
-squares in a part is at most the minority count. Match the
+Set $U_a=X_a$ minus the mean of $X$ in its part. Write
+$Z_t=j_{CD}(U_a-U_b)$ for the resulting $Z$ at scale $t$.
+The sum of squares in a part is at most the minority count. Match the
 minority anchors injectively to majority anchors there.
 The union of these matchings in a rectangle gives
 $K=P\sqrt{nt}$ by the hard matching bound, using the trivial
@@ -3104,7 +3110,7 @@ in the product costs $O((1+\omega)(\epsilon_{\rm tr}+\delta))$
 in conditional mean. The partition is independent even after
 conditioning on the recorded probe. Averaging also over it gives
 \[
- \E'Z^t\ge \tfrac12(1-\omega)t\ind_{E_t}
+ \E'Z_t\ge \tfrac12(1-\omega)t\ind_{E_t}
                       -O((1+\omega)(\epsilon_{\rm tr}+\delta)).
 \]
 Here we used \eqref{pressure:rel} on $E_t$ and nonnegativity
@@ -3447,15 +3453,16 @@ at birth. Use zero fields in all unused slots, including auxiliary
 slots, keeping both signed masks even for a zero field.
 
 \begin{lemma}[The absolute price sample]\label{prices:base}
-With $P(Q+n/A)$ evaluations one can prepare a signed pair sample
-of $\widetilde g$ with an observed cap $M$ on absolute coefficient
-times $\bar D_+$ distance satisfying
+Fix $C>0$. With $P(Q+n/A)$ evaluations one can prepare a signed
+pair sample of $\widetilde g$ with an observed cap $M$ on absolute
+coefficient times $\bar D_+$ distance. For each fixed input, with
+probability at least $1-n^{-C}$ over the preparation randomness,
 \begin{equation}\label{prices:scale}
-                    T_+\le M\le PA(T_++J_+).
+                    T_+\le M\le PA(T_++J_+),
 \end{equation}
-On valid calibration the fresh mean has $\ell_1$ error at most
-$n^{-C} M$ for any fixed $C$. Each draw uses $P$ calls. The records
-support the changes described below.
+and the conditional mean of a fresh draw differs from $\widetilde g$
+by at most $n^{-C} M$ in $\ell_1$. Each draw uses $P$ calls.
+The records support the changes described below.
 \end{lemma}
 \begin{proof}
 At each dyadic mesh $t$ take the slots $\floor{(s_i-\theta)/t}$
@@ -3635,9 +3642,10 @@ There is a metric $\mu$ with
  \mu_{ij}\ge d_{\min}\asymp1/(n\rho^{10})\quad(i\ne j).
 \end{equation}
 For sampling use a fixed dyadic lower estimate $d_{\min}$.
-Coincident copies count as one label. We allow prospective positions
-and both fixed vertices for constructing fields. Only distinct live
-atoms need satisfy the floor.
+Copies of one atom count once. Distinct atoms tied at the same
+$q$ share one occupied position but remain separate labels.
+We allow prospective positions and both fixed vertices for
+constructing fields. Only distinct live atoms need satisfy the floor.
 
 For $a_i\in[a_{\min},a_{\max}]$, $a_{\min}=1/(\rho^8\sqrt n)$,
 $a_{\max}=k^4/\sqrt n$, put $a_{ij}=\max(a_i,a_j)$ and
@@ -5528,8 +5536,9 @@ We allow $1\le Q'\le n^2$ integral, more than needed for
 the individual tests.
 
 \begin{lemma}[Progress at a live history]\label{closing:progress}
-At every live history with valid records and a positive
-$\Theta$ there is a profitable test from the finite lists of
+Consider a live history at entry to the decision step, after
+all checks and repairs are complete. If the records are valid and
+$\Theta>0$, there is a profitable test from the finite lists of
 \S\ref{sec:transfer}.
 \end{lemma}
 \begin{proof}
@@ -5690,9 +5699,11 @@ even if a hidden equality fails on the underlying table.
 Post the charge for a batch at its end, before checking for
 failures or starting another batch. Stop when the posted charges
 reach $d_n$. In addition, the implementation stops before a query
-would exceed $d_n$ actual calls. For accounting only, finish the
-batch in progress at this cutoff. Couple the two runs on the same
-table and random choices. Reveal each independent choice when
+would exceed $d_n$ actual calls. At either cutoff return the
+fixed set $\varnothing$. We count both cutoffs as failures.
+For accounting only, finish any batch in progress at the cutoff.
+Couple the two runs on the same table and random choices.
+Reveal each independent choice when
 used, and for a ratio coin reveal only its outcome. The histories
 agree up to a virtual failure or a cutoff. If a query would exceed
 the cap, the completed batch takes the charge to at least $d_n$.

@@ -1222,6 +1222,10 @@ Assign each row a distinct binary label of common length
 rows from other rows. The matrix labels continue with a fixed-length
 encoding of \(z\) and the bits of \(Ui\), followed by zero padding
 if needed. A selector has a partial label and a set of data neighbors.
+A full word admits the selector exactly when it agrees with the
+partial label on every revealed bit. At a revealed bit only the
+matching literal is compatible with the selector. At an omitted bit
+both literals are compatible.
 For each matrix label and \(E\in\mathcal F\), omit the \(x\)-bits
 in \(E\). Use one selector per such partial label, with neighbors
 the union of the data in its completed rows. For each other row use
@@ -1559,9 +1563,9 @@ Give the rows distinct binary labels of common length \(l_0\).
 As in Section~\ref{fc:five}, a selector specifies a partial label
 and a set of data columns. We will use two properties.
 \begin{enumerate}
-\item Each complete word admits either no compatible selectors
-or exactly \(\tau\). In the latter case it labels a row and the
-common data neighbors of its selectors are exactly that row.
+\item Each row label admits exactly \(\tau\) selectors, whose common
+data neighbors are precisely the columns of that row. No other
+complete word admits a selector.
 \item For every selector there is a column belonging to every
 row compatible with that selector.
 \end{enumerate}

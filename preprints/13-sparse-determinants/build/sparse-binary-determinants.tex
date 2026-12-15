@@ -51,9 +51,9 @@ of a projective plane of order \(r-1\) gives a uniform upper bound
 at \(e=rn\), whether or not the plane exists. We prove the stronger
 bound obtained by linearly interpolating the logarithms of these
 values at consecutive integers. Equality requires a direct sum of
-the corresponding incidence blocks. At fixed density, a constant
-factor loss permits only a bounded number of rows outside those
-blocks. When both planes exist, this gives an exact eventual
+the corresponding incidence blocks. At fixed density, a determinant
+within a constant factor of the interpolated bound permits only a
+bounded number of rows outside those blocks. When both planes exist, this gives an exact eventual
 recurrence in each of the two block counts.
 
 A second, shorter argument treats all tangent lines at real
@@ -1085,8 +1085,9 @@ In the first case, for all sufficiently large \(n\),
 \[
                  M_*(n+v_k,k)=\Delta_k M_*(n,k).
 \]
-Any fixed factor approximation to the maximum has only \(O_k(1)\)
-exceptional rows, where the bound also depends on the factor.
+If a plane of order \(k-1\) exists and \(C\ge1\) is fixed,
+every feasible \(A\) with \(|\det A|\ge M_*(n,k)/C\) satisfies
+\(U'_k(A)=O_{k,C}(1)\).
 \end{corollary}
 
 \begin{proof}
@@ -1123,8 +1124,9 @@ removed while preserving symmetry once the order is large enough.
 
 \subsection{Circulants}
 
-Let \(M_C(n,k)\) denote the maximum under the additional requirement
-that the matrix be circulant. A cyclic \((v,k,1)\) difference set
+Let \(M_C(n,k)\) be the maximum absolute determinant over all binary
+circulants of order \(n\) with line sum \(k\).
+A cyclic \((v,k,1)\) difference set
 is a \(k\)-subset of \(\mathbb Z_v\) in which every nonzero group
 element is an ordered difference exactly once.
 

@@ -1,0 +1,216 @@
+\documentclass[letterpaper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\usepackage{amsthm}
+\setlength\parindent{0pt}
+
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\begin{document}
+
+\begin{center}
+    {\large\bfseries A Ramsey lower bound for offline submodular joint replenishment}\\
+    November -- December 2026
+\end{center}
+
+\noindent
+In the offline submodular joint replenishment problem, each of \(n\) requests has a
+timing cost \(c_i(t)\) for service on date \(t\in[T]=\{1,\ldots,T\}\), and a item type $o_i$.
+This cost is zero on the due date \(d_i\) and is nondecreasing as \(t\) moves away
+from \(d_i\) in either direction. It represents a holding cost before \(d_i\) and a
+delay cost after \(d_i\). Setting \(c_i(t)=+\infty\) for all \(t<l_i\) rules out early
+service. Likewise, setting \(c_i(t)=+\infty\) for all \(t>r_i\) rules out late service.
+
+A schedule assigns each request \(i\) to a service date \(t_i\). Write \(S_t=\{o_i:t_i=t\}\)
+and let \(r_t(S)\) be the cost of ordering \(S\) on date \(t\). The objective is to minimize
+\[
+  \sum_{t=1}^T r_t(S_t)+\sum_{i=1}^n c_i(t_i)
+\]
+where each \(r_t\) is monotone and submodular with \(r_t(\varnothing)=0\). The algorithm knows
+the timing costs and may query \(r_t(S)\) for any date \(t\) and set of requests \(S\).
+
+\paragraph{Proof overview} The proof has two parts, parameterized by an integer \(q\ge 2\) with \(\log^*(n+T)=O(q)\).
+In section 1, we establish a combinatorial obstruction (the Calendar Lemma): on a calendar \([T]\) with \(\log^* T=O(q)\),
+there is a list (allowing repetitions) of \(2q\)-date \emph{tests} such that any rule choosing a single representative date in \([\min X,\max X]\) for each \(q\)-subset \(X\subseteq[T]\)
+spreads the \(q\)-subsets of at least half the tests across at least \(q+1\) distinct dates.
+
+In Section 2, we embed these tests into a public matroid rank function \(r_0\) and a hidden \(r\le r_0\).
+For the requests, each \(q\)-subset \(X\subseteq[T]\) identifies a large block of requests with feasible window \([\min X,\max X]\), and we randomly assign hidden labels to each request such that serving items with the same label together is cheap for only $r$.
+Under \(r\), serving every request on its label date places all requests of the same label on a single day, so each test sees at most one label on each of its
+\(2q\) marks and pays \(O(q)\) in total; under the label-agnostic function \(r_0\), by contrast, each date touching a test incurs a full fee of \(q\), and the
+Calendar Lemma forces at least half the tests to be touched on at least \(q+1\) distinct dates, costing \(\Omega(q^2)\) per test.
+
+Finally, we show that \(r\) and \(r_0\) agree on every \textit{balanced} set of requests (one whose label counts in each block are
+close to uniform), and that with high probability every queried set and output order is balanced, hence the algorithm
+cannot distinguish \(r\) from \(r_0\) and incurs expected approximation ratio \(\Omega(q)\).
+
+
+\begin{theorem}[The submodular JRP has no constant approximation]
+Every randomized algorithm returning a feasible schedule with \(\mathrm{poly}(n+T)\) value queries per run has expected approximation ratio \(\Omega(\log^* (n+T))\) on instances with arbitrarily large \(N=\min(n,T)\), even with unbounded runtime and when each order cost function is known to be a matroid rank function.
+\end{theorem}
+
+\section{Forcing a schedule to see many dates}
+
+For \(q\ge2\), A choice vector \(z=(z_X)_{X\in\binom{[T]}{q}}\) assigns
+to each \(q\)-subset \(X\) of \([T]\) a representative date \(z_X\in[\min X,\max X]\).
+A \emph{test} \(Y\) is a set of \(2q\) distinct dates in \([T]\), called its \emph{marks}.
+It succeeds if the \(q\)-subsets of \(Y\) select at least \(q+1\) distinct representatives.
+A \(q\)-subset \(X\subset Y\) may select an unmarked date in \([\min X,\max X]\), which still counts toward the \(q+1\) distinct representatives.
+
+As a base case, if every \(q\)-subset \(X\subset Y\) selects a representative from \(X\) itself, then \(Y\) automatically succeeds: otherwise at most \(q\) marks are used,
+leaving at least \(q\) unused marks, and any \(q\)-subset of those unused marks cannot select its representative from within itself.
+
+\begin{lemma}[Calendar Lemma]
+For some \(T\) with \(\log^*T=O(q)\) and every sufficiently large \(k\),
+there is a list of \(k\) tests, allowing repetitions, on which every choice vector \(z\) succeeds at least half the time.
+\end{lemma} 
+
+\begin{proof}
+Set constants \(J=4q\binom{2q}{q}\), \(K=(J+1)^{q+1}\) and \(H=4q+1\).
+Choose \(T\) so that every \(K\)-coloring of the \((q+1)\)-subsets of \([T]\) has \(H\) points
+whose \((q+1)\)-subsets all have the same color. By standard Ramsey theoretical bounds, this allows us to take \(\log^* T=O(q)\).
+
+We will use minimax theorem. Fix any distribution on the choice of \(z\) and put \(F_X(t)=\Pr(z_X\le t)\).
+Color each \((q+1)\)-set \(W=\{w_1<\cdots<w_{q+1}\}\) by
+\[
+  \left(\left\lfloor J F_{W\setminus\{w_i\}}(w_i)\right\rfloor\right)_{i=1}^{q+1}.
+\]
+There are at most \(K\) colors. Interpret the set of \(H\) homogeneous points as alternating cuts and marks
+\[
+  c_0<y_1<c_1<y_2<\cdots<y_{2q}<c_{2q},\qquad Y=\{y_1,\ldots,y_{2q}\}.
+\]
+Project every date in \((c_{i-1},c_i]\) to \(y_i\). For \(X\subset Y\) of size \(q\) and
+\(y_i\notin X\), both cuts have the same insertion position in \(X\). Equal colors in that
+coordinate give
+\[
+  \Pr(z_X\text{ projects to }y_i)=F_X(c_i)-F_X(c_{i-1})\le 1/J.
+\]
+There are \(q\binom{2q}{q}\) such pairs. By a union bound, with probability at least \(3/4\), every \(z_X\) for \(X\subset Y\)
+is projected onto an element of \(X\). The actual dates are at least as numerous as the projected dates.
+
+By minimax applied to the success indicator, there is a
+distribution \(\mu\) on tests under which every choice vector
+succeeds with probability at least \(3/4\).
+Take \(\lfloor k\mu(Y)\rfloor\) copies of each test \(Y\) and
+fill the remaining positions arbitrarily. Every choice vector
+succeeds on at least
+\[
+  \frac{3k}{4}-\binom{T}{2q}\ge\frac{k}{2}
+\]
+tests for sufficiently large \(k\). Let $b=\binom{T}{q}$; using $k\ge 4b^3$ will suffice here since $\frac{k}{4}\ge b^3\ge b^2\ge \binom{T}{2q}$.
+\end{proof}
+
+\section{Hiding a cheap schedule in a matroid rank}
+
+Our construction uses uniform order costs across dates, so each request can be seen as an interval of feasible dates with
+zero timing cost. Moreover, each item is requested exactly once, so we identify items with requests. For those intervals,
+write \(\operatorname{OPT}(f)\) for the minimum of \(\sum_t f(S_t)\) over feasible schedules.
+We compare a public function \(f=r_0\) with a hidden function \(f=r\).
+
+\subsection{The public and hidden order costs}
+
+There are \(b=\binom{T}{q}\) distinct \(q\)-subsets of the calendar. Define $p=4b^2$, and apply the calendar lemma with \(k=bp\) tests.
+
+For each \(q\)-subset \(X\subseteq[T]\), it defines and spawns a block \(B_X\)
+of \(q^2k\) requests, all with window \([\min X,\max X]\). There are thus \(n=bq^2k\) requests in total.
+Independently assign each request in \(B_X\) a \textit{label}
+chosen uniformly from \(X\). This label is hidden from the approximation algorithm.
+To price an order \(S\), we pay one unit for each unretained request in \(S\setminus U\) and a collective fee for a \emph{retained set} \(U\subseteq S\), minimizing over all \(U\subseteq S\).
+Let \(a(U)\) count the blocks that intersect \(U\).
+A block \(B_X\) participates in test \(Y\) if \(X\subset Y\).
+Let \(L_Y(U)\) be the set of distinct labels of requests in \(U\) belonging to a block participating in \(Y\).
+Summing over the \(k\) test occurrences, define $U$'s public and hidden fees
+\[
+  g_0(U)=p\,a(U)+q\sum_Y \mathbf{1}_{L_Y(U)\ne\varnothing},
+  \qquad
+  g(U)=p\,a(U)+\sum_Y\min\{q,|L_Y(U)|\}.
+\]
+Each \(Y\) contributes \(q\) to \(g_0(U)\) if \(U\) intersects a participating block and zero otherwise,
+regardless of labels. Its contribution to \(g(U)\) is the count of intersecting labels, capped at \(q\).
+Minimizing over \(U\) gives
+\[
+  r_0(S)=\min_{U\subseteq S}\bigl(|S\setminus U|+g_0(U)\bigr),\qquad
+  r(S)=\min_{U\subseteq S}\bigl(|S\setminus U|+g(U)\bigr)\le r_0(S).
+\]
+Note that \(a(U)\) is the rank of the partition matroid allowing at most one request per block, and the public fee adds \(q\) copies of the rank one
+uniform matroid on the participating requests. The hidden fee instead adds the partition matroid allowing at most one request per distinct label,
+truncated to rank \(q\). Thus \(g_0\) and \(g\) are each sums of matroid rank functions. By Edmonds' matroid union theorem, $r_0$ and $r$ are also matroid rank functions.
+
+\subsubsection{The gap between the two optima}
+
+Under \(r\), consider the feasible schedule \((S_t)\) that serves every request on its label date and retains every request (choosing \(U=S_t\) on each date \(t\)).
+Each block \(B_X\) appears on at most \(|X|=q\) dates, contributing at most \(bpq\) to the block fee.
+On date \(t\), every scheduled request has label \(t\), so each test occurrence \(Y\) contributes at most \(1\) when \(t\in Y\) and \(0\) otherwise, for at most \(2q\) per test.
+Since \(k=bp\), we obtain \(\operatorname{OPT}(r)\le bpq+2qk=3qk\).
+
+Consider any schedule \((S_t)\). On each date \(t\), choose a retained set \(U_t\subseteq S_t\) minimizing
+the public price. If no request from some block is retained, its \(q^2k\) requests cost one unit each.
+Otherwise, for each \(X\) choose a date \(z_X\) when a request from \(B_X\) is retained.
+By the calendar lemma, at least \(k/2\) tests each contribute \(q\) on at least \(q+1\) such dates.
+Thus \(\operatorname{OPT}(r_0)\ge qk(q+1)/2\) in either case.
+
+\subsection{Agreement on balanced sets}
+
+Without loss of generality, assume that the algorithm queries
+the cost of every order in its output, as this uses at most \(T\) additional queries.
+
+Fix the algorithm's random seed and run it on \(r_0\).
+If \(r\) agrees with \(r_0\) on every query, the algorithm
+produces the same schedule with the same cost under \(r\),
+which is at least \(\operatorname{OPT}(r_0)\).
+
+For a set of requests \(S\) and each $X$, write \(C_X=S\cap B_X\).
+Call \(S\) \textit{balanced} if, for every block \(B_X\), each label in \(X\) occurs at least
+\((|C_X|-p)/q\) times in \(C_X\). We show that $r=r_0$ on every balanced set and that, with high probability,
+every set on the list is balanced. 
+
+Fix a balanced \(S\) and let \(U\subseteq S\).
+Let \(d_X\) count the distinct labels in \(U\cap B_X\).
+Draw a threshold \(j\) uniformly from \(\{1,\ldots,q\}\) and consider retaining the set
+\(V=\bigcup_{X:\,d_X\ge j} C_X\). We claim that
+\[
+  r_0(S)\le \mathbb{E}_j\bigl[|S\setminus V|+g_0(V)\bigr]
+  \le |S\setminus U|+g(U).
+\]
+This proves that $r_0(S)\le r(S)$ by choosing a minimizing $U$, and hence shows $r_0(S)=r(S)$.
+The first inequality follows by definition. We now focus on the second. First, expand LHS as $|S\setminus V|+pa(V)+q\sum_Y \mathbf{1}_{L_Y(V)\ne\varnothing}$,
+where the first two terms are block-wise and the last is test-wise, and similar for RHS. We now consider blocks and tests separately. Each test \(Y\)
+contributes \(q\) to \(q\sum_Y \mathbf{1}_{L_Y(V)\ne\varnothing}\) exactly when \(j\le\max_{X\subset Y}d_X\).
+Its expected contribution to LHS is therefore \(\max_{X\subset Y}d_X\le\min\{q,|L_Y(U)|\}\).
+We now look at blocks; for \(d_X>0\), we retain \(C_X\) with probability \(d_X/q\), so its expected contribution to $|S\setminus V|+p\,a(V)$ is
+\[
+  \frac{d_X}{q}p+\left(1-\frac{d_X}{q}\right)|C_X|
+  =p+(q-d_X)\frac{|C_X|-p}{q}
+  \le p+|C_X\setminus U|.
+\]
+Indeed, each of the \(q-d_X\) missing labels occurs at least \((|C_X|-p)/q\) times
+in \(C_X\setminus U\) by balance. If \(d_X=0\), it contributes $|C_X|$ to both sides.
+Summing over all blocks and tests proves the claim.
+
+\subsection{Proof of the lower bound}
+
+The algorithm's run on \(r_0\) is independent of the secret labels. It contains at most
+\(Q=\mathrm{poly}(n+T)\) queries and at most \(T\) output orders. For any set \(S\) on this list
+and \(x\in X\), the number \(Z_{X,x}\) of requests in \(S\cap B_X\) labeled \(x\) has
+distribution \(\mathrm{Bin}(|C_X|,1/q)\). For \(0<|C_X|\le q^2k\), Hoeffding's inequality gives
+\[
+  \Pr\!\left(Z_{X,x}<\frac{|C_X|-p}{q}\right)
+  \le \exp\!\left(-\frac{2p^2}{q^2|C_X|}\right)
+  \le \exp\!\left(-\frac{2p^2}{q^4k}\right)
+  = \exp\!\left(-\frac{8b}{q^4}\right).
+\]
+For \(|C_X|=0\) the event is impossible. A union bound over the list and all \(bq\) pairs \((X,x)\) gives failure
+probability at most \(bq(Q+T)\exp(-8b/q^4)=o(1)\) as \(q\to\infty\), since
+\(T\le b\), \(2^q\le b\) and \(n=4q^2b^4\).
+
+Thus for each randomization seed the entire list is balanced with probability \(1-o(1)\) over the labels.
+Averaging over all seeds and choice of labels yields an expected cost at least \(\operatorname{OPT}(r_0)/2\) for large \(q\), and we can choose a labeling to attain at least this value.
+Thus the expected ratio is at least \((q+1)/12\), where
+\(\log^*(n+T)=\log^*T+O(1)=O(q)\).
+
+\section*{Acknowledgements}
+The use of Ramsey theory is inspired by \href{https://arxiv.org/abs/1806.00949}{Alon, Livni, Malliaris and Moran}. Section 2 adapts the symmetry gap argument from \href{https://arxiv.org/abs/2610.18828v2}{Elmachtoub, Natura and Neuwohner}. GPT-6 Astra was used for literature lookup and to analyze ideas directed by the repository owner. GPT-6.3 Astra and Gemini 4 Neon were used for proofreading and simplification.
+\end{document}

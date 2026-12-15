@@ -166,9 +166,11 @@ question, studied for distances one and two for example
 in~\cite{hk:qian,hk:mnich}.
 
 \paragraph{Representing rational polytopes.}
-For a directed graph let \(\HH^{\to}(G)\) use indegree and
-outdegree one and the lower bound one on every proper nonempty
-outcut. We use simple graphs in both conventions.
+For a directed graph \(G=(V,A)\), let \(\HH^{\to}(G)\) consist
+of the vectors \(x\in\mathbb R^A_{\ge0}\) with indegree and
+outdegree one at each city and outgoing weight at least one
+for every nonempty proper subset of \(V\). We use simple graphs
+in both conventions.
 
 \begin{theorem}[Universality]\label{hk:universal}
 Every nonempty rational polytope is rationally affinely isomorphic
@@ -1173,17 +1175,21 @@ Collapse all degree-four replacements and read back the ordinary
 choices. The flow missing at \(U\)
 equals the total missing at \(H\), since the remaining
 nonfixed degree equations in this choice balance across tails
-and heads. More explicitly, the choice consists of an equal
-number of tails and heads including its test positions, and
-every other variable edge within it joins a tail to a head.
+and heads. Count each test position \((C_j,D_j)\) with the
+choice whose private path carries occurrence \(j\), taking
+\(C_j\) as a tail and \(D_j\) as a head. The choice then has
+equally many tails and heads, and every other variable edge
+within it joins a tail to a head.
 Thus the restored step has value \(q=1\), with
 \(iH,jH,ij\) all half. All original test cuts are unchanged.
 The equation system therefore forces its unique extension
 at \(g=1\). The prism construction with the extra spoke \(Uc\)
 proves feasibility, so this optimum is unique.
 
-An integral extension at \(g=0\) instead omits \(Uc\), uses
-\(ij\) to one, and uses the two expensive edges \(bc,ca\).
+Suppose now that the system admits an integral extension at
+\(g=0\), as it does on YES inputs in Section~\ref{hk:hard}.
+To lift such an extension, omit \(Uc\), set \(x_{ij}=1\)
+and use the two expensive edges \(bc,ca\).
 The replacement link is the path
 \[
                          Y-b-c-a-i-j-Z

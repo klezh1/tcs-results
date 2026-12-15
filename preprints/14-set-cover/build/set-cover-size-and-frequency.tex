@@ -517,6 +517,7 @@ the correct probability, the disjoint orbit also has probability
 \(p^2\).
 
 \paragraph{Enlarging a perfect matching.}
+In class \(x\), row \(a\in H\) denotes the edge \((a,a+x)\).
 Write \(\pi_z\) for the product law of parameter \(z\) on subsets
 of the \(D\) rows of one class. Put
 \[
@@ -910,9 +911,11 @@ depends only on \(u,z_i\). Hence the probability of a regular draw
 with such a collision is at most \(2D/|\Lambda|\). We use this
 bound without conditioning on regularity.
 
-For any fixed bit support of size at most \(b_1\), the corresponding
-probability of a collision of distinct labels is at most
-\(2Db^2/|\Lambda|\). Its coefficient is fixed under the conditioning.
+For any fixed bit support \(S\) of size at most \(b_1\), a union
+bound over pairs of distinct labels in \(S\) gives probability at
+most \(2D b_1^2/|\Lambda|\) of a regular draw with such a collision.
+The coefficient \(\widehat G_i(S)\) is fixed under the conditioning,
+and the smoothing factor \(t^{b_i(S)}\) is at most one.
 On \(\mathcal R\), a term touching at most \(L\) blocks contributes
 to at most \(L\) of the \(J\)'s. Summing squared coefficients and
 adding the tail gives
@@ -1122,7 +1125,8 @@ At most \(dN/(kd)= N/k\) such repairs are needed.
 
 \paragraph{Soundness.}
 Suppose that at most \(kN(1-\delta)\) columns cover every row.
-Let \(a_w\) be the density of unselected copies of \(w\), so
+For \(D_w>0\) let \(a_w\) be the fraction of copies of \(w\) left
+unselected. Set \(a_w=0\) when \(D_w=0\). Then
 \(\E_\mu a_w\ge\delta\). Put \(f(w)=a_w\) when
 \(a_w\ge\delta/(4k)\), and zero otherwise. By the tagged product
 estimate,

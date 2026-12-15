@@ -10,7 +10,7 @@
 | [4](fixed-menu-assignment.pdf#page=4) | 2 · Finding a small balanced refinement |
 | [10](fixed-menu-assignment.pdf#page=10) | 3 · Hiding a balanced refinement |
 | [13](fixed-menu-assignment.pdf#page=13) | 4 · Evaluation circuits and the role of isolation |
-| [14](fixed-menu-assignment.pdf#page=14) | 5 · Four different costs for one common fee |
+| [15](fixed-menu-assignment.pdf#page=15) | 5 · Four different costs for one common fee |
 | [18](fixed-menu-assignment.pdf#page=18) | 6 · Three sharp gaps on the same two-choice menus |
 
 ## Related papers

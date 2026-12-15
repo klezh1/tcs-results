@@ -823,8 +823,9 @@ both rows at the next pair on the chain.
 \end{itemize}
 For example \(V^+\) is the union of \(V^-\) and \(O\), while
 the complement of any distinguished label is the union of
-the four other choices in its partition. Two different elementary
-choices can coexist exactly when they occupy disjoint rows,
+the four other choices in its partition. Each elementary choice
+coexists with itself. Two distinct elementary choices can coexist
+exactly when they occupy disjoint rows,
 are not two root inputs and are not two cycle choices.
 For sufficiency, if no input has been specified, at most three
 roots are occupied, since at most one shared cycle choice occurs.
@@ -1188,8 +1189,9 @@ in the reduced algebra. The right side is a sum of squares
 of degree-at-most-two polynomials. Hence the functional gives
 \(Z\) value at most three.
 
-The anchor has weight 24 and each active weight is at most
-eight, even if we add one to the weight of \(v^+\).
+In the base objectives \(W^\pm\) the anchor has weight 24 and
+each active weight is at most eight, even if we add one to the
+weight of \(v^+\). We count the other terms of \(J\) separately.
 Thus \(W^++x_{v^+}\le24\) and \(W^-\le24\).
 The clique inequalities for \(y,y'\) with output multiplier
 one give
@@ -1409,9 +1411,9 @@ solution. There are \(n=996k+20\) vertices, and the integral
 and semidefinite stable set values are \(208k+8\) and
 \(208k+8+\delta_k\), respectively.
 
-To see uniqueness integrally, in each anchored copy
-\(W+x_v\le24\), with strict inequality unless the anchor is
-selected. Indeed at most three active labels can be selected,
+For integral solutions the base objective \(W\) of each anchored
+copy satisfies \(W+x_v\le24\), with strict inequality unless the
+anchor is selected. Indeed at most three active labels can be selected,
 with total weight at most \(8+6+6=20\) even with the extra unit.
 The bound for \(J+x_o\) in Section~\ref{theta:stronger} then forces every anchor
 in a maximum stable set. Consequently each pair must choose

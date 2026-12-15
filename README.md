@@ -1,12 +1,12 @@
 # Algorithms and discrete optimization
 
-**Research drafts · December 2026** · [Lean proofs](lean/README.md) · [Reproducibility](verification/README.md)
+**Research drafts · December 2026** · [Papers](#papers) · [Extras](#extras) · [Lean proofs](lean/README.md)
 
 How much information does an algorithm need to recover an integral solution? The papers approach this question through value queries, approximation algorithms and the precision of convex relaxations. A related group studies how the arithmetic of incidence matrices constrains fractional optima.
 
-The abstracts summarize the claims in each manuscript. Six papers include Lean proofs of selected results, and 18 have written proofs only. In [paper 1](#paper-1), the Lean proof of the query bound assumes a hypothesis that the manuscript addresses separately. Python checks cover examples, certificates or source files.
+**[Paper 1](#paper-1) has a complete Lean proof of its main theorem.** The proof covers the worst-case query bound, the success probability on every input and termination of the search for query plans. Five other papers include partial Lean proofs. The remaining 18 have written proofs only. Python checks cover examples, certificates or source files.
 
-**AI Methodology**: Almost all insights can be attributed to AI. In particular, papers 1 to 24 were discovered, reviewed, and partially formalized in a single GPT 6.3 Astra persistent session across December 12-13, 2026 with minimal human intervention. In November 2026, the repository owner and GPT 6 Astra obtained an $\Omega(\log^* N)$ lower bound and an $O(\log\log\log N)$ upper bound for the approximation ratio of submodular joint replenishment, where $N$ is equal to the minimum of request and date counts. The [Ramsey proof](extras/ramsey-lower-bound.pdf) gives the original lower bound. Several sessions of 16-agent teams of GPT 6.2 Astra and Gemini 4 Carbon, as well as the repository owner, continued to study this problem but failed to reach a stronger lower bound, though nonetheless context and findings from these sessions may have accelerated the discovery of this repository's results. **The repository owner claims no credit.**
+**AI Methodology**: Almost all insights can be attributed to AI. In particular, papers 1 to 24 were discovered, reviewed, and partially formalized in a single GPT 6.3 Astra persistent session across December 12-13, 2026 with minimal human intervention. The full Lean proof of Paper 1’s main theorem was completed on December 14. In November 2026, the repository owner and GPT 6 Astra obtained an $\Omega(\log^* N)$ lower bound and an $O(\log\log\log N)$ upper bound for the approximation ratio of [submodular joint replenishment](#paper-2), where $N$ is equal to the minimum of request and date counts. The [Ramsey proof](extras/ramsey-lower-bound/ramsey-lower-bound.pdf) gives a human-developed and simplified presentation of the original lower bound. Several sessions of 16-agent teams of GPT 6.2 Astra and Gemini 4 Carbon, as well as the repository owner, continued to study this problem but did not make further progress, though nonetheless context and findings from these sessions may have accelerated the discovery of this repository's results. **The repository owner does not claim credit.**
 
 ## Papers
 
@@ -14,15 +14,15 @@ Select a title for its abstract and formalization status. Each PDF contains the 
 
 | No. | Paper | Proof status | PDF |
 | ---: | --- | --- | ---: |
-| 1 | [Exact submodular minimization](#paper-1) | [Conditional in Lean](lean/docs/1.md) | [79 pp.](preprints/01-exact-sfm/subquadratic-submodular-minimization.pdf) |
+| 1 | [Exact submodular minimization](#paper-1) | [Main theorem fully formalized in Lean](lean/docs/1.md) | [79 pp.](preprints/01-exact-sfm/subquadratic-submodular-minimization.pdf) |
 | 2 | [Joint replenishment and facility location on lines and trees](#paper-2) | [Partial in Lean](lean/docs/2.md) | [42 pp.](preprints/02-ordered-assignment/ordered-submodular-assignment.pdf) |
 | 3 | [Assignment with explicit fees](#paper-3) | Written only | [45 pp.](preprints/03-explicit-assignment/explicit-submodular-assignment.pdf) |
 | 4 | [Integral recovery with a small LP gap](#paper-4) | Written only | [38 pp.](preprints/04-rank-cost-recovery/rank-cost-recovery.pdf) |
-| 5 | [Estimating nonnegative submodular functions](#paper-5) | Written only | [25 pp.](preprints/05-nonnegative-estimates/nonnegative-submodular-estimates.pdf) |
+| 5 | [Estimating nonnegative submodular functions](#paper-5) | Written only | [26 pp.](preprints/05-nonnegative-estimates/nonnegative-submodular-estimates.pdf) |
 | 6 | [Sketching monotone submodular functions](#paper-6) | [Partial in Lean](lean/docs/6.md) | [24 pp.](preprints/06-monotone-sketches/monotone-submodular-sketches.pdf) |
 | 7 | [Vertex cover under lift hierarchies](#paper-7) | Written only | [39 pp.](preprints/07-vertex-cover-hierarchies/vertex-cover-hierarchies.pdf) |
 | 8 | [Choosing between covering and packing](#paper-8) | [Partial in Lean](lean/docs/8.md) | [23 pp.](preprints/08-cover-or-pack/cover-or-pack.pdf) |
-| 9 | [Precision of fractional coloring](#paper-9) | Written only | [23 pp.](preprints/09-fractional-coloring/fractional-coloring.pdf) |
+| 9 | [Precision of fractional coloring](#paper-9) | Written only | [24 pp.](preprints/09-fractional-coloring/fractional-coloring.pdf) |
 | 10 | [Valued constraints above the basic LP](#paper-10) | Written only | [27 pp.](preprints/10-valued-constraints/basic-lp-valued-constraints.pdf) |
 | 11 | [Denominators of fractional covering numbers](#paper-11) | [Partial in Lean](lean/docs/11.md) | [20 pp.](preprints/11-fractional-covers/fractional-cover-denominators.pdf) |
 | 12 | [Denominators and faces of the metric polytope](#paper-12) | Written only | [21 pp.](preprints/12-metric-polytope/metric-polytope.pdf) |
@@ -31,13 +31,20 @@ Select a title for its abstract and formalization status. Each PDF contains the 
 | 15 | [Two-to-one games](#paper-15) | Written only | [11 pp.](preprints/15-two-to-one-games/polynomial-alphabet-two-to-one-games.pdf) |
 | 16 | [Tour recovery in the Held–Karp relaxation](#paper-16) | Written only | [18 pp.](preprints/16-held-karp/subtour-polytope.pdf) |
 | 17 | [Vertex cover at the Lovász theta bound](#paper-17) | Written only | [20 pp.](preprints/17-theta/vertex-cover-theta.pdf) |
-| 18 | [Symmetric submodular sketches](#paper-18) | Written only | [18 pp.](preprints/18-symmetric-sketches/symmetric-submodular-sketches.pdf) |
+| 18 | [Symmetric submodular sketches](#paper-18) | Written only | [19 pp.](preprints/18-symmetric-sketches/symmetric-submodular-sketches.pdf) |
 | 19 | [Threshold rank and game approximation](#paper-19) | Written only | [55 pp.](preprints/19-threshold-rank/threshold-rank-and-games.pdf) |
-| 20 | [Optimal oracle approximation for fixed menus](#paper-20) | Written only | [22 pp.](preprints/20-fixed-menus/fixed-menu-assignment.pdf) |
+| 20 | [Optimal oracle approximation for fixed menus](#paper-20) | Written only | [23 pp.](preprints/20-fixed-menus/fixed-menu-assignment.pdf) |
 | 21 | [Deterministic hardness for allocation and facility location](#paper-21) | Written only | [54 pp.](preprints/21-deterministic-transfer/deterministic-submodular-hardness.pdf) |
 | 22 | [Monotone multiway partition](#paper-22) | Written only | [30 pp.](preprints/22-multiway-partition/monotone-multiway-partition.pdf) |
 | 23 | [Facility location with explicit costs](#paper-23) | Written only | [24 pp.](preprints/23-facility-location/explicit-facility-location.pdf) |
 | 24 | [Submodular minimization with small integer values](#paper-24) | Written only | [11 pp.](preprints/24-bounded-integer-sfm/bounded-value-submodular-minimization.pdf) |
+
+## Extras
+
+| Title | Scope | Files |
+| --- | --- | --- |
+| [A Ramsey lower bound for offline submodular joint replenishment](extras/ramsey-lower-bound/ramsey-lower-bound.pdf) | A self-contained proof of the $\Omega(\log^*(n+T))$ value-oracle lower bound. | [PDF, 3 pp.](extras/ramsey-lower-bound/ramsey-lower-bound.pdf) · [LaTeX](extras/ramsey-lower-bound/ramsey-lower-bound.tex) |
+| [Pricing and precision in discrete optimization](extras/pricing-and-precision/pricing-and-precision.pdf) | A technical exposition of recovery from accurate relaxations, with proofs of a query bound from additive prices and a posterior movement inequality for minimization. | [PDF, 16 pp.](extras/pricing-and-precision/pricing-and-precision.pdf) · [LaTeX](extras/pricing-and-precision/pricing-and-precision.tex) |
 
 ## Abstracts and formalization
 
@@ -49,7 +56,9 @@ Select a title for its abstract and formalization status. Each PDF contains the 
 
 **Abstract.** How many evaluations does it take to minimize a real-valued submodular function on $n$ elements? The proposed randomized algorithm uses $O(n^{1.999999})$ value queries and finds an exact minimizer with probability at least $2/3$ on every input. Computation between queries is unrestricted. The proof tracks a hidden minimizer under a finite prior, reuses measurements as the posterior changes, and removes the prior by a finite comparison argument.
 
-**Formalization.** [Conditional Lean proof](lean/docs/1.md). For sufficiently large $n$, `sfm_of_traces` derives the query and success bounds from `HasTraces`. For each finite prior, the manuscript constructs an adaptive policy and monitor satisfying the required estimates on one execution distribution. That construction remains outside Lean. The reference checker verifies labels and cross-references in the LaTeX source.
+**Formalization.** The Lean proof of [Theorem 19.2](lean/docs/1.md) is complete, including measurement reuse and the removal of the prior. For every sufficiently large ground set, [`SFM.subquadratic_fair_bits`](lean/SFM/FairBits.lean) gives a family of query plans indexed by fair bit strings, chosen before seeing the input. Every execution makes at most $\lceil n^{1.999999}\rceil$ calls. For each real-valued submodular function, at least two thirds of the strings return an exact minimizer. Lean also proves that the search for these plans terminates. Appendix A’s bounds on setup time, storage and computation between queries have written proofs only.
+
+**Checks completed December 14, 2026.** The proof passed a [fresh Lean 4.36.0 kernel check](lean/docs/1.md#reproduce-the-checks). The independent checker nanoda accepted all 51,046 declarations in the proof export, including dependencies. The only axioms used were `propext`, `Classical.choice` and `Quot.sound`.
 
 ### Paper 2
 
@@ -167,7 +176,7 @@ Select a title for its abstract and formalization status. Each PDF contains the 
 
 [PDF](preprints/13-sparse-determinants/sparse-binary-determinants.pdf) · [LaTeX](preprints/13-sparse-determinants/build/sparse-binary-determinants.tex) · [Sections](preprints/13-sparse-determinants/README.md) · [Lean](lean/docs/13.md) · [Python](preprints/13-sparse-determinants/code/README.md) · [Back to list](#papers)
 
-**Abstract.** How large can the determinant of a square binary matrix be if only the total number of ones is fixed? Interpolating the logarithmic bounds from consecutive projective-plane densities gives an upper bound with equality only for direct sums of the corresponding incidence blocks. At fixed density, losing a constant factor allows only a bounded number of rows outside those blocks. When both planes exist, this stability yields exact eventual recurrences.
+**Abstract.** How large can the determinant of a square binary matrix be if only the total number of ones is fixed? Interpolating the logarithmic bounds from consecutive projective-plane densities gives an upper bound with equality only for direct sums of the corresponding incidence blocks. At fixed density, a determinant within a constant factor of the interpolated bound permits only a bounded number of rows outside those blocks. When both planes exist, this stability yields exact eventual recurrences.
 
 **Formalization.** [Partial Lean proof](lean/docs/13.md). Lean proves the tangent inequality and its equality cases for real $r\ge 3$, plus a penalty for irregular degrees at integer $r\ge 3$. The interpolation, full stability result and recurrences remain in the manuscript. Python checks the finite interpolation tables by rational interval arithmetic.
 
@@ -227,7 +236,7 @@ Select a title for its abstract and formalization status. Each PDF contains the 
 
 [PDF](preprints/19-threshold-rank/threshold-rank-and-games.pdf) · [LaTeX](preprints/19-threshold-rank/build/threshold-rank-and-games.tex) · [Sections](preprints/19-threshold-rank/README.md) · [Python](preprints/19-threshold-rank/code/README.md) · [Back to list](#papers)
 
-**Abstract.** How much edge weight can a graph retain if the normalized adjacency matrix of each remaining component has at most $n^\beta$ eigenvalues above $\lambda$? For $0<\lambda\le 0.9$ and small positive $\beta$, the paper determines the worst-case fraction up to constants in the exponent. The guarantee applies to weighted graphs, and simple unweighted graphs witness the obstruction. For a Unique Game with $k$ labels and optimum error $\varepsilon$, the algorithm achieves error $O(\sqrt{\varepsilon})$ for fixed $\beta$, in time $k^{O(n^\beta)}$ times a polynomial.
+**Abstract.** How much edge weight can a graph retain if the normalized adjacency matrix of each remaining component has at most $n^\beta$ eigenvalues above $\lambda$? For $0<\lambda\le 0.9$ and sufficiently small $\beta>0$ with $n^\beta\ge2$, the paper determines the worst-case fraction up to constants in the exponent. The guarantee applies to weighted graphs, and simple unweighted graphs witness the obstruction. For a Unique Game with $k$ labels and optimum error $\varepsilon$, the algorithm achieves error $O(\sqrt{\varepsilon})$ for fixed $\beta$, in time $k^{O(n^\beta)}$ times a polynomial.
 
 **Formalization.** No formal proof is included. Python checks the decomposition procedure on a finite graph family.
 

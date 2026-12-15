@@ -49,9 +49,10 @@ and faster approximation of games\par}
 
 \begin{abstract}
 How much edge weight can one keep if every remaining component
-must have at most \(n^\beta\) eigenvalues above \(\lambda\)?
-For \(0<\lambda\le9/10\) and small \(\beta\), the sharp
-worst-case answer is
+must have at most \(n^\beta\) eigenvalues of its normalized
+adjacency matrix above \(\lambda\)?
+For \(0<\lambda\le9/10\) and sufficiently small \(\beta>0\)
+with \(n^\beta\ge2\), the sharp worst-case answer is
 \[
   \exp\!\left[-\Theta\!\left(\min\!\left\{\ln n,\,
           \frac{\ln(1/\lambda)\ln(e/\beta)}{\beta}\right\}\right)\right].
@@ -74,8 +75,12 @@ The rank bound is sharp. With randomization we obtain additive
 approximations in near-linear time in the graph size for fixed
 rank, alphabet and accuracy, at a smaller positive cutoff.
 
-For vertex deletion, a regular subgraph on all but \(b\) vertices
-with at most \(r\) eigenvalues above \(1-\eta\) need not be given.
+For vertex deletion, join pairs carrying a constraint in which
+each label on either side has at most one partner. Suppose this
+graph contains a regular subgraph of positive degree on all but
+\(b\) vertices. Assume its normalized adjacency matrix has at most \(r\) eigenvalues
+above \(1-\eta\), where \(0<\eta\le1\).
+The subgraph need not be given.
 If the game is satisfiable after \(b\) deletions, we can find
 \(O(b/\eta)\) deletions in time \((k+1)^{2r}\) times a polynomial.
 \end{abstract}
@@ -1655,9 +1660,12 @@ encodings of the weights and the parameters.
 \end{theorem}
 
 For zero-one payoffs, \(C_e\odot C_e=C_e\). A bound \(d\) on the
-row and column sums allows \(D=d\).  For a \(d\)-to-one projection
-we may take \(D=\ceil{\sqrt d}\), since the columns in the
-forward orientation are orthogonal with squared norms at most \(d\).
+row and column sums allows \(D=d\). For a \(d\)-to-one projection,
+index rows by source labels and columns by target labels.
+The columns have disjoint supports and squared norms at most \(d\),
+so \(D=\ceil{\sqrt d}\) suffices. For these games, pad smaller
+alphabets to size \(k\) with dummy labels that always pay zero.
+Replacing a dummy by any original label cannot decrease the payoff.
 For general payoffs in the stated range one may always take \(D=k\).
 Parallel occurrences could first be averaged at each pair.
 
@@ -3624,9 +3632,9 @@ The algorithm receives none of the conductances, their support,
 it always detects and solves the case \(B=0\) exactly.
 \end{theorem}
 
-In particular, for unit costs it suffices that the constraint
-graph contain a regular subgraph of positive degree on all but
-\(h\) vertices with the given eigenvalue bound. Its vertex set and
+In particular, for unit costs it suffices that \(G_0\) contain
+a regular subgraph of positive degree on all but \(h\) vertices
+with the given eigenvalue bound. Its vertex set and
 an optimum satisfiable set can differ. If a satisfiable set omits
 at most \(b\) vertices and \(h\le b\), we delete \(O(b/\eta)\)
 vertices. This gives an \(O(1/\eta)\) approximation to the deletion

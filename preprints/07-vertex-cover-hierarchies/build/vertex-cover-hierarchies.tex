@@ -357,9 +357,10 @@ normal of coefficient sum \(S\ge2\) has rounded bound at least
 Suppose \(k\ge3\) and \(x\in Q_{2k-1}\) has coordinates at most
 \(1/(2k-2)\). It belongs to the preceding box. Consider an integral
 nonnegative normal of coefficient sum \(S>0\). For \(S\le2k-2\)
-a unit vector gives a bound of at least one. At \(S=2k-1\), a repeated
-coefficient or a nonedge in the support gives an integral stable set
-of value at least two. Otherwise this is a clique constraint.
+a unit vector gives a bound of at least one. At \(S=2k-1\), if
+some coefficient is at least two or the support contains a nonedge,
+an integral stable set has value at least two. Otherwise this is a
+clique constraint.
 For \(S\ge2k\), let \(q=\lfloor S/k\rfloor\ge2\). The preceding box
 gives a rounded bound of at least \(q\), and
 \(S\le qk+k-1\le q(2k-2)\). Thus every cut holds.
@@ -1150,8 +1151,12 @@ places \(pq\) factors of \(A\) in series. Nearly all vertices
 of the final graph carry one of these array entries.
 
 \paragraph{Common components.}
-Keep the formula and its private anchors. Use the unmarked cap
-\(Ra\) with two occurrence groups of sizes \(d,1\).
+Keep the formula construction of Section~\ref{sec:sagraph}.
+Each label clique retains its private anchor, an unmarked clique
+of \(R\) occurrences of \(a\) in two groups of sizes \(d\) and one.
+All edges between the two cliques except a perfect matching are
+present. Use the separate unmarked cap \(Ra\) with two occurrence
+groups of sizes \(d,1\).
 Use the paired rims of Section~\ref{sec:sagraph}, with secondary
 lengths specified below. The only symbols needing groups are
 \(a,t\). Insert a paired group with no external occurrences
@@ -2849,8 +2854,9 @@ input.
 \begin{proposition}\label{psd:match}
 On any output of the semidefinite reduction, let \(u\) be the
 fewest clauses violated by an assignment to the source formula.
-Then \(P=M+Ku\). Given only the graph and its optimal stable set
-coordinates \(x\), a polynomial time algorithm returns a cover
+Then \(P=M+Ku\). Given only the graph and the unique optimal
+vector \(x\) of first moments in stable set coordinates for the
+chosen relaxation, a polynomial time algorithm returns a cover
 of size at most \(M+Kh\). Its approximation ratio is at most
 \(1+1/(m2^b)\).
 \end{proposition}

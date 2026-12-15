@@ -95,7 +95,7 @@ giving the lower exponential base \(\sqrt2\), and used determinants
 to obtain the upper base \(\sqrt3\). The parameter concerns the
 \emph{total} of the matching weights. For example the seven lines
 of the Fano plane give a nonsingular matrix of determinant magnitude
-\(24\), but their covering number is \(7/3\). Even a disjoint union
+\(24\), but their fractional covering number is \(7/3\). Even a disjoint union
 of many such systems has denominator at most three. In general a
 regular \(r\)-uniform hypergraph of positive degree has covering
 number \(|V|/r\), by uniform weights in the two programs. Large
@@ -240,7 +240,7 @@ which is~\eqref{eq:cubic}. The right side of~\eqref{eq:cubic} has
 reduced denominator exactly \(D_h\).
 \end{proof}
 
-For \(h=6,7,8\) the respective covering numbers are
+For \(h=6,7,8\) the respective fractional covering numbers are
 \(281/54,451/81,688/117\). Induction using the characteristic
 equation of \(\omega\) gives
 \(\omega^{h-2}\le D_h\le\omega^h\). Since
@@ -303,9 +303,9 @@ We have
                   d_r(n)\le S_r(n)\le r^{n/2}.
 \end{equation}
 For the first inequality take an optimal fractional cover and an
-optimal fractional matching. Retain the rows of the incidence matrix
-with positive matching weight and the columns with positive cover
-weight. Complementary slackness gives \(Ax=\mathbf1\) and
+optimal fractional matching. In the edge-by-vertex incidence matrix,
+retain the rows with positive matching weight and the columns with
+positive cover weight. Complementary slackness gives \(Ax=\mathbf1\) and
 \(A^\top y=\mathbf1\) for the restricted vectors. If the columns
 are dependent, move \(x\) along a nonzero kernel direction until a
 coordinate first vanishes and delete that column. The sum of the
@@ -347,9 +347,10 @@ independently and uniformly in \(\{1,\ldots,R\}\), with zeros
 elsewhere. Set \(F=c^\top Tb\). For \(p\mid s\), condition on
 all variables except the two at the chosen entry. The coefficient
 of the first is affine in the second with slope prime to \(p\).
-If \(p\ge R\), that coefficient vanishes modulo \(p\) with probability
-at most \(1/R\). Otherwise at most one choice of the first variable
-makes \(F\) vanish modulo \(p\). Thus \(\Pr(p\mid F)\le2/R\).
+Suppose \(p\ge R\). The coefficient vanishes modulo \(p\) with
+probability at most \(1/R\). When it is nonzero modulo \(p\), at
+most one choice of the first variable makes \(F\) vanish modulo
+\(p\). Thus \(\Pr(p\mid F)\le2/R\).
 
 For \(p<R\) put \(u=\lceil\log_p R\rceil\). The same coefficient
 vanishes modulo \(p^u\) with probability at most \(1/R\).
@@ -1416,7 +1417,7 @@ averaging projection \(E=I_k\otimes(J/v)\). Form
 \[
       H=\begin{pmatrix} B&I\\ P&B^\top\end{pmatrix}.
 \]
-Every row and column has sum \(s\). Its cover number \(2kv/s\)
+Every row and column has sum \(s\). Its fractional cover number \(2kv/s\)
 would lose nearly all the arithmetic information in the matrix.
 We will delete a single one of \(P\).
 

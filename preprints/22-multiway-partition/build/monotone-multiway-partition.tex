@@ -124,6 +124,22 @@ For the promises in the last two rows we take the stipulated
 optimal profile as part of the input. The lower bounds allow
 the algorithm to see an optimal dual certificate as well.
 
+\paragraph{The dual certificate.}
+A batch at label \(i\) is any \(S\subseteq V\) avoiding all
+\(t_j\) with \(j\ne i\). It may omit \(t_i\).
+The configuration dual maximizes \(\sum_{e\in V}s_e\) over
+real element prices satisfying \(\sum_{e\in S}s_e\le f(S)\)
+for every batch at every label.
+The primal minimizes \(\sum_{i,S}z_{iS}f(S)\) over nonnegative
+batch weights satisfying \(\sum_i\sum_{S\ni e}z_{iS}=1\) for
+each element \(e\). Thresholding each
+column of a profile gives such weights at the same price.
+Conversely, the marginals \(x_{ie}=\sum_{S\ni e}z_{iS}\)
+form a feasible profile. The greedy vector for column \(i\)
+sums to at most \(f(S)\) on each batch, so the column's
+Lov\'asz price is at most \(\sum_S z_{iS}f(S)\).
+Thus the dual optimum equals the minimum profile price by LP duality.
+
 \paragraph{The rounding argument.}
 View the labels as vertices and the support of each row as
 a hyperedge. In the uniform case we sweep vertices one at a
@@ -402,7 +418,8 @@ Optimality forces both prices to equal the original value.
 If each element has at most two positive entries, of arbitrary
 sizes, the deterministic factor \(1+q_2/2\) holds. For rational profiles
 the algorithm uses a polynomial number of additional value
-queries and polynomial time apart from the oracle calls.
+queries. With exact rational answers, the running time apart
+from the oracle calls is polynomial in the input and answer lengths.
 \end{corollary}
 \begin{proof}
 For one common \(u\) uniform in \((0,1/2)\), transform every
@@ -496,8 +513,11 @@ the quantity in parentheses is exactly its Lov\'asz price.
 \end{theorem}
 
 \begin{proof}
-Set \(c=237/1000\), \(d=1/6\), and discard zero-weight incidences.
-Each label has a fixed number \(c_i=\min(c,y_i)\) and a
+Set \(c=237/1000\) and \(d=1/6\). Omit labels with \(y_i=0\)
+from the incidences, the retention rule and the sums below.
+All anchors still contribute to \(A\), and the residual set
+may go to any of the \(k\) labels.
+Each remaining label has a fixed number \(c_i=\min(c,y_i)\) and a
 decreasing parameter \(q_i\), initially \(y_i\). Retain \(i\)
 when its independent uniform key in \([0,1]\) is at most
 \(c_i/q_i\). As the parameters decrease, the retained set grows.
@@ -651,8 +671,9 @@ positive entries.
 For an arbitrary feasible profile of Lov\'asz price \(P=A+W\),
 a deterministic algorithm returns a feasible partition of
 price at most \(1.29989P\). It uses \(O(k+|E|)\) value queries.
-For rational inputs and an exact rational value
-oracle the running time is polynomial, including bit complexity.
+For rational inputs and an exact rational value oracle,
+the bit complexity apart from the oracle calls is polynomial
+in the input and answer lengths.
 \end{theorem}
 
 We first give a short comparison proving a factor below \(1.326\).

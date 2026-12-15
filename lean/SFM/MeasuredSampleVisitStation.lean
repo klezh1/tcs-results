@@ -1,0 +1,79 @@
+module
+
+public import SFM.MeasuredSampleVisitGlobal
+public import SFM.RepairVisitCost
+public import SFM.RestrictionAuditSetupStation
+public import SFM.MeasuredSampleVisitPurchase
+
+/-!
+# Physical transport at a live station
+
+Use the common menu and the actual retained set. A successful
+completion receives one charge form, its payment certificate, and a
+common pair of stamps for the entire posterior. The paid address list
+includes the requested deterministic inventory on every completion.
+-/
+
+@[expose] public section
+namespace SFM.Prior.Control.Station
+
+open Finset Budget Movement RestrictionAudit InformationCost
+open EpochCounts (Grid)
+open Kernels MeasuredSample PriceTransport
+open CenterUpdate.Host.Epoch
+open scoped Classical
+noncomputable section
+
+variable {n T : ℕ} {ι : Type} [Fintype ι] {s : Scale}
+  {G : Grid s n} {C : Ground n → Type} {g : Ground n}
+  {M : FiniteMenu.Global n} {π : Input n ι} {b t : ℕ}
+  {E : Epoch g ι} {f : File s G ι C g} {u : Desk T G ι C}
+  {hu : u.positive} {hn : 2 ≤ n}
+  {L : Inventory T G ι C}
+  {K : FilterSweep.Control.Tick (target π) s f.prior (u.rows hu) E f.store}
+  (R : Station L M π hn t u hu b E f K)
+  (B : Type) [Fintype B]
+  {m : ℕ} {Λ Ω κ : Type} [Fintype Λ] [Fintype Ω] [Fintype κ] [DecidableEq κ]
+  {X : CenterUpdate.Host.Epoch s n (Index m) Λ Ω} {r t₀ : X.Row}
+  {Z : Finset (Index m)} {Y : X.Watch r t₀ Z} {g' : Ground m} (J : Projection Y g')
+  {k : X.SlotIndex} (D : LiveProgress.Reset.Design Y.current k n (mesh s))
+  (ρ : Labels (Fin n) (Fin m))
+  (B₀ : PriceTransport.Model (Fin m) (Fin n) ℕ κ (Projection.Field m (mesh s)))
+  (U : Finset (Fin m)) (j : ℕ) (W : Finset (SetAt n))
+  (a : Option (B₀.Bank (mesh s)))
+
+local notation "visit₀" => (J.priceVisit D ρ B₀ U j)
+local notation "out₀" => (Model.Visit.Output (Fin n) × Form (SetAt n))
+
+
+theorem read_price (h : Large s n) (hm : m ≤ n) (hj : j ≤ Repair.jumpCap s)
+    (hc : B₀.Changes (J.model D ρ) U j) (hw : W.card ≤ n^40)
+    (hs : (visit₀).paidBefore u.paid a)
+    (ha : Model.Visit.height n ≤ M.bound)
+    (price : ((visit₀).charge u.paid W a : ℝ) ≤ budget π u hu b E f)
+    (hg : ∀ i, 0 < u.weight i → E.keep i → (visit₀).accurateBefore (π.sample i).val a)
+    (save : C g)
+    (handle : ∀ (v : Desk T G ι C) (z : out₀),
+      v.positive → u.paid ⊆ v.paid → (∀ i, 0 < v.weight i → 0 < u.weight i) →
+      (visit₀).Valid → (visit₀).Receipt W M v.paid z →
+      (∀ i, 0 < v.weight i → (E.keep i →
+        (visit₀).Good (π.sample i).val ((visit₀).record z.1.1) z.1.2) ∧
+          z.2.eval (π.sample i).val = z.1.2.cost (π.sample i).val) →
+      L.holds v b E (Refresh.updated b E f hu K R.center.checked save)) :
+    ∃ w : Refresh.CachePlan ι B M (C g), R.bought w := by
+  have hsmall := J.price_small D ρ B₀ U j h hm hj
+  have ht := J.price_length D ρ B₀ U j h hm hj hw u.paid a
+  have hv := J.price_valid D ρ B₀ U j h hm hc hsmall
+  have he : (visit₀).error + (visit₀).exposure a ≤ failure n := by
+    refine (J.price_error D ρ B₀ U j h hsmall a).trans ?_
+    unfold failure
+    exact one_div_le_one_div_of_le (pow_pos (Nat.cast_pos.mpr (by omega : 0 < n)) _)
+      (le_mul_of_one_le_left (by positivity) (by norm_num))
+  exact R.read_batch B (visit₀) W a hv
+    (J.price_rate D ρ B₀ U j h hm) hs (Model.Visit.globalStock n) (n^50) (n^50)
+    (J.price_mem D ρ B₀ U j h hm hc hsmall hs W) (by omega) (by omega)
+    ha (fun _ => save) E.keep (by omega) price he hg
+    (fun v z hp hs hr hh hx => handle v z hp hs hr hv hh hx)
+
+end
+end SFM.Prior.Control.Station

@@ -1,0 +1,1140 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.02in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Pricing and precision in discrete optimization},
+  pdfsubject={Recovering integral solutions from accurate relaxations}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.45em plus .1em minus .1em}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\R}{\mathbb R}
+\newcommand{\den}{\operatorname{den}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\lgthree}{\log^{(3)}}
+\newcommand{\tight}{\mathcal Z}
+\newcommand{\prices}{\mathcal V}
+\newcommand{\feas}{\mathcal Y}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Pricing and precision in discrete optimization}\\[6pt]
+{\large Recovering integral solutions from accurate relaxations}
+\end{center}
+
+\begin{abstract}
+\noindent
+For integral optimization with submodular costs, the additive LP gap
+can bound the oracle information needed for exact recovery. We prove
+a bound of \(n^{O(1)}(en/(p+1))^{2p+2}\) value queries for integer
+costs on blocks of size at most \(n\), where \(p<n\) is the integer
+part of the gap and the dimension, block count and bit lengths are
+polynomial in \(n\). A short list of additive prices lets us recover
+all solutions' truncated excess costs. We separate this task from
+the computational complexity of finding compatible tight choices,
+derive an inequality relating price samples to posterior movement in
+submodular minimization, and examine how denominators constrain the
+smallest positive gap. Numbered citations refer to the research drafts
+in \emph{Algorithms and discrete optimization}.
+\end{abstract}
+
+\section{A missing day}
+
+An LP splits a request equally between days 1 and 3. Its optimum is
+unique and its relative error can be arbitrarily small. We show that
+the request must go on day 2 in every optimal integral schedule.
+
+Six requests, each for a distinct item, must be assigned to days in their
+windows. Requests \(a,b,c\) are pinned to days \(1,2,3\), respectively.
+An order is the set of requests served on one day. Its fee \(f(S)\) is
+the sum of the weights of the edges with at least one endpoint in \(S\).
+An edge costs its weight once if its endpoints are served together and
+twice if they are separated. The same fee applies on all three days.
+
+\begin{center}
+\begin{minipage}[c]{.42\linewidth}
+\centering
+\begin{tikzpicture}[scale=.78,
+  point/.style={draw,fill=white,circle,inner sep=1.8pt,minimum size=6mm}]
+  \coordinate (a) at (0,3.64);
+  \coordinate (b) at (-2.1,0);
+  \coordinate (c) at (2.1,0);
+  \coordinate (x) at (-1.05,1.82);
+  \coordinate (y) at (0,0);
+  \coordinate (z) at (1.05,1.82);
+  \draw[line width=.8pt] (a)--(b)--(c)--cycle;
+  \draw[line width=1.7pt] (x)--(y)--(z)--cycle;
+  \foreach \i in {a,b,c,x,y,z} \node[point] at (\i) {\(\i\)};
+  \node[above] at (0,4) {\small day 1};
+  \node[below] at (-2.1,-.42) {\small day 2};
+  \node[below] at (2.1,-.42) {\small day 3};
+\end{tikzpicture}
+\end{minipage}%
+\begin{minipage}[c]{.55\linewidth}
+\centering
+\begin{tabular}{ccc}
+\toprule
+Request & Window & Adjacent pins\\
+\midrule
+\(x\) & \([1,2]\) & \(a,b\) \\
+\(y\) & \([2,3]\) & \(b,c\) \\
+\(z\) & \([1,3]\) & \(a,c\) \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\small
+For an integer \(k\ge2\), give each of the six outer edges
+weight \(M=3k+1\) and each edge of the inner triangle weight \(2k\).
+\end{minipage}
+\end{center}
+
+For each day \(t\), let \(V_t\) be the requests eligible that day. The
+configuration LP buys a nonnegative amount \(y_{t,S}\) of each nonempty
+order \(S\subseteq V_t\). Its dual assigns each request a nonnegative
+price \(d_i\). Write \(d(S)=\sum_{i\in S}d_i\). With sums over eligible
+orders, the two programs have common value
+\[
+ L=\min_{y\ge0}\left\{\sum_{t,S} f(S)y_{t,S}:
+             \sum_{t,S:\,i\in S}y_{t,S}\ge1\ \ \forall i\right\}
+  =\max_{d\ge0}\left\{\sum_i d_i:
+              d(S)\le f(S)\ \ \forall t,S\right\}.
+\]
+
+The LP marginal \(x_{it}=\sum_{S\ni i}y_{t,S}\) measures how much
+of request \(i\) the LP serves on day \(t\). For an actual schedule
+each request is served exactly once. Consequently its cost exceeds
+the sum of the dual prices by \(\sum_t(f(S_t)-d(S_t))\).
+
+\newpage
+\subsection*{A certificate, then a schedule}
+
+On each day buy half of the order containing just its pin, and half of
+the order containing its pin and both adjacent flexible requests.
+Every request is covered exactly once. Try the prices
+\[
+ d_a=d_b=d_c=2M,\qquad d_x=d_y=d_z=M+3k .
+\]
+For any feasible schedule \(S_1,S_2,S_3\), the total of these prices
+is fixed. What can vary is the \emph{reduced cost} of each order,
+\(h_t(S)=f(S)-d(S)\).
+
+For an eligible order \(S\), let \(\ell\) count its flexible requests.
+Let \(m\) count those among them with neither adjacent pin in \(S\).
+If the pin is present, its two edges cost \(2M\). Each flexible request
+then adds either one or two outer edges. If the pin is absent, each adds
+two. After subtracting the pin price when present and \(M\) per
+flexible request, the outer edges leave \(Mm\).
+The triangle contributes the following remainder.
+\[
+\begin{array}{c|rrrr}
+\ell&0&1&2&3\\ \hline
+\text{weight of incident triangle edges}&0&4k&6k&6k\\
+\text{weight minus }3k\ell&0&k&0&-3k
+\end{array}
+\qquad
+h_t(S)=Mm+
+ \begin{cases}
+  0&\ell=0,2,\\
+  k&\ell=1,\\
+  -3k&\ell=3.
+ \end{cases}
+\]
+All three flexible requests can meet only on day 2, where \(z\) lacks
+an adjacent pin. Thus \(h_t\ge0\), including in the last case.
+The six purchased orders are tight, meaning their reduced costs are
+zero. By exact coverage both programs attain
+\[
+ L=6M+3(M+3k)=36k+9.
+\]
+
+\textbf{Both LP optima are unique.}
+Every price is positive, so each request has coverage exactly one in
+every optimum. Only the six tight orders can occur. If \(u_t\) is the
+amount of the larger order on day \(t\), exact coverage forces
+\[
+ u_1+u_2=u_2+u_3=u_1+u_3=1.
+\]
+Thus each \(u_t=1/2\) and each pin alone has mass \(1/2\).
+In particular the marginals of \(z\) are
+\((x_{z1},x_{z2},x_{z3})=(1/2,0,1/2)\).
+Conversely every optimal dual is tight on those same six orders.
+The singleton equations fix the pin prices and the three pair sums
+fix the flexible prices.
+
+\textbf{The integral choice.}
+Putting \(x,y,z\) together on day 2 costs \(L+1\). Every other schedule
+has some day with exactly one flexible request and costs at least
+\(L+k\). Assigning \(x,z\) to day 1 and \(y\) to day 2 attains \(L+k\).
+This is the best cost when each request may use only a day on which its
+LP marginal is positive. For \(k=2\) the three values are \(81,82,83\).
+In general, writing
+\(P\) for the integral optimum,
+\[
+ \frac{P-L}{P}=\frac{1}{36k+10}\longrightarrow0,
+ \qquad \frac{L+k}{P}\longrightarrow\frac{37}{36}.
+\]
+The optimal schedule spends its entire unit of excess on one order.
+That order has positive reduced cost under \emph{every} optimal dual.
+
+
+\newpage
+\section{The part of a solution that needs to be learned}
+
+A \emph{value query} names an arbitrary subset of one ground set and
+returns its exact cost. In the query model we allow unlimited computation
+between queries. Thus an algorithm can search a known finite family of
+solutions once it knows enough about the costs. Later we will ask how
+much time that search takes.
+
+Let \(\feas\) be such a family, and let \(S_j(y)\subseteq V_j\) describe
+the local choice made by solution \(y\) in block \(j\). Think of the
+orders on different days. The objective and the target values are
+\[
+ F(y)=c(y)+\sum_{j=1}^m f_j(S_j(y)),\qquad
+ P=\min_{y\in\feas}F(y),\qquad \Delta=P-L.
+\]
+Here \(c\) is known and \(L\) is a certified lower bound. A tuple \(v\)
+assigns a price vector \(v_j\) to each block, with
+\(v_j(S)=\sum_{i\in S} v_{j,i}\).
+We allow negative prices. Suppose a nonempty finite list \(\prices\)
+satisfies
+\begin{align}
+ v_j(S)&\le f_j(S) &&(v\in\prices,\ S\subseteq V_j), \label{eq:local}\\
+ B(y)&:=\max_{v\in\prices}\ell_v(y)\ge L,\quad
+   \ell_v(y):=c(y)+\sum_j v_j(S_j(y)) &&(y\in\feas). \label{eq:global}
+\end{align}
+For a schedule with one optimal covering dual, we can take a single
+tuple, using the dual prices on each day. Then \(B(y)=L\). Allowing
+several tuples will let us keep integer prices when the LP dual is
+fractional.
+
+\begin{proposition}[Pricing identity]\label{prop:identity}
+Set \(h_{v,j}(S)=f_j(S)-v_j(S)\). Every solution satisfies
+\begin{equation}\label{eq:identity}
+ \boxed{\displaystyle
+ F(y)-L=\bigl(B(y)-L\bigr)+
+       \min_{v\in\prices}\sum_{j=1}^m h_{v,j}(S_j(y)).}
+\end{equation}
+Both parts are nonnegative. In particular, for each integral optimum
+a single tuple makes the sum of its residual costs at most \(\Delta\).
+\end{proposition}
+
+\begin{proof}
+For fixed \(y\), the sum for tuple \(v\) equals \(F(y)-\ell_v(y)\).
+Minimizing over \(v\) gives \(F(y)-B(y)\). The two nonnegativity claims
+follow from \eqref{eq:global} and \eqref{eq:local}, respectively.
+\end{proof}
+
+\textbf{The order of the operations matters.}
+Take two blocks with one element each. Both cost one on the singleton
+and zero on the empty set. The only legal solution selects both elements.
+The tuples \((1,0)\) and \((0,1)\) certify \(L=1\). Each has residual
+one. Minimizing separately in the two blocks gives zero by combining
+different tuples, losing a unit in \eqref{eq:identity}.
+
+\textbf{A consequence for approximation.}
+Suppose explicit functions \(U_{v,j}\) satisfy
+\(h_{v,j}\le U_{v,j}\le A h_{v,j}\) with \(A\ge1\). Replacing the residuals
+in \eqref{eq:identity} gives an upper estimate of \(F(y)-L\). At an
+optimum it is at most \(A\Delta\), since \(B(y)-L\ge0\). Minimizing
+the estimate therefore gives cost at most \(L+A\Delta\).
+The factor \(A\) multiplies only the excess.
+
+\newpage
+\subsection*{Where do the prices come from?}\label{sec:tuples}
+
+A function \(f\) on subsets of \(V\) is \emph{submodular} if
+\(f(A)+f(B)\ge f(A\cap B)+f(A\cup B)\). Equivalently the marginal
+\(f(S\cup\{i\})-f(S)\), for \(i\notin S\), can only decrease as \(S\)
+grows. We assume \(f(\varnothing)=0\). The fee in Section~1 has these
+properties because each edge is paid for at the first endpoint selected.
+
+Order the elements. Let \(A_i\) be the set preceding \(i\), and set
+\[
+              v_i=f(A_i\cup\{i\})-f(A_i).
+\]
+To evaluate \(f(S)\), add just the elements of \(S\) in that order.
+Each marginal is at least \(v_i\), so \(v(S)\le f(S)\). Equality holds
+on every prefix. Integrating this inequality on the threshold sets of
+\(u\in[0,1]^V\) gives the greedy formula for the Lov\'asz extension
+\[
+ \widehat f(u):=\int_0^1 f(\{i:u_i>t\})\,dt
+        =\max_{v\text{ from an order}} v^\top u .
+\]
+Indeed, sorting by decreasing \(u_i\) makes every threshold set a
+prefix. On a binary vector the extension gives the original value.
+
+Let \(K\) be a known bounded polytope containing \(\feas\), where
+blocks \(x_j\) lie in unit cubes and equal the indicators of \(S_j(y)\)
+on solutions \(y\). For affine \(c\), using one order per block gives
+the linear programming relaxation
+\begin{equation}\label{eq:epi}
+ L=\min_{x\in K}\left(c(x)+\sum_j\widehat f_j(x_j)\right)
+   =\min_{x\in K,\,z\in\R}\{z:z\ge\ell_v(x)\text{ for every tuple }v\},
+\end{equation}
+where \(\ell_v(x)=c(x)+\sum_j v_j^\top x_j\).
+
+For scheduling with a monotone fee, take \(K\) to be fractional
+assignments with each request split to total one among eligible days.
+This gives exactly the LP value in Section~1. Threshold orders on
+each day realize the marginals at the displayed cost. Conversely,
+reduce surplus LP coverage to equality by dropping requests from
+fractions of orders. On each day the resulting orders cost at least
+the sum of any greedy prices against their marginals, hence at least
+the extension there.
+
+\textbf{Why a short list suffices.}
+Write all constraints in inequality form. With \(d\) variables in \(x\),
+a basic optimum of the dual of \eqref{eq:epi} has at most \(d+1\)
+positive entries, by its \(d+1\) equations for \((x,z)\).
+Keeping only the corresponding tuple rows and all constraints of \(K\)
+preserves \(L\), so \eqref{eq:global} follows. The tuple weights sum
+to one by the equation for \(z\). Consider
+\[
+ \min_{0\le t\le1}\max\{t,1-t\}=\tfrac12.
+\]
+For the rank-one fee \(f(S)=\min\{|S|,1\}\) on \(\{a,b\}\) with
+\(x=(t,1-t)\), the two orders give prices \((1,0)\) and \((0,1)\).
+The dual averages them equally. Keeping both tuples preserves integral
+residuals on every set, while the average prices either singleton at
+\(1/2\).
+
+We still need to obtain that certificate. Sorting gives a separation
+oracle for the tuple rows. The rational LP separation theorem used
+in \cite[\S3]{p4} then supplies a sufficient list. We will give a
+direct argument in the query model and include the cost of obtaining
+these prices in Theorem~\ref{thm:exact}.
+
+
+\newpage
+\section{Learning the first few units of excess}
+
+Suppose the \(f_j\) are integer valued. For a greedy tuple each
+\(h=f_j-v_j\) is a nonnegative integer submodular function. It can
+decrease under inclusion. In the rank-one example the order \(a,b\)
+gives
+\[
+                 h(S)=\one\{b\in S,\ a\notin S\}.
+\]
+Pinning \(b\) in or \(a\) out separately leaves a zero. Pinning both
+forces a unit of cost. The two pins are a general phenomenon.
+
+Write \(\lambda(A,D)=\min\{h(S):A\subseteq S\subseteq V\setminus D\}\)
+for disjoint \(A,D\). The sets in \(A\) and \(D\) prescribe ones and
+zeros, respectively.
+
+\begin{proposition}[{Two pins per unit, following \cite[\S\S2--3]{p4}}]\label{prop:pins}
+For every integer \(p\ge0\), the values of \(\lambda(A,D)\) with
+\(|A|,|D|\le p+1\) determine \(\min\{h(S),p+1\}\) for all \(S\).
+\end{proposition}
+
+\begin{proof}
+Fix \(S\). Begin with no pins. At any stage let \(\tight\) be the
+minimizers subject to the current pins, all consistent with \(S\)
+as far as those pins go. Submodularity closes \(\tight\) under union
+and intersection, since neither new feasible set can cost less than
+the minimum.
+
+If every member of \(\tight\) disagrees with \(S\) at a particular
+coordinate, pin that coordinate as in \(S\). Otherwise the intersection
+of all members lies in \(S\). For each \(i\in S\), some member contains
+\(i\). Let \(Z_i\) be the intersection of all such members. If
+\(Z_i\subseteq S\) for each \(i\), then their union together with the
+intersection of all members equals \(S\), proving \(S\in\tight\).
+In the remaining case take \(j\in Z_i\setminus S\). Pin \(i\) in and
+\(j\) out. This excludes every current minimizer.
+
+Each exclusion increases the minimum by at least one. Within \(p+1\)
+steps we either price \(S\) exactly or certify \(h(S)\ge p+1\).
+Thus taking the maximum of all tabulated answers consistent with \(S\)
+and capping at \(p+1\) works. Every such answer is at most \(h(S)\).
+\end{proof}
+
+If \(\lfloor\Delta\rfloor\le p\), use these tables on each block
+of each listed tuple. Discard a solution-tuple pair whenever a block
+reaches the cap. All surviving pairs give the exact cost via
+\(\ell_v(y)+\sum_j h_{v,j}(S_j(y))\). Proposition~\ref{prop:identity}
+ensures that at least one pair retains an optimum.
+
+\textbf{How large are the tables?}
+For \(|V_j|\le n\) and \(0\le p<n\) the number of restrictions per table
+is at most
+\[
+ \left(\sum_{i=0}^{p+1}\binom ni\right)^2
+        \le \left(\frac{en}{p+1}\right)^{2p+2}.
+\]
+Indeed with \(u=(p+1)/n\le1\), multiplying the sum by \(u^{p+1}\)
+gives at most \((1+u)^n\le e^{p+1}\). Each restricted minimum is
+itself an instance of submodular minimization.
+
+One cannot always certify a cost of \(p+1\) with fewer pins. Take
+\(p+1\) disjoint copies of the pair \((a,b)\) above and sum their
+residuals. To force all \(p+1\) units by one restriction, every \(b\)
+must be in and every \(a\) out. Any free coordinate lets one pair
+avoid its charge. This explains the count of pins without claiming
+a lower bound on arbitrary value queries.
+
+\newpage
+\subsection*{How many separation calls buy a certificate?}
+
+Here is a direct query bound for the rational LP step. It uses the
+classical centerpoint theorem. The price is a very large calculation
+on explicit data. Such a calculation is free in the query model.
+
+For integers \(D,b\ge1\), put
+\[
+ H=D!\,2^{bD},\qquad
+ C(D,b)=2+\left\lceil D(D+1)\ln(3H^2)\right\rceil .
+\]
+
+\begin{lemma}[Pricing a rational epigraph]\label{lem:grid}
+Let \(K\subset\R^{D-1}\) be a known nonempty bounded polytope. Consider
+minimizing \(z\) over \(x\in K\) subject to a nonempty finite family of
+implicit inequalities \(z\ge\ell_v(x)\) for affine \(\ell_v\). Every
+row, including those of \(K\), has integer coefficients and right side
+of magnitude at most \(2^b\) after clearing denominators. A call at
+\(x\in K\) returns a maximizing row and its coefficients.
+
+At most \(C(D,b)\) calls suffice to find the optimum and a subsystem
+of the returned rows preserving its value on \(K\).
+\end{lemma}
+
+\begin{proof}
+Make one call at any rational point of \(K\) and retain its row.
+Every subsystem containing this row has a finite minimum attained at
+a vertex. Indeed the objective is bounded below and its optimal face
+is nonempty and bounded. By Cramer's rule every vertex lies on the grid
+\[
+ G^D,\qquad G=\{u/v:u,v\in\mathbb Z,\ |u|\le H,\ 1\le v\le H\},
+\]
+since the determinants in the rule have at most \(D!\) terms of
+magnitude at most \(2^{bD}\). Begin with all grid points satisfying
+\(x\in K\) and the retained row.
+
+While the candidate set \(A\) is nonempty, choose a centerpoint
+\(a=(x_a,z_a)\in\operatorname{conv} A\). Every closed halfspace
+containing \(a\) contains at least \(|A|/(D+1)\) candidates. Query at
+\(x_a\), which lies in \(K\).
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item If the returned row is violated, retain it and delete every
+candidate violating it. This deletes the candidates in the closed
+halfspace \(\ell_v(x)-z\ge\ell_v(x_a)-z_a>0\).
+\item Otherwise \(a\) is feasible for the full LP. Record it and
+delete all candidates with \(z\ge z_a\).
+\end{itemize}
+Each step multiplies the count by at most \(1-1/(D+1)\). Starting with
+at most \((3H^2)^D\) points gives the stated bound, including the
+first call. At exhaustion an optimal vertex of the final subsystem
+must have been deleted by a feasible point, since it satisfies every
+retained row. Thus the best recorded point optimizes the full LP
+and the subsystem.
+\end{proof}
+
+\textbf{Existence of the centerpoint.}
+Intersect the convex hulls of all subsets of \(A\) missing fewer
+than \(|A|/(D+1)\) points. Any \(D+1\) hulls share a candidate, so
+Helly's theorem gives a common point. A closed halfspace through it
+cannot contain fewer than \(|A|/(D+1)\) candidates, since the others
+would then have their hull strictly on the opposite side.
+The hulls are rational and explicit, so a rational common point can be
+found without queries.
+
+For completeness, a minimal family of hulls with empty intersection
+would have at least \(D+2\) members. For each member choose a point
+in all the others. An affine dependence among these points yields,
+by separating positive and negative coefficients and normalizing,
+two equal convex combinations on disjoint supports. Their common
+value belongs to every hull, since for each hull at least one
+combination avoids its exceptional point. This proves the Helly
+step used above.
+
+\newpage
+\subsection*{The recovery bound with all oracle costs included}
+
+In \eqref{eq:epi} take \(K\subset\R^d\) known and bounded, with \(m\ge1\)
+blocks given by coordinate projections of size at most \(n\ge1\).
+The known finite family \(\feas\subseteq K\) is nonempty and binary on
+the blocks. Assume rational data and a known integer \(\beta\ge1\).
+After clearing each row of \(K\) and the affine cost \(c\) separately,
+assume \(2^\beta\) bounds all integer magnitudes, including the clearing
+denominators. This permits \(\beta\) polynomial in \(d\) and the original
+bit lengths. A query returns one \(f_j(S)\).
+
+\begin{theorem}[{Exact recovery, explicit form of \cite[Theorem~2]{p4}}]
+\label{thm:exact}
+Let the \(f_j\) be normalized integer submodular functions, possibly
+nonmonotone, with \(|f_j(S)|\le2^\beta\). Put
+\[
+ b=2\beta+\lceil\log_2(4mn+4)\rceil,\qquad
+ R(n,p)=\left(\sum_{i=0}^{p+1}\binom ni\right)^2 .
+\]
+For \(0\le p<n\) integral, under the promise
+\(\lfloor P-L\rfloor\le p\), a deterministic algorithm constructs
+\(r\le d+1\) price tuples and finds an exact optimum using at most
+\[
+ \boxed{mn\,C(d+1,b) + r m\,R(n,p)\,(n+1)\,C(n+1,b)}
+\]
+value queries. No LP solutions or optimum values need be supplied.
+\end{theorem}
+
+\begin{proof}
+A greedy price has magnitude at most \(2^{\beta+1}\). Even if all \(mn\)
+terms contribute to one coefficient, multiplying by the denominator
+of \(c\) and adding \(c\) stays within \(2^b\).
+A maximizing row in \eqref{eq:epi} takes at most \(mn\) calls by
+sorting and evaluating the nonempty prefixes of each block. Apply
+Lemma~\ref{lem:grid}, then solve the explicit subsystem and take a
+basic optimal dual as on page~\pageref{sec:tuples}. Its \(r\) retained tuple rows satisfy
+\eqref{eq:local}--\eqref{eq:global}. This accounts for the first term.
+
+For each tuple and block, tabulate the restricted minima in
+Proposition~\ref{prop:pins}. Under pins \(A,D\) the free ground set
+is \(W=V_j\setminus(A\cup D)\). Set \(h=f_j-v_j\).
+Minimize the Lov\'asz extension of \(h(A\cup\cdot)-h(A)\) on
+\([0,1]^W\), adding back \(h(A)\). This minimum is exact, since
+threshold averaging cannot beat the best set. The intercept has
+magnitude at most \((2n+1)2^\beta\) and each marginal at most \(4\cdot2^\beta\).
+Lemma~\ref{lem:grid} thus applies again, with at most \(n+1\) calls
+per row for \(A\) and the successive extensions of \(A\). The second
+term counts all these calls. Search the surviving solution-tuple
+pairs as above. At least one optimum survives.
+\end{proof}
+
+\textbf{The promise can be detected.}
+In fact the tables give \(\min\{F(y)-L,p+1\}\) for \emph{every}
+\(y\in\feas\). Put \(a=p+1\). By nonnegativity in
+\eqref{eq:identity}, the truncated excess is exactly
+\[
+ \min\left\{a,\, B(y)-L+
+       \min_{v\in\prices}\sum_j \min\{h_{v,j}(S_j(y)),a\}\right\}.
+\]
+Any tuple affected by an inner cap already reaches the outer cap.
+Start at \(p=0\) and extend the tables one level at a time until
+the minimum over \(y\) is strictly below \(p+1\), or stop at \(n-1\),
+when the fully pinned restrictions reveal all raw values. Reusing
+entries costs no more queries than knowing the stopping level
+\(\min\{\lfloor P-L\rfloor,n-1\}\) in advance.
+
+If \(m,d,\beta\) are polynomial in \(n\), this is
+\(n^{O(1)}(en/(p+1))^{2p+2}\) queries at level \(p\).
+The centerpoint calculation and the search over \(\feas\) can both
+take exponential time even when \(p=0\).
+
+\newpage
+\section{What if there is no useful cost unit?}
+
+If a restriction can raise a minimum by \(10^{-100}\), counting the
+number of increases soon becomes expensive. Return to a schedule with
+optimal request prices \(d\). For \(S\subseteq V_t\), set
+\(h_t(S)=f(S)-d(S)\). These residuals are nonnegative, and every
+schedule has
+\[
+             F(y)=L+\sum_t h_t(S_t).
+\]
+Thus we can also ask for estimates valid on \emph{every} order.
+The need for simultaneous validity comes from choosing a schedule
+\emph{after} seeing the estimates.
+
+For \(n\) elements and a polynomial query budget the distortion for
+estimating a normalized monotone submodular function everywhere has order
+\(\sqrt{n/\ln(en)}\) \cite[Theorems~1 and~3]{p6}.
+For general nonnegative submodular functions it has order \(n\),
+even with both endpoint values zero \cite[Theorem~6]{p5}.
+Here distortion \(A\) means \(h\le U\le A h\).
+Subtracting prices preserves submodularity and can destroy monotonicity.
+Even the residual in the rank-one example rises from zero to one and
+then falls to zero.
+
+\textbf{A more useful estimate.}
+Let \(\ln(en)\le J\le n\), \(H=n/J\), and permit \(n^{O(1)}e^J\)
+queries with polynomial-bit rational fees. For schedules on intervals
+with one common normalized monotone submodular fee, the tables of
+\cite[Theorem~1 and Lemma~4]{p5} give, for \(0<r\le1\),
+\[
+ \begin{split}
+   h_t(S)&\le U_t(S)\le C H\ln(eH)\, h_t(S),\\
+   h_t(S)&\le U_{t,r}(S)\le C H\ln(e/r)\,h_t(S)+2r d(S)
+ \end{split}
+\]
+for an absolute \(C\). The second bound spends some of the original
+price to reduce the multiplier on the residual. A reason that the
+price matters is \(h_t(S\setminus\{i\})\le h_t(S)+d_i\), by monotonicity
+of \(f\).
+
+For \(P>0\), put \(E=H\Delta/P\). Minimize the sum of the best upper
+estimates per order. Testing \(r=2^{-j}\), \(0\le j\le\lfloor\log_2 H\rfloor\),
+suffices. If \(1/H\le E\le1\), take \(E\le r<2E\) in the analysis.
+The optimum schedule pays total price \(L\) and total residual \(\Delta\).
+Comparison with that schedule bounds the returned cost by
+\[
+ L+CH\ln(e/E)\Delta+4EL .
+\]
+Using the first estimate as well gives ratio
+\(1+O(E\min\{\ln(e/E),\ln(eH)\})\) for \(0<E\le1\), and exact recovery
+at zero. The algorithm never needs to know \(E\).
+
+For the promise \(\Delta\le\eta P\), let \(\bar E=H\eta\).
+When \(0<\bar E\le1\) and \(H\) is sufficiently large, the excess
+over one at \(\bar E\) is necessary up to constants for randomized
+algorithms using \(e^J\) calls. The three-day examples in
+\cite[Theorem~8]{p5} allow the algorithm to know \(P\), both full
+optimal LP faces, and even the fee of every eligible order tight for
+some optimal dual. Their integer answers use \(O(\ln n+\ln(1/\eta))\)
+bits, within the stated polynomial bit model when this length is
+polynomial.
+
+To see the scale of this statement, take \(J=\ln(en)\) and
+\(\eta=1/n\). Then \(\bar E=1/\ln(en)\). For sufficiently large \(n\),
+the worst excess ratio at a polynomial budget is of order
+\(\ln\ln n/\ln n\), even though the promise on the objective error
+is much smaller. For a lower bound against any fixed polynomial
+degree, take \(J=C_0\ln(en)\) for a sufficiently large constant \(C_0\).
+Only the constant factors change.
+
+\newpage
+\subsection*{Three comparisons of query costs}
+
+\textbf{1. Exact LP values can conceal many bits.}
+Take \(m\) disjoint triples of requests \((a_i,b_i,x_i)\). Force \(a_i\)
+to day 1 and \(b_i\) to day 2, and let \(x_i\) choose either. Start
+each pinned request in its own class. A hidden bit places \(x_i\) in the
+class of \(a_i\) or \(b_i\). The fee counts the number of classes hit
+by an order. This is a partition matroid rank, and also a coverage fee.
+
+The pins alone cost \(2m\) and give a dual certificate by pricing them
+at one and the other requests at zero. Serving each \(x_i\) with its
+classmate attains \(P=L=2m\). Every mistake costs one. A deterministic
+algorithm using \(q\) queries has at most \((2m+1)^q\) transcripts,
+and each output is exactly correct for at most one bit string. A
+randomized algorithm with success at least \(2/3\) on every input has
+some fixed tape succeeding on at least \(2/3\) of the uniform strings.
+Consequently
+\[
+                    (2m+1)^q\ge \tfrac23\,2^m .
+\]
+Even given this common dual and the optimum value, exact recovery takes
+\(\Omega(m/\ln(2m))\) calls. This is the counting idea behind
+\cite[Corollary~10]{p5}. Section~\ref{sec:two} will give a stronger
+separation with a unique LP optimum.
+
+\textbf{2. An extra unit has a price.}
+For a matroid rank, \(f(S)\) counts the largest independent subset
+of \(S\). The greedy prices are zero or one, and a residual counts the
+additional rank available beyond the elements of \(S\) already chosen
+by the greedy basis. Consider minimizing rank over spanning trees of a
+known graph with \(n\) edges, or minimizing a common rank on interval
+orders for \(n\) requests. Use \eqref{eq:epi} on the spanning tree
+polytope in the first problem and the configuration LP in the second.
+For integer \(0\le p\le n\) and \(0\le a\le10^{-5}n\), the least query
+budget \(Q\) for cost at most \(P+a\) under \(\Delta\le p\) satisfies
+\[
+ \ln(2+Q)=\Theta\!\left(\ln(en)+p\ln\!\left(1+\frac{n}{p+a+1}\right)\right)
+\]
+for either problem \cite[Theorem~10]{p4}. This includes randomized
+success at least \(2/3\). The lower bounds already hold on three days
+for scheduling. At \(a=0\) the restriction count in Section~3 has the
+right logarithmic order.
+
+\textbf{3. The calendar can change the answer.}
+For either rank problem, take \(P>0\) and promise
+\(\Delta\le\eta P\), \(0\le\eta\le1\). With no LP advice, a fixed
+polynomial query budget gives a \(1+o(1)\) approximation precisely when
+\(\eta=o(\ln(en)/n)\) \cite[Corollary~14(ii)]{p4}. At \(\eta=1/n\)
+even exact recovery is possible. Indeed, \(P\le n\) makes \(p=1\)
+sufficient. Compare this with the example on the previous page.
+
+Return to interval scheduling with general normalized monotone
+submodular fees. Let \(N=\min\{n,T\}\), where \(T\) is the number of
+days. Without a gap promise, the worst configuration LP ratio and
+the best polynomial-query approximation to \(P\) in expectation both
+have order \(1+\lgthree N\). We iterate the base-two logarithm three
+times, truncating below at one for small arguments. Coverage fees
+witness the LP gap. Hidden ranks force the algorithmic loss even with
+an optimal primal and dual supplied and \(P/L\le1+N^{-1/2+o(1)}\)
+\cite[Theorems~1--3]{p2}.
+
+The two scales can be combined. For \(E>1\) as defined above,
+\cite[Theorem~2]{p5} gives a ratio \(O(1+\lgthree(2+E))\).
+The algorithm uses the residual estimates to choose which parts of
+the calendar still need rounding.
+
+\newpage
+\section{When can the tight choices coexist?}
+
+Now count computation as well as queries. When \(P=L\), every
+optimal schedule uses only tight orders for any fixed optimal dual.
+Conversely, a partition into such orders has cost \(L\).
+Checking compatibility of these local requirements can dominate the work.
+
+\textbf{Two options per request.}
+On each day the tight orders, including the empty set, form a family
+closed under union and intersection. By the argument of Section~3
+one can describe this family by forbidden memberships and implications
+\(i\in S_t\Rightarrow j\in S_t\). To detect an implication, minimize
+\(h_t\) with \(i\) included and \(j\) excluded, and check if the minimum
+is positive. A forbidden membership needs just one pin.
+
+If each request has at most two eligible days, membership on a given
+day is a constant, a Boolean variable or its negation. Every implication
+therefore becomes a clause of at most two literals. Once the tight
+families are known, 2-SAT finds a schedule of cost \(L\) whenever one
+exists. With three choices, the requirement to select at least one
+already has three literals. For three days, \cite[Theorem~17]{p4}
+shows hardness of recovering even a \((1+1/2000)\)-approximation at
+\(P=L\) unless \(\mathrm P=\mathrm{NP}\). The common fee is a matching
+rank given by an explicit bipartite graph. The advice includes \(P\),
+one optimal LP solution with the fees of its support orders, and an
+integral optimal dual. This is consistent with polynomial query complexity and
+unlimited time at equality.
+
+\textbf{Common structure across all prices.}
+The basic LP for valued constraint satisfaction assigns a distribution
+to each local cost table, equating the marginal for each occurrence of
+a variable to that variable's distribution. The objective is the sum
+of expected costs. For label \(a\) at position \(i\) of table \(f\),
+add \(q_{fi}(a)\) to the table entries using that label and subtract
+the same amount from the corresponding unary cost. These changes cancel
+on every labeling and every consistent LP solution. Minimizing each
+changed term separately gives a lower bound. The best such bound is
+the LP value by duality, with the \(q\)'s the multipliers of marginal
+consistency. If \(P=L\), every optimal labeling minimizes every
+changed term at optimal prices.
+
+For example, let each edge of a triangle cost one when the bits at
+its endpoints agree and zero otherwise. Each edge can put half its
+mass on each unequal pair, giving consistent uniform marginals and
+\(L=0\). Every labeling has an equal pair and \(001\) has just one,
+so \(P=1\).
+Pinning any one bit to zero raises the LP value to one. With the
+remaining probabilities of a one denoted by \(r,s\), the three
+edge costs sum to at least \(2-r-s+|r+s-1|\ge1\).
+
+A \emph{conservative majority} returns a repeated input whenever there
+is one and otherwise chooses one of its three inputs. If applying it
+coordinatewise preserves a relation, the relation is determined by
+its unary and binary projections. Indeed, suppose a word agrees with
+some allowed word on every one or two coordinates. For a larger set
+of coordinates omit each of three distinct positions in turn. Induction
+gives three allowed words agreeing on the respective smaller sets.
+Their majority agrees everywhere on the larger set.
+
+For a fixed finite alphabet and finite language of nonnegative integer
+cost tables, allowing forbidden tuples, arbitrary finite nonnegative
+integer unaries and positive integer weights, \cite[Theorem~1]{p10}
+asks for one such operation preserving every table's minimizers under
+\emph{all} rational unary price changes. If one exists, the draft
+solves feasible instances \(I\) in \(4^{P-L}\operatorname{poly}(|I|)\)
+time using restricted LP optima. Otherwise fixed-factor approximation
+is NP-hard even at equality.
+
+
+\newpage
+\section{An exact dual can leave a minimizer hidden}\label{sec:two}
+
+The two-option algorithm still needs to learn the implications. Even
+with a known optimal dual, that task can require finding a hidden
+submodular minimizer. A one-marker version of \cite[\S7]{p24} shows
+exactly which part of an LP certificate reveals the answer.
+
+Let \(F\) be submodular on \(U\) with \(F(\varnothing)=F(U)=0\) and
+unique minimum \(-1\) at \(S^*\). Supply bounds on the absolute values
+of its marginals. Add a new element \(p\) and put \(V=U\cup\{p\}\).
+For \(S\subseteq V\) define
+\[
+ h(S)=F(S\cap U)+\one\{S\cap U\ne\varnothing,\ p\notin S\}.
+\]
+The indicator is submodular. Adding an original element can turn it on
+only when no original element and no marker is present. Adding \(p\)
+has gain zero or \(-1\), decreasing as the original set grows.
+Thus \(h\) is submodular, vanishes at both endpoints, satisfies
+\(h(S)\ge-\one\{p\in S\}\), and has unique minimizer \(S^*\cup\{p\}\).
+
+Give each element \(i\) a known weight \(w_i\ge2\), at least its
+absolute marginal bound for \(F\) on original elements. Put
+\(W=w(V)\) and \(H=h+w\). Then \(H\) is monotone submodular,
+\(H(V)=W\), and \(H(S)>0\) on every nonempty \(S\).
+
+Add requests \(a,b\) pinned to days 1 and 2. All of \(V\) is flexible.
+For \(u\in\{a,b\}\), let \(L_u(C)=V\) if \(u\in C\), and
+\(L_u(C)=C\cap V\) otherwise. Use the common fee
+\[
+                 g(C)=H(L_b(C))+w(L_a(C)).
+\]
+Each map preserves unions and sends intersections into intersections,
+so monotonicity and submodularity of the two summands give these
+properties for \(g\). One evaluation needs at most one call to \(F\).
+Sending \(S\) to day 1 and its complement to day 2 costs
+\[
+       \bigl(H(S)+W\bigr)+\bigl(W+w(V\setminus S)\bigr)=3W+h(S).
+\]
+
+\textbf{The public advice.}
+Give both pins price \(W\) each and each flexible request its weight,
+discounting \(p\) by one. These strictly positive prices sum to \(3W-1\).
+The reduced cost of an order containing \(a\) is
+\(h(S)+\one\{p\in S\}\) for its flexible part \(S\). An order containing
+\(b\) has reduced cost \(\one\{p\in S\}\). A nonempty order with no
+pin has strictly positive reduced cost. The prices are feasible and
+the integral schedule from \(S^*\) attains their sum.
+
+At any LP optimum coverage is exact. Only orders with \(a\) can cover
+\(p\) tightly. Their total mass is one, so all of it must cover \(p\).
+Tightness now forces \(S=S^*\cup\{p\}\), and the second order is
+forced too. The unique primal point gives away the answer. For fixed
+public weights, neither the value nor this dual depends on \(S^*\).
+
+For the family in \cite[Theorem~8]{p24}, finding an optimal schedule
+with success at least \(2/3\) on every input requires
+\(\Omega_\varepsilon(n\log\log n)\) worst-case expected queries even
+when supplied with \(P\) and this dual. For each fixed \(\varepsilon>0\)
+the \(n\)-request fees are integers in \([0,n\exp((\ln n)^\varepsilon)]\).
+
+\newpage
+\section{Prices as observations}
+
+Minimizing the Lov\'asz extension over the cube is always exact.
+Thresholding an optimal vector gives a minimum set almost surely.
+Here the LP gap is zero. The task is to find a minimizer from value
+queries to an arbitrary real submodular \(f\) on \(n\) elements.
+We may subtract \(f(\varnothing)\). The following calculation develops
+the price identity of \cite[pp.~3--4]{p1} for a finite experiment.
+
+At the current history let \(q_\omega\) be the posterior probability
+of table \(f_\omega\) in a finite family. Fix a minimizer \(X_\omega\)
+of each table once and for all, identifying sets with indicators.
+Sort by decreasing \(p_i\), where \(p=\sum_\omega q_\omega X_\omega\).
+Write \(g_\omega\) for the greedy prices in this common order.
+Then
+\begin{equation}\label{eq:information}
+ g_\omega\cdot(p-X_\omega)=
+ \underbrace{\widehat f_\omega(p)-f_\omega(X_\omega)}
+             _{\text{expected loss of a random threshold}}
+ +\underbrace{f_\omega(X_\omega)-g_\omega(X_\omega)}
+             _{\text{slack on the minimizer}} .
+\end{equation}
+Both terms are nonnegative. Denote the posterior mean of their sum
+by \(\ell\). If the prices coincide across tables then \(\ell=0\),
+so every threshold set of positive probability minimizes every table
+of positive probability.
+
+\begin{proposition}[A quantitative observation bound]\label{prop:move}
+An experiment produces a finite record \(r\) with probability
+\(K_\omega(r)\) on table \(\omega\). Write
+\[
+ \mu_r=\sum_\omega q_\omega K_\omega(r),\quad
+ p_r=\frac{1}{\mu_r}\sum_\omega q_\omega K_\omega(r)X_\omega,
+ \quad D=\sum_r\mu_r\|p_r-p\|_2^2 ,
+\]
+omitting zero-probability records. Let \(Y_r\) be a vector read from
+the record, and let \(a\) be a vector known before the experiment.
+Define
+\[
+ \epsilon=\sum_\omega q_\omega
+      \left\|g_\omega-a-\sum_r K_\omega(r)Y_r\right\|_1,\qquad
+ V=\sum_r\mu_r\left\|Y_r-\sum_s\mu_sY_s\right\|_2^2.
+\]
+Then \(\ell\le\epsilon+\sqrt{VD}\).
+\end{proposition}
+
+\begin{proof}
+The common vector \(a\) pairs to zero in expectation and
+\(\|p-X_\omega\|_\infty\le1\). With \(\bar Y=\sum_r\mu_rY_r\),
+\[
+ \ell\le\epsilon+
+ \sum_{\omega,r}q_\omega K_\omega(r)Y_r\cdot(p-X_\omega)
+ =\epsilon+\sum_r\mu_r(Y_r-\bar Y)\cdot(p-p_r).
+\]
+Apply Cauchy--Schwarz.
+\end{proof}
+
+Let \(\Pi\) be orthogonal projection onto
+\(\operatorname{span}\{X_\omega-p:q_\omega>0\}\).
+We may replace \(V\) by the variance of \(\Pi Y\), since every
+\(p-p_r\) lies in this span. We may also project the error vector
+inside the \(\ell_1\) norm defining \(\epsilon\), since it pairs
+only with \(p-X_\omega\). Thus it suffices to estimate the component
+of the prices in directions where the possible minimizers differ.
+
+For \(T\) adaptive experiments on a single hidden input, take \(r\)
+to be the complete new record at each step. Subscript \(t\) denotes
+the history before experiment \(t\), starting with \(t=0\).
+With \(W(p)=\sum_i p_i(1-p_i)\),
+\begin{equation}\label{eq:drift}
+ \sum_{t<T}\E\frac{(\ell_t-\epsilon_t)_+^2}{V_t}
+ \le \sum_{t<T}\E\|p_{t+1}-p_t\|_2^2
+ =W(p_0)-\E W(p_T)\le\frac n4 .
+\end{equation}
+Use \(0/0=0\). The equality follows by expanding squares and using
+\(\sum_r\mu_r p_r=p\) at each history. It requires the same chosen
+minimizer in a table throughout the experiment.
+
+\newpage
+\subsection*{What this inequality buys}
+
+Suppose every nonoptimal set has loss at least \(\tau>0\) on its
+table, and at every history \(\epsilon_t\le e\), \(V_t\le V\).
+Choose \(t\) uniformly from \(0,\ldots,T-1\) and output a uniform
+threshold of \(p_t\). By \eqref{eq:information}, Markov's inequality
+and \eqref{eq:drift}, the probability of an incorrect set is at most
+\[
+ \frac{1}{T\tau}\sum_{t<T}\E\ell_t
+ \ \le\ \frac{e}{\tau}+\frac{1}{\tau}\sqrt{\frac{Vn}{4T}} .
+\]
+Indeed the sum of positive parts of \(\ell_t-\epsilon_t\) is
+bounded in expectation by \(\sqrt{VT\sum_t\E D_t}\).
+This is an average over the finite prior. A bound of \(q\) calls
+per experiment would cost at most \(Tq\) queries.
+
+\textbf{Two bits of uncertainty.}
+Consider the four equally likely modular functions
+\[
+ f(S)= b\delta\,\one\{1\in S\}+ M(1+u)\,\one\{2\in S\},
+ \quad b\in\{-1,1\},\quad u\in\{0,1\},\quad M>\delta>0 .
+\]
+The minimizer is \(\{1\}\) for \(b=-1\) and empty for \(b=1\).
+Thus \(p=(1/2,0)\) and \(\ell=\delta/2\). Reporting both prices with \(a=0\)
+gives \(\epsilon=0\), \(V=\delta^2+M^2/4\), and \(D=1/4\) since
+the report identifies the minimizer. The lower bound on \(D\) from
+Proposition~\ref{prop:move} is only
+\(\delta^2/(4\delta^2+M^2)\) before projection.
+Since \(p_2=X_{\omega,2}=0\), projecting retains just the first
+coordinate. Its variance is \(\delta^2\) and the bound is exact.
+The second price can be omitted altogether.
+
+\textbf{Sampling a change in prices.}
+After a prefix \(A\), interchange adjacent elements \(i,j\) in that
+order. An amount
+\[
+ c=f(A+i)+f(A+j)-f(A)-f(A+i+j)\ge0
+\]
+moves from \(i\) to \(j\), where \(A+i=A\cup\{i\}\). The change in
+the price of \(X\) is \(c(X_j-X_i)\). In the parallel pair of
+Section~3, \(c=1\), exactly the cost of the violated implication.
+
+Now swap consecutive blocks \(i_1,\ldots,i_k\) and \(j_1,\ldots,j_\ell\)
+after \(A\). Write \(U_r,V_s\) for their prefixes of lengths \(r,s\),
+starting at zero, and \(a_{rs}=f(A\cup U_r\cup V_s)\). As the second
+block passes the first, elements \(i_r,j_s\) exchange mass
+\(a_{r,s-1}+a_{r-1,s}-a_{r-1,s-1}-a_{rs}\ge0\).
+Summing over any rectangle of consecutive rows and columns telescopes
+to four corners. Bisect the index intervals and choose children
+proportionally to their masses. For total mass \(m>0\) this samples a
+pair in \(O(\log n)\) calls. Returning \(m(e_{j_s}-e_{i_r})\) gives
+an unbiased sample of the swap's price change with squared norm
+\(2m^2\) \cite[Lemma~2.1]{p1}. Return zero if \(m=0\).
+
+If the old prices are known and the new order sorts \(p\), take
+the old vector as \(a\) in Proposition~\ref{prop:move}. In general
+the order changes repeatedly, and real inputs have no uniform
+\(\tau\). The \(O(n^{1.999999})\) query bound of
+\cite[Theorem~19.2]{p1} requires control of the price scales and
+reuse of measurements as the order changes. Removing the finite
+prior gives one distribution on query plans that succeeds with
+probability at least \(2/3\) on each input. The Lean proof covers
+this query bound with unrestricted auxiliary computation.
+
+\newpage
+\section{Which denominator measures precision?}
+
+Let \(P\) be an integer optimum, \(L\) a rational LP lower bound, and
+\(D=\den(L)\) its denominator in lowest terms. If \(P-L>0\) then
+\(P-L\ge 1/D\). Three quantities that can differ substantially are
+the determinant of an optimal basis, the least common denominator of
+an optimal vertex \(x\), and \(D\). Write \(\den(x)\) for the least
+positive integer making \(\den(x)x\) integral. The first two quantities
+control the last by divisibility when the data are integral. The sum
+in the objective can cancel most of the factors in \(\den(x)\).
+
+Consider a set system with \(n\) sets and incidence matrix \(A\),
+one column per set and one row per element. A cover selects sets whose
+union contains every element. Write \(P\) for its minimum cardinality.
+The fractional covering LP minimizes \(\one^\top x\) subject to
+\(Ax\ge\one\) and \(x\ge0\). At a vertex choose \(n\)
+independent tight constraints, including coordinate rows if needed,
+forming a binary matrix \(B\). Cramer's rule gives
+\[
+ \den(L)\ \mid\ \den(x)\ \mid\ |\det B|
+ \quad\text{at an optimal vertex}.
+\]
+To bound \(|\det B|\), border \(\one\one^\top-2B\) with an initial row
+and column of ones. Subtract the first row from all later rows.
+The new determinant has magnitude \(2^n|\det B|\).
+Hadamard's inequality on the original sign matrix now gives
+\[
+        P-L>0\quad\Longrightarrow\quad
+        P-L\ \ge\ \frac{2^n}{(n+1)^{(n+1)/2}}.
+\]
+
+\textbf{Cancellation in triangles.}
+Use the three two-element subsets of a three-element set. Its matrix
+\(A=\one\one^\top-I_3\) has determinant \(2\). Summing the constraints
+gives \(L\ge3/2\), attained at \(x=\one/2\). Equality forces every row
+tight, so this point is unique. The integral optimum is two. Take \(r\)
+disjoint copies to obtain
+\[
+ \begin{array}{c|c|c|c}
+ |\det A_{\rm total}| & \den(x) &\den(L)&P-L\\ \hline
+ 2^r&2&1\text{ if }r\text{ is even, else }2&r/2.
+ \end{array}
+\]
+This family even maximizes the absolute determinant for its order
+\(3r\) and \(6r\) ones \cite[Theorem~1]{p13}. The arithmetic problem
+of maximizing the denominator of a sum needs different constructions.
+For fractional vertex cover on 3-uniform hypergraphs with at most \(m\)
+edges, \cite[Theorem~1]{p11} shows that the largest reduced denominator
+is \(\lambda^{m+o(m)}\), where
+\(1.46557<\lambda<1.554674\).
+
+\textbf{Small row prices.}
+For a covering system with \(y\ge0,\ A^\top y=\one\) dual optimal,
+an integral cover \(z\) satisfies
+\[
+             \one^\top z-L=\sum_i y_i\big((Az)_i-1\big).
+\]
+If \(y>0\), a positive gap requires at least one row of price at most
+\(P-L\), since every positive integral row slack is at least one.
+For an optimal cover, every more expensive row must hold at equality.
+This is the same reasoning that limited the orders in Section~1.
+
+\newpage
+\section{The geometry left after pricing}
+
+If \(P\) is integral and \(P-L<1\), then \(P=\lceil L\rceil\).
+If \(P=L\), every integral optimum belongs to the optimal face.
+If in addition the LP point is unique in the solution coordinates,
+those coordinates identify an optimum. Even a very small positive gap
+moves every integral solution off the face.
+
+For the square covering systems of \cite[Theorem~1]{p8}, the LP can
+have unique strictly fractional primal and dual optima, with
+\(P-L=2^{n+o(n)}n^{-n/2}\) on the hard families. The same points
+optimize the packing LP, which maximizes \(\one^\top x\) subject to
+\(Ax\le\one,\ x\ge0\), and its dual. The integral packing optimum is
+\(P-1\), so the packing gap is \(1-(P-L)\).
+Even given both integer values and both fractional vectors, finding
+a cover within \((1-\varepsilon)\ln n\) for fixed
+\(0<\varepsilon<1\) is NP-hard \cite[Corollary~2]{p8}.
+
+\textbf{When a small face helps.}
+In the symmetric traveling salesman problem let \(P\) be the minimum
+tour length. The subtour LP minimizes total length on the complete
+graph with nonnegative fractional edge variables, degree two at every
+city and weight at least two across every nontrivial cut. Its value is
+\(L\). For distances one and two,
+\cite[Theorem~2]{p16} bounds the fractional part of \(L\) by \(1/2\)
+if the optimal face has dimension at most two. Thus \(P-L<1/2\)
+forces equality. A face of dimension \(d\) admits \(d\) coordinates
+whose values determine every point on it, by selecting independent
+rows of a basis for its direction space. Testing their \(2^d\) binary
+patterns finds a tour when one lies on the face. In dimension three
+the same draft gives fixed-factor hardness with exponentially small
+positive gap, even when all four vertices of the optimal tetrahedron
+are supplied.
+
+\textbf{A limit of the determinant argument.}
+For a semidefinite relaxation a price can be a positive semidefinite
+matrix \(Z\). Its contribution to the duality gap is an inner product
+\(\langle Z,X\rangle=\|Z^{1/2}X^{1/2}\|_F^2\) with a feasible matrix
+\(X\succeq0\). Nonnegativity survives. The binary basis bound has no
+such justification.
+
+For vertex cover the bound \(n-\vartheta(G)\) subtracts the Lov\'asz
+theta upper bound on the independence number from the number of
+vertices. The construction in \cite[Theorem~1 and Corollary~2]{p17}
+gives fixed-factor hardness with unique optimal vertex coordinates.
+Its positive error on the promised instances comes from iterating
+\[
+  b\longmapsto \frac{8b^2}{81-b^2},\qquad b\in[0,1].
+\]
+The result lies between \(8b^2/81\) and \(b^2/10\). Starting at one,
+\(\Theta(n)\) iterations therefore give \(2^{-2^{\Theta(n)}}\).
+At that precision the exact data are supplied by arithmetic circuits.
+Reading the expanded rational values can itself take exponential time.
+
+\medskip
+The opening example makes a useful test for a proposed recovery method.
+Does it keep the day-2 order that costs one extra unit? Can it rule out
+the alternatives that cost \(k\)? If the fee were hidden, which queries
+would establish those inequalities? Once the replies were known, could
+it find compatible orders efficiently? The first calculation in a new
+problem is often to write the objective minus its bound as a sum of
+nonnegative terms. The next is to identify which of those terms the
+available information lets us compute.
+
+\newpage
+\renewcommand{\refname}{Guide to the drafts}
+\begin{thebibliography}{24}
+
+\bibitem[1]{p1}
+\emph{Subquadratic value queries for exact submodular minimization}.
+See the guide to the proof on pp.~3--6 for the price identity,
+Lemma~2.1 for rectangle sampling, and Theorem~19.2 for the proposed
+query bound.
+
+\bibitem[2]{p2}
+\emph{Submodular joint replenishment and facility location on lines and
+trees}. Theorems~1--3 separate rounding, the configuration LP gap and
+the value-oracle lower bound.
+
+\bibitem[4]{p4}
+\emph{Integral recovery with submodular costs and a small LP gap}.
+Sections~2--3 give the restriction method and the price certificate.
+Sections~7 and 9 treat query budgets and computational hardness at
+equality.
+
+\bibitem[5]{p5}
+\emph{Estimating nonnegative submodular functions everywhere}.
+Sections~2, 4 and 5 develop the estimates and matching lower examples.
+Sections~6--7 study general feasible regions and signed costs.
+
+\bibitem[6]{p6}
+\emph{Optimal pointwise sketches for monotone submodular functions}.
+Theorems~1 and 3 give the adaptive upper and lower bounds.
+Theorem~10 treats parallel rounds.
+
+\bibitem[8]{p8}
+\emph{Precision and recovery for set cover and set packing}.
+Section~1 gives the arithmetic lower bound. Section~6 treats square
+matrices. Section~8 relates dual prices to the gap.
+
+\bibitem[10]{p10}
+\emph{Recovery above the basic LP for valued constraint satisfaction}.
+Theorems~1--3 distinguish majority, uniqueness and the arithmetic grid
+of LP values.
+
+\bibitem[11]{p11}
+\emph{Denominators of fractional covering numbers}.
+Theorem~1 and Sections~2--4 analyze the exponential growth rate.
+
+\bibitem[13]{p13}
+\emph{Determinants of sparse binary matrices}.
+Theorem~1 gives the interpolation inequality and describes equality.
+
+\bibitem[16]{p16}
+\emph{Support degree, faces and tour recovery in the Held--Karp
+relaxation}. Theorem~2 and Section~3 give the dimension threshold for
+distances one and two.
+
+\bibitem[17]{p17}
+\emph{Recovering a vertex cover from the Lov\'asz theta bound}.
+Theorem~1 and Corollary~2 separate two encodings of high precision.
+
+\bibitem[24]{p24}
+\emph{Exact submodular minimization with small integer values}.
+Theorem~8 in Section~7 constructs the two-date instance with a
+strictly positive public dual.
+
+\end{thebibliography}
+\end{document}

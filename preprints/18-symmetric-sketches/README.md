@@ -11,7 +11,7 @@
 | [9](symmetric-submodular-sketches.pdf#page=9) | 3 · A finite matrix averaging procedure |
 | [10](symmetric-submodular-sketches.pdf#page=10) | 4 · Testing an upper bound given by a graph |
 | [12](symmetric-submodular-sketches.pdf#page=12) | 5 · Building a graph for a bounded range |
-| [14](symmetric-submodular-sketches.pdf#page=14) | 6 · Combining scales without a range assumption |
+| [15](symmetric-submodular-sketches.pdf#page=15) | 6 · Combining scales without a range assumption |
 | [17](symmetric-submodular-sketches.pdf#page=17) | 7 · Lower bounds and the choice of ellipsoid |
 
 ## Related papers

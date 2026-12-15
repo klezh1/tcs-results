@@ -924,7 +924,7 @@ Use \(n\) bits to encode assignments, for example by padding
 to the formula length with required zeros. Given a batch \(S\)
 of clients in \(V\times\mathcal P\), write
 \(S_X=\{z:(X,z)\in S\}\), \(\alpha_X=|S_X|/m\).
-For a set \(A\) of strings let
+For a set \(A\) of at most \(2k\) strings let
 \[
  \sigma_X=\frac1m\sum_{z\in S_X}\delta_{P_A(X,z)},\qquad
  F_A(S)=\min_{U\ \mathrm{upper}}\mathcal J(U)
@@ -1112,20 +1112,27 @@ nonempty menu of permitted destinations for each row, and
 additive charges \(d_{Xt}\ge0\) on permitted pairs. Sums of
 additive charges range over these pairs. Destination
 \(t\) charges a normalized monotone submodular fee \(f_t(R)\)
-on the rows \(R\) sent there. We use rational data, with fees
-given by exact evaluation circuits. An assignment chooses one
-permitted destination for each row. A fractional assignment
-\(x\) has nonnegative unit rows supported on the menus. Write
+on the rows \(R\) sent there. A batch is eligible at \(t\) if
+every row in it permits \(t\). We use rational data and exact
+evaluation circuits for fees on all row subsets. A destination-specific
+fee given only on eligible batches can ignore ineligible rows.
+An assignment chooses one permitted destination for each row.
+A fractional assignment \(x\) has nonnegative unit rows supported
+on the menus. Write
 \[
   L(x)=\sum_t\widehat f_t(x_{\cdot t})+\sum_{X,t}d_{Xt}x_{Xt},
   \qquad \LP=\min_x L(x),\qquad G=\OPT
 \]
 for the fractional price, its minimum and the integral optimum.
-The configuration formulation uses nonnegative weights on eligible
-batches at each destination. Threshold batches realize the given
-marginals at price \(L(x)\), and convexity and homogeneity give
-the reverse bound. We may require exact unit row sums since surplus
-can be deleted. With exact unit row sums the dual maximizes
+The configuration LP assigns each eligible batch \(R\) at \(t\)
+a weight \(y_{tR}\ge0\) at cost
+\(y_{tR}(f_t(R)+\sum_{X\in R}d_{Xt})\). The marginals
+\(x_{Xt}=\sum_{R\ni X}y_{tR}\) must form a fractional assignment.
+We impose no constraint on \(\sum_R y_{tR}\) at a destination.
+Threshold batches realize the given marginals at price \(L(x)\),
+and convexity and homogeneity give the reverse bound. We may
+require exact unit row sums since surplus can be deleted.
+With exact unit row sums the dual maximizes
 \(\sum_X s_X\) over real row prices satisfying
 \(\sum_{X\in R}(s_X-d_{Xt})\le f_t(R)\) for each eligible
 batch \(R\) at \(t\). We will also use component prices, which are summed
@@ -1204,9 +1211,9 @@ Its optima satisfy
     \OPT'\le(1+\varepsilon)L(x)&\text{if it is satisfiable}.
  \end{cases}
 \]
-The time and encoding length are polynomial in \(n\) and
-the seed and parameter bit lengths, times the factor in
-\eqref{tr:size} with \(q<64|T|/\varepsilon\),
+The time and encoding length are polynomial in \(n\) and the
+bit lengths of the seed, \(x\) and the parameters, times the
+factor in~\eqref{tr:size} with \(q<64|T|/\varepsilon\),
 \(K=1\), \(\lambda=1/(4b)\), \(\eta_0=\varepsilon/8\),
 and \(\rho\) the largest inverse power of two at most
 \(\varepsilon/(8q)\). Here \(b\) can be the largest component
@@ -1298,17 +1305,22 @@ of the frequencies is needed.
 \begin{corollary}[Local assignment laws]\label{tr:local}
 Suppose each component is given a rational joint law on legal
 assignments of its rows, with common one-row marginals across
-components. Let \(L_{\rm loc}\) be the sum of their weighted
-expected costs plus the expected additive costs.
+components. For each row outside all components choose a
+rational marginal on its menu, for example a point mass at
+a cheapest permitted destination. Let \(L_{\rm loc}\) be
+the sum of the weighted expected component fees under the
+given laws and the expected additive charges under the row
+marginals.
 There is a common-fee lift with exact LP equality, NO optimum
 \(G\), and YES optimum at most \((1+\varepsilon)L_{\rm loc}\).
 If \(s\) bounds the number of atoms in each listed law, one may
 use \(K=1\) and \(q=O((|T|+bs)/\varepsilon)\).
 \end{corollary}
 \begin{proof}
-First assume the local laws are uniform on \(q\) slots,
-with repetitions allowed. In each row choose a single ticket
-list of this size realizing its marginal. For each component
+First assume the local laws and any separately chosen marginals
+are uniform on \(q\) slots, with repetitions allowed.
+In each row choose a single ticket list of this size realizing
+its marginal. For each component
 fix a bijection \(\pi_X\) sending the row's tickets to their
 slots in that law. These bijections may vary by component.
 Use the prices
@@ -1956,9 +1968,12 @@ are pairs \((w,i)\), where \(w\) satisfies \(\phi\) and
 \(n+O(\log(2r))\) with unused positions required to be zero.
 Validity is checked by a Boolean formula of polynomial size.
 
-Use the code of Lemma~\ref{tr:code} and the decoding rule of
-Section~\ref{tr:coding}, with one unbiased digit bit since
-\(q=2\). Denote the code sample by \(z_0\in\mathcal P\).
+Use Lemma~\ref{tr:code} with word length
+\(r_{\rm code}=\log_2(1/\rho)+2\) per axis. In the decoding
+rule of Section~\ref{tr:coding} use \(\log_2(1/\rho)\) bits
+for the center test, one unbiased digit bit since \(q=2\),
+and one transition bit. The ticket length remains \(r\).
+Denote the code sample by \(z_0\in\mathcal P\).
 Use the same raw words for every auxiliary row. Before decoding
 the symbol at axis \((w,i)\), add \(g_i\) to its digit bit
 modulo two. These \(r\) shifted bits form \(j_w(z_0,g)\).
